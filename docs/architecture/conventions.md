@@ -89,6 +89,8 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | `src/db/` | Lazy database client (`getDb()`) and Drizzle table definitions in `*-schema.ts` files; Better Auth tables in `auth-schema.ts` |
 | `drizzle/` | Generated, reviewed SQL migrations |
 
+Browser-only adapters live in a module's `client/` folder (for example `src/modules/identity/client/auth-client.ts`). Form and button rules are in [Forms and buttons](forms-and-buttons.md).
+
 Tests live in `__tests__/` folders inside the folder of the code they test ([testing and quality gates](#testing-and-quality-gates)). Files under `server/` and `src/db/` start with `import "server-only"` or `"use server"`. Modules are created when they gain their first behavior, never as empty scaffolding.
 
 ## Testing and quality gates

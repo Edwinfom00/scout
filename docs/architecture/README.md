@@ -22,6 +22,7 @@ M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persi
 | [Providers and deployment](providers-and-deployment.md) | Provider ports, capability registration, runtime topology, secrets, and degradation |
 | [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.10 implementation constraints |
 | [Architectural conventions](conventions.md) | Reusable engineering and repository conventions |
+| [Forms and buttons](forms-and-buttons.md) | Form file split, field markup, `h-10 rounded-md` sizing, button variants |
 | [Decision records](decisions/README.md) | Accepted and proposed architectural choices and their rationale |
 
 The [M0.1 product documentation](../product/README.md) remains authoritative for product behavior. Architecture refines how to implement confirmed requirements; it does not resolve product items marked **Open** or promote **Proposed** defaults.
