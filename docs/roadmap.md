@@ -1,6 +1,6 @@
 # Roadmap and milestone tracker
 
-Status: **Established** for completed milestones and gate definitions. Milestones M1–M6 are **Proposed** and not authorized: each starts only on an explicit request. Last updated by the M0 audit on 2026-12-07.
+Status: **Established** for completed milestones and gate definitions. M1.1 was explicitly requested and is complete. The rest of M1 and milestones M2–M6 are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M1.1 on 2026-12-07.
 
 Gates are measurable: every item is a decision accepted in the [decision register](decision-register.md), an acceptance criterion with passing evidence, or a stated measurement. "Pass" for an acceptance criterion means automated tests or recorded evidence in the milestone's verification notes.
 
@@ -31,10 +31,10 @@ M0 defines Scout in documentation and decision records. It adds no application c
 | 3 | Unresolved decisions tracked | Every **Open** or **Proposed** statement in `docs/` maps to a DEC entry; audit sample finds none missing | Met (2026-12-07 audit) |
 | 4 | Dependencies recorded | Every library or provider named for use has an Accepted or Proposed ADR | Met (ADR 0013 added) |
 | 5 | Documentation integrity | Zero broken relative links or anchors in `docs/`; every durable document linked from an index | Met (2026-12-07) |
-| 6 | Documentation only | Repository contains only documentation, `LICENSE`, `README.md`, `AGENTS.md`, `CLAUDE.md` | Met |
+| 6 | Documentation only | Repository contains only documentation, `LICENSE`, `README.md`, `AGENTS.md`, `CLAUDE.md` | Met at the M0 audit; superseded by the explicit M1.1 request (2026-12-07) |
 | 7 | Accountability | Each DEC entry blocking M1 or M2 has a named accountable person (recorded outside the repository) | Not met |
 
-**M0 state: not closed.** Gates 1, 2, and 7 remain.
+**M0 state: not closed.** Gates 1, 2, and 7 remain. They do not block M1.1, which the user requested explicitly.
 
 ## M1–M6: Implementation (Proposed)
 
@@ -56,6 +56,17 @@ Scope: repository and tooling initialization; CI; Identity (account, tenant, per
 | Controls | ARC-054 and SEC-015: kill switch stops autonomous work without a deployment |
 | Secrets | ARC-050 and INT-012: secret scan of logs, events, task payloads, and SSE finds 0 |
 | Developer documentation | [Development](development/README.md) lists exact commands; a clean checkout passes them |
+
+### M1 progress
+
+| Slice | Scope | Entry | State |
+|---|---|---|---|
+| M1.1 | Project initialization: Next.js, TypeScript, Tailwind CSS, shadcn/ui, Zod environment validation, Neon and Drizzle client and migration tooling, ESLint, `lint`, `typecheck`, `build`, and `check` scripts. No authentication, onboarding, agent runtime, product feature, table, test runner, or CI | Explicit request; DEC-010, DEC-013, DEC-014 (Zod), and [ADR 0014](architecture/decisions/0014-ui-styling-and-component-foundation.md) Accepted 2026-12-07 | **Complete** 2026-12-07 |
+| M1 remainder | Identity, tenant-scoped repositories, outbox and inbox, Trigger.dev adapter, policy, `ReadinessService`, kill switch, audit sink, SSE, tests, CI | DEC-011, DEC-012, DEC-015 to DEC-019 Accepted; explicit request | Not started |
+
+M1.1 verification (2026-12-07, Node.js 24.12.0, npm 11.6.2): `npm run lint`, `npm run typecheck`, and `npm run build` pass. Running Drizzle Kit without `DATABASE_URL`, or with a non-Postgres URL, fails with a named validation error. With a valid URL it reports no schema files, as expected. No database, provider account, or deployment was created.
+
+Of the M1 exit gates, only the [Development](development/README.md) gate is partly met: commands are documented. CI, tests, and every other gate remain.
 
 ### M2: Onboarding, profile, CV, geography
 
@@ -124,3 +135,7 @@ Scope: repository and tooling initialization; CI; Identity (account, tenant, per
 ## Change control
 
 A milestone's scope or gates change only through an explicit request, recorded here with the date. Moving a decision between milestones updates its **Blocks** column in the decision register.
+
+| Date | Change |
+|---|---|
+| 2026-12-07 | M1 split: M1.1 project initialization requested and completed with DEC-010, DEC-013, DEC-014 (Zod), and ADR 0014 accepted. The remaining M1 entry decisions still gate the rest of M1 |

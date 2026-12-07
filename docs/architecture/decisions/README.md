@@ -16,6 +16,7 @@ Status: **Established process**.
 - [0010: Economics, quotas, and resource governance](0010-economics-quotas-and-resource-governance.md)
 - [0011: Provider-agnostic integration architecture](0011-provider-agnostic-integration-architecture.md)
 - [0012: Agent identity, persona, and experience boundaries](0012-agent-identity-persona-and-experience.md)
+- [0014: UI styling and component foundation](0014-ui-styling-and-component-foundation.md)
 
 ## Proposed decisions
 

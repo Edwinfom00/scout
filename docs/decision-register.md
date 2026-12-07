@@ -1,6 +1,6 @@
 # Decision register
 
-Status: **Established** as the single tracker of unresolved decisions, compiled in the M0 audit on 2026-12-07. Each entry is **Open** (no candidate) or **Proposed** (a documented candidate awaiting acceptance). Nothing here is decided by being listed.
+Status: **Established** as the single tracker of unresolved decisions, compiled in the M0 audit on 2026-12-07. Each entry is **Open** (no candidate), **Proposed** (a documented candidate awaiting acceptance), or **Accepted** (with date and link). Nothing here is decided by being listed.
 
 ## How to use it
 
@@ -21,11 +21,11 @@ Status: **Established** as the single tracker of unresolved decisions, compiled 
 
 | ID | Decision | Status | Source | Owner | Blocks |
 |---|---|---|---|---|---|
-| DEC-010 | Package manager, Node.js, Next.js, TypeScript, and library versions | Open | [Development](development/README.md) | Engineering | M1 |
+| DEC-010 | Package manager, Node.js, Next.js, TypeScript, and library versions | **Accepted** 2026-12-07: npm, Node.js 24 or later, Next.js 16.4.6, React 19.3.0, TypeScript 5, Tailwind CSS 4.3.3, ESLint 9, matching Velo; see [Development](development/README.md#toolchain) | [Development](development/README.md) | Engineering | M1 |
 | DEC-011 | Test levels, tooling, and minimum quality gates | Proposed (risk-based order) | [Conventions](architecture/conventions.md) M0.2 item 5 | Engineering | M1 |
 | DEC-012 | CI pipeline and required checks | Open | Conventions | Engineering | M1 |
-| DEC-013 | Physical module layout | Proposed (Velo shape plus domain, port, adapter, task locations) | Conventions verification basis | Engineering | M1 |
-| DEC-014 | Validation and form libraries (Velo uses Zod, `drizzle-zod`, React Hook Form) | Open | Conventions | Engineering | M1 |
+| DEC-013 | Physical module layout | **Accepted** 2026-12-07: Velo shape ([conventions](architecture/conventions.md#physical-layout)); domain, port, adapter, and task locations are defined when the first module needs them | Conventions verification basis | Engineering | M1 |
+| DEC-014 | Validation and form libraries (Velo uses Zod, `drizzle-zod`, React Hook Form) | **Accepted** 2026-12-07 for Zod 4 (environment and boundary validation); `drizzle-zod` and React Hook Form remain **Open** until a milestone needs them | Conventions | Engineering | M1 |
 | DEC-015 | Hosting platform, environments, regions, backup policy, recovery objectives | Open | [Providers and deployment](architecture/providers-and-deployment.md) | Operations | M1 |
 | DEC-016 | Neon plan and region; Trigger.dev plan | Open | Provider capability matrix | Operations | M1 |
 | DEC-017 | Sign-in methods and identity recovery methods for Better Auth | Open (found in audit; no document decides it) | M0.6 open list | Product, Security | M1 |

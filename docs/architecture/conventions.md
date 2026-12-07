@@ -2,7 +2,7 @@
 
 Status: **Established**, except sections explicitly marked **Proposed** or **Open**.
 
-This document captures reusable engineering preferences verified in Velo's written rules and representative implementation. It deliberately does not inherit Velo-specific product behavior. Scout currently has no application code. Stack-dependent rules become active when implementation is authorized and must follow accepted decision records.
+This document captures reusable engineering preferences verified in Velo's written rules and representative implementation. It deliberately does not inherit Velo-specific product behavior. Scout was initialized in M1.1 with no product features; stack-dependent rules are active and follow accepted decision records.
 
 ## Established conventions
 
@@ -67,13 +67,29 @@ Agent check: before adding a file, identify the capability that owns it and the 
 
 ## M0.2 architecture refinements
 
-Status: **Established**, except the physical path shape and test strategy explicitly marked **Proposed**.
+Status: **Established**, except the test strategy explicitly marked **Proposed**.
 
-1. **Feature module shape.** Organize implementation by the capability owners in [domain modules](domain-modules.md). A `src/modules/<feature>/` path with only the layers a feature needs remains **Proposed** until framework initialization.
+1. **Feature module shape.** Organize implementation by the capability owners in [domain modules](domain-modules.md), using the accepted [physical layout](#physical-layout).
 2. **Explicit module contracts.** Each module exposes documented commands, queries, events, errors, and invariants. Cross-module calls use that public surface, never deep imports or direct table access.
 3. **Thin adapters.** HTTP routes, scheduled tasks, CLI commands, framework pages, and provider integrations validate or translate boundary concerns and delegate to application use cases.
 4. **Decision records.** Stack, persistence, identity, deployment, security, runtime, and cross-module dependency choices are accepted through records in `docs/architecture/decisions/`.
-5. **Risk-based tests (Proposed).** Start with domain rules and authorization boundaries, then integration tests for persistence and a small set of end-to-end critical paths. Exact required levels and quality gates remain open in M0.1.
+5. **Risk-based tests (Proposed).** Start with domain rules and authorization boundaries, then integration tests for persistence and a small set of end-to-end critical paths. Exact required levels and quality gates remain open (DEC-011).
+
+## Physical layout
+
+Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for domain services, ports, adapters, and Trigger.dev task entrypoints are **Open** until the first module that needs them.
+
+| Path | Holds |
+|---|---|
+| `src/app/` | Routing only: pages, layouts, and route handlers that delegate to modules |
+| `src/modules/<module>/` | One folder per [domain module](domain-modules.md), containing only the needed folders among `@types/`, `constants/`, `hooks/`, `server/`, `ui/`, and `validators/`; `server/queries.ts` for reads and `server/actions.ts` for mutations |
+| `src/components/ui/` | Generated shadcn/ui primitives ([ADR 0014](decisions/0014-ui-styling-and-component-foundation.md)) |
+| `src/components/`, `src/hooks/`, `src/lib/` | Genuinely shared UI, client hooks, and utilities |
+| `src/lib/env.ts`, `src/lib/server-env.ts` | Environment schema (Zod) and the server-only validated environment |
+| `src/db/` | Database client and Drizzle table definitions in `*-schema.ts` files |
+| `drizzle/` | Generated, reviewed SQL migrations |
+
+Files under `server/` and `src/db/` start with `import "server-only"` or `"use server"`. Modules are created when they gain their first behavior, never as empty scaffolding.
 
 ## M0.3 intelligence refinements
 
@@ -190,6 +206,6 @@ The Codex persistent memory database was available but contained zero memory rec
 | No code comments | Velo `AGENTS.md` | Confirmed; also a global user rule |
 | No application tests | No `*.test.*` or `*.spec.*` files in Velo | Still true; not a convention to copy |
 
-Velo now also has CI (GitHub Actions, container image, deployment); Scout does not inherit CI or deployment choices. Velo's `AGENTS.md` prescribes Zod, `drizzle-zod`, and React Hook Form; Scout has not selected a validation or form library, and both are tracked in the decision register.
+Velo now also has CI (GitHub Actions, container image, deployment); Scout does not inherit CI or deployment choices. Velo's `AGENTS.md` prescribes Zod, `drizzle-zod`, and React Hook Form; Scout accepted Zod in M1.1 (DEC-014), and `drizzle-zod` and React Hook Form remain tracked in the decision register.
 
-**Proposed physical module shape** (from Velo, for acceptance in the first implementation milestone): `src/modules/<module>/` containing only the needed folders among `@types/`, `constants/`, `hooks/`, `server/`, `ui/`, and `validators/`, with `server/queries.ts` for reads and `server/actions.ts` for mutations. Scout also needs locations for domain services, ports, adapters, and Trigger.dev task entrypoints, which Velo's shape does not define.
+The physical module shape taken from Velo was accepted in M1.1; see [physical layout](#physical-layout).
