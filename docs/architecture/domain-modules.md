@@ -1,0 +1,151 @@
+# Domain modules and dependency rules
+
+Status: **Established through M0.3**. Physical source paths remain **Proposed** until an implementation milestone initializes the application.
+
+## Module model
+
+Each module owns its domain vocabulary, invariants, public commands and queries, emitted events, persistence access, and boundary validation. A module exposes a small public surface; deep imports and cross-module table access are forbidden.
+
+| Context | Module | Owns | May depend on |
+|---|---|---|---|
+| Foundation | Identity | Account-to-tenant membership, sessions, persistent agent association | Better Auth port, audit port |
+| PAR | Onboarding | Gate state and readiness composition | Identity, profile, CV, targeting, geography, delegation queries |
+| PAR | Professional Profile | Structured history, skills, evidence links, validation state | File artifact references, audit port |
+| PAR | CVs and Files | Artifact metadata, extraction, CV versions, validation issues | Upload and extraction ports, profile commands |
+| PAR | Targeting | Roles, seniority, employment, compensation, exclusions | Audit port |
+| PAR | Geography | Place references, radii, polygons, remote and relocation rules | Geocoding/map-data port, audit port |
+| PAR | Connections | Connection metadata, capability scopes, health, revocation | Connected-tool port, consent commands |
+| PAR | Templates | Versioned content, variables, preview rules, eligibility | Profile query, delegation query |
+| GDE | Discovery | Source plan, retrieval, fallback decision, refresh requests | Source and fallback ports, opportunity-index commands |
+| GDE | Opportunity Index | Source records, canonical opportunities, provenance, freshness, deduplication | Audit/operations port only |
+| PAR | Matching | Private scores, reasons, concerns, recommendation state | Published opportunity reads, profile, target, geography, intelligence queries |
+| PAR | Intelligence | Private memory, provenance, feedback, outcomes, inferences, corrections, private cache, retrieval, context manifests, and consolidation | Profile evidence references, published opportunity reads, skills query, audit port |
+| PAR | Skills | Immutable platform and tenant-private skill versions, candidates, evaluation metadata, activation, and compatibility | Capability registry query, intelligence evidence query |
+| PAR control | Delegation | Modes, policy versions, approvals, action-class authority, escalation rules | Identity, consent, readiness queries |
+| PAR control | Consent | Connector and action-class grants, narrowing, revocation | Connections query, audit port |
+| PAR control | Budget and Cost | Weekly ledgers, reservations, time accounting, internal limit decisions | Clock and cost-policy ports, audit port |
+| PAR control | Execution | Plans, steps, checkpoints, grants, idempotency, cancellation, recovery | Delegation, consent, budget, skills, Trigger port, audit port |
+| Cross-cutting | Audit | Append-only security and activity facts, user projections | Clock only; accepts sanitized records from all modules |
+
+The table lists permitted domain dependencies, not blanket access. Consumers use public queries or commands. Cycles are resolved by application orchestration or events, never mutual internal imports.
+
+## Public module contract
+
+Every implemented module must document:
+
+```text
+ModuleContract {
+  commands: validated requests that may change owned state
+  queries: read-only projections with explicit audience and tenant scope
+  events: versioned facts published after commit
+  errors: stable expected outcome codes
+  invariants: rules enforced inside the boundary
+  owner: migration and operational ownership
+}
+```
+
+Command handlers return explicit success or expected failure results. Framework exceptions and vendor errors are translated at adapters. Public contracts use domain identifiers and schemas, not ORM records or vendor SDK types.
+
+## Dependency rules
+
+1. Delivery entrypoints are thin: authenticate, validate transport input, call one application use case, and translate its result.
+2. Application use cases orchestrate modules and transactions but do not reimplement module invariants.
+3. Domain services are pure or deterministic when their responsibility is authorization, validation, accounting, deduplication, or state transition.
+4. Infrastructure implements declared ports. Domain and application code never imports adapter implementations.
+5. A module may read another module only through its public query. It may request a change only through its public command.
+6. Events communicate committed facts and must not be used for a synchronous answer required to finish the originating transaction.
+7. Shared utilities contain technical primitives only. Product rules remain in an owning domain module.
+8. The GDE cannot depend on PAR modules. PAR modules may consume the GDE's published opportunity query and event contracts.
+9. The Audit module is a sink, not an orchestration bus or alternate source of canonical business state.
+10. Background tasks call the same application use cases as interactive entrypoints; they do not gain privileged write paths.
+
+## Deterministic decision services
+
+The following decisions must be reproducible from stored inputs, versions, and time:
+
+- onboarding readiness;
+- profile and CV blocking-state evaluation;
+- opportunity freshness and Autopilot eligibility;
+- mode, policy, consent, and connector-scope authorization;
+- budget reservation, consumption, and exhaustion;
+- idempotency-key derivation and action-history lookup;
+- execution state transitions and retry eligibility;
+- skill compatibility and required escalation;
+- whether fallback discovery is eligible after native/index coverage assessment.
+
+AI may extract, classify, rank, summarize, or draft, but its output is an untrusted proposal. A schema validator and deterministic service decide whether that proposal may update owned state or proceed. Store the model request class, model configuration identifier, input evidence references, output, validation result, and prompt/template version needed for explanation and controlled replay. Exact prompts and model choices are configuration, not domain contracts.
+
+## Cross-context contracts
+
+### Published opportunity
+
+```text
+PublishedOpportunity.v1 {
+  opportunityId
+  canonicalFacts
+  sourceSummaries[]
+  verificationState
+  freshnessState
+  retrievedAt
+  version
+}
+```
+
+The contract contains no tenant, agent, query, match, or activity field.
+
+### Private opportunity reference
+
+```text
+PrivateOpportunityReference {
+  tenantId
+  agentId
+  opportunityId
+  observedOpportunityVersion
+  privateState
+  privateMatchExplanation
+}
+```
+
+The PAR stores the observed version so an action can prove which global facts it evaluated. Before a side effect, the execution use case requests current verification when M0.1 requires it.
+
+### External action request
+
+```text
+ExternalActionRequest {
+  tenantId
+  executionId
+  stepId
+  capability
+  targetSnapshot
+  contentHash
+  skillVersion
+  idempotencyKey
+}
+```
+
+The request is inert until the control plane attaches a valid execution grant. Provider adapters reject requests without one.
+
+## M0.3 intelligence service ownership
+
+M0.3 adds no new deployable service or vendor boundary. The Intelligence Cache and Context Compiler are logical application services inside existing owners:
+
+- the GDE owns public memory, public knowledge derivation, public embeddings, public cache entries, and public processing checkpoints associated with discovery and the Opportunity Index;
+- the PAR Intelligence module owns all tenant-private memory, learning signals and proposals, private embeddings, private cache entries, private retrieval, context manifests, and consolidation;
+- the Skills module owns immutable platform skill releases, tenant-private skill candidates and versions, evaluation results, activation, compatibility, and procedural checkpoints;
+- the Execution module continues to own execution orchestration, durable step checkpoints, retry, cancellation, grants, action idempotency, and recovery state.
+
+Application use cases may compose owner queries into a Context Compiler request, but the compiler cannot read owner tables directly or persist into another owner. GDE code never invokes the private compiler or consumes private learning events. The detailed contracts are in the [persistent intelligence architecture](intelligence/README.md).
+
+## Proposed physical organization
+
+When implementation is authorized, use feature-owned modules under a source root, with explicit `public` or index exports and separate entrypoint and adapter areas. Do not create empty layer folders. The exact path layout is intentionally deferred until framework initialization, while the logical ownership in this document is binding.
+
+## Failure scenarios
+
+| Failure | Boundary response |
+|---|---|
+| Circular module need | Move orchestration to an application use case or publish a committed event; do not add mutual imports |
+| AI output violates schema | Preserve a redacted diagnostic, return a stable validation failure, and require retry or user review |
+| Stale opportunity version at action time | Refresh or block; do not act from a stale snapshot when primary verification is required |
+| Adapter leaks a vendor error | Translate it to a stable provider outcome and keep the raw detail in restricted operations telemetry |
+| Background task tries direct table access | Reject in review and tests; require the owner command/query contract |

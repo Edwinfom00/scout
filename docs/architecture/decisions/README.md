@@ -1,0 +1,41 @@
+# Architectural decision records
+
+Status: **Established process**.
+
+## Accepted decisions
+
+- [0001: Validated application stack](0001-validated-application-stack.md)
+- [0002: Modular monolith and runtime boundaries](0002-modular-monolith-and-runtime-boundaries.md)
+- [0003: Persistent agent identity and tenant isolation](0003-persistent-agent-identity-and-tenant-isolation.md)
+- [0004: Durable events, execution, and realtime delivery](0004-durable-events-execution-and-realtime.md)
+- [0005: Deterministic centralized authority enforcement](0005-deterministic-centralized-authority-enforcement.md)
+- [0006: Provider ports and deployment topology](0006-provider-ports-and-deployment-topology.md)
+- [0007: Persistent intelligence and context compilation](0007-persistent-intelligence-and-context-compilation.md)
+
+Create a record when a choice changes module boundaries, data ownership, public contracts, security, runtime, dependencies, deployment, or operations.
+
+## Naming
+
+Use `NNNN-short-kebab-case-title.md`, starting with `0001`.
+
+## Required sections
+
+```md
+# NNNN: Decision title
+
+Status: Proposed | Accepted | Superseded | Rejected
+Date: YYYY-MM-DD
+
+## Context
+
+## Decision
+
+## Consequences
+
+## Alternatives considered
+
+## Verification
+```
+
+Only an **Accepted** record establishes a decision. A superseded record links to its replacement; history is not rewritten.
+

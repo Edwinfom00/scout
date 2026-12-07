@@ -1,0 +1,80 @@
+# Architecture documentation
+
+Status: **Established through M0.4**, except items explicitly marked **Proposed** or **Open**.
+
+M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persistent intelligence inside those boundaries. M0.4 defines discovery infrastructure within the GDE/PAR boundary. These milestones authorize documentation and accepted decision records only; they do not authorize application scaffolding, dependencies, provider accounts, databases, extensions, migrations, deployments, or infrastructure.
+
+## Map
+
+| Document | Source of truth for |
+|---|---|
+| [System overview](system-overview.md) | System context, trust boundaries, Global Discovery Engine and Personal Agent Runtime |
+| [Domain modules](domain-modules.md) | Module ownership, public contracts, dependency rules, and deterministic services |
+| [Data and tenancy](data-and-tenancy.md) | Persistent agent identity, tenant isolation, database ownership, transactions, and deletion |
+| [Messaging and execution](messaging-and-execution.md) | Events, durable jobs, checkpoints, realtime delivery, idempotency, policy and budget gates |
+| [Discovery infrastructure](discovery/README.md) | Source registry, native retrieval, extraction, synchronization, geographic matching, compliance, cost, and recovery |
+| [Persistent intelligence](intelligence/README.md) | Memory types, isolation, cache, invalidation, retrieval, learning, skills, context compilation, and recovery |
+| [Providers and deployment](providers-and-deployment.md) | Provider ports, capability registration, runtime topology, secrets, and degradation |
+| [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.4 implementation constraints |
+| [Architectural conventions](conventions.md) | Reusable engineering and repository conventions |
+| [Decision records](decisions/README.md) | Accepted architectural choices and their rationale |
+
+The [M0.1 product documentation](../product/README.md) remains authoritative for product behavior. Architecture refines how to implement confirmed requirements; it does not resolve product items marked **Open** or promote **Proposed** defaults.
+
+## Reading paths
+
+- A feature implementer reads the owning entry in [domain modules](domain-modules.md), then its data and message contracts.
+- A persistence change starts with [data ownership](data-and-tenancy.md) and requires an owner-issued migration.
+- A background or external action starts with [messaging and execution](messaging-and-execution.md), then the applicable provider port.
+- An intelligence, retrieval, learning, context, or skill change starts with the [persistent intelligence map](intelligence/README.md).
+- A deployment or vendor change starts with [providers and deployment](providers-and-deployment.md) and may require a new decision record.
+
+## Product traceability
+
+| M0.1 concern | Architecture source |
+|---|---|
+| Modes, consent, delegation, budgets, and audit (`FR-008`, `FR-015`–`FR-020`) | System overview and messaging/execution |
+| Native-first discovery and shared index (`FR-009`, `FR-010`) | GDE boundary, domain modules, and provider ports |
+| Discovery cost, source compliance, geography, matching, and private email separation | [Discovery infrastructure](discovery/README.md) |
+| Private intelligence and learning (`FR-011`, `FR-012`) | PAR boundary, tenant-owned data, and persistent intelligence architecture |
+| Versioned skills and durable work (`FR-013`, `FR-014`) | Skills/Execution modules, persistent intelligence, and durable execution lifecycle |
+| Isolation, idempotency, secrets, recovery, and degradation (`QR-003`–`QR-007`, `QR-010`) | Data/tenancy, messaging/execution, and providers/deployment |
+
+## M0.2 decision summary
+
+1. Scout begins as a modular monolith with separately recognizable interactive and background entrypoints.
+2. The shared Global Discovery Engine and private Personal Agent Runtime are bounded contexts with one-way data exposure.
+3. One persistent personal-agent identity belongs to one tenant and is independent of sessions, providers, and executions.
+4. A single PostgreSQL database is partitioned by logical ownership; private rows carry trusted tenant identity and are never queried from client-supplied ownership data.
+5. State changes publish transactional outbox events. Trigger.dev performs durable work from explicit execution records and checkpoints.
+6. Policy, consent, mode, budget, idempotency, and capability checks are deterministic and centralized before every external side effect.
+7. Realtime channels project durable state; they are never the system of record.
+8. Vendor SDKs remain behind capability-specific ports, and deployment preserves module boundaries without premature microservices.
+
+## M0.3 decision summary
+
+1. Neon PostgreSQL remains the only required intelligence store; Drizzle owns schema access and migrations, and pgvector provides rebuildable derived vector indexes.
+2. Shared public intelligence, global procedural definitions, and tenant-private intelligence use structurally separate ownership, repositories, tables, caches, embeddings, dependency graphs, and retrieval paths.
+3. Six explicit memory kinds replace opaque prompt history: semantic, episodic, procedural, decision, knowledge, and working memory.
+4. A deterministic reuse-first strategy validates completed outcomes, cache entries, and canonical memory before incremental processing, retrieval, or new inference.
+5. The Context Compiler produces a provenance-bearing, versioned manifest under a hard token budget.
+6. Corrections, deletion, freshness, and version changes invalidate every affected derivative without rewriting completed history.
+7. Feedback learning and skill acquisition create reversible proposals and immutable versions; they never grant authority.
+8. Durable processing checkpoints and logical work keys make interruption and duplicate delivery idempotently recoverable.
+
+## M0.4 discovery summary
+
+1. GDE source registrations and capability-specific adapters gate every public retrieval; exact source catalogs and operation approvals remain open.
+2. Retrieval escalates from reusable structured evidence through native HTTP, JSON-LD, Cheerio, bounded Crawlee, Playwright, and AI extraction; approved external search providers are last-resort fallbacks.
+3. Source observations, extraction evidence, canonical records, public knowledge, cost receipts, and sync checkpoints retain versioned provenance.
+4. PostgreSQL full-text retrieval is deterministic-first; pgvector is a private-scope-checked supplementary ranking signal, never an eligibility or truth authority.
+5. MapLibre remains presentation-only; geography and work eligibility are server-validated, with unknown location or visa facts preserved as unknown.
+6. Private email discoveries and their derivatives remain PAR-owned and cannot train or enrich shared GDE records.
+7. Source compliance, rate limits, cost reservation, retries, freshness, and operator kill switches gate every expensive or external stage.
+8. M0.4 authorizes this documentation design only; application code, dependency installation, database activation, source enablement, and infrastructure are excluded.
+
+## Status discipline
+
+- **Established** architecture and **Accepted** ADRs are binding for implementation.
+- **Proposed** items require acceptance before an implementing agent relies on them.
+- **Open** items must remain configurable or disabled; implementation must not choose them silently.

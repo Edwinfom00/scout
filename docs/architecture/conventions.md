@@ -1,0 +1,126 @@
+# Architectural conventions
+
+Status: **Established**, except sections explicitly marked **Proposed** or **Open**.
+
+This document captures reusable engineering preferences verified in Velo's written rules and representative implementation. It deliberately does not inherit Velo-specific product behavior. Scout currently has no application code. Stack-dependent rules become active when implementation is authorized and must follow accepted decision records.
+
+## Established conventions
+
+### Organize by product capability
+
+- Feature code belongs to a feature-owned module, not a global technical-layer bucket.
+- A module contains only the layers it needs. Empty scaffolding is avoided.
+- Delivery entrypoints such as pages, routes, commands, or handlers stay thin and delegate to the owning module.
+- A module must not reach into another module's internals. Promote genuinely shared logic, UI, or client state to an explicit shared area.
+- Dependencies point from entrypoints and adapters toward feature logic, not the reverse.
+
+Agent check: before adding a file, identify the capability that owns it and the boundary through which other capabilities use it.
+
+### Make execution boundaries explicit
+
+- Server-only, client-only, background, and external-adapter code must be recognizable from its location and platform marker where the selected stack supports one.
+- Client code must not import server-only code except through a framework-supported invocation boundary.
+- Authentication, tenancy, and authorization context is resolved on the trusted side. User input does not supply trusted ownership identifiers.
+- Network and persistence failures are translated at the boundary into stable application outcomes.
+
+### Validate at trust boundaries
+
+- Boundary functions accept untrusted input and validate it before use.
+- Validation rules, limits, normalization, and user-safe messages live with the owning feature.
+- Types are derived from schemas and constants when possible rather than restated manually.
+- Mutations return explicit success or failure results for expected errors; redirects and unrecoverable faults remain exceptional control flow.
+
+### Separate orchestration from presentation
+
+- Views compose feature components and load the data needed for a screen or interaction.
+- Reusable components render state; hooks or equivalent controllers own client orchestration and submission state.
+- Data reads and mutations have distinct entrypoints even when they share lower-level services.
+- Cross-cutting providers are mounted once at the narrowest scope that serves all consumers.
+
+### Centralize stable language and identifiers
+
+- Routes, query keys, limits, options, error identifiers, and reusable user-facing copy are named constants owned by the relevant feature.
+- Inline strings are reserved for truly local, non-repeated text. Localized products store translation keys and messages in the localization system rather than duplicating copy in components.
+- Public result types and error identifiers are stable contracts; implementation exceptions are not exposed directly.
+
+### Prefer self-explanatory code
+
+- Use small functions, precise names, and derived types instead of explanatory code comments.
+- Delete obsolete code instead of commenting it out.
+- Use kebab-case file names and consistent feature-oriented names such as `create-project`, `project-view`, or `use-project` when the language permits.
+- If Scout uses TypeScript, the established house style is strict typing, two-space indentation, double quotes, no semicolons, and a source-root import alias. Generated and vendored files keep generator formatting.
+
+### Change persistence deliberately
+
+- Schema changes are reviewable, migration-backed, and shipped before code that depends on them.
+- Production schema synchronization must use migrations, not an unreviewed push command.
+- Persistence details stay behind feature or shared data-access boundaries; UI code does not query storage directly.
+- The accepted database, ORM, and application stack are recorded in [ADR 0001](decisions/0001-validated-application-stack.md). The persistent-intelligence storage direction is recorded in [ADR 0007](decisions/0007-persistent-intelligence-and-context-compilation.md). Their initialization remains outside M0.1, M0.2, and M0.3.
+
+### Keep delivery safe and verifiable
+
+- The deployable branch must build cleanly.
+- Run the repository's type and lint checks before handoff once those checks exist.
+- Add focused automated tests for high-risk rules and boundaries when the test strategy is accepted; Velo has no application tests yet, so its absence is not a convention to copy.
+- Do not create branches, worktrees, commits, CI, containers, or deployment infrastructure without an explicit request or accepted decision.
+- Runtime secrets belong in environment or platform secret storage; only documented examples belong in the repository.
+
+## M0.2 architecture refinements
+
+Status: **Established**, except the physical path shape and test strategy explicitly marked **Proposed**.
+
+1. **Feature module shape.** Organize implementation by the capability owners in [domain modules](domain-modules.md). A `src/modules/<feature>/` path with only the layers a feature needs remains **Proposed** until framework initialization.
+2. **Explicit module contracts.** Each module exposes documented commands, queries, events, errors, and invariants. Cross-module calls use that public surface, never deep imports or direct table access.
+3. **Thin adapters.** HTTP routes, scheduled tasks, CLI commands, framework pages, and provider integrations validate or translate boundary concerns and delegate to application use cases.
+4. **Decision records.** Stack, persistence, identity, deployment, security, runtime, and cross-module dependency choices are accepted through records in `docs/architecture/decisions/`.
+5. **Risk-based tests (Proposed).** Start with domain rules and authorization boundaries, then integration tests for persistence and a small set of end-to-end critical paths. Exact required levels and quality gates remain open in M0.1.
+
+## M0.3 intelligence refinements
+
+Status: **Established**.
+
+1. **Typed memory.** Persist semantic, episodic, procedural, decision, knowledge, and working memory through explicit owner contracts rather than opaque prompt history.
+2. **Physical sensitivity separation.** Shared non-personal and tenant-private intelligence use separate owner repositories, tables, indexes, caches, dependencies, and processing state.
+3. **Derived retrieval indexes.** pgvector embeddings and cache entries are rebuildable derivatives; canonical records and provenance remain the source of truth.
+4. **Reuse before inference.** Validate completed outcomes, exact cache entries, and canonical memory before incremental processing, retrieval, or new model work.
+5. **Versioned context and learning.** Context manifests, token budgets, learners, skills, consolidation, and checkpoints pin the versions required for explanation and recovery.
+
+## M0.4 discovery refinements
+
+Status: **Established for documentation contracts**. Source catalogs, per-source compliance approval, numeric policies, and runtime activation remain **Open**.
+
+1. **Source review precedes retrieval.** A registry entry is not permission by itself; each source operation requires current policy approval, explicit bounds, and a kill switch.
+2. **Escalate by evidence gap and cost.** Reuse and native structured/static retrieval precede bounded crawl, browser rendering, AI extraction, and external search. Every escalation has a reason and reserved cost.
+3. **Preserve source truth.** Every extracted field links to immutable source evidence and a versioned method. AI output is an untrusted proposal; unknown facts stay unknown.
+4. **Keep shared and private discovery separate.** Public GDE records and derivatives cannot contain tenant data; email discoveries and derivatives remain PAR-private.
+5. **Match deterministically first.** Structured constraints, freshness, geography, and PostgreSQL full-text search precede optional pgvector reranking. Similarity cannot satisfy eligibility.
+6. **Make crawls recoverable and measurable.** Bounded work, checkpoints, idempotency, actual cost receipts, and freshness validation are required before enabling recurring sync.
+
+## Velo-specific choices not inherited automatically
+
+Several technologies first observed in Velo were independently selected for Scout in [ADR 0001](decisions/0001-validated-application-stack.md). That decision does not import Velo's App Router layout, UI libraries, styling, providers, onboarding implementation, tenancy model, deployment configuration, or product domain.
+
+## Open questions
+
+- Which connected tools ship first through Composio?
+- Which native job sources are supported at launch?
+- Which external search fallback providers are approved?
+- Which LinkedIn capabilities are contractually and technically permitted after verification?
+- What monetary and token thresholds back the internal cost controls?
+- What retention periods apply to execution logs, uploaded CVs, and learned intelligence?
+- Which actions remain confirmation-only even under Autopilot?
+- What testing levels and minimum quality gates are required before the first release?
+- Is localization required at launch, and which language is the product default?
+
+## Verification basis
+
+Verified on 2026-12-07 from:
+
+- `C:\Users\PKT\.codex\AGENTS.md` and `C:\Users\PKT\.codex\RTK.md` for global project instructions.
+- `D:\Projects\velo\AGENTS.md` and `D:\Projects\velo\CLAUDE.md` for declared engineering preferences.
+- Velo's `package.json`, `tsconfig.json`, ESLint configuration, recent Git history, and documentation.
+- Representative Velo routes, module types/constants/validators/actions/hooks/components/views, shared providers, database schemas, and data-access files.
+- The empty Scout workspace, which contained only an empty `.dist/` directory and was not a Git repository.
+
+The Codex persistent memory database was available but contained zero memory records. No additional personal preferences were inferred from caches, logs, or unrelated projects.
+
