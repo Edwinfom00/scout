@@ -1,10 +1,18 @@
 import "server-only"
 import { neon } from "@neondatabase/serverless"
 import { drizzle } from "drizzle-orm/neon-http"
-import { serverEnv } from "@/lib/server-env"
+import * as authSchema from "@/db/auth-schema"
+import { getServerEnv } from "@/lib/server-env"
 
-const sql = neon(serverEnv.DATABASE_URL)
+function createDatabase() {
+  return drizzle(neon(getServerEnv().DATABASE_URL), { schema: { ...authSchema } })
+}
 
-export const db = drizzle(sql)
+export type Database = ReturnType<typeof createDatabase>
 
-export type Database = typeof db
+let db: Database | undefined
+
+export function getDb(): Database {
+  db ??= createDatabase()
+  return db
+}

@@ -18,6 +18,7 @@ Status: **Established process**.
 - [0012: Agent identity, persona, and experience boundaries](0012-agent-identity-persona-and-experience.md)
 - [0014: UI styling and component foundation](0014-ui-styling-and-component-foundation.md)
 - [0015: Avatar rendering library](0015-avatar-rendering-library.md)
+- [0016: Better Auth server and social sign-in](0016-better-auth-server-and-social-sign-in.md)
 
 ## Proposed decisions
 

@@ -86,7 +86,7 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | `src/components/ui/` | Generated shadcn/ui primitives ([ADR 0014](decisions/0014-ui-styling-and-component-foundation.md)) |
 | `src/components/`, `src/hooks/`, `src/lib/` | Genuinely shared UI, client hooks, and utilities |
 | `src/lib/env.ts`, `src/lib/server-env.ts` | Environment schema (Zod) and the server-only validated environment |
-| `src/db/` | Database client and Drizzle table definitions in `*-schema.ts` files |
+| `src/db/` | Lazy database client (`getDb()`) and Drizzle table definitions in `*-schema.ts` files; Better Auth tables in `auth-schema.ts` |
 | `drizzle/` | Generated, reviewed SQL migrations |
 
 Tests live in `__tests__/` folders inside the folder of the code they test ([testing and quality gates](#testing-and-quality-gates)). Files under `server/` and `src/db/` start with `import "server-only"` or `"use server"`. Modules are created when they gain their first behavior, never as empty scaffolding.

@@ -63,7 +63,8 @@ Scope: repository and tooling initialization; CI; Identity (account, tenant, per
 |---|---|---|---|
 | M1.1 | Project initialization: Next.js, TypeScript, Tailwind CSS, shadcn/ui, Zod environment validation, Neon and Drizzle client and migration tooling, ESLint, `lint`, `typecheck`, `build`, and `check` scripts. No authentication, onboarding, agent runtime, product feature, table, test runner, or CI | Explicit request; DEC-010, DEC-013, DEC-014 (Zod), and [ADR 0014](architecture/decisions/0014-ui-styling-and-component-foundation.md) Accepted 2026-12-07 | **Complete** 2026-12-07 |
 | M1.2 | Tests and CI: Vitest unit tests, GitHub Actions `Verify` workflow (lint, type check, test, build) | Explicit request; DEC-011 and DEC-012 Accepted 2026-12-07 | **Complete** 2026-12-07 |
-| M1 remainder | Identity, tenant-scoped repositories, outbox and inbox, Trigger.dev adapter, policy, `ReadinessService`, kill switch, audit sink, SSE | DEC-015 to DEC-019 Accepted; explicit request | Not started |
+| M1.3 | Better Auth server: Google and GitHub sign-in, Drizzle auth tables and migration, database rate limiting, security-event hooks, session helpers. Migration applied to the development database. No client, UI, or tenant membership | Explicit request; DEC-017 sign-in methods Accepted 2026-12-07 ([ADR 0016](architecture/decisions/0016-better-auth-server-and-social-sign-in.md)) | **Complete** 2026-12-07 |
+| M1 remainder | Identity (tenant membership, persistent agent, recovery methods), tenant-scoped repositories, outbox and inbox, Trigger.dev adapter, policy, `ReadinessService`, kill switch, audit sink, SSE | DEC-015 to DEC-019 Accepted; explicit request | Not started |
 
 M1.1 verification (2026-12-07, Node.js 24.12.0, npm 11.6.2): `npm run lint`, `npm run typecheck`, and `npm run build` pass. Running Drizzle Kit without `DATABASE_URL`, or with a non-Postgres URL, fails with a named validation error. With a valid URL it reports no schema files, as expected. No database, provider account, or deployment was created.
 
@@ -143,4 +144,5 @@ A milestone's scope or gates change only through an explicit request, recorded h
 |---|---|
 | 2026-12-07 | M1 split: M1.1 project initialization requested and completed with DEC-010, DEC-013, DEC-014 (Zod), and ADR 0014 accepted. The remaining M1 entry decisions still gate the rest of M1 |
 | 2026-12-07 | M1.2 tests and CI requested and completed with DEC-011 and DEC-012 accepted |
+| 2026-12-07 | M1.3 Better Auth server requested and completed; DEC-017 accepted for sign-in methods only |
 | 2026-12-07 | Avatar rendering library added on explicit request: DiceBear and the custom `plush` style ([ADR 0015](architecture/decisions/0015-avatar-rendering-library.md)). Outside M1 scope; DEC-028 catalog decisions remain Proposed |

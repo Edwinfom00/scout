@@ -19,6 +19,7 @@ Accepted in DEC-010, matching Velo:
 | Validation | Zod 4 (DEC-014) |
 | Tests | Vitest 5, `node` environment (DEC-011) |
 | Database | Neon through `@neondatabase/serverless` (HTTP) and Drizzle ORM; migrations with Drizzle Kit |
+| Authentication | Better Auth 1.7 with the Drizzle adapter ([ADR 0016](../architecture/decisions/0016-better-auth-server-and-social-sign-in.md)) |
 
 ## Setup
 
@@ -34,8 +35,14 @@ Set `DATABASE_URL` in `.env` to a Neon connection string (`postgres://` or `post
 | Variable | Required | Used by | Notes |
 |---|---|---|---|
 | `DATABASE_URL` | Yes, for any database access and Drizzle Kit | `src/db/index.ts`, `drizzle.config.ts` | Validated by `src/lib/env.ts`; a missing or non-Postgres URL fails with a named error |
+| `BETTER_AUTH_SECRET` | Yes, at the first auth request | `src/modules/identity/server/auth.ts` | At least 32 characters; generate with `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | Yes, at the first auth request | Same | Application origin, for example `http://localhost:3000`; HTTPS enables secure cookies |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Yes, at the first auth request | Same | Google OAuth client; redirect URI `<BETTER_AUTH_URL>/api/auth/callback/google` |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Yes, at the first auth request | Same | GitHub OAuth app; callback URL `<BETTER_AUTH_URL>/api/auth/callback/github` |
 
-Add every new variable to the Zod schema in `src/lib/env.ts` and to `.env.example`. Server code reads the validated `serverEnv` from `src/lib/server-env.ts`, which is server-only. The application builds without `DATABASE_URL` while no route imports the database.
+Add every new variable to the Zod schema in `src/lib/env.ts` and to `.env.example`. Server code reads validated values through `getServerEnv()` and `getAuthEnv()` in `src/lib/server-env.ts`, which is server-only. Both parse on first use, and `getDb()` and `getAuth()` create their clients on first use, so the application builds and CI runs without any of these variables. Auth variables are validated separately, so Drizzle Kit needs only `DATABASE_URL`.
+
+Apply the auth tables with `npm run db:migrate` against the intended database; generating a migration (`npm run db:generate`) does not connect.
 
 ## Commands
 

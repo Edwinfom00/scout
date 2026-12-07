@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { parseServerEnv } from "@/lib/env"
+import { parseAuthEnv, parseServerEnv } from "@/lib/env"
 
 const validDatabaseUrl = "postgresql://user:password@host.neon.tech/scout?sslmode=require"
 
@@ -30,5 +30,43 @@ describe("parseServerEnv", () => {
     const env = parseServerEnv({ DATABASE_URL: validDatabaseUrl, SECRET_TOKEN: "value" })
 
     expect(env).not.toHaveProperty("SECRET_TOKEN")
+  })
+})
+
+const validAuthEnv = {
+  BETTER_AUTH_SECRET: "a".repeat(32),
+  BETTER_AUTH_URL: "https://scout.example.com",
+  GOOGLE_CLIENT_ID: "google-id",
+  GOOGLE_CLIENT_SECRET: "google-secret",
+  GITHUB_CLIENT_ID: "github-id",
+  GITHUB_CLIENT_SECRET: "github-secret",
+}
+
+describe("parseAuthEnv", () => {
+  it("accepts a complete auth environment", () => {
+    expect(parseAuthEnv(validAuthEnv)).toEqual(validAuthEnv)
+  })
+
+  it("rejects a secret shorter than 32 characters", () => {
+    expect(() => parseAuthEnv({ ...validAuthEnv, BETTER_AUTH_SECRET: "short" })).toThrow(
+      /BETTER_AUTH_SECRET/,
+    )
+  })
+
+  it("rejects a base URL that is not http or https", () => {
+    expect(() => parseAuthEnv({ ...validAuthEnv, BETTER_AUTH_URL: "ftp://scout.example.com" })).toThrow(
+      /BETTER_AUTH_URL/,
+    )
+  })
+
+  it.each(["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"])(
+    "rejects a missing %s",
+    (key) => {
+      expect(() => parseAuthEnv({ ...validAuthEnv, [key]: undefined })).toThrow(new RegExp(key))
+    },
+  )
+
+  it("does not require auth variables for the server environment", () => {
+    expect(() => parseServerEnv({ DATABASE_URL: validDatabaseUrl })).not.toThrow()
   })
 })
