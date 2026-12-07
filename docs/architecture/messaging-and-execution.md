@@ -1,6 +1,6 @@
 # Event-driven architecture, durable execution, and realtime
 
-Status: **Established for M0.2**.
+Status: **Established for M0.2**; realtime topics extended by M0.8 and M0.10.
 
 For M0.5 mission kinds, agent/session/mission lifecycle, memory-first planning, scheduling, Tool Registry, concurrency, and recovery contracts, see the [Agent Runtime specification](agent-runtime.md), whose execution-state diagram refines the earlier generic lifecycle. This document remains authoritative for shared event envelopes, transactional publication, external-action idempotency, and realtime transport.
 
@@ -127,7 +127,7 @@ On retry:
 
 Server-Sent Events (SSE) is the established initial server-to-client transport; normal HTTPS commands remain client-to-server. Polling is the fallback. This meets Scout's one-way progress and revocation-notice needs without introducing a bidirectional socket authority channel.
 
-Realtime topics are projections such as execution status, budget summary, connection health, and opportunity refresh state. A subscription is authenticated, tenant-scoped, and audience-filtered. The server sends monotonic projection versions and a cursor. On reconnect, the client requests events after its cursor; if the cursor is unavailable, it reloads the durable projection.
+Realtime topics are projections such as execution status, budget summary, connection health, opportunity refresh state, agent presence, and notifications ([M0.10](agent-experience/README.md)). A subscription is authenticated, tenant-scoped, and audience-filtered. The server sends monotonic projection versions and a cursor. On reconnect, the client requests events after its cursor; if the cursor is unavailable, it reloads the durable projection.
 
 Realtime messages contain no secrets and cannot mutate state. UI optimism is visibly pending until the command's committed projection arrives.
 

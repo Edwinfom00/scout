@@ -27,6 +27,16 @@ Status: **Confirmed**, unless marked otherwise.
 | FR-019 | Keep LinkedIn capabilities disabled until the specific intended operations are verified. |
 | FR-020 | Provide an audit trail for policy changes, consent changes, external actions, budget use, failures, retries, and user interventions. |
 | FR-021 | Require affirmative acceptance of the current professionally reviewed AI Delegation Agreement before operational workspace activation, separate from policy approval and connector/action consent. |
+| FR-022 | Provide one persistent, proactive, specialized career agent per user; decline and redirect requests outside the career domain. |
+| FR-023 | Let users customize the agent's name, avatar, accent color, personality, conversation language, and introduction, as versioned presentation independent of the AI model. |
+| FR-024 | Record a separate, revocable AI processing consent naming inference providers, processing locations, data classes, and purposes before any tenant-private inference. |
+| FR-025 | Generate a CV from verified or user-confirmed profile facts only, for user review and approval as a valid CV version. |
+| FR-026 | Provide an interactive MapLibre globe for geographic targeting, with an equivalent non-map path. |
+| FR-027 | Activate the agent through a visible activation sequence that follows server-side readiness. |
+| FR-028 | Provide conversation with the agent, with continuity across sessions built from durable memory and activity. |
+| FR-029 | Surface proactive recommendations with reasons, evidence, freshness, and dismiss or snooze feedback. |
+| FR-030 | Show realtime agent presence derived from committed activity, and an inspectable view of what the agent knows. |
+| FR-031 | Notify users of control events, required interventions, outcomes, and recommendations through an in-app inbox and realtime stream. |
 
 ## Quality and safety requirements
 
@@ -42,6 +52,10 @@ Status: **Confirmed**, unless marked otherwise.
 | QR-008 | Explain why an opportunity was recommended and which profile facts influenced the match. |
 | QR-009 | Allow users to inspect, correct, export, and delete persisted personal intelligence. |
 | QR-010 | Degrade safely when a model, source, connector, or fallback provider is unavailable. |
+| QR-011 | Agent personality and persona never influence permissions, policy, escalation, budget, ranking, notification timing, or required disclosures. |
+| QR-012 | Conversation never approves an external action, elevates mode, or broadens consent by free text; approvals use an explicit control bound to the exact content. |
+| QR-013 | Immersive elements (globe, motion, avatar) have accessible and reduced-motion equivalents with identical outcomes. |
+| QR-014 | Presence and notifications reflect only committed state; Scout never shows activity or success that has not occurred. |
 
 ## Proposed defaults
 
@@ -57,4 +71,10 @@ Status: **Confirmed**, unless marked otherwise.
 - Retention and deletion periods.
 - Accessibility, browser-support, and geographic coverage targets.
 - Monetary caps and model fallback behavior behind internal cost controls.
+- Supported agent conversation languages and the product default language.
+- Out-of-app notification channels, frequency caps, and quiet hours.
+- Whether declining AI processing consent can still reach activation.
+- Disclosure of AI assistance to recipients of user communications.
+
+M0.10 detail for FR-022 to FR-031 and QR-011 to QR-014 is in [agent identity and experience](../architecture/agent-experience/README.md).
 

@@ -4,7 +4,10 @@ Status: **Confirmed capability boundaries**. Exact module names are **Proposed**
 
 | Capability | Owns | Does not own |
 |---|---|---|
-| Onboarding | Gate state, step completion, readiness checks | Profile validation algorithms or connector credentials |
+| Onboarding | Journey version, stage progress, gate state, readiness checks | Profile validation algorithms, connector credentials, or the activation animation |
+| Agent persona | Versioned name, avatar, accent color, personality preset, conversation language, introduction | Identity, memory, authority, or model selection |
+| Conversation | Agent sessions, turns, context anchors, conversation-originated command proposals, intent registry, presence projection | Approval decisions or any owner's state |
+| Notifications | Notification records, inbox, per-class preferences, channel delivery | Authority or the facts it reports |
 | Identity | Account, session, and personal workspace association | Career claims or third-party authorization scopes |
 | Professional profile | Structured history, skills, goals, evidence, validation state | Original uploaded files |
 | CVs and files | Uploads, extraction jobs, versions, source artifacts, CV validation | Opportunity matching policy |
@@ -21,6 +24,8 @@ Status: **Confirmed capability boundaries**. Exact module names are **Proposed**
 | Execution | Trigger.dev jobs, checkpoints, retries, cancellation, idempotency, audit linkage | Granting authority |
 | Budget and cost | Weekly execution accounting, forecasts, limits, provider spend controls | Product billing |
 | Audit | Immutable event records and user-readable activity history | Canonical business data |
+
+AI processing consent is a Consent-owned record kind added in M0.10. Generated CVs belong to CVs and files. See [agent identity and experience](../architecture/agent-experience/README.md).
 
 ## Mode catalog
 

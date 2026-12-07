@@ -173,6 +173,7 @@ All LinkedIn capabilities remain **Disabled** ([BR-015](../../product/business-r
 
 - The public OSM tile and Nominatim servers are not production dependencies. Candidates are a self-hosted OSM-derived tile archive (native, T2), a contracted tile provider, and a self-hosted or contracted geocoder. Selection is **Open**, consistent with the open geocoding provider in [M0.4](../discovery/README.md#open-configuration-preserved).
 - Manual radius and polygon drawing works without any geocoder and is the native fallback.
+- Globe projection (verified 2026-12-07, added for M0.10): released in MapLibre GL JS 5.0.0 (January 2025), enabled with `setProjection({ type: 'globe' })`, transitions to Mercator at higher zoom, and reprojects the same Mercator vector and raster tiles, so it needs the same tile source. Not available in MapLibre Native. Sources: `maplibre.org/roadmap/maplibre-gl-js/globe-view/`, `github.com/maplibre/maplibre-gl-js/releases/tag/v5.0.0`.
 - Geocoding receives only place-level queries, never personal addresses.
 - The MapLibre library license must be recorded in the verification record (not re-verified in this review).
 

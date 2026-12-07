@@ -19,7 +19,7 @@ PolicyDecision = evaluate(
 )
 ```
 
-The result is `allow`, `deny`, or `requires_user`, accompanied by stable reason codes, evaluated versions, and non-sensitive evidence references. `allow` is not a reusable workflow-wide permit. A side-effect decision creates a short-lived execution grant bound to the exact tenant, execution, step, capability, target, recipient if applicable, final payload hash, policy version, consent version(s), connection/capability version, budget reservation, idempotency claim, and expiry.
+Agent persona and personality are never decision inputs (M0.10, BR-073). The result is `allow`, `deny`, or `requires_user`, accompanied by stable reason codes, evaluated versions, and non-sensitive evidence references. `allow` is not a reusable workflow-wide permit. A side-effect decision creates a short-lived execution grant bound to the exact tenant, execution, step, capability, target, recipient if applicable, final payload hash, policy version, consent version(s), connection/capability version, budget reservation, idempotency claim, and expiry.
 
 Missing inputs, policy conflicts, stale evidence, expired approval, unavailable control-plane dependencies, disabled capabilities, or unknown configuration deny the operation. The user-facing response distinguishes denial from operational failure; neither becomes a success-shaped fallback.
 
@@ -64,6 +64,7 @@ The following are independently versioned or recorded and never substitute for o
 4. **Connector authorization:** the identity provider's grant and Scout's record of provider, connection, exact scopes, status, and revocation. Read and write scopes remain distinct.
 5. **Action-class consent:** tenant-granted, versioned permission for a named class of Autopilot actions and its limits.
 6. **Human action approval:** a one-action approval for a particular target, recipient, final content, and payload hash.
+7. **AI processing consent (M0.10):** consent to send named tenant-private data classes to named inference providers, at named processing locations, for named purposes. Required before any tenant-private inference; it is not agreement acceptance, policy approval, or action consent ([onboarding journey](../agent-experience/onboarding-journey.md#3-stage-1-ai-consent)).
 
 A consent record has at least: tenant and actor; consent kind; subject and purpose; exact scopes and excluded scopes; displayed policy/notice version and content hash; timestamp; capture method; expiry or review condition; status; revocation timestamp/reason; and the work/grants invalidated by a change. Consent must be affirmative, informed, unbundled by scope, and reversible through a discoverable control.
 
@@ -78,7 +79,7 @@ A consent record has at least: tenant and actor; consent kind; subject and purpo
 | `deleting` | Deletion status, export where still allowed, recovery/support contact | New ingestion, retrieval, model use, missions, or actions |
 | `deleted` | Only the minimum retained deletion receipt or legal record if separately authorized | Normal account/workspace access and all personal processing |
 
-Before `ready`, the server must verify account and tenant membership; validated profile; at least one valid CV; at least one target; geographic preferences; no unresolved blocking evidence conflict; selected initial mode; approval of the current policy version; acceptance of the current professionally reviewed agreement version; and all mandatory notice acknowledgements. Connected tools remain optional except when a selected action needs one. A missing required gate denies activation with a specific resolution path.
+Before `ready`, the server must verify account and tenant membership; recorded AI processing consent decision; confirmed agent persona; validated profile; at least one valid CV; at least one target; geographic preferences; no unresolved blocking evidence conflict; selected initial mode; approval of the current policy version; acceptance of the current professionally reviewed agreement version; and all mandatory notice acknowledgements. Connected tools remain optional except when a selected action needs one. A missing required gate denies activation with a specific resolution path.
 
 The onboarding shell is deliberately limited to completing, reviewing, exporting, or declining setup. It is not operational platform access. Since the current agreement document is explicitly a draft, it must not be used for live acceptance until review and approval is complete.
 

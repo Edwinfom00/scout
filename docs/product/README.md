@@ -1,8 +1,8 @@
 # Product documentation
 
-Status: **Established for M0.1**, except items explicitly marked **Proposed** or **Open**.
+Status: **Established for M0.1**, amended by M0.6, M0.7, and M0.10, except items explicitly marked **Proposed** or **Open**.
 
-Scout is a free-first autonomous career agent. It builds trusted career context, discovers and ranks opportunities, helps users act, and can execute approved work within explicit policy, consent, budget, and cost boundaries.
+Scout is a free-first autonomous career agent. Each user has one persistent, proactive, specialized agent with a customizable persona. It builds trusted career context, discovers and ranks opportunities, helps users act, and can execute approved work within explicit policy, consent, budget, and cost boundaries.
 
 ## M0.1 map
 
@@ -19,7 +19,7 @@ Scout is a free-first autonomous career agent. It builds trusted career context,
 | [Non-goals](non-goals.md) | Explicit exclusions |
 | [Acceptance criteria](acceptance-criteria.md) | Verifiable MVP outcomes |
 
-Technical choices belong in [architecture decision records](../architecture/decisions/README.md). Quota, metering, cost-control, entitlement, and future billing mechanics for the budget and free-first rules are specified in [economics and resource management](../architecture/economics/README.md). Connected tools, LinkedIn gating, uploads, and verified provider constraints are specified in [integrations](../architecture/integrations/README.md). The validated stack is [ADR 0001](../architecture/decisions/0001-validated-application-stack.md).
+Technical choices belong in [architecture decision records](../architecture/decisions/README.md). Quota, metering, cost-control, entitlement, and future billing mechanics for the budget and free-first rules are specified in [economics and resource management](../architecture/economics/README.md). Connected tools, LinkedIn gating, uploads, and verified provider constraints are specified in [integrations](../architecture/integrations/README.md). Agent persona, onboarding experience, conversation, proactivity, presence, memory transparency, and notifications are specified in [agent identity and experience](../architecture/agent-experience/README.md) (M0.10). The validated stack is [ADR 0001](../architecture/decisions/0001-validated-application-stack.md). Milestone status is in the [roadmap](../roadmap.md).
 
 ## Decision discipline
 

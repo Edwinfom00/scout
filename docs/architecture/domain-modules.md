@@ -1,6 +1,6 @@
 # Domain modules and dependency rules
 
-Status: **Established through M0.8**. Physical source paths remain **Proposed** until an implementation milestone initializes the application.
+Status: **Established through M0.10**. Physical source paths remain **Proposed** until an implementation milestone initializes the application.
 
 ## Module model
 
@@ -9,7 +9,10 @@ Each module owns its domain vocabulary, invariants, public commands and queries,
 | Context | Module | Owns | May depend on |
 |---|---|---|---|
 | Foundation | Identity | Account-to-tenant membership, sessions, persistent agent association | Better Auth port, audit port |
-| PAR | Onboarding | Gate state and readiness composition | Identity, profile, CV, targeting, geography, delegation queries |
+| PAR | Onboarding | Journey version, stage progress and invalidation, gate state, readiness composition | Identity, consent, agent persona, profile, CV, targeting, geography, delegation queries |
+| PAR | Agent Persona | Versioned persona (name, avatar, accent color, personality preset, language, introduction), persona lifecycle | Identity query, capability and entitlement queries for introductions, audit port |
+| PAR | Conversation | Agent sessions, conversation turns, context anchors, conversation-originated command proposals, closed intent registry, presence projection | Owner public queries, Intelligence context compilation, agent persona query, Execution and Notifications projections, audit port |
+| PAR | Notifications | Notification records, inbox state, per-class preferences, channel delivery | Committed events from owners, notification channel ports, audit port |
 | PAR | Professional Profile | Structured history, skills, evidence links, validation state | File artifact references, audit port |
 | PAR | CVs and Files | Artifact metadata, extraction, CV versions, validation issues | Upload and extraction ports, profile commands |
 | PAR | Targeting | Roles, seniority, employment, compensation, exclusions | Audit port |
@@ -22,7 +25,7 @@ Each module owns its domain vocabulary, invariants, public commands and queries,
 | PAR | Intelligence | Private memory, provenance, feedback, outcomes, inferences, corrections, private cache, retrieval, context manifests, and consolidation | Profile evidence references, published opportunity reads, skills query, audit port |
 | PAR | Skills | Immutable platform and tenant-private skill versions, candidates, evaluation metadata, activation, and compatibility | Capability registry query, intelligence evidence query |
 | PAR control | Delegation | Modes, policy versions, approvals, action-class authority, escalation rules | Identity, consent, readiness queries |
-| PAR control | Consent | Connector and action-class grants, narrowing, revocation | Connections query, audit port |
+| PAR control | Consent | AI processing consent, connector and action-class grants, narrowing, revocation | Connections query, Provider Registry data-eligibility query, audit port |
 | PAR control | Budget and Cost | Quota periods, usage segments, tenant usage ledger, tenant reservations, settlement, credits, resource suspensions, tenant internal envelopes | Entitlements query, Cost Guard commands, clock and cost-policy ports, audit port |
 | Foundation | Cost Guard | Shared, provider, operator, and global spend ledgers, price book, provider budgets, global cap allocations, degradation level | Clock and cost-policy ports, audit port |
 | Foundation | Entitlements | Versioned plans, closed feature/entitlement registry, tenant entitlement assignments, entitlement decisions, disabled billing inbox | Identity query, audit port |
@@ -151,6 +154,10 @@ Budget and Cost (PAR) owns tenant quota, metering, tenant ledger, reservations, 
 ## M0.8 integration ownership
 
 Provider Registry (Foundation) owns provider-wide facts and holds no tenant identity, so GDE discovery, PAR inference, and connected-tool adapters can all consult it without violating the GDE-to-PAR rule. Connections (PAR) owns everything tenant-specific about a connection, including subscriptions, cursors, per-connection rate buckets, and the connector webhook inbox. CVs and Files owns pending artifacts, upload callbacks, quarantine, signed access, and storage deletion. The Tool Registry resolves bindings from Provider Registry and Connections queries but grants no authority; verification and enabled state for providers now live in Provider Registry, while capability contracts stay in the Tool Registry. See [integrations](integrations/README.md).
+
+## M0.10 agent experience ownership
+
+Agent Persona owns presentation only. It has no dependency path to Delegation, Consent, Budget and Cost, Execution authority, Matching, or Notifications scheduling, and no decision service reads it; Conversation and the Context Compiler read the active persona as a low-priority style input. Conversation owns agent sessions (unassigned in M0.5), turns, anchors, the closed intent registry, conversation-originated command proposals, and the presence projection; it calls owner commands only after an explicit bound user control and never decides authority. Notifications projects committed facts into classed notifications and delivers them through channel ports; only the in-app channel is established. Onboarding gains stage progress and composes AI processing consent and persona confirmation into readiness. See [agent identity and experience](agent-experience/README.md).
 
 ## Proposed physical organization
 

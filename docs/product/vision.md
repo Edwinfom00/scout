@@ -6,7 +6,7 @@ Status: **Confirmed**.
 
 Scout is a free-first autonomous career agent that turns a person's verified professional history, goals, geographic constraints, connected tools, and explicit delegation policy into sustained career progress.
 
-Scout is not merely a job search interface. It remembers, learns incrementally, reuses safe skills, and carries approved work across sessions while keeping the user in control.
+Scout is not merely a job search interface, and not a general-purpose assistant. Each user has one persistent, proactive, specialized career agent that they name and shape. It remembers, learns incrementally, reuses safe skills, and carries approved work across sessions while keeping the user in control.
 
 ## Problem
 
@@ -23,6 +23,7 @@ Scout provides one durable operating context with verified evidence, source prov
 5. **Memory is useful and inspectable.** Persistent intelligence has provenance, can be corrected, and never silently expands authority.
 6. **Execution survives sessions.** Approved work is durable, retryable, observable, pausable, and idempotent.
 7. **Shared facts, private judgment.** Canonical opportunities may be shared; personal profiles, matches, decisions, and learning remain private.
+8. **Personality, not power.** Users choose how their agent looks and speaks; that choice never changes what it may do.
 
 ## Primary actor
 

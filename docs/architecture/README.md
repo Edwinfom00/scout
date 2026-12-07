@@ -1,8 +1,8 @@
 # Architecture documentation
 
-Status: **Established through M0.8**, except items explicitly marked **Proposed** or **Open**.
+Status: **Established through M0.10**, except items explicitly marked **Proposed** or **Open**. No M0.9 exists in the repository ([readiness review](../m0-readiness-review.md) C1).
 
-M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persistent intelligence inside those boundaries. M0.4 defines discovery infrastructure within the GDE/PAR boundary. M0.5 defines persistent agent runtime and mission execution. M0.6 defines trust and security documentation contracts. M0.7 defines economics, quotas, metering, cost controls, degradation, and entitlements. M0.8 defines provider-agnostic integrations, OAuth and webhook lifecycles, credential isolation, connection health, native-first routing, and verified provider constraints. These milestones authorize documentation and accepted decision records only; they do not authorize application scaffolding, dependencies, provider accounts, databases, extensions, migrations, deployments, or infrastructure.
+M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persistent intelligence inside those boundaries. M0.4 defines discovery infrastructure within the GDE/PAR boundary. M0.5 defines persistent agent runtime and mission execution. M0.6 defines trust and security documentation contracts. M0.7 defines economics, quotas, metering, cost controls, degradation, and entitlements. M0.8 defines provider-agnostic integrations, OAuth and webhook lifecycles, credential isolation, connection health, native-first routing, and verified provider constraints. M0.10 defines agent identity and persona, the onboarding journey, conversation, proactivity, presence, memory transparency, notifications, and intervention experience. These milestones authorize documentation and accepted decision records only; they do not authorize application scaffolding, dependencies, provider accounts, databases, extensions, migrations, deployments, or infrastructure.
 
 ## Map
 
@@ -18,8 +18,9 @@ M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persi
 | [Trust and security](trust-security/README.md) | Centralized permissions, consent, threat controls, human approval, audit, retention, deletion, and incident recovery |
 | [Economics and resource management](economics/README.md) | Free-first model, weekly quota, metering, token accounting, reservations, cost attribution, provider budgets, global caps, degradation, entitlements, future billing contracts |
 | [Integrations](integrations/README.md) | Provider capability matrix, adapter contracts, capability discovery, OAuth lifecycle, credentials, webhooks, connection health, routing, resilience, private documents, idempotent external actions |
+| [Agent identity and experience](agent-experience/README.md) | Persona independent of the model, onboarding stages and activation, conversation and continuity, proactive recommendations, presence, memory transparency, notifications, human intervention |
 | [Providers and deployment](providers-and-deployment.md) | Provider ports, capability registration, runtime topology, secrets, and degradation |
-| [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.8 implementation constraints |
+| [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.10 implementation constraints |
 | [Architectural conventions](conventions.md) | Reusable engineering and repository conventions |
 | [Decision records](decisions/README.md) | Accepted architectural choices and their rationale |
 
@@ -33,6 +34,7 @@ The [M0.1 product documentation](../product/README.md) remains authoritative for
 - An intelligence, retrieval, learning, context, or skill change starts with the [persistent intelligence map](intelligence/README.md).
 - A quota, cost, metering, entitlement, or billing change starts with the [economics map](economics/README.md).
 - A provider, connector, OAuth, webhook, or fallback change starts with the [integrations map](integrations/README.md) and its [capability matrix](integrations/provider-capability-matrix.md).
+- A persona, onboarding, conversation, notification, or presence change starts with the [agent experience map](agent-experience/README.md).
 - A deployment or vendor change starts with [providers and deployment](providers-and-deployment.md) and may require a new decision record.
 
 ## Product traceability
@@ -47,6 +49,7 @@ The [M0.1 product documentation](../product/README.md) remains authoritative for
 | Isolation, idempotency, secrets, recovery, and degradation (`QR-003`–`QR-007`, `QR-010`) | Data/tenancy, messaging/execution, providers/deployment, and [economics degradation](economics/cost-controls-and-degradation.md) |
 | Weekly budget, internal cost controls, free-first model (`FR-017`, `FR-018`, BR-050–BR-065) | [Economics and resource management](economics/README.md) |
 | Connected tools, consent, LinkedIn gating, uploads, safe degradation (`FR-003`, `FR-006`, `FR-015`, `FR-019`, `QR-005`, `QR-007`, `QR-010`, BR-015) | [Integrations](integrations/README.md) |
+| Agent identity, onboarding experience, conversation, proactivity, presence, notifications (`FR-001`, `FR-022`–`FR-031`, `QR-011`–`QR-014`, BR-070–BR-080) | [Agent identity and experience](agent-experience/README.md) |
 
 ## M0.2 decision summary
 
@@ -131,6 +134,21 @@ Status: **Established for documentation contracts**. OAuth client ownership, pro
 6. Routing is deterministic and native-first; free tiers are partitioned budgets; identity-bound actions have no fallback; ambiguous sends become `unknown`.
 7. Verified constraints: LinkedIn self-serve APIs do not support Scout's use cases; Gmail read scopes need an annual assessment; UploadThing private files need a paid plan; DeepSeek private-data use needs a data-processing review. Affected capabilities stay disabled.
 8. M0.8 authorizes documentation only; no application code, dependency, provider account, OAuth client, webhook, database object, job, deployment, or infrastructure is initialized.
+
+## M0.10 agent identity and experience summary
+
+Status: **Established for documentation contracts**. Supported languages, catalogs, intent registry, out-of-app channels, notification frequency, intervention expiry, retention, and AI-assistance disclosure remain **Proposed** or **Open**.
+
+1. Agent identity, persona, and model binding are separate layers. Persona is versioned presentation in a new PAR Agent Persona module and cannot change identity, memory, authority, or model.
+2. Persona choices come from closed catalogs; free-text personality instructions are rejected; persona text is data.
+3. No deterministic decision service has a persona input; required disclosures are structured and personality-proof; metamorphic tests across personas gate release.
+4. Onboarding has eleven owner-committed stages, adding AI processing consent (a new Consent record kind) and persona confirmation as gates; generated CVs are valid only when fully fact-backed and approved; the MapLibre globe is presentation with a non-map equivalent.
+5. Activation plays only after the readiness transition commits and starts no external action.
+6. A new PAR Conversation module owns agent sessions, turns, anchors, conversation-originated proposals, a closed intent registry, and the presence projection. Free text never approves; conversation never elevates.
+7. Continuity comes from canonical memory and committed projections. Proactivity runs through missions as deduplicated in-app recommendations.
+8. A new PAR Notifications module delivers classed notifications in-app over SSE; out-of-app channels are **Open**.
+9. Presence is a deterministic, truthful projection of committed state.
+10. M0.10 authorizes documentation only; no application code, dependency, provider, notification channel, tile source, database object, job, deployment, or infrastructure is initialized.
 
 ## Status discipline
 

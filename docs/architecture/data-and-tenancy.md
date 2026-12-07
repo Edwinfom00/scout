@@ -1,6 +1,6 @@
 # Data ownership, identity, and tenancy
 
-Status: **Established through M0.3**.
+Status: **Established through M0.3**; the `personal` and `control` partitions gain M0.10 records listed below.
 
 ## Persistent identity model
 
@@ -52,8 +52,8 @@ Scout uses one Neon PostgreSQL database initially, accessed through Drizzle repo
 |---|---|---|---|
 | `identity` | Identity | accounts, tenants, memberships, personal agents, session references | Membership and agent rows bind to a tenant; raw provider credentials are not stored here |
 | `global_discovery` | Discovery and Opportunity Index | sources, source records, canonical opportunities, public memory, provenance, freshness, dedupe links, public cache and embeddings | Must contain no tenant-identifying or private activity fields |
-| `personal` | PAR feature owners | profiles, artifacts metadata, CVs, targets, geography, templates, private matches, typed private memory, provenance, cache, embeddings, context manifests, learning and consolidation | Every root row has non-null `tenant_id`; child ownership is provable by key path |
-| `control` | Delegation, Consent, Budget, Execution, Skills | policy versions, approvals, grants, ledgers, reservations, executions, steps, checkpoints, action history, immutable skill versions and evaluations | Every personal control row has non-null `tenant_id` and normally `agent_id`; global platform skill definitions contain no tenant-derived content |
+| `personal` | PAR feature owners | profiles, artifacts metadata, CVs (uploaded and generated), targets, geography, templates, private matches, typed private memory, provenance, cache, embeddings, context manifests, learning and consolidation, persona versions, onboarding progress, agent sessions and conversation turns, recommendations, notifications | Every root row has non-null `tenant_id`; child ownership is provable by key path |
+| `control` | Delegation, Consent, Budget, Execution, Skills | policy versions, approvals, AI processing consents, grants, ledgers, reservations, executions, steps, checkpoints, action history, immutable skill versions and evaluations | Every personal control row has non-null `tenant_id` and normally `agent_id`; global platform skill definitions contain no tenant-derived content |
 | `messaging` | Event infrastructure | outbox, inbox receipts, delivery cursors | Private envelopes carry tenant scope; global envelopes are structurally non-personal |
 | `audit` | Audit | immutable event metadata and audience-safe projections | Private records are tenant-scoped; sensitive payloads are minimized and separately protected |
 

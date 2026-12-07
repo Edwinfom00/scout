@@ -10,7 +10,7 @@ Status: **Confirmed product acceptance criteria**. Numeric quality thresholds no
 - **AC-004:** The user can define at least one role target and a MapLibre geographic target with remote and exclusion preferences.
 - **AC-005:** The user can review and approve a versioned delegation policy whose canonical rendering meets the ten-page minimum.
 - **AC-006:** The complete current professionally reviewed AI Delegation Agreement is available for review and export; operational workspace access remains blocked until the user affirmatively accepts that exact version.
-- **AC-007:** Agreement acceptance, policy approval, privacy acknowledgement, connector scopes, action-class consent, and per-action approval are distinct; declining one does not silently grant another.
+- **AC-007:** Agreement acceptance, policy approval, privacy acknowledgement, AI processing consent, connector scopes, action-class consent, and per-action approval are distinct; declining one does not silently grant another.
 
 ## Discovery and index
 
@@ -51,6 +51,21 @@ Status: **Confirmed product acceptance criteria**. Numeric quality thresholds no
 - **AC-051:** A material policy conflict pauses execution and cites the rule requiring intervention.
 - **AC-052:** No LinkedIn operation is exposed without a capability-specific verification record.
 - **AC-053:** Scout remains functional without Daytona, LinkedIn, or an external search provider.
+
+## Agent identity and experience
+
+Added in M0.10. Implementation evidence is in [M0.10 acceptance criteria](../architecture/agent-experience/acceptance-criteria.md).
+
+- **AC-070:** The user can name the agent and choose avatar, accent color, personality, and language from closed catalogs, or keep the defaults; editing them changes no agent identity, memory, authority, or decision.
+- **AC-071:** Policy, readiness, budget, ranking, and escalation outcomes are identical across all persona choices.
+- **AC-072:** No tenant-private inference runs without a recorded AI processing consent naming providers, locations, data classes, and purposes.
+- **AC-073:** A generated CV contains only claims backed by verified or confirmed profile facts and becomes valid only after user approval.
+- **AC-074:** Geographic targeting is completable on the globe and on an equivalent non-map path with identical saved targets.
+- **AC-075:** The activation sequence appears only after the server has activated the agent, and starts no external action.
+- **AC-076:** Free-text messages cannot approve an external action, change mode, or broaden consent; stop and pause work without a model.
+- **AC-077:** Each proactive recommendation shows reasons, evidence, and freshness and can be dismissed or snoozed without reappearing unchanged.
+- **AC-078:** Presence and notifications reflect committed state only; control and pending intervention notifications cannot be muted.
+- **AC-079:** The user can see, correct, and delete what the agent knows, with facts, preferences, feedback, outcomes, and inferences labeled distinctly.
 
 ## M0.1 documentation completion
 

@@ -5,10 +5,10 @@ Status: **Confirmed**, except rules explicitly marked **Proposed**.
 ## Access and readiness
 
 - **BR-001:** Operational features are unavailable until mandatory onboarding is complete.
-- **BR-002:** Completion requires a validated profile, at least one valid CV, at least one target, geographic preferences, an approved delegation policy, acceptance of the current professionally reviewed AI Delegation Agreement, and a selected mode.
+- **BR-002:** Completion requires mandatory notice acknowledgements, a recorded AI processing consent decision, a confirmed agent persona, a validated profile, at least one valid CV, at least one target, geographic preferences, an approved delegation policy, acceptance of the current professionally reviewed AI Delegation Agreement, and a selected mode.
 - **BR-003:** A connected tool is optional for onboarding but mandatory before an action that depends on it.
 - **BR-004:** Blocking profile or CV contradictions prevent onboarding completion; unknown non-blocking facts remain visibly unknown.
-- **BR-005:** Agreement acceptance, delegation-policy approval, privacy acknowledgement, connector authorization, action-class consent, and per-action approval are separate. Limited onboarding access may be used to review and accept the current reviewed agreement, but operational workspace access remains blocked until all required gates pass.
+- **BR-005:** Agreement acceptance, delegation-policy approval, privacy acknowledgement, AI processing consent, connector authorization, action-class consent, and per-action approval are separate. Limited onboarding access may be used to review and accept the current reviewed agreement, but operational workspace access remains blocked until all required gates pass.
 
 ## Discovery and opportunity data
 
@@ -65,3 +65,18 @@ Status: **Confirmed**, except rules explicitly marked **Proposed**.
 - **BR-064 (Proposed):** Multiple accounts to multiply quota, automated access outside the product interface, and bulk extraction of the shared opportunity index are not permitted. Enforcement is an audited operator decision, never a model judgment alone, and never deletes user data.
 - **BR-065 (Proposed):** An entitlement decrease or downgrade deletes no data and charges nothing retroactively; excess active missions pause until the user selects which remain active.
 
+## Agent identity and experience
+
+Added in M0.10. Detail is in [agent identity and experience](../architecture/agent-experience/README.md).
+
+- **BR-070:** AI processing consent is recorded before any tenant-private inference and names providers, processing locations, data classes, and purposes. Revoking it pauses the agent without deleting data. Whether a decline can still reach activation is **Open**; **Proposed:** it cannot.
+- **BR-071:** Each agent has exactly one active persona version. Accepting the default persona completes the persona gate.
+- **BR-072:** A generated CV is a valid CV only when every claim links to a verified or user-confirmed profile fact and the user approves the rendered version.
+- **BR-073:** Persona and personality change only the phrasing of Scout's own messages to the user. They never change authority, policy, consent, mode, budget, escalation, ranking, recommendation selection, notification timing, required disclosures, or external communications.
+- **BR-074:** Persona choices come from closed catalogs. Free-text personality instructions are not accepted.
+- **BR-075:** External communications are sent as the user and never signed with the agent's name or avatar.
+- **BR-076:** Conversation cannot approve an external action, raise mode, broaden consent, approve policy, or raise a limit. Approvals use an explicit control bound to the exact proposal.
+- **BR-077:** Interactive conversation is user-initiated and does not consume the weekly autonomous budget; background work started from a conversation does (BR-050).
+- **BR-078:** Proactive recommendations are in-app items. Acting on one follows the current mode and approval rules. A dismissed recommendation does not return unless its evidence materially changes.
+- **BR-079:** Control notifications and pending intervention notifications cannot be muted. Pending interventions never resolve to approval by expiry or inaction.
+- **BR-080:** Agent presence reflects committed state only. Scout never shows activity or success that has not occurred.

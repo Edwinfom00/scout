@@ -21,6 +21,8 @@ Absence of a decision is not permission to choose a stack, dependency, service, 
 | Decisions | Accepted and rejected architectural choices with rationale | [Decision records](architecture/decisions/README.md) |
 | Product | Scope, actors, capabilities, language, and domain glossary | [Product documentation](product/README.md) |
 | Development | Exact setup, verification, and delivery commands | [Development documentation](development/README.md) |
+| Roadmap | Milestone status, M0 exit gate, and proposed delivery slices | [Roadmap](roadmap.md) |
+| M0 readiness | Contradictions, unresolved decisions, and implementation blockers before closing M0 | [M0 readiness review](m0-readiness-review.md) |
 
 ## Maintenance rules
 

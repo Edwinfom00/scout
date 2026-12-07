@@ -15,6 +15,9 @@ Status: **Established process**.
 - [0009: Trust, permissions, and security recovery](0009-trust-permissions-and-security-recovery.md)
 - [0010: Economics, quotas, and resource governance](0010-economics-quotas-and-resource-governance.md)
 - [0011: Provider-agnostic integration architecture](0011-provider-agnostic-integration-architecture.md)
+- [0012: Agent identity, persona, and experience boundaries](0012-agent-identity-persona-and-experience.md)
+
+M0.4 discovery infrastructure has no decision record although it names retrieval dependencies outside ADR 0001; see the [M0 readiness review](../../m0-readiness-review.md) C3.
 
 Create a record when a choice changes module boundaries, data ownership, public contracts, security, runtime, dependencies, deployment, or operations.
 

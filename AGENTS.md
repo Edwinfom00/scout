@@ -4,16 +4,19 @@ Scout is pre-implementation. Its product scope is defined in `docs/product/`, an
 
 Before changing the repository:
 
-1. Read `docs/README.md`.
+1. Read `docs/README.md` and `docs/roadmap.md`.
 2. Read `docs/architecture/conventions.md`.
 3. Read any accepted decision records relevant to the task.
-4. Confirm that the requested milestone authorizes the intended application, dependency, or infrastructure change. An accepted stack decision records direction but does not itself authorize initialization.
+4. Check `docs/m0-readiness-review.md` for blockers and unresolved decisions that affect the task.
+5. Confirm that the requested milestone authorizes the intended application, dependency, or infrastructure change. An accepted stack decision records direction but does not itself authorize initialization.
 
 Use documentation status precisely:
 
 - **Established** is binding.
 - **Proposed** is a candidate, not permission to implement it.
 - **Open** means the decision is unresolved.
+
+Agent persona and personality are presentation only. Never make a persona field an input to policy, readiness, budget, ranking, notification scheduling, or escalation, and never place user persona text in a model instruction position.
 
 Keep documents concise, in English, and focused on decisions an implementing agent can act on. Update the documentation map when adding a durable document. Record architectural choices as decision records instead of silently turning proposals into conventions.
 

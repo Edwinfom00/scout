@@ -82,7 +82,7 @@ stateDiagram-v2
     expired --> [*]
 ```
 
-Agent sessions are optional, tenant-scoped interaction records. They may refer to a context manifest and accepted commands, but cannot be used as memory, authorization, a scheduler lease, or execution truth. Closing a session does not cancel a durable mission; explicit pause/cancel commands do.
+Agent sessions are optional, tenant-scoped interaction records owned by the Conversation module (assigned in M0.10). They may refer to a context manifest and accepted commands, but cannot be used as memory, authorization, a scheduler lease, or execution truth. Closing a session does not cancel a durable mission; explicit pause/cancel commands do. The persona users see is a separate versioned presentation layer ([agent identity and persona](agent-experience/identity-and-persona.md)); it is not part of agent identity or any decision.
 
 ## Mission contract
 
@@ -394,7 +394,7 @@ Trigger.dev outage leaves outbox intent pending. Database outage prevents new mu
 - Accept weekly reset and active/waiting time-accounting semantics (BR-056/057).
 - Define numeric token, cost, runtime, concurrency, retry, quota, and artifact limits by workload class.
 - Define initial eligible event types, mission creation/edit UX, and supported recurrence/timezone semantics.
-- Decide which interventions expire, how they notify, and whether mission-level pause behavior differs by kind.
+- Decide which interventions expire and whether mission-level pause behavior differs by kind. M0.10 defines in-app intervention notifications and forbids auto-approval on expiry; out-of-app channels and reminder cadence remain open ([notifications](agent-experience/conversation-and-proactivity.md#6-notifications)).
 - Accept Daytona isolation, network, secret, resource, retention, and cleanup policy before enabling it.
 - Define retention periods for session transcripts, execution diagnostics, and activity projections.
 

@@ -145,9 +145,20 @@ Status: **Established for documentation contracts**, except items marked **Propo
 6. **No silent fallback.** Fallbacks are configured, compatible, and visible; identity-bound actions have none.
 7. **Say `unknown` when unsure.** Without idempotency or reconciliation, an uncertain external effect goes to the user instead of being retried.
 
+## M0.10 agent experience refinements
+
+Status: **Established for documentation contracts**, except items marked **Proposed** or **Open** in [Agent identity and experience](agent-experience/README.md).
+
+1. **Persona is presentation.** Identity, persona, and model binding are separate owners; persona never feeds a decision service.
+2. **Closed catalogs over free text.** User-customizable agent traits are versioned catalog values; user text is data, never instructions.
+3. **Structured disclosures.** Warnings, unknowns, costs, and approval facts are structured fields the interface renders, so no style can drop them.
+4. **Interfaces are not authorities.** Conversation, notifications, and animations call or project the same owner contracts; free text never approves.
+5. **Project, never anticipate.** Presence, activation, and notifications render committed state only.
+6. **Equivalent paths.** Every immersive interaction has an accessible equivalent with identical outcomes.
+
 ## Velo-specific choices not inherited automatically
 
-Several technologies first observed in Velo were independently selected for Scout in [ADR 0001](decisions/0001-validated-application-stack.md). That decision does not import Velo's App Router layout, UI libraries, styling, providers, onboarding implementation, tenancy model, deployment configuration, or product domain.
+Several technologies first observed in Velo were independently selected for Scout in [ADR 0001](decisions/0001-validated-application-stack.md). That decision does not import Velo's App Router layout, UI libraries, styling, providers, onboarding implementation, tenancy model, deployment configuration, or product domain. M0.10's onboarding and agent experience are specified for Scout alone and do not reuse Velo's onboarding.
 
 ## Open questions
 
@@ -161,7 +172,11 @@ Several technologies first observed in Velo were independently selected for Scou
 - What retention periods apply to execution logs, uploaded CVs, and learned intelligence?
 - Which actions remain confirmation-only even under Autopilot?
 - What testing levels and minimum quality gates are required before the first release?
-- Is localization required at launch, and which language is the product default?
+- Is localization required at launch, which language is the product default, and which conversation languages are supported?
+- Which avatar catalog, personality presets, and intent registry ship first?
+- Which out-of-app notification channel, if any, ships first, and with which frequency caps and quiet hours?
+- Can a user who declines AI processing consent reach activation?
+- Does M0.9 exist, and should M0.4's retrieval stack receive a decision record? See the [M0 readiness review](../m0-readiness-review.md).
 
 ## Verification basis
 

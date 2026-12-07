@@ -93,6 +93,8 @@ Committed connection, subscription, and provider-health changes are projected to
 | `connections` | Connection state and health, scope changes, subscription lapse, cleanup pending | Owning tenant only; account address masked |
 | `provider-status` | Provider-wide `degraded` or `unavailable` for providers the tenant uses | Non-sensitive; no other tenant's data; derived from Provider Registry |
 | `executions` (existing) | `waiting_provider`, `retry_scheduled` with next eligible time, `requires_user` for reauthorization | Owning tenant only |
+| `presence` (M0.10) | Agent presence state and reason | Owning tenant only |
+| `notifications` (M0.10) | Notification created, updated, resolved | Owning tenant only; no sensitive content beyond the inbox projection |
 
 Realtime messages never carry tokens, webhook payloads, email content, or grants. A disconnect never affects processing; reconnect replays by cursor or reloads the durable projection.
 

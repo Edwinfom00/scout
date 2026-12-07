@@ -4,20 +4,21 @@ Status: **Confirmed** for journey order and gates. Screen structure is **Propose
 
 ## 1. Mandatory onboarding
 
-1. The user creates an account and accepts the base privacy and service terms.
-2. Scout imports or captures professional history and target goals.
-3. The user uploads one or more CVs. Scout extracts facts, identifies gaps or conflicts, and requests corrections.
-4. Scout produces a validated professional profile. Blocking inconsistencies must be resolved or explicitly marked unknown.
-5. The user defines role, work-mode, compensation, and exclusion preferences.
-6. The user defines geographic targets in MapLibre, including remote rules and included or excluded areas.
-7. The user connects optional tools and approves scopes separately for reading and acting.
-8. The user customizes communication templates and selects which may be used by each mode.
-9. Scout generates the user-specific AI delegation policy from the completed context.
-10. The user reviews the complete individualized policy, including action classes, escalation rules, and the five-hour weekly ceiling, then explicitly approves that policy version.
-11. The user reviews and affirmatively accepts the current professionally reviewed AI Delegation Agreement version. This is separate from policy approval and all connector/action consents.
-12. Scout validates every onboarding gate server-side and activates the operational workspace.
+Stage order amended in M0.10; it supersedes the M0.1 order, which placed targets before geography. Detailed contracts are in the [onboarding journey](../architecture/agent-experience/onboarding-journey.md).
 
-Exit state: validated profile, at least one valid CV, at least one target, geographic policy, approved delegation policy, accepted current agreement, selected initial mode, and recorded consents. Connected tools are optional unless required by the selected action. Until a draft agreement is professionally reviewed and approved, the operational agreement-acceptance gate remains unavailable and the workspace must not be activated.
+1. The user creates an account and acknowledges the base privacy notice.
+2. **AI consent.** The user reviews which inference providers process which data, where, and why, and records a separate AI processing consent decision.
+3. **Meet and personalize the agent.** The user names the agent and chooses its avatar, accent color, personality, and conversation language, or confirms the defaults. The agent introduces itself as an AI agent.
+4. **Professional knowledge.** Scout captures professional history through manual entry, CV upload and extraction, or conversation. Scout identifies gaps or conflicts and requests corrections. Blocking inconsistencies must be resolved or explicitly marked unknown, producing a validated profile.
+5. **Validated CV.** The user selects a validated uploaded CV, or reviews and approves a CV that Scout generates only from verified or confirmed profile facts.
+6. **Geography.** The user defines geographic targets on an interactive MapLibre globe or the equivalent list path, including remote rules and included or excluded areas.
+7. **Career objectives.** The user defines role, seniority, work-mode, compensation, and exclusion preferences.
+8. **Tool connections.** The user connects optional tools and approves scopes separately for reading and acting.
+9. **Autonomy boundaries.** The user selects an initial mode, customizes communication templates and their mode eligibility, decides each Autopilot action class, then reviews the complete generated delegation policy, including action classes, escalation rules, and the five-hour weekly ceiling, and explicitly approves that policy version.
+10. **Agreement.** The user reviews and affirmatively accepts the current professionally reviewed AI Delegation Agreement version. This is separate from policy approval, AI processing consent, and all connector/action consents.
+11. **Activation.** Scout validates every onboarding gate server-side, activates the agent and the operational workspace, and then plays the activation sequence.
+
+Exit state: acknowledged notices, recorded AI processing consent, confirmed persona, validated profile, at least one valid CV, at least one target, geographic policy, approved delegation policy, accepted current agreement, selected initial mode, and recorded consents. Connected tools are optional unless required by the selected action. Until a draft agreement is professionally reviewed and approved, the operational agreement-acceptance gate remains unavailable and the workspace must not be activated.
 
 ## 2. Discovery
 
@@ -57,3 +58,10 @@ Exit state: validated profile, at least one valid CV, at least one target, geogr
 3. Scout reports any external action already completed and offers safe recovery or manual follow-up.
 4. Resumption requires current consent, policy, connector health, and budget.
 
+## 7. Conversation and proactive assistance
+
+1. The user returns and sees a since-you-were-away briefing built from committed activity, open interventions, and new recommendations.
+2. The user asks the agent a question or gives an instruction in conversation, optionally anchored to an opportunity, mission, or draft.
+3. Read requests are answered with provenance. State-changing requests appear as a proposal card that the user confirms with an explicit control; external actions follow the Copilot or Autopilot rules.
+4. Scout proactively surfaces recommendations with reasons and evidence; the user acts, dismisses, or snoozes, and those signals update personal intelligence.
+5. The avatar shows what the agent is doing from committed state; the needs-you queue lists every pending intervention; stop and pause are always one action away.

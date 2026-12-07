@@ -1,6 +1,6 @@
 # Architecture acceptance criteria
 
-Status: **Established through M0.8**.
+Status: **Established through M0.10**.
 
 These criteria constrain later implementation. They supplement, and do not replace, the [M0.1 product acceptance criteria](../product/acceptance-criteria.md).
 
@@ -176,7 +176,7 @@ These criteria constrain later implementation. They supplement, and do not repla
 Detailed M0.6 security criteria are maintained in [Trust and Security acceptance criteria](trust-security/acceptance-criteria.md). The principal architecture gates are:
 
 - **ARC-180:** All authorization decisions are deterministic and centralized; missing or unavailable inputs fail closed, and no UI/model/worker/provider adapter can create or widen authority.
-- **ARC-181:** Agreement acceptance, policy approval, privacy acknowledgement, connector scopes, action-class consent, and one-action human approval remain separately versioned and revocable.
+- **ARC-181:** Agreement acceptance, policy approval, privacy acknowledgement, AI processing consent (M0.10), connector scopes, action-class consent, and one-action human approval remain separately versioned and revocable.
 - **ARC-182:** The onboarding service denies operational access until each required gate is proven from trusted server state; limited onboarding access cannot execute operational work.
 - **ARC-183:** A grant and approval bind to exact tenant, operation, recipient/target, final content or payload hash, policy/consent/capability versions, idempotency claim, and expiry; any mismatch denies execution.
 - **ARC-184:** Revocation and kill-switch changes deny new work synchronously, invalidate unused grants, stop queued work, and safely reconcile in-flight operations without blind replay.
@@ -214,3 +214,18 @@ Detailed M0.8 criteria are maintained in [Integration acceptance criteria](integ
 - **ARC-216:** External actions without provable idempotency or reconciliation report ambiguity as `unknown` and never resend automatically.
 - **ARC-217:** LinkedIn, mailbox reading, Daytona, uploads without private storage, and tenant-private inference before data-processing acceptance are unresolvable.
 - **ARC-218:** M0.8 adds documentation only; no application code, dependency manifest, package, provider account, OAuth client, webhook, database object, job, deployment, or infrastructure is initialized.
+
+## M0.10 agent identity and experience
+
+Detailed M0.10 criteria are maintained in [agent experience acceptance criteria](agent-experience/acceptance-criteria.md). The principal architecture gates are:
+
+- **ARC-220:** Persona edits, resets, and model changes leave `agent_id`, missions, memory, policy, consent, and budget unchanged.
+- **ARC-221:** No policy, readiness, budget, ranking, recommendation-selection, notification-scheduling, or escalation service has a persona input; metamorphic tests across all presets yield identical decisions.
+- **ARC-222:** Persona fields are closed-catalog values or validated data and never occupy an instruction position in a model request.
+- **ARC-223:** Readiness requires owner-committed proof of every onboarding gate, including AI processing consent and persona confirmation; the activation sequence follows the committed transition.
+- **ARC-224:** Tenant-private inference is denied without current AI processing consent and accepted provider data eligibility.
+- **ARC-225:** Conversation-originated writes are typed proposals confirmed by a control bound to proposal ID and hash; free text never approves, elevates mode, or broadens consent.
+- **ARC-226:** Continuity, briefings, presence, and notifications derive from committed durable projections and survive SSE loss by cursor replay or reload.
+- **ARC-227:** Proactive recommendations and notifications are deduplicated by key; missing frequency or channel configuration disables delivery rather than defaulting to unlimited.
+- **ARC-228:** Presence, notification, and conversation streams pass cross-tenant subscription and replay denial tests.
+- **ARC-229:** M0.10 adds documentation only; no application code, dependency manifest, package, provider account, notification provider, tile source, database object, job, deployment, or infrastructure is initialized.
