@@ -50,7 +50,7 @@ export async function sendEmail<Name extends EmailTemplateName>({
   idempotencyKey,
 }: SendEmailInput<Name>): Promise<SendEmailResult> {
   const env = getEmailEnv()
-  const { subject, html, text } = renderEmailTemplate(template)
+  const { subject, html, text } = await renderEmailTemplate(template)
 
   const { data, error } = await getResendClient(env.RESEND_API_KEY).emails.send(
     {

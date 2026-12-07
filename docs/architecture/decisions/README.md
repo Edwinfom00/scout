@@ -21,6 +21,7 @@ Status: **Established process**.
 - [0016: Better Auth server and social sign-in](0016-better-auth-server-and-social-sign-in.md)
 - [0017: Email OTP sign-in](0017-email-otp-sign-in.md)
 - [0018: Password sign-in and password recovery](0018-password-sign-in-and-recovery.md)
+- [0019: Email templates and preview](0019-email-templates-and-preview.md)
 
 ## Proposed decisions
 

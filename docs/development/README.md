@@ -20,6 +20,7 @@ Accepted in DEC-010, matching Velo:
 | Tests | Vitest 5, `node` environment (DEC-011) |
 | Database | Neon through `@neondatabase/serverless` (HTTP) and Drizzle ORM; migrations with Drizzle Kit |
 | Authentication | Better Auth 1.7 with the Drizzle adapter ([ADR 0016](../architecture/decisions/0016-better-auth-server-and-social-sign-in.md)) |
+| Email | React Email 6 templates in `src/emails/`, sent through Resend ([ADR 0019](../architecture/decisions/0019-email-templates-and-preview.md)) |
 
 ## Setup
 
@@ -61,6 +62,7 @@ Apply the auth tables with `npm run db:migrate` against the intended database; g
 | Generate a migration from `src/db/*-schema.ts` | `npm run db:generate` |
 | Apply migrations | `npm run db:migrate` |
 | Browse the database | `npm run db:studio` |
+| Preview email templates at `http://localhost:3003` | `npm run email:dev` |
 
 `db:generate` reports "No schema files found" until the first table is defined. Schema changes ship as reviewed migrations in `drizzle/`; there is no `db:push` script.
 
