@@ -26,6 +26,7 @@ Status: **Established process**.
 - [0021: Interface localization and theme preference](0021-interface-localization-and-theme.md)
 - [0022: Resend delivery for authentication codes](0022-resend-delivery-for-authentication-codes.md)
 - [0023: Legal agreement consent records and access gates](0023-legal-agreement-consent-and-gates.md)
+- [0024: Container image and Dokploy delivery](0024-container-image-and-dokploy-delivery.md)
 
 ## Proposed decisions
 

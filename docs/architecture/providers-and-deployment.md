@@ -149,4 +149,4 @@ Any extraction must preserve the existing public module contract, event schemas,
 
 ## Open operational decisions
 
-Hosting platform, regions, recovery objectives, backup policy, connection-pool configuration, environment promotion, alert thresholds, and exact provider fallback catalogs require later decisions before deployment. M0.2 records the topology and constraints but does not initialize them.
+The hosting platform is Dokploy, running the Scout container image from GHCR ([ADR 0024](decisions/0024-container-image-and-dokploy-delivery.md)). Regions, recovery objectives, backup policy, connection-pool configuration, environment promotion, alert thresholds, and exact provider fallback catalogs still require later decisions. Trigger.dev task deployment is not part of that image.

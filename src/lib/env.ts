@@ -20,6 +20,20 @@ const emailEnvSchema = z.object({
   EMAIL_DOMAIN: z.hostname().regex(/\./),
 })
 
+const DEVELOPMENT_RELEASE = "development"
+
+const releaseEnvSchema = z
+  .object({
+    SCOUT_RELEASE: z.preprocess(
+      (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+      z
+        .string()
+        .trim()
+        .regex(/^[\w.-]{1,128}$/)
+        .default(DEVELOPMENT_RELEASE),
+    ),
+  })
+
 const DRAFT_ACCEPTANCE_VALUES = ["enabled", "disabled"] as const
 
 const consentEnvSchema = z
@@ -46,6 +60,8 @@ export type ConsentEnv = z.infer<typeof consentEnvSchema>
 export type AuthEnv = z.infer<typeof authEnvSchema>
 
 export type EmailEnv = z.infer<typeof emailEnvSchema>
+
+export type ReleaseEnv = z.infer<typeof releaseEnvSchema>
 
 type EnvSource = Record<string, string | undefined>
 
@@ -81,4 +97,8 @@ export function parseConsentEnv(source: EnvSource = process.env): ConsentEnv {
 
 export function isEmailEnvDeclared(source: EnvSource = process.env): boolean {
   return Object.keys(emailEnvSchema.shape).some((key) => Boolean(source[key]?.trim()))
+}
+
+export function parseReleaseEnv(source: EnvSource = process.env): ReleaseEnv {
+  return parseEnv(releaseEnvSchema, "release", source)
 }

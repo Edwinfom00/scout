@@ -62,7 +62,7 @@ Agent check: before adding a file, identify the capability that owns it and the 
 - The deployable branch must build cleanly.
 - Run the repository's type and lint checks before handoff once those checks exist.
 - Add focused automated tests for high-risk rules and boundaries, following [testing and quality gates](#testing-and-quality-gates); Velo has no application tests, so its absence is not a convention to copy.
-- Do not create branches, worktrees, commits, containers, or deployment infrastructure without an explicit request or accepted decision. CI is limited to the accepted `Verify` workflow.
+- Do not create branches, worktrees, commits, containers, or deployment infrastructure without an explicit request or accepted decision. CI and delivery are limited to the accepted `CI` workflow ([ADR 0024](decisions/0024-container-image-and-dokploy-delivery.md)).
 - Runtime secrets belong in environment or platform secret storage; only documented examples belong in the repository.
 
 ## M0.2 architecture refinements
@@ -110,7 +110,7 @@ Rules:
 - Tests never call real providers or production data; provider ports are replaced with in-process fakes.
 - No coverage percentage gate. Milestone exit gates name the acceptance criteria that must pass.
 
-Quality gates: every push and pull request to `main` runs the GitHub Actions `CI` workflow, whose `Verify` job runs `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` on Node.js 24. `Verify` is the required check. CI has no deployment, migration, or secret-dependent job until DEC-015 is accepted.
+Quality gates: every push and pull request to `main` runs the GitHub Actions `CI` workflow, whose `Verify` job runs `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` on Node.js 24. `Verify` is the required check. On `main`, `Image` pushes the container image, `Migrate` applies migrations, and `Deploy` calls the Dokploy webhook, all with secrets from the `production` environment ([ADR 0024](decisions/0024-container-image-and-dokploy-delivery.md)). Pull requests build the image without pushing and never touch production.
 
 ## M0.3 intelligence refinements
 

@@ -1,6 +1,6 @@
 # Development documentation
 
-Status: **Established** for M1.1 project initialization and for tests and CI (DEC-011, DEC-012), 2026-12-07.
+Status: **Established** for M1.1 project initialization, tests and CI (DEC-011, DEC-012), and container delivery ([ADR 0024](../architecture/decisions/0024-container-image-and-dokploy-delivery.md)), 2026-12-07.
 
 ## Toolchain
 
@@ -40,6 +40,7 @@ Set `DATABASE_URL` in `.env` to a Neon connection string (`postgres://` or `post
 | `BETTER_AUTH_URL` | Yes, at the first auth request | Same | Application origin, for example `http://localhost:3000`; HTTPS enables secure cookies |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Yes, at the first auth request | Same | Google OAuth client; redirect URI `<BETTER_AUTH_URL>/api/auth/callback/google` |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Yes, at the first auth request | Same | GitHub OAuth app; callback URL `<BETTER_AUTH_URL>/api/auth/callback/github` |
+| `SCOUT_RELEASE` | No; defaults to `development` | `src/app/api/health/route.ts` | Release identifier reported by `/api/health`; the image sets it to the commit SHA at build time. Letters, digits, `_`, `.`, and `-` only |
 | `CONSENT_DRAFT_ACCEPTANCE` | No; defaults to `disabled` | `src/modules/consent/server/consent.ts` | `enabled` lets draft legal documents be accepted for local testing; refused when `NODE_ENV=production` ([ADR 0023](../architecture/decisions/0023-legal-agreement-consent-and-gates.md)) |
 
 Add every new variable to the Zod schema in `src/lib/env.ts` and to `.env.example`. Server code reads validated values through `getServerEnv()` and `getAuthEnv()` in `src/lib/server-env.ts`, which is server-only. Both parse on first use, and `getDb()` and `getAuth()` create their clients on first use, so the application builds and CI runs without any of these variables. Auth variables are validated separately, so Drizzle Kit needs only `DATABASE_URL`.
@@ -67,6 +68,9 @@ Registered legal document versions are never edited. To change agreement text, r
 | Generate a migration from `src/db/*-schema.ts` | `npm run db:generate` |
 | Apply migrations | `npm run db:migrate` |
 | Browse the database | `npm run db:studio` |
+| Build the container image | `docker build --build-arg SCOUT_RELEASE=$(git rev-parse HEAD) -t scout .` |
+| Run the container with local variables | `docker run --rm -p 3000:3000 --env-file .env scout` |
+| Liveness and release | `curl http://localhost:3000/api/health` |
 | Preview email templates at `http://localhost:3003` | `npm run email:dev` |
 
 `db:generate` reports "No schema files found" until the first table is defined. Schema changes ship as reviewed migrations in `drizzle/`; there is no `db:push` script.
@@ -85,7 +89,29 @@ Place tests in a `__tests__/` folder inside the folder of the code under test, f
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs the `Verify` job (the same steps as `npm run check`, after `npm ci`) on every push and pull request to `main`. It needs no secrets.
+`.github/workflows/ci.yml` runs on every push and pull request to `main`:
+
+| Job | Runs on | Does |
+|---|---|---|
+| `Verify` | Every run | `npm ci`, then the steps of `npm run check` |
+| `Image` | Every run, after `Verify` | Builds the `Dockerfile`. On `main` only, pushes `ghcr.io/edwinfom00/scout` as `latest` and `sha-<commit>` with SBOM, provenance, and an attestation |
+| `Migrate` | `main` only | `npm run db:migrate` against the `production` environment's `DATABASE_URL` |
+| `Deploy` | `main` only, after `Migrate` | Calls the Dokploy webhook, then waits until `PRODUCTION_URL/api/health` reports the commit SHA |
+
+Pull requests need no secrets and never reach production.
+
+## Deployment
+
+Scout runs on Dokploy as a Docker-image application ([ADR 0024](../architecture/decisions/0024-container-image-and-dokploy-delivery.md)). One-time setup:
+
+1. In Dokploy, create an **Application** with provider **Docker**, image `ghcr.io/edwinfom00/scout:latest`. If the GHCR package is private, add a `ghcr.io` registry in Dokploy with a GitHub token that has `read:packages`, and select it.
+2. In the application's **Environment**, set every variable from the table above with production values. `BETTER_AUTH_URL` is the public HTTPS origin. Leave `SCOUT_RELEASE` and `CONSENT_DRAFT_ACCEPTANCE` unset.
+3. In **Domains**, add the public domain with container port `3000` and HTTPS.
+4. In **General**, turn on **Auto Deploy**. Copy the **Webhook URL** from the **Deployments** tab.
+5. In GitHub, under **Settings → Environments**, create `production` with secrets `DATABASE_URL` and `DOKPLOY_WEBHOOK_URL`, and variable `PRODUCTION_URL` (for example `https://scout.example.com`). Add required reviewers there to gate releases by hand.
+6. Push to `main`. Deployment history appears in Dokploy under the commit message.
+
+Rollback: change the application's image to `ghcr.io/edwinfom00/scout:sha-<commit>` and press **Deploy**. Set it back to `latest` to resume continuous delivery. Migrations are not reversed.
 
 ## Handoff checks
 

@@ -4,6 +4,7 @@ import {
   parseAuthEnv,
   parseConsentEnv,
   parseEmailEnv,
+  parseReleaseEnv,
   parseServerEnv,
 } from "@/lib/env"
 
@@ -140,5 +141,21 @@ describe("parseConsentEnv", () => {
     expect(() => parseConsentEnv({ CONSENT_DRAFT_ACCEPTANCE: "true" })).toThrow(
       /CONSENT_DRAFT_ACCEPTANCE/,
     )
+  })
+})
+
+describe("parseReleaseEnv", () => {
+  it("defaults to the development release", () => {
+    expect(parseReleaseEnv({})).toEqual({ SCOUT_RELEASE: "development" })
+    expect(parseReleaseEnv({ SCOUT_RELEASE: " " })).toEqual({ SCOUT_RELEASE: "development" })
+  })
+
+  it("accepts a commit identifier", () => {
+    const commit = "7eab310c0ffee0000000000000000000000000aa"
+    expect(parseReleaseEnv({ SCOUT_RELEASE: commit })).toEqual({ SCOUT_RELEASE: commit })
+  })
+
+  it("rejects values that are not a release identifier", () => {
+    expect(() => parseReleaseEnv({ SCOUT_RELEASE: "main; rm -rf /" })).toThrow(/SCOUT_RELEASE/)
   })
 })

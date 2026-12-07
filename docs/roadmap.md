@@ -1,6 +1,6 @@
 # Roadmap and milestone tracker
 
-Status: **Established** for completed milestones and gate definitions. M1.1 to M1.9 and M2.1 were explicitly requested and are complete. The rest of M1 and M2, and milestones M3–M6, are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M2.1 on 2026-12-07.
+Status: **Established** for completed milestones and gate definitions. M1.1 to M1.10 and M2.1 were explicitly requested and are complete. The rest of M1 and M2, and milestones M3–M6, are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M2.1 on 2026-12-07.
 
 Gates are measurable: every item is a decision accepted in the [decision register](decision-register.md), an acceptance criterion with passing evidence, or a stated measurement. "Pass" for an acceptance criterion means automated tests or recorded evidence in the milestone's verification notes.
 
@@ -70,6 +70,7 @@ Scope: repository and tooling initialization; CI; Identity (account, tenant, per
 | M1.7 | Authentication UI: `(auth)` route group with sign-in, email-code sign-in, registration by code, and password set or reset, connected to `/api/auth` through the Better Auth client; Scout field panel; form and button rules | Explicit request ([ADR 0020](architecture/decisions/0020-authentication-ui-and-forms.md)) | **Complete** 2026-12-07 |
 | M1.8 | Interface localization and theme: English and French with `next-intl` locale routing, translated auth copy, language and theme switchers in the auth header, field panel following the theme | Explicit request; DEC-027 interface localization Accepted ([ADR 0021](architecture/decisions/0021-interface-localization-and-theme.md)) | **Complete** 2026-12-07 |
 | M1.9 | Authentication code delivery: `resendOtpMailer` sends sign-in and password-reset codes through Resend with the `sign-in-code` and `password-reset-code` templates whenever the email variables are set | Explicit request ([ADR 0022](architecture/decisions/0022-resend-delivery-for-authentication-codes.md)) | **Complete** 2026-12-07 |
+| M1.10 | Container image and delivery: standalone Next.js `Dockerfile`, `/api/health` with the release identifier, and `CI` jobs `Image` (GHCR), `Migrate`, and `Deploy` (Dokploy webhook, then release check) | Explicit request; DEC-015 Accepted for hosting ([ADR 0024](architecture/decisions/0024-container-image-and-dokploy-delivery.md)) | **Complete** 2026-12-07 |
 | M1 remainder | Identity (tenant membership, persistent agent, recovery methods), tenant-scoped repositories, outbox and inbox, Trigger.dev adapter, policy, `ReadinessService`, kill switch, audit sink, SSE | DEC-015 to DEC-019 Accepted; explicit request | Not started |
 
 M1.1 verification (2026-12-07, Node.js 24.12.0, npm 11.6.2): `npm run lint`, `npm run typecheck`, and `npm run build` pass. Running Drizzle Kit without `DATABASE_URL`, or with a non-Postgres URL, fails with a named validation error. With a valid URL it reports no schema files, as expected. No database, provider account, or deployment was created.
@@ -166,4 +167,5 @@ A milestone's scope or gates change only through an explicit request, recorded h
 | 2026-12-07 | Avatar rendering library added on explicit request: DiceBear and the custom `plush` style ([ADR 0015](architecture/decisions/0015-avatar-rendering-library.md)). Outside M1 scope; DEC-028 catalog decisions remain Proposed |
 | 2026-12-07 | M1.7 authentication UI requested and completed; DEC-014 accepted for React Hook Form ([ADR 0020](architecture/decisions/0020-authentication-ui-and-forms.md)) |
 | 2026-12-07 | M1.9 Resend delivery of authentication codes requested and completed ([ADR 0022](architecture/decisions/0022-resend-delivery-for-authentication-codes.md)) |
+| 2026-12-07 | M1.10 container image and Dokploy delivery requested and completed; DEC-015 accepted for the hosting platform only, DEC-012 amended ([ADR 0024](architecture/decisions/0024-container-image-and-dokploy-delivery.md)) |
 | 2026-12-07 | M2 split: M2.1 consent management for legal agreements requested and completed ahead of the M1 remainder and the M2 entry decisions ([ADR 0023](architecture/decisions/0023-legal-agreement-consent-and-gates.md)). DEC-020 and DEC-033 remain Open |
