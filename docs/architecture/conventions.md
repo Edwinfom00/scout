@@ -61,19 +61,19 @@ Agent check: before adding a file, identify the capability that owns it and the 
 
 - The deployable branch must build cleanly.
 - Run the repository's type and lint checks before handoff once those checks exist.
-- Add focused automated tests for high-risk rules and boundaries when the test strategy is accepted; Velo has no application tests yet, so its absence is not a convention to copy.
-- Do not create branches, worktrees, commits, CI, containers, or deployment infrastructure without an explicit request or accepted decision.
+- Add focused automated tests for high-risk rules and boundaries, following [testing and quality gates](#testing-and-quality-gates); Velo has no application tests, so its absence is not a convention to copy.
+- Do not create branches, worktrees, commits, containers, or deployment infrastructure without an explicit request or accepted decision. CI is limited to the accepted `Verify` workflow.
 - Runtime secrets belong in environment or platform secret storage; only documented examples belong in the repository.
 
 ## M0.2 architecture refinements
 
-Status: **Established**, except the test strategy explicitly marked **Proposed**.
+Status: **Established**.
 
 1. **Feature module shape.** Organize implementation by the capability owners in [domain modules](domain-modules.md), using the accepted [physical layout](#physical-layout).
 2. **Explicit module contracts.** Each module exposes documented commands, queries, events, errors, and invariants. Cross-module calls use that public surface, never deep imports or direct table access.
 3. **Thin adapters.** HTTP routes, scheduled tasks, CLI commands, framework pages, and provider integrations validate or translate boundary concerns and delegate to application use cases.
 4. **Decision records.** Stack, persistence, identity, deployment, security, runtime, and cross-module dependency choices are accepted through records in `docs/architecture/decisions/`.
-5. **Risk-based tests (Proposed).** Start with domain rules and authorization boundaries, then integration tests for persistence and a small set of end-to-end critical paths. Exact required levels and quality gates remain open (DEC-011).
+5. **Risk-based tests.** Start with domain rules and authorization boundaries, then integration tests for persistence and a small set of end-to-end critical paths. Levels, tooling, and gates are in [testing and quality gates](#testing-and-quality-gates).
 
 ## Physical layout
 
@@ -89,7 +89,26 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | `src/db/` | Database client and Drizzle table definitions in `*-schema.ts` files |
 | `drizzle/` | Generated, reviewed SQL migrations |
 
-Files under `server/` and `src/db/` start with `import "server-only"` or `"use server"`. Modules are created when they gain their first behavior, never as empty scaffolding.
+Tests live in `__tests__/` folders inside the folder of the code they test ([testing and quality gates](#testing-and-quality-gates)). Files under `server/` and `src/db/` start with `import "server-only"` or `"use server"`. Modules are created when they gain their first behavior, never as empty scaffolding.
+
+## Testing and quality gates
+
+Status: **Established** (DEC-011 and DEC-012, accepted 2026-12-07). Integration-database and end-to-end tooling are **Open** until the first test at that level.
+
+| Level | Scope | Tooling | Location |
+|---|---|---|---|
+| Unit | Domain rules, validation, policy and authority decisions, pure functions | Vitest, `node` environment | `__tests__/<name>.test.ts` in the folder of the code under test |
+| Integration | Repositories, migrations, tenant isolation, outbox and inbox | Vitest against an isolated database; target (for example a Neon branch) decided with the first repository | `server/__tests__/` in the owning module |
+| End to end | A small set of critical journeys | Open; decided with the first user-facing journey (M2) | Open |
+
+Rules:
+
+- Test files live only in `__tests__/` folders, never directly beside source files; Vitest only collects `src/**/__tests__/**/*.test.{ts,tsx}`.
+- A change that adds or alters a high-risk rule (tenancy, authority, consent, budget, readiness, secret handling, idempotency) includes tests for it in the same change, including the denial path.
+- Tests never call real providers or production data; provider ports are replaced with in-process fakes.
+- No coverage percentage gate. Milestone exit gates name the acceptance criteria that must pass.
+
+Quality gates: every push and pull request to `main` runs the GitHub Actions `CI` workflow, whose `Verify` job runs `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` on Node.js 24. `Verify` is the required check. CI has no deployment, migration, or secret-dependent job until DEC-015 is accepted.
 
 ## M0.3 intelligence refinements
 

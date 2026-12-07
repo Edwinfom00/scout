@@ -6,7 +6,9 @@ const serverEnvSchema = z.object({
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>
 
-export function parseServerEnv(source: NodeJS.ProcessEnv = process.env): ServerEnv {
+export function parseServerEnv(
+  source: Record<string, string | undefined> = process.env,
+): ServerEnv {
   const result = serverEnvSchema.safeParse(source)
 
   if (!result.success) {

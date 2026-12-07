@@ -62,11 +62,14 @@ Scope: repository and tooling initialization; CI; Identity (account, tenant, per
 | Slice | Scope | Entry | State |
 |---|---|---|---|
 | M1.1 | Project initialization: Next.js, TypeScript, Tailwind CSS, shadcn/ui, Zod environment validation, Neon and Drizzle client and migration tooling, ESLint, `lint`, `typecheck`, `build`, and `check` scripts. No authentication, onboarding, agent runtime, product feature, table, test runner, or CI | Explicit request; DEC-010, DEC-013, DEC-014 (Zod), and [ADR 0014](architecture/decisions/0014-ui-styling-and-component-foundation.md) Accepted 2026-12-07 | **Complete** 2026-12-07 |
-| M1 remainder | Identity, tenant-scoped repositories, outbox and inbox, Trigger.dev adapter, policy, `ReadinessService`, kill switch, audit sink, SSE, tests, CI | DEC-011, DEC-012, DEC-015 to DEC-019 Accepted; explicit request | Not started |
+| M1.2 | Tests and CI: Vitest unit tests, GitHub Actions `Verify` workflow (lint, type check, test, build) | Explicit request; DEC-011 and DEC-012 Accepted 2026-12-07 | **Complete** 2026-12-07 |
+| M1 remainder | Identity, tenant-scoped repositories, outbox and inbox, Trigger.dev adapter, policy, `ReadinessService`, kill switch, audit sink, SSE | DEC-015 to DEC-019 Accepted; explicit request | Not started |
 
 M1.1 verification (2026-12-07, Node.js 24.12.0, npm 11.6.2): `npm run lint`, `npm run typecheck`, and `npm run build` pass. Running Drizzle Kit without `DATABASE_URL`, or with a non-Postgres URL, fails with a named validation error. With a valid URL it reports no schema files, as expected. No database, provider account, or deployment was created.
 
-Of the M1 exit gates, only the [Development](development/README.md) gate is partly met: commands are documented. CI, tests, and every other gate remain.
+M1.2 verification (2026-12-07): `npm run test` passes the environment-validation unit tests locally. The first CI run follows the push.
+
+M1 exit gates: the CI part of "Build and boundaries" is in place, but dependency-boundary checks (ARC-002 to ARC-004) are not. The [Development](development/README.md) gate is met if a clean checkout passes `npm run check` in CI. Every other gate remains.
 
 ### M2: Onboarding, profile, CV, geography
 
@@ -139,3 +142,4 @@ A milestone's scope or gates change only through an explicit request, recorded h
 | Date | Change |
 |---|---|
 | 2026-12-07 | M1 split: M1.1 project initialization requested and completed with DEC-010, DEC-013, DEC-014 (Zod), and ADR 0014 accepted. The remaining M1 entry decisions still gate the rest of M1 |
+| 2026-12-07 | M1.2 tests and CI requested and completed with DEC-011 and DEC-012 accepted |

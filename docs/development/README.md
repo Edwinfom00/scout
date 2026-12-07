@@ -1,6 +1,6 @@
 # Development documentation
 
-Status: **Established** for M1.1 project initialization (2026-12-07). Tests and CI are not configured yet (DEC-011, DEC-012).
+Status: **Established** for M1.1 project initialization and for tests and CI (DEC-011, DEC-012), 2026-12-07.
 
 ## Toolchain
 
@@ -17,6 +17,7 @@ Accepted in DEC-010, matching Velo:
 | shadcn/ui | `base-nova` style; `components.json` at the root |
 | ESLint | 9 with `eslint-config-next` 16.4.6 |
 | Validation | Zod 4 (DEC-014) |
+| Tests | Vitest 5, `node` environment (DEC-011) |
 | Database | Neon through `@neondatabase/serverless` (HTTP) and Drizzle ORM; migrations with Drizzle Kit |
 
 ## Setup
@@ -43,8 +44,10 @@ Add every new variable to the Zod schema in `src/lib/env.ts` and to `.env.exampl
 | Run the application at `http://localhost:3000` | `npm run dev` |
 | Lint | `npm run lint` |
 | Type check (generates route types first) | `npm run typecheck` |
+| Run tests once | `npm run test` |
+| Run tests in watch mode | `npm run test:watch` |
 | Production build | `npm run build` |
-| All three checks, in order | `npm run check` |
+| Lint, type check, test, and build, in order | `npm run check` |
 | Serve the production build | `npm run start` |
 | Generate a migration from `src/db/*-schema.ts` | `npm run db:generate` |
 | Apply migrations | `npm run db:migrate` |
@@ -59,6 +62,14 @@ npx shadcn@latest add <component>
 ```
 
 Generated files land in `src/components/ui/` and keep generator formatting. Add only the primitives a milestone needs.
+
+## Tests
+
+Place tests in a `__tests__/` folder inside the folder of the code under test, for example `src/lib/__tests__/env.test.ts`. Never put a test file directly beside source files. `vitest.config.mts` collects only `src/**/__tests__/**/*.test.{ts,tsx}` and resolves the `@/` alias. Levels and rules are in [testing and quality gates](../architecture/conventions.md#testing-and-quality-gates).
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs the `Verify` job (the same steps as `npm run check`, after `npm ci`) on every push and pull request to `main`. It needs no secrets.
 
 ## Handoff checks
 
