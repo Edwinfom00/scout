@@ -72,14 +72,24 @@ describe("parseAuthEnv", () => {
 })
 
 describe("parseEmailEnv", () => {
-  it("accepts a Resend key and sender", () => {
-    expect(
-      parseEmailEnv({ RESEND_API_KEY: "re_123", EMAIL_FROM: "Scout <no-reply@example.com>" }),
-    ).toEqual({ RESEND_API_KEY: "re_123", EMAIL_FROM: "Scout <no-reply@example.com>" })
+  it("accepts a Resend key and email domain", () => {
+    expect(parseEmailEnv({ RESEND_API_KEY: "re_123", EMAIL_DOMAIN: "scout.dev" })).toEqual({
+      RESEND_API_KEY: "re_123",
+      EMAIL_DOMAIN: "scout.dev",
+    })
   })
 
+  it.each(["localhost", "Scout <no-reply@scout.dev>", "https://scout.dev"])(
+    "rejects %s as an email domain",
+    (domain) => {
+      expect(() => parseEmailEnv({ RESEND_API_KEY: "re_123", EMAIL_DOMAIN: domain })).toThrow(
+        /EMAIL_DOMAIN/,
+      )
+    },
+  )
+
   it("rejects a key that is not a Resend key", () => {
-    expect(() => parseEmailEnv({ RESEND_API_KEY: "abc", EMAIL_FROM: "a@b.co" })).toThrow(
+    expect(() => parseEmailEnv({ RESEND_API_KEY: "abc", EMAIL_DOMAIN: "scout.dev" })).toThrow(
       /RESEND_API_KEY/,
     )
   })

@@ -17,7 +17,7 @@ const authEnvSchema = z.object({
 
 const emailEnvSchema = z.object({
   RESEND_API_KEY: z.string().startsWith("re_"),
-  EMAIL_FROM: z.string().min(3),
+  EMAIL_DOMAIN: z.hostname().regex(/\./),
 })
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>

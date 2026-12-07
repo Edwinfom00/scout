@@ -6,6 +6,7 @@ import {
   type EmailTemplate,
   type EmailTemplateName,
 } from "@/lib/email/templates"
+import { formatSenderAddress, type EmailSender } from "@/lib/email/senders"
 
 export const EMAIL_TYPES = ["transactional", "notification"] as const
 
@@ -13,6 +14,7 @@ export type EmailType = (typeof EMAIL_TYPES)[number]
 
 export type SendEmailInput<Name extends EmailTemplateName> = {
   type: EmailType
+  sender: EmailSender
   template: EmailTemplate<Name>
   to: string | string[]
   replyTo?: string | string[]
@@ -41,6 +43,7 @@ function getResendClient(apiKey: string): Resend {
 
 export async function sendEmail<Name extends EmailTemplateName>({
   type,
+  sender,
   template,
   to,
   replyTo,
@@ -51,7 +54,7 @@ export async function sendEmail<Name extends EmailTemplateName>({
 
   const { data, error } = await getResendClient(env.RESEND_API_KEY).emails.send(
     {
-      from: env.EMAIL_FROM,
+      from: formatSenderAddress(sender, env.EMAIL_DOMAIN),
       to,
       replyTo,
       subject,
@@ -59,6 +62,7 @@ export async function sendEmail<Name extends EmailTemplateName>({
       text,
       tags: [
         { name: "type", value: type },
+        { name: "sender", value: sender },
         { name: "template", value: String(template.name).replace(/[^\w-]/g, "_") },
       ],
     },
