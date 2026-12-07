@@ -1,6 +1,6 @@
 # Domain modules and dependency rules
 
-Status: **Established through M0.7**. Physical source paths remain **Proposed** until an implementation milestone initializes the application.
+Status: **Established through M0.8**. Physical source paths remain **Proposed** until an implementation milestone initializes the application.
 
 ## Module model
 
@@ -14,7 +14,7 @@ Each module owns its domain vocabulary, invariants, public commands and queries,
 | PAR | CVs and Files | Artifact metadata, extraction, CV versions, validation issues | Upload and extraction ports, profile commands |
 | PAR | Targeting | Roles, seniority, employment, compensation, exclusions | Audit port |
 | PAR | Geography | Place references, radii, polygons, remote and relocation rules | Geocoding/map-data port, audit port |
-| PAR | Connections | Connection metadata, capability scopes, health, revocation | Connected-tool port, consent commands |
+| PAR | Connections | Connection metadata, OAuth lifecycle, granted scopes and capability sets, credential references, provider subscriptions and cursors, per-connection rate buckets, health, connector webhook inbox, revocation | Connected-tool port, Provider Registry query, consent commands, audit port |
 | PAR | Templates | Versioned content, variables, preview rules, eligibility | Profile query, delegation query |
 | GDE | Discovery | Source plan, retrieval, fallback decision, refresh requests | Source and fallback ports, opportunity-index commands |
 | GDE | Opportunity Index | Source records, canonical opportunities, provenance, freshness, deduplication | Audit/operations port only |
@@ -27,7 +27,8 @@ Each module owns its domain vocabulary, invariants, public commands and queries,
 | Foundation | Cost Guard | Shared, provider, operator, and global spend ledgers, price book, provider budgets, global cap allocations, degradation level | Clock and cost-policy ports, audit port |
 | Foundation | Entitlements | Versioned plans, closed feature/entitlement registry, tenant entitlement assignments, entitlement decisions, disabled billing inbox | Identity query, audit port |
 | PAR control | Execution | Versioned missions, occurrences, schedule intent, plans, Trigger.dev dispatch, checkpoints, retries, cancellation, idempotency, audit linkage | Delegation, consent, budget, skills, intelligence queries, capability registry, Trigger port, audit port |
-| PAR control | Tool Registry | Provider-agnostic capability contracts, verification/enabled state, adapter bindings, normalized tool schemas and outcomes | Capability-specific provider ports and configuration |
+| PAR control | Tool Registry | Provider-agnostic capability contracts, adapter bindings, deterministic binding resolution, normalized tool schemas and outcomes | Capability-specific provider ports, Provider Registry and Connections queries, configuration |
+| Foundation | Provider Registry | Provider descriptors, adapter versions, verification records, provider data eligibility, provider health, circuit state, app-level rate buckets | Clock and configuration ports, audit port |
 | Cross-cutting | Audit | Append-only security and activity facts, user projections | Clock only; accepts sanitized records from all modules |
 
 The table lists permitted domain dependencies, not blanket access. Consumers use public queries or commands. Cycles are resolved by application orchestration or events, never mutual internal imports.
@@ -146,6 +147,10 @@ The Execution module composes mission triggers, skill references, Intelligence c
 ## M0.7 economics ownership
 
 Budget and Cost (PAR) owns tenant quota, metering, tenant ledger, reservations, envelopes, and suspensions. Cost Guard (Foundation) owns shared, provider, operator, and global spend ledgers, the price book, provider budgets, the global cap, and degradation level; it holds no tenant identity, so both the GDE and PAR may depend on it without violating the GDE-to-PAR rule. Execution requests reservations and reports usage segments through Budget and Cost commands, which in turn hold provider and global allowances through Cost Guard. Entitlements owns plans and assignments; it exposes decisions to the central policy decision and Budget and Cost but grants no authority. GDE work reserves against Cost Guard shared scopes only. See [economics and resource management](economics/README.md).
+
+## M0.8 integration ownership
+
+Provider Registry (Foundation) owns provider-wide facts and holds no tenant identity, so GDE discovery, PAR inference, and connected-tool adapters can all consult it without violating the GDE-to-PAR rule. Connections (PAR) owns everything tenant-specific about a connection, including subscriptions, cursors, per-connection rate buckets, and the connector webhook inbox. CVs and Files owns pending artifacts, upload callbacks, quarantine, signed access, and storage deletion. The Tool Registry resolves bindings from Provider Registry and Connections queries but grants no authority; verification and enabled state for providers now live in Provider Registry, while capability contracts stay in the Tool Registry. See [integrations](integrations/README.md).
 
 ## Proposed physical organization
 

@@ -133,16 +133,30 @@ Status: **Established for documentation contracts**, except items marked **Propo
 6. **Degrade coverage, never safety.** Degradation is deterministic and visible; control-plane commands, deletion, audit, and export remain available, and evidence quality never drops.
 7. **Entitlements and billing grant no authority.** Plans are closed, versioned policy inputs bounded by product ceilings; billing is a disabled port.
 
+## M0.8 integration refinements
+
+Status: **Established for documentation contracts**, except items marked **Proposed** or **Open** in [Integrations](integrations/README.md).
+
+1. **Scout names the operation.** Ports and skills use Scout capability keys; vendor endpoints and broker action slugs live only in adapters with pinned versions.
+2. **Verify before enabling.** Provider facts become dated verification records with sources and expiry; terms, pricing, or major adapter changes disable the capability until re-verified.
+3. **Request the narrowest scope per capability.** Never request scopes for future features; prefer sensitive over restricted scopes when a capability allows it.
+4. **Receive, then process.** Verify signatures on the raw body, commit an inbox receipt before acknowledging, and treat notifications as cursors.
+5. **Free is a budget.** Free tiers and included allowances are partitioned provider budgets; native and reuse paths come first.
+6. **No silent fallback.** Fallbacks are configured, compatible, and visible; identity-bound actions have none.
+7. **Say `unknown` when unsure.** Without idempotency or reconciliation, an uncertain external effect goes to the user instead of being retried.
+
 ## Velo-specific choices not inherited automatically
 
 Several technologies first observed in Velo were independently selected for Scout in [ADR 0001](decisions/0001-validated-application-stack.md). That decision does not import Velo's App Router layout, UI libraries, styling, providers, onboarding implementation, tenancy model, deployment configuration, or product domain.
 
 ## Open questions
 
-- Which connected tools ship first through Composio?
+- Which connected tools ship first through Composio? M0.8 proposes send-only email (Gmail `gmail.send`, Outlook `Mail.Send`); acceptance remains open.
 - Which native job sources are supported at launch?
 - Which external search fallback providers are approved?
-- Which LinkedIn capabilities are contractually and technically permitted after verification?
+- Which LinkedIn capabilities are contractually and technically permitted after verification? M0.8 found no self-serve API supporting Scout's use cases; partner eligibility and automation terms need legal review.
+- Who owns production OAuth clients, restricted-scope assessment, and publisher verification for connected mail?
+- Which storage plan and region, tile source, and geocoder are accepted, and when is DeepSeek eligible for tenant-private data?
 - What monetary and token thresholds back the internal cost controls?
 - What retention periods apply to execution logs, uploaded CVs, and learned intelligence?
 - Which actions remain confirmation-only even under Autopilot?

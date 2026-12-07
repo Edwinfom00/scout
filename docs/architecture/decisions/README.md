@@ -14,6 +14,7 @@ Status: **Established process**.
 - [0008: Persistent agent runtime and mission execution](0008-persistent-agent-runtime-and-missions.md)
 - [0009: Trust, permissions, and security recovery](0009-trust-permissions-and-security-recovery.md)
 - [0010: Economics, quotas, and resource governance](0010-economics-quotas-and-resource-governance.md)
+- [0011: Provider-agnostic integration architecture](0011-provider-agnostic-integration-architecture.md)
 
 Create a record when a choice changes module boundaries, data ownership, public contracts, security, runtime, dependencies, deployment, or operations.
 

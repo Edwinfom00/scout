@@ -19,7 +19,7 @@ Scout is a free-first autonomous career agent. It builds trusted career context,
 | [Non-goals](non-goals.md) | Explicit exclusions |
 | [Acceptance criteria](acceptance-criteria.md) | Verifiable MVP outcomes |
 
-Technical choices belong in [architecture decision records](../architecture/decisions/README.md). Quota, metering, cost-control, entitlement, and future billing mechanics for the budget and free-first rules are specified in [economics and resource management](../architecture/economics/README.md). The validated stack is [ADR 0001](../architecture/decisions/0001-validated-application-stack.md).
+Technical choices belong in [architecture decision records](../architecture/decisions/README.md). Quota, metering, cost-control, entitlement, and future billing mechanics for the budget and free-first rules are specified in [economics and resource management](../architecture/economics/README.md). Connected tools, LinkedIn gating, uploads, and verified provider constraints are specified in [integrations](../architecture/integrations/README.md). The validated stack is [ADR 0001](../architecture/decisions/0001-validated-application-stack.md).
 
 ## Decision discipline
 

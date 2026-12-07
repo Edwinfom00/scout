@@ -1,6 +1,6 @@
 # Architecture acceptance criteria
 
-Status: **Established through M0.7**.
+Status: **Established through M0.8**.
 
 These criteria constrain later implementation. They supplement, and do not replace, the [M0.1 product acceptance criteria](../product/acceptance-criteria.md).
 
@@ -200,3 +200,17 @@ Detailed M0.7 criteria are maintained in [Economics acceptance criteria](economi
 - **ARC-206:** Exhaustion suspends at a committed checkpoint and resumes only through full re-admission and recovery.
 - **ARC-207:** Entitlements are a closed, versioned, deny-by-default policy input that cannot exceed product ceilings or grant authority; billing remains disabled.
 - **ARC-208:** M0.7 adds documentation only; no application code, dependency manifest, package, database object, provider or payment account, job, deployment, or infrastructure is initialized.
+
+## M0.8 integrations
+
+Detailed M0.8 criteria are maintained in [Integration acceptance criteria](integrations/acceptance-criteria.md). The principal architecture gates are:
+
+- **ARC-210:** Every provider operation is reached through a Scout capability key and an enabled binding with an accepted, unexpired verification record; catalogs and model proposals cannot add capabilities.
+- **ARC-211:** Provider-wide health, circuits, and app-level rate state hold no tenant identity; tenant connection state, subscriptions, and cursors are PAR-owned.
+- **ARC-212:** OAuth callbacks, broker redirects, and webhook payloads never determine tenant identity or authority; broker account ownership is verified before every call.
+- **ARC-213:** Credentials, broker keys, signing secrets, and signed URLs never leave their holder or Scout's server-side adapters.
+- **ARC-214:** Webhooks are acknowledged only after a committed, deduplicated inbox receipt and are processed as cursor hints after current authority checks.
+- **ARC-215:** Provider selection is deterministic and native-first; free tiers are budgeted; fallbacks preserve side-effect class, disclosure, and evidence quality; identity-bound actions have none.
+- **ARC-216:** External actions without provable idempotency or reconciliation report ambiguity as `unknown` and never resend automatically.
+- **ARC-217:** LinkedIn, mailbox reading, Daytona, uploads without private storage, and tenant-private inference before data-processing acceptance are unresolvable.
+- **ARC-218:** M0.8 adds documentation only; no application code, dependency manifest, package, provider account, OAuth client, webhook, database object, job, deployment, or infrastructure is initialized.
