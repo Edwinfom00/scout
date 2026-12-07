@@ -1,6 +1,6 @@
 # 0017: Email OTP sign-in
 
-Status: **Accepted**
+Status: **Accepted**; password-reset codes enabled by [ADR 0018](0018-password-sign-in-and-recovery.md)
 Date: 2026-12-07
 
 ## Context

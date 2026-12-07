@@ -12,6 +12,7 @@ import {
   AUTH_COOKIE_PREFIX,
   AUTH_DISABLED_PATHS,
   AUTH_EMAIL_OTP,
+  AUTH_PASSWORD,
   AUTH_RATE_LIMIT,
   AUTH_SESSION,
 } from "@/modules/identity/constants/auth";
@@ -21,6 +22,7 @@ import {
 } from "@/modules/identity/server/auth-events";
 import { createAuthDatabaseHooks } from "@/modules/identity/server/auth-hooks";
 import { createSendVerificationOtp } from "@/modules/identity/server/auth-otp";
+import { createOnPasswordReset } from "@/modules/identity/server/auth-password";
 import {
   resolveOtpMailer,
   unavailableOtpMailer,
@@ -59,7 +61,13 @@ export function createAuth({
       },
     },
     emailAndPassword: {
-      enabled: false,
+      enabled: true,
+      disableSignUp: true,
+      requireEmailVerification: true,
+      minPasswordLength: AUTH_PASSWORD.minLength,
+      maxPasswordLength: AUTH_PASSWORD.maxLength,
+      revokeSessionsOnPasswordReset: true,
+      onPasswordReset: createOnPasswordReset(emit),
     },
     disabledPaths: [...AUTH_DISABLED_PATHS],
     session: {

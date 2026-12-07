@@ -10,7 +10,8 @@ export type AuthSecurityEvent =
   | { type: "auth.account.unlinked"; userId: string; providerId: string }
   | { type: "auth.otp.sent"; purpose: AuthOtpPurpose }
   | { type: "auth.otp.delivery_failed"; purpose: AuthOtpPurpose }
-  | { type: "auth.otp.refused"; reason: "unsupported_purpose" };
+  | { type: "auth.otp.refused"; reason: "unsupported_purpose" }
+  | { type: "auth.password.reset"; userId: string };
 
 export type AuthSecurityEventSink = (
   event: AuthSecurityEvent,

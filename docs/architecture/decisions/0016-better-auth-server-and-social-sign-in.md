@@ -1,6 +1,6 @@
 # 0016: Better Auth server and social sign-in
 
-Status: **Accepted**; sign-in methods amended by [ADR 0017](0017-email-otp-sign-in.md)
+Status: **Accepted**; sign-in methods amended by [ADR 0017](0017-email-otp-sign-in.md) and [ADR 0018](0018-password-sign-in-and-recovery.md)
 Date: 2026-12-07
 
 ## Context

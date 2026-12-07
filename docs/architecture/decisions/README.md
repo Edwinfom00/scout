@@ -20,6 +20,7 @@ Status: **Established process**.
 - [0015: Avatar rendering library](0015-avatar-rendering-library.md)
 - [0016: Better Auth server and social sign-in](0016-better-auth-server-and-social-sign-in.md)
 - [0017: Email OTP sign-in](0017-email-otp-sign-in.md)
+- [0018: Password sign-in and password recovery](0018-password-sign-in-and-recovery.md)
 
 ## Proposed decisions
 

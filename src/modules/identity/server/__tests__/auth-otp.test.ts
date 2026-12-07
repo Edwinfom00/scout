@@ -21,18 +21,21 @@ function setup(mailer = vi.fn<AuthOtpMailer>(async () => {})) {
 }
 
 describe("createSendVerificationOtp", () => {
-  it("delivers a sign-in code and records the purpose without email or code", async () => {
-    const { send, mailer, events } = setup()
+  it.each(["sign-in", "forget-password"] as const)(
+    "delivers a %s code and records the purpose without email or code",
+    async (type) => {
+      const { send, mailer, events } = setup()
 
-    await send({ email, otp, type: "sign-in" })
+      await send({ email, otp, type })
 
-    expect(mailer).toHaveBeenCalledWith({ email, otp, purpose: "sign-in" })
-    expect(events).toEqual([{ type: "auth.otp.sent", purpose: "sign-in" }])
-    expect(JSON.stringify(events)).not.toContain(email)
-    expect(JSON.stringify(events)).not.toContain(otp)
-  })
+      expect(mailer).toHaveBeenCalledWith({ email, otp, purpose: type })
+      expect(events).toEqual([{ type: "auth.otp.sent", purpose: type }])
+      expect(JSON.stringify(events)).not.toContain(email)
+      expect(JSON.stringify(events)).not.toContain(otp)
+    },
+  )
 
-  it.each(["email-verification", "forget-password", "change-email"] as const)(
+  it.each(["email-verification", "change-email"] as const)(
     "refuses to deliver a %s code",
     async (type) => {
       const { send, mailer, events } = setup()
