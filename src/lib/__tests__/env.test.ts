@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { parseAuthEnv, parseServerEnv } from "@/lib/env"
+import { parseAuthEnv, parseEmailEnv, parseServerEnv } from "@/lib/env"
 
 const validDatabaseUrl = "postgresql://user:password@host.neon.tech/scout?sslmode=require"
 
@@ -68,5 +68,19 @@ describe("parseAuthEnv", () => {
 
   it("does not require auth variables for the server environment", () => {
     expect(() => parseServerEnv({ DATABASE_URL: validDatabaseUrl })).not.toThrow()
+  })
+})
+
+describe("parseEmailEnv", () => {
+  it("accepts a Resend key and sender", () => {
+    expect(
+      parseEmailEnv({ RESEND_API_KEY: "re_123", EMAIL_FROM: "Scout <no-reply@example.com>" }),
+    ).toEqual({ RESEND_API_KEY: "re_123", EMAIL_FROM: "Scout <no-reply@example.com>" })
+  })
+
+  it("rejects a key that is not a Resend key", () => {
+    expect(() => parseEmailEnv({ RESEND_API_KEY: "abc", EMAIL_FROM: "a@b.co" })).toThrow(
+      /RESEND_API_KEY/,
+    )
   })
 })

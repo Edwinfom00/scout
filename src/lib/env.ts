@@ -15,9 +15,16 @@ const authEnvSchema = z.object({
   GITHUB_CLIENT_SECRET: z.string().min(1),
 })
 
+const emailEnvSchema = z.object({
+  RESEND_API_KEY: z.string().startsWith("re_"),
+  EMAIL_FROM: z.string().min(3),
+})
+
 export type ServerEnv = z.infer<typeof serverEnvSchema>
 
 export type AuthEnv = z.infer<typeof authEnvSchema>
+
+export type EmailEnv = z.infer<typeof emailEnvSchema>
 
 type EnvSource = Record<string, string | undefined>
 
@@ -41,4 +48,8 @@ export function parseServerEnv(source: EnvSource = process.env): ServerEnv {
 
 export function parseAuthEnv(source: EnvSource = process.env): AuthEnv {
   return parseEnv(authEnvSchema, "auth", source)
+}
+
+export function parseEmailEnv(source: EnvSource = process.env): EmailEnv {
+  return parseEnv(emailEnvSchema, "email", source)
 }
