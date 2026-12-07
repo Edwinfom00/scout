@@ -6,16 +6,19 @@ import {
   PLUSH_EYEWEAR,
   PLUSH_HEADWEAR,
   PLUSH_MOUTHS,
+  PLUSH_NECKWEAR,
   renderBlush,
-  renderBowtie,
   renderEyes,
   renderEyewear,
+  renderFreckles,
   renderHeadwear,
   renderMouth,
+  renderNeckwear,
   type PlushEyes,
   type PlushEyewear,
   type PlushHeadwear,
   type PlushMouth,
+  type PlushNeckwear,
 } from "./plush-parts"
 import { PLUSH_SHAPE_GEOMETRY, PLUSH_SHAPES, type PlushShapeName } from "./plush-shapes"
 
@@ -31,8 +34,10 @@ export interface PlushOptions {
   eyewearProbability: number
   headwear: PlushHeadwear[]
   headwearProbability: number
-  bowtieProbability: number
+  neckwear: PlushNeckwear[]
+  neckwearProbability: number
   blushProbability: number
+  frecklesProbability: number
   bodyColor: string[]
   accentColor: string[]
   texture: boolean
@@ -44,8 +49,9 @@ export interface PlushTraits {
   mouth: PlushMouth | null
   eyewear: PlushEyewear | null
   headwear: PlushHeadwear | null
-  bowtie: boolean
+  neckwear: PlushNeckwear | null
   blush: boolean
+  freckles: boolean
   bodyColor: string
   accentColor: string
 }
@@ -73,8 +79,10 @@ export const plushSchema: StyleSchema = {
     eyewearProbability: probability(35),
     headwear: enumArray(PLUSH_HEADWEAR),
     headwearProbability: probability(40),
-    bowtieProbability: probability(25),
+    neckwear: enumArray(PLUSH_NECKWEAR),
+    neckwearProbability: probability(30),
     blushProbability: probability(30),
+    frecklesProbability: probability(15),
     bodyColor: colorArray(PLUSH_BODY_COLORS),
     accentColor: colorArray(PLUSH_ACCENT_COLORS),
     texture: { type: "boolean", default: true },
@@ -124,8 +132,9 @@ export function pickPlushTraits(prng: Prng, options: Partial<PlushOptions>): Plu
     mouth: optional(prng, chance(options.mouthProbability, 25), allowed(options.mouth, PLUSH_MOUTHS)),
     eyewear: optional(prng, chance(options.eyewearProbability, 35), allowed(options.eyewear, PLUSH_EYEWEAR)),
     headwear: optional(prng, chance(options.headwearProbability, 40), allowed(options.headwear, PLUSH_HEADWEAR)),
-    bowtie: prng.bool(chance(options.bowtieProbability, 25)),
+    neckwear: optional(prng, chance(options.neckwearProbability, 30), allowed(options.neckwear, PLUSH_NECKWEAR)),
     blush: prng.bool(chance(options.blushProbability, 30)),
+    freckles: prng.bool(chance(options.frecklesProbability, 15)),
   }
 }
 
@@ -192,6 +201,31 @@ function definitions(traits: PlushTraits, texture: boolean): string {
       `cx="0.35" cy="0.3" r="0.8"`,
     ) +
     radial(
+      "plushAccentDeep",
+      [
+        [0, darken(traits.accentColor, 0.05)],
+        [1, darken(traits.accentColor, 0.42)],
+      ],
+      `cx="0.35" cy="0.3" r="0.8"`,
+    ) +
+    radial(
+      "plushKhaki",
+      [
+        [0, "#e8cf9a"],
+        [0.5, "#c9a46a"],
+        [1, "#8a6a3c"],
+      ],
+      `cx="0.35" cy="0.3" r="0.85"`,
+    ) +
+    radial(
+      "plushGold",
+      [
+        [0, "#ffe9a3"],
+        [1, "#b8892a"],
+      ],
+      `cx="0.35" cy="0.3" r="0.9"`,
+    ) +
+    radial(
       "plushLeaf",
       [
         [0, "#a6e36a"],
@@ -226,10 +260,11 @@ export function renderPlush(traits: PlushTraits, texture: boolean): string {
     `<ellipse cx="50" cy="${Math.min(96, shape.baseY + 3)}" rx="30" ry="3.5" fill="#000" opacity="0.2" filter="url(#plushSoft)"/>`,
     `<g fill="url(#plushBody)" filter="url(#plushPlush)">${shape.body}</g>`,
     traits.blush ? renderBlush(shape) : "",
+    traits.freckles ? renderFreckles(shape) : "",
     renderEyes(shape, traits.eyes),
     traits.mouth ? renderMouth(shape, traits.mouth) : "",
     traits.eyewear ? renderEyewear(shape, traits.eyewear) : "",
-    traits.bowtie ? renderBowtie(shape) : "",
+    traits.neckwear ? renderNeckwear(shape, traits.neckwear) : "",
     traits.headwear ? renderHeadwear(shape, traits.headwear) : "",
   ]
   return parts.filter((part): part is string => Boolean(part)).join("")

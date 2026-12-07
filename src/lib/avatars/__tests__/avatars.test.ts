@@ -1,7 +1,18 @@
 import { createAvatar } from "@dicebear/core"
 import { describe, expect, it } from "vitest"
 
-import { PLUSH_SHAPES, plush, renderAvatar, type PlushTraits } from "@/lib/avatars"
+import {
+  DEFAULT_SCOUT_AVATAR_KEY,
+  PLUSH_SHAPES,
+  SCOUT_AVATAR_KEYS,
+  SCOUT_AVATARS,
+  isScoutAvatarKey,
+  plush,
+  renderAvatar,
+  renderScoutAvatar,
+  traitsToOptions,
+  type PlushTraits,
+} from "@/lib/avatars"
 import { mixHex, toHexColor } from "@/lib/avatars/color"
 
 function traitsFor(seed: string, options: Record<string, unknown> = {}): PlushTraits {
@@ -14,7 +25,7 @@ describe("plush avatar style", () => {
   })
 
   it("varies across seeds", () => {
-    const shapes = new Set(Array.from({ length: 200 }, (_, index) => traitsFor(`user-${index}`).shape))
+    const shapes = new Set(Array.from({ length: 400 }, (_, index) => traitsFor(`user-${index}`).shape))
     expect(shapes.size).toBe(PLUSH_SHAPES.length)
   })
 
@@ -22,12 +33,13 @@ describe("plush avatar style", () => {
     const traits = traitsFor("frog", {
       shape: ["frog"],
       eyes: ["googly"],
-      bowtieProbability: 100,
+      neckwear: ["bowtie"],
+      neckwearProbability: 100,
       eyewearProbability: 0,
       headwearProbability: 0,
       bodyColor: ["8fd400"],
     })
-    expect(traits).toMatchObject({ shape: "frog", eyes: "googly", bowtie: true, eyewear: null, headwear: null, bodyColor: "#8fd400" })
+    expect(traits).toMatchObject({ shape: "frog", eyes: "googly", neckwear: "bowtie", eyewear: null, headwear: null, bodyColor: "#8fd400" })
   })
 
   it("ignores values outside the catalogs", () => {
@@ -51,6 +63,28 @@ describe("renderAvatar", () => {
 
   it("renders bundled DiceBear styles", () => {
     expect(renderAvatar({ seed: "scout", style: "bottts" }).svg.startsWith("<svg")).toBe(true)
+  })
+})
+
+describe("Scout avatars", () => {
+  it("defaults to the scout preset", () => {
+    expect(DEFAULT_SCOUT_AVATAR_KEY).toBe("scout")
+    expect(SCOUT_AVATARS.scout.traits).toMatchObject({ shape: "pin", headwear: "explorer", neckwear: "scarf" })
+    expect(renderScoutAvatar().svg).toContain("Scout Plush")
+  })
+
+  it.each(SCOUT_AVATAR_KEYS)("renders the %s preset with exactly its traits", (key) => {
+    expect(traitsFor("any-seed", traitsToOptions(SCOUT_AVATARS[key].traits))).toMatchObject(SCOUT_AVATARS[key].traits)
+  })
+
+  it("gives every preset a unique look", () => {
+    const signatures = SCOUT_AVATAR_KEYS.map((key) => JSON.stringify(SCOUT_AVATARS[key].traits))
+    expect(new Set(signatures).size).toBe(SCOUT_AVATAR_KEYS.length)
+  })
+
+  it("recognizes only catalog keys", () => {
+    expect(isScoutAvatarKey("lookout")).toBe(true)
+    expect(isScoutAvatarKey("unknown")).toBe(false)
   })
 })
 

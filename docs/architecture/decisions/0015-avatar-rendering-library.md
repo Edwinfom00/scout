@@ -15,11 +15,13 @@ Accepted by the user's request on 2026-12-07:
 |---|---|
 | Rendering engine | `@dicebear/core` 9: deterministic, seed-based SVG generation with no network or storage |
 | Stock styles | `@dicebear/collection`, exposed through `renderAvatar` as `bottts`, `botttsNeutral`, `funEmoji`, `shapes`, and `thumbs` |
-| Scout style | `plush`, an original DiceBear style in `src/lib/avatars/`: felt-textured body shapes (`cloud`, `frog`, `cone`, `heart`, `pebble`, `egg`, `ghost`, `bot`), eyes, optional mouth, eyewear, headwear, bow tie, and blush |
+| Scout style | `plush`, an original DiceBear style in `src/lib/avatars/`: felt-textured bodies (`cloud`, `frog`, `cone`, `heart`, `pebble`, `egg`, `ghost`, `bot`, `pin`, `star`, `blob`, `flower`), eyes, and optional mouth, eyewear (`glasses`, `sunglasses`, `visor`, `monocle`), headwear (`beret`, `headphones`, `antenna`, `sprout`, `explorer`, `cap`, `beanie`), neckwear (`bowtie`, `scarf`, `binoculars`), blush, and freckles |
+| Scout catalog | Eight fixed presets in `scout-avatars.ts`: `scout`, `pathfinder`, `lookout`, `navigator`, `trailblazer`, `sprout`, `scholar`, `dreamer`. Each pins every trait, so a preset renders identically for any seed |
+| Default avatar | `scout`: an orange map-pin body with sparkle eyes, smile, blush, explorer hat, and teal scarf. Chosen by the user on 2026-12-07 |
 
-`renderAvatar({ seed, style, size, options })` returns an SVG string and data URI. Option values outside the style's catalogs and colors that are not six-digit hex values are ignored, so options can never inject markup. Output does not depict real people and copies no third-party mascot.
+`renderAvatar({ seed, style, size, options })` returns an SVG string and data URI. `renderScoutAvatar({ key, size, texture })` renders a catalog preset, defaulting to `scout`; `isScoutAvatarKey` validates a stored `avatarKey`. Option values outside the style's catalogs and colors that are not six-digit hex values are ignored, so options can never inject markup. Output does not depict real people and copies no third-party mascot.
 
-This record selects a rendering library only. It does not decide the avatar catalog, the default avatar, presence-state rendering, or how persona stores an avatar (`avatarKey`, `variant`). Those remain under DEC-028.
+The preset keys are candidates for the persona `avatarKey`. This record does not decide presence-state rendering, the `variant` field, or the rest of DEC-028 (personality presets, accent palette, name length).
 
 ## Consequences
 
@@ -36,4 +38,4 @@ This record selects a rendering library only. It does not decide the avatar cata
 
 ## Verification
 
-`src/lib/avatars/__tests__/avatars.test.ts` covers determinism, seed variety, catalog restriction, rejection of unsafe values, and stock-style rendering. `npm run lint`, `npm run typecheck`, and `npm run test` pass.
+`src/lib/avatars/__tests__/avatars.test.ts` covers determinism, seed variety, catalog restriction, rejection of unsafe values, stock-style rendering, exact rendering and uniqueness of every Scout preset, and the default. `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` pass.

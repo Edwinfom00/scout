@@ -1,4 +1,17 @@
-export const PLUSH_SHAPES = ["cloud", "frog", "cone", "heart", "pebble", "egg", "ghost", "bot"] as const
+export const PLUSH_SHAPES = [
+  "cloud",
+  "frog",
+  "cone",
+  "heart",
+  "pebble",
+  "egg",
+  "ghost",
+  "bot",
+  "pin",
+  "star",
+  "blob",
+  "flower",
+] as const
 
 export type PlushShapeName = (typeof PLUSH_SHAPES)[number]
 
@@ -10,11 +23,29 @@ export interface PlushShape {
   earY: number
   earHalfWidth: number
   neckY: number
+  neckHalfWidth: number
   baseY: number
 }
 
 function circles(list: Array<[number, number, number]>): string {
   return list.map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`).join("")
+}
+
+function polar(cx: number, cy: number, radius: number, degrees: number): [number, number] {
+  const radians = (degrees * Math.PI) / 180
+  return [Number((cx + radius * Math.cos(radians)).toFixed(2)), Number((cy + radius * Math.sin(radians)).toFixed(2))]
+}
+
+function roundedStar(cx: number, cy: number, outer: number, inner: number, rounding: number): string {
+  const points = Array.from({ length: 10 }, (_, index) =>
+    polar(cx, cy, index % 2 === 0 ? outer : inner, -90 + index * 36),
+  )
+  const outline = points.map(([x, y]) => `${x},${y}`).join(" ")
+  return `<polygon points="${outline}" stroke="url(#plushBody)" stroke-width="${rounding}" stroke-linejoin="round"/>`
+}
+
+function petals(cx: number, cy: number, distance: number, radius: number, count: number): Array<[number, number, number]> {
+  return Array.from({ length: count }, (_, index) => [...polar(cx, cy, distance, -90 + (index * 360) / count), radius])
 }
 
 export const PLUSH_SHAPE_GEOMETRY: Record<PlushShapeName, PlushShape> = {
@@ -37,6 +68,7 @@ export const PLUSH_SHAPE_GEOMETRY: Record<PlushShapeName, PlushShape> = {
     earY: 52,
     earHalfWidth: 40,
     neckY: 72,
+    neckHalfWidth: 20,
     baseY: 91,
   },
   frog: {
@@ -46,7 +78,8 @@ export const PLUSH_SHAPE_GEOMETRY: Record<PlushShapeName, PlushShape> = {
     topY: 33,
     earY: 60,
     earHalfWidth: 37,
-    neckY: 80,
+    neckY: 78,
+    neckHalfWidth: 24,
     baseY: 88,
   },
   cone: {
@@ -56,7 +89,8 @@ export const PLUSH_SHAPE_GEOMETRY: Record<PlushShapeName, PlushShape> = {
     topY: 16,
     earY: 60,
     earHalfWidth: 30,
-    neckY: 76,
+    neckY: 74,
+    neckHalfWidth: 24,
     baseY: 88,
   },
   heart: {
@@ -66,7 +100,8 @@ export const PLUSH_SHAPE_GEOMETRY: Record<PlushShapeName, PlushShape> = {
     topY: 24,
     earY: 42,
     earHalfWidth: 38,
-    neckY: 66,
+    neckY: 64,
+    neckHalfWidth: 18,
     baseY: 84,
   },
   pebble: {
@@ -76,7 +111,8 @@ export const PLUSH_SHAPE_GEOMETRY: Record<PlushShapeName, PlushShape> = {
     topY: 21,
     earY: 54,
     earHalfWidth: 34,
-    neckY: 78,
+    neckY: 74,
+    neckHalfWidth: 26,
     baseY: 88,
   },
   egg: {
@@ -86,7 +122,8 @@ export const PLUSH_SHAPE_GEOMETRY: Record<PlushShapeName, PlushShape> = {
     topY: 15,
     earY: 56,
     earHalfWidth: 36,
-    neckY: 78,
+    neckY: 74,
+    neckHalfWidth: 26,
     baseY: 89,
   },
   ghost: {
@@ -96,7 +133,8 @@ export const PLUSH_SHAPE_GEOMETRY: Record<PlushShapeName, PlushShape> = {
     topY: 17,
     earY: 48,
     earHalfWidth: 32,
-    neckY: 70,
+    neckY: 66,
+    neckHalfWidth: 26,
     baseY: 89,
   },
   bot: {
@@ -106,7 +144,52 @@ export const PLUSH_SHAPE_GEOMETRY: Record<PlushShapeName, PlushShape> = {
     topY: 27,
     earY: 56,
     earHalfWidth: 38,
-    neckY: 80,
+    neckY: 72,
+    neckHalfWidth: 26,
     baseY: 86,
+  },
+  pin: {
+    body: `<path d="M48 89.5C40 79 18 66 18 44C18 26 32 12 50 12C68 12 82 26 82 44C82 66 60 79 52 89.5Q50 92.5 48 89.5Z"/>`,
+    eyeY: 42,
+    eyeGap: 12,
+    topY: 13,
+    earY: 44,
+    earHalfWidth: 33,
+    neckY: 62,
+    neckHalfWidth: 22,
+    baseY: 92,
+  },
+  star: {
+    body: roundedStar(50, 55, 36, 19, 10),
+    eyeY: 50,
+    eyeGap: 9,
+    topY: 16,
+    earY: 52,
+    earHalfWidth: 30,
+    neckY: 69,
+    neckHalfWidth: 14,
+    baseY: 89,
+  },
+  blob: {
+    body: `<path d="M30 22C48 12 72 20 80 38C88 56 84 80 62 86C44 91 22 84 17 64C13 48 20 28 30 22Z"/>`,
+    eyeY: 48,
+    eyeGap: 12,
+    topY: 18,
+    earY: 52,
+    earHalfWidth: 34,
+    neckY: 70,
+    neckHalfWidth: 24,
+    baseY: 88,
+  },
+  flower: {
+    body: circles([[50, 54, 22], ...petals(50, 54, 22, 14, 6)]),
+    eyeY: 53,
+    eyeGap: 9,
+    topY: 19,
+    earY: 54,
+    earHalfWidth: 38,
+    neckY: 70,
+    neckHalfWidth: 16,
+    baseY: 90,
   },
 }

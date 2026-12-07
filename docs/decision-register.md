@@ -44,7 +44,7 @@ Status: **Established** as the single tracker of unresolved decisions, compiled 
 | DEC-025 | Malware scanning mechanism and parser isolation for uploads | Open | M0.6 threat model | Security | M2 |
 | DEC-026 | Tile source, geocoder, and country/region boundary data (B4) | Open (self-hosted OSM-derived tiles Proposed) | M0.4, M0.8 | Product, Engineering | M2 |
 | DEC-027 | Launch language, supported conversation languages, localization at launch | Open (English Proposed) | Requirements, M0.10 | Product | M2 |
-| DEC-028 | Persona catalogs: avatars and style, personality presets, accent palette, name length | Proposed (non-photorealistic; `direct`, `warm`, `analytical`) | M0.10 persona | Product | M2 |
+| DEC-028 | Persona catalogs: avatars and style, personality presets, accent palette, name length | Proposed (non-photorealistic; `direct`, `warm`, `analytical`). Avatar catalog and default `scout` chosen by the user 2026-12-07 ([ADR 0015](architecture/decisions/0015-avatar-rendering-library.md)); presets, palette, and name length remain | M0.10 persona | Product | M2 |
 | DEC-029 | Accessibility, browser-support, and geographic coverage targets, including contrast target | Open | Requirements, M0.10 | Product | M2 |
 | DEC-030 | Activation sequence content and the first mission after activation | Proposed | M0.10 onboarding §9 | Product | M2 |
 | DEC-031 | Policy and agreement rendering rules (PDF, 11-point, 4,000 words) | Proposed | [Delegation policy](product/ai-delegation-policy.md) | Product, Legal | M2 |
