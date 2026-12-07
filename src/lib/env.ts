@@ -20,7 +20,28 @@ const emailEnvSchema = z.object({
   EMAIL_DOMAIN: z.hostname().regex(/\./),
 })
 
+const DRAFT_ACCEPTANCE_VALUES = ["enabled", "disabled"] as const
+
+const consentEnvSchema = z
+  .object({
+    NODE_ENV: z.string().optional(),
+    CONSENT_DRAFT_ACCEPTANCE: z.preprocess(
+      (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+      z.enum(DRAFT_ACCEPTANCE_VALUES).default("disabled"),
+    ),
+  })
+  .refine(
+    (env) => !(env.NODE_ENV === "production" && env.CONSENT_DRAFT_ACCEPTANCE === "enabled"),
+    {
+      path: ["CONSENT_DRAFT_ACCEPTANCE"],
+      message: "Draft legal documents cannot be accepted when NODE_ENV is production",
+    },
+  )
+  .transform(({ CONSENT_DRAFT_ACCEPTANCE }) => ({ CONSENT_DRAFT_ACCEPTANCE }))
+
 export type ServerEnv = z.infer<typeof serverEnvSchema>
+
+export type ConsentEnv = z.infer<typeof consentEnvSchema>
 
 export type AuthEnv = z.infer<typeof authEnvSchema>
 
@@ -52,6 +73,10 @@ export function parseAuthEnv(source: EnvSource = process.env): AuthEnv {
 
 export function parseEmailEnv(source: EnvSource = process.env): EmailEnv {
   return parseEnv(emailEnvSchema, "email", source)
+}
+
+export function parseConsentEnv(source: EnvSource = process.env): ConsentEnv {
+  return parseEnv(consentEnvSchema, "consent", source)
 }
 
 export function isEmailEnvDeclared(source: EnvSource = process.env): boolean {

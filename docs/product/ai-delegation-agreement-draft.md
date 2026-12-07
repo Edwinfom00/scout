@@ -8,13 +8,39 @@ This draft is designed to accompany the separate, individualized AI Delegation P
 
 **Proposed canonical export:** accessible A4 or US Letter document, readable type and margins, with a table of contents, version identifier, and at least ten rendered pages. Page layout and exact word-count test require approval of the canonical renderer. Do not treat this Markdown source as having passed that rendering test.
 
-**Agreement version:** `[version]`  
-**Effective date:** `[date, only after professional review and publication]`  
-**User / account reference:** `[user-visible identifier; do not place secrets here]`  
-**Associated Delegation Policy version and hash:** `[version and hash]`  
-**Reviewed by:** `[qualified counsel and product/security approvers]`
+| Field | Value |
+| --- | --- |
+| Version | `0.1.0-draft` |
+| Status | Draft, not approved |
+| Effective date | Not effective until professional review and publication |
+| Language | English |
+| Renewed acceptance | Required for this version |
 
----
+## Contents
+
+1. Purpose, status, and relationship to other notices
+2. Important terms and responsibility boundaries
+3. Your choices, modes, and levels of delegation
+4. Your Delegation Policy and how it governs Scout
+5. Separate permissions, connected accounts, and OAuth scopes
+6. Professional information, evidence, and truthful representations
+7. External communication, recipient verification, and exact approval
+8. External content, AI output, and instruction security
+9. Uploaded files and private storage
+10. Tenant separation, privacy, and use limitation
+11. AI processing consent and inference providers
+12. Your agent's identity, persona, and conversations
+13. Budgets, costs, and limits
+14. Revocation, pause, and ending delegation
+15. Audit, explanations, retries, and service failures
+16. Security incidents and recovery
+17. Third parties, limitations, and no guaranteed outcome
+18. Acceptable use and prohibited delegation
+19. Changes, review, and duration of authority
+20. Versions, acceptance, re-consent, and withdrawal of this agreement
+21. Accessibility, language, and export of these documents
+22. Questions, support, and reporting
+23. Acceptance record and separate action consent
 
 ## 1. Purpose, status, and relationship to other notices
 
@@ -25,8 +51,6 @@ This is a draft. Until qualified professionals have reviewed it, the product own
 The final intended service-access design is that you must affirmatively accept the current reviewed agreement version before Scout activates your operational workspace. You may need limited access to an onboarding flow to provide the information needed to generate and review your individual policy and agreement. That limited setup flow is not permission for Scout to act on your behalf. If you decline or withdraw acceptance, Scout must not activate or continue the operational workspace, subject to any limited access needed to review, export, delete, or resolve your account as legally approved.
 
 Acceptance of this agreement is not a blanket grant of authority. It does not authorize Scout to access a connected account, send a message, submit an application, disclose a CV, make a representation, spend money, or contact a recipient. Those permissions require their own explicit, scoped, current approvals described below.
-
----
 
 ## 2. Important terms and responsibility boundaries
 
@@ -40,14 +64,12 @@ Scout is responsible for applying its documented authorization gates, limiting a
 
 No model, skill, schedule, provider response, prior approval, or system-generated recommendation is itself a person authorized to expand this agreement or the Delegation Policy.
 
----
-
 ## 3. Your choices, modes, and levels of delegation
 
 Scout distinguishes three modes because they have different effects:
 
 | Mode | Intended behavior | External-action authority |
-|---|---|---|
+| --- | --- | --- |
 | **Discovery** | Find and organize opportunity information, compare it with your stated goals, and explain recommendations | No authority to contact an employer, send communications, modify a connected account, or submit anything |
 | **Copilot** | Help you prepare a particular communication or application and present a final proposal | One action only after you approve its exact recipient or destination and final content |
 | **Autopilot** | Perform a narrow, recurring or event-driven task inside your approved Delegation Policy | Only the action classes, tools, targets, conditions, and limits for which you separately gave current affirmative consent |
@@ -57,8 +79,6 @@ Selecting a mode does not silently grant permissions. Discovery may involve retr
 You may use Discovery or Copilot while withholding all Autopilot permissions. You may decline to connect an optional provider. You may grant read access without write access, or permit one action class without permitting another, where the provider and product support that distinction. If a desired task cannot be completed within your selected scope, Scout must explain the limitation and request a new, explicit choice rather than interpreting silence as consent.
 
 Some actions are never eligible for automatic execution under this draft's baseline: legal attestations; unsupported or uncertain factual claims; answers to unknown mandatory questions; unresolved recipient identity; sensitive disclosures or negotiations outside your approved purpose; actions blocked by applicable product, policy, or provider restrictions; and any action for which Scout cannot establish current authority. The final product must define any additional confirmation-only action classes after review.
-
----
 
 ## 4. Your Delegation Policy and how it governs Scout
 
@@ -72,8 +92,6 @@ Material changes create a new policy version. Examples include a new target or a
 
 You can inspect the policy, request correction, export it, reject it, or revoke its authority. Scout must explain a denied or paused action by identifying the applicable rule in language suitable for you, without exposing another person's data or internal secrets.
 
----
-
 ## 5. Separate permissions, connected accounts, and OAuth scopes
 
 Agreement acceptance, privacy acknowledgements, Delegation Policy approval, provider authorization, action-class consent, and Human Approval are separate records and separate decisions. None may be bundled in a way that suggests one is required to obtain another where it is not. A broad agreement acceptance is not permission to read or act in a connected account.
@@ -85,8 +103,6 @@ OAuth access and refresh credentials are sensitive secrets. Under the intended d
 You can disconnect a provider or revoke its consent. Scout must prevent new use of the connection, invalidate unused execution grants that depend on it, stop or pause queued work, and safely reconcile an unavoidable in-flight request. You may also need to revoke access directly with the provider. Scout must show connection status and any action that was already completed or remains uncertain.
 
 If a provider's actual scopes, account status, or capabilities do not match what Scout recorded, Scout must disable the affected capability until the mismatch is resolved. A connection is not proof that a particular action is contractually or technically permitted.
-
----
 
 ## 6. Professional information, evidence, and truthful representations
 
@@ -100,8 +116,6 @@ If a third-party application asks a question about a fact Scout does not know, S
 
 Opportunity information also needs provenance. Scout should show where and when a material fact was retrieved and whether it is current or verified. A job listing or model-generated summary does not establish that an employer, vacancy, recipient, or deadline is genuine. If a relevant fact is stale, contradictory, or unverified, Scout must disclose that limitation and block any action that depends on a current fact.
 
----
-
 ## 7. External communication, recipient verification, and exact approval
 
 Before any external message or submission that requires your approval, Scout must present the exact destination, recipient name and address or account identifier where available, channel, attachments, final text or answers, and the action's purpose. It must identify any data that will leave Scout and the connected account that will be used. You must be able to review the full proposal, not only a summary.
@@ -113,8 +127,6 @@ Human approval must refer to the exact final content and destination using a ver
 Scout must recheck current consent, policy, mode, provider connection, action capability, target freshness, recipient, budget, cancellation state, and idempotency immediately before the external call. If anything changed, the system must block or request a new approval. The fact that a provider reports a request accepted does not necessarily mean that the employer received, reviewed, or acted on it. Scout must report only what its evidence supports.
 
 Autopilot may communicate only within a specifically accepted action class and only when its approved target, recipient, content, timing, and limits are sufficiently defined. The default for an undefined action class, recipient, or content boundary is no action. The final always-confirm list requires product and legal review and may be stricter than the baseline above.
-
----
 
 ## 8. External content, AI output, and instruction security
 
@@ -128,8 +140,6 @@ Scout must not treat a content classifier's failure to flag an attack as proof t
 
 No uploaded file or external content is permission to execute code. Active content, scripts, macros, or instructions embedded in a document must not be run merely because Scout needs to extract information from that document. Any future code execution, browser automation, or isolated workspace capability requires a separately reviewed isolation design and explicit product authorization.
 
----
-
 ## 9. Uploaded files and private storage
 
 You may provide a CV or other file to support a task. The intended design stores such material as private, tenant-owned content, separates the source artifact from extracted text and facts, and authorizes every retrieval using your authenticated tenant context. A storage object identifier or link by itself is not permission to read the file.
@@ -139,8 +149,6 @@ Scout intends to use UploadThing for file transport and storage mechanics, but t
 Files should be checked for allowed type, size, and integrity before processing and handled in a bounded way. The exact malware-scanning and parser-isolation mechanism is an open implementation decision. If the required protection is unavailable, Scout should reject or quarantine the file rather than imply that it was safely processed. File contents must not be executed.
 
 Extracted facts and generated summaries remain subject to the same ownership, correction, and deletion controls as the original file. When you delete a CV, Scout must also identify and remove or block its extracted text, chunks, embeddings, cached copies, derived context, and pending work, subject to any specifically reviewed legal retention exception. Scout must provide a truthful status if a provider or backup cannot confirm removal immediately.
-
----
 
 ## 10. Tenant separation, privacy, and use limitation
 
@@ -152,9 +160,33 @@ Scout should process only the information needed for the purpose you selected. C
 
 The final privacy and data-processing documents must explain the lawful basis, controller/processor roles where applicable, cross-border transfers, subprocessors, user rights, and any limits that depend on the user's location. This draft does not decide those legal questions or represent that any particular statutory basis applies.
 
----
+## 11. AI processing consent and inference providers
 
-## 11. Budgets, costs, and limits
+Scout uses AI models to extract facts from your CV, compile context for your Personal Agent, rank opportunities, explain recommendations, and prepare drafts. Sending your private information to an inference provider is a distinct processing activity. It requires its own recorded decision, called AI processing consent, which is separate from acceptance of this agreement, from approval of your Delegation Policy, and from any connector or action permission.
+
+Before any of your private information is sent to a model, Scout must show you, in plain language, the named inference providers that would receive it, the locations where processing would take place, the classes of data involved, and the purposes for which each class would be used. Examples of data classes include confirmed profile facts, CV text, target preferences, geographic preferences, and conversation messages. A purpose might be extracting structured facts from an uploaded CV or drafting a cover letter for one opportunity you selected. Consent to one data class or purpose is not consent to another.
+
+Accepting this agreement does not give AI processing consent. If you have not recorded AI processing consent, or you later withdraw it, Scout must not run inference on your private information. Scout may still show you information that does not require that processing, and it must explain which features are unavailable and why. Whether a person who declines AI processing consent can still activate the operational workspace is a product and legal decision that has not yet been made; until it is made, Scout treats a decline as preventing activation rather than guessing a more permissive answer.
+
+A provider is eligible to receive a data class only when Scout has recorded that the provider's terms, processing location, and retention behavior allow it. If a provider's terms, location, or behavior change, or if the eligibility record expires, Scout must stop sending the affected data class to that provider until the change is reviewed and, where needed, your consent is renewed. Scout must not move your data to an unlisted provider or location as a silent fallback when a listed provider is unavailable.
+
+Model output is a proposal, not a fact. An inference provider cannot grant permissions, alter your consent, mark a claim as verified, or decide that an action is safe. Scout must not use your private information to train a shared model or to improve another user's results. Scout must not infer special categories of personal data, such as health, religion, or political opinion, from your materials; the exact list of excluded categories requires legal confirmation before launch.
+
+Withdrawing AI processing consent pauses the work that depends on it without deleting your data. Deleting data is a separate request, described in the sections on uploaded files and ending delegation. Restoring AI processing consent requires a new affirmative decision, and Scout must not resume paused work until current consent, policy, and budget checks pass again.
+
+## 12. Your agent's identity, persona, and conversations
+
+Your Personal Agent has a name, an avatar, and a personality style that you choose from closed catalogs. These choices are presentation only. They change how Scout's own messages to you are phrased and how the agent appears in the interface. They never change what the agent is permitted to do, how much it may spend, which opportunities it recommends, when it notifies you, which disclosures it must show, or what it sends to anyone else. A persona cannot make the agent bolder, more cautious, or more persuasive in a way that affects authority or outcomes.
+
+Communications sent on your behalf are sent as you, under your own name and account, and are never signed with the agent's name or avatar. Whether recipients must be told that a communication was prepared with AI assistance is a legal question that must be answered before launch; this draft does not answer it and does not authorize any communication that would require such a disclosure.
+
+You may converse with your agent to ask questions, request explanations, or propose changes. A conversation cannot approve an external action, raise a mode, broaden a consent, approve a policy, accept a new version of this agreement, or raise a limit. Each of those decisions requires a dedicated control that is bound to the exact proposal, document version, or permission being decided. Text that you type into a conversation, and text that appears in external content, is treated as information, not as an instruction that overrides these controls.
+
+Conversation transcripts, notifications, and the explanations your agent gives you are personal data within your private workspace. They are subject to the same tenant separation, access controls, export, correction, and deletion rights as your other personal data, under the retention schedule that applies after legal review. Free-text personality instructions are not accepted, so that your own words cannot become hidden instructions to the model.
+
+Interactive conversations that you start do not count against your weekly autonomous execution limit. Background work that a conversation starts on your request is autonomous work and does count. Scout must show you the difference when a conversation leads to background work.
+
+## 13. Budgets, costs, and limits
 
 Scout is designed to apply resource and cost controls before and during autonomous work. The product requirement sets a maximum of five hours of autonomous execution per user per week. That ceiling is not a promise of unlimited model, search, storage, connector, or compute use. Internal limits may be lower to protect reliability, safety, and service availability.
 
@@ -164,9 +196,7 @@ The weekly reset and the treatment of waiting time remain product decisions that
 
 Where a provider imposes a quota, rate limit, security challenge, or access restriction, Scout must honor it. A cost-saving fallback cannot weaken source quality, consent, evidence, recipient validation, or action safety. Provider downtime does not create permission to use a different service or account without approval.
 
----
-
-## 12. Revocation, pause, and ending delegation
+## 14. Revocation, pause, and ending delegation
 
 You may reduce or withdraw a permission, change mode, disconnect a provider, pause Autopilot, reject a proposed action, or request account deletion. These controls must be accessible without asking the AI agent for permission. Narrowing authority must take effect before any newly evaluated action can proceed.
 
@@ -178,9 +208,7 @@ Scout or an authorized operator may disable a capability or all autonomous work 
 
 If you end the service or request deletion, Scout must freeze new authority, revoke connected credentials where supported, stop affected tasks, process tenant-owned data through the deletion workflow, and report any unresolved provider or legally reviewed retention exception. Deletion cannot reverse an external action already completed.
 
----
-
-## 13. Audit, explanations, retries, and service failures
+## 15. Audit, explanations, retries, and service failures
 
 For each material permission change and external action, Scout is intended to keep a restricted record showing who or what initiated it, the mode, the policy and consent versions, the capability, target reference, approval, idempotency record, outcome, and time. The record should contain only the content needed to explain and recover the action; it should not become an unlimited archive of your CVs, messages, credentials, or full AI prompts.
 
@@ -192,9 +220,7 @@ Scout may use bounded retries for operations that are known to be safe and idemp
 
 Audit records and operational diagnostics are subject to access controls and an approved retention schedule. This draft does not select a retention duration. The final terms and privacy notice must explain the relevant periods and any reviewed exceptions.
 
----
-
-## 14. Security incidents and recovery
+## 16. Security incidents and recovery
 
 An incident may include unauthorized access, exposure of a CV or credential, cross-tenant disclosure, compromised connected account, unsafe or duplicate submission, incorrect permission, malicious content affecting an action, or loss of integrity in audit or execution records. You should have a clear way to report a suspected incident without submitting additional sensitive content unnecessarily.
 
@@ -206,9 +232,7 @@ During recovery, a backup or restored database must not reactivate withdrawn con
 
 The response may temporarily reduce or suspend service. Safety controls take precedence over completing a task. Scout should explain the suspension and the next step when doing so would not compromise investigation or security.
 
----
-
-## 15. Third parties, limitations, and no guaranteed outcome
+## 17. Third parties, limitations, and no guaranteed outcome
 
 Scout relies on external services for some identity, model inference, file storage, connected-account, source retrieval, and durable execution capabilities. These services may change, become unavailable, impose limits, return incomplete data, or have separate terms and privacy practices. Scout's final disclosures must identify applicable providers and describe relevant data transfers. A provider connection does not make the provider's information accurate or the provider's actions reversible.
 
@@ -218,9 +242,7 @@ AI-generated recommendations and drafts may be incomplete or wrong. They are ass
 
 This section does not limit mandatory consumer or privacy rights, statutory remedies, or obligations that cannot legally be excluded. Any liability, warranty, indemnity, dispute resolution, governing law, and limitation language must be drafted or reviewed by qualified counsel in the final terms rather than inferred from this draft.
 
----
-
-## 16. Acceptable use and prohibited delegation
+## 18. Acceptable use and prohibited delegation
 
 You may use Scout only for lawful, truthful, and platform-permitted career assistance. You must not ask Scout to create or submit false claims, impersonate another person without authorization, evade a platform's access controls, harass or deceive a recipient, misuse personal data, or circumvent a provider restriction. The final service terms must define acceptable use and consequences consistently with applicable law.
 
@@ -230,9 +252,7 @@ If an action is declined, Scout should explain the reason and, where possible, o
 
 The precise scope of permitted sources, connectors, and platform rules may vary. Product owners must review source terms, provider contracts, and applicable laws before enabling each capability. This agreement draft does not itself approve any particular source or connector.
 
----
-
-## 17. Changes, review, and duration of authority
+## 19. Changes, review, and duration of authority
 
 The final agreement and your individual Delegation Policy should each have a visible version and effective date. Scout must notify you of material changes and request acceptance where required by law or product policy. A new agreement version does not silently broaden your Delegation Policy. A new policy version does not automatically accept revised legal terms.
 
@@ -242,9 +262,31 @@ An agreement acceptance records your acceptance of the final reviewed document; 
 
 You may withdraw relevant consent or end delegation using available controls. Scout must record the change, immediately restrict future actions, and handle pending work as described in this document. The effect of termination on data, already completed actions, provider copies, audit records, and any lawful retention must be explained in final terms after review. No duration or post-termination right is decided by this draft.
 
----
+## 20. Versions, acceptance, re-consent, and withdrawal of this agreement
 
-## 18. Questions, support, and reporting
+Each published version of this agreement has a version identifier, an effective date, and a content hash computed from the exact text presented to you. When you accept, Scout records the version and content hash you were shown, the sections you specifically acknowledged, the method you used to accept, the time recorded by Scout's servers, and a reference to the authenticated session in which you acted. Scout does not record your acceptance from a client-side screen alone; the server checks that the version and content hash you accepted are the current ones before recording anything.
+
+Acceptance must be affirmative. You must actively confirm the acknowledgement statement and each section marked as requiring individual acknowledgement. A preselected box, inactivity, scrolling, continued use, or acceptance of a different document does not count. If the text you reviewed differs from the current version by even one character, Scout rejects the acceptance and asks you to review the current text.
+
+Scout keeps a history of every version you accepted and every withdrawal you made. Records in that history are not edited or deleted in the ordinary course of operating the service. A later acceptance or withdrawal is added as a new record. You may inspect this history and export the exact text of any version you accepted, subject to the retention schedule that applies after legal review.
+
+When Scout publishes a new version, it classifies the change. A change that is material, such as a new kind of processing, a change in responsibilities, a new category of action, or a change in how withdrawal works, requires you to review and accept the new version before Scout relies on it. Until you do, your previous acceptance no longer satisfies the requirement, and the operational workspace, new external connections, and agent activation are unavailable, while review, export, and account controls remain available. A change that is not material, such as a corrected typing error that does not alter meaning, may be published without requiring renewed acceptance, but Scout must still show you the current version and record which version you most recently accepted.
+
+You may withdraw your acceptance of this agreement at any time through an account control that does not require the agent's permission. Withdrawal takes effect when Scout records it. From that moment, Scout denies operational workspace access, refuses to open new external connections, and refuses to activate or continue autonomous agent work that depends on this agreement. Withdrawal of this agreement does not delete your data, does not disconnect providers by itself, and does not undo an external action already completed. Separate controls handle disconnection, permission revocation, and deletion, and their effects are described elsewhere in this agreement.
+
+Accepting the agreement again after withdrawal is a new acceptance of the then-current version. It does not restore grants, approvals, or paused work that were invalidated by the withdrawal; each of those requires its own current decision.
+
+## 21. Accessibility, language, and export of these documents
+
+The complete current agreement must be available for you to read before you accept it and at any time afterwards. Scout must provide it in a form that works with assistive technologies, including screen readers and keyboard navigation, with a table of contents, visible section numbers, and readable type. The acceptance controls must be operable without a pointing device, and their meaning must be clear without relying on colour alone.
+
+You may export the exact version you are asked to accept, and any version you previously accepted, as a document that carries its version identifier and content hash so that you can verify it is the same text. Exports and acknowledgements must not contain secrets or another person's information.
+
+This draft is written in English. Scout's interface is available in English and French. A translated version of this agreement may be offered only after professional review confirms that the translation is accurate and states which language version governs if they differ. Until then, Scout must not present a machine translation as the agreement you are accepting.
+
+If you need the agreement in another accessible format, the final product must provide a route to request it, and Scout must not treat a delay in providing that format as your acceptance.
+
+## 22. Questions, support, and reporting
 
 The final product must provide a clear contact route for questions about account access, permissions, connected providers, policy versions, data export or deletion, suspected security incidents, and external actions. It must also state which requests can be handled through self-service controls and which require support.
 
@@ -260,9 +302,7 @@ Before publication, the product owner must fill in:
 
 Do not publish this draft with placeholders or imply that unanswered questions have been resolved.
 
----
-
-## 19. Acceptance record and separate action consent
+## 23. Acceptance record and separate action consent
 
 **This is a draft acceptance form only. Do not enable it in production until this agreement has passed professional review and product approval.**
 
@@ -271,7 +311,7 @@ The final product should present the complete reviewed document and the user's i
 Proposed acceptance record fields:
 
 | Field | Required value |
-|---|---|
+| --- | --- |
 | User and tenant reference | Trusted server-resolved identifiers |
 | Agreement version and content hash | Exact reviewed document accepted |
 | Delegation Policy version and hash | Exact individualized policy separately approved |
@@ -283,23 +323,3 @@ Proposed acceptance record fields:
 **Draft acknowledgement language for review:** “I have been shown the complete current Scout AI Delegation Agreement and my separate AI Delegation Policy. I understand that agreement acceptance does not grant connector access or permission for an external action. I choose to accept this version to activate the operational workspace. I understand I can review or export the documents and can separately revoke permissions or pause work.”
 
 The final acknowledgement text must not be used until counsel and product review confirm that its meaning, placement, accessibility, and relationship to other notices are suitable. An unchecked box, preselected option, inactivity, or continued use before a required acceptance is not affirmative consent.
-
----
-
-## 20. Professional review checklist — not user-facing contract language
-
-This section is an internal drafting aid and should be removed from any final agreement presented to users.
-
-- Confirm legal entity, service definition, eligibility, age requirements, territory, governing law, dispute procedures, consumer protections, warranty, liability, and termination language.
-- Review data controller/processor roles, lawful basis, special-category data, employment data, international transfers, subprocessors, data subject rights, cookies, retention, backups, and deletion limitations.
-- Confirm AI transparency and automated decision-making obligations, human review, profiling disclosures, accessibility, and language requirements for each launch jurisdiction.
-- Review OAuth/provider terms, employer-platform terms, job-source licenses, automated submission permissions, rate limits, anti-spam rules, and intellectual-property ownership.
-- Define security incident severity, response ownership, provider escalation, breach assessment, notification criteria/timing, evidence preservation, and post-incident reporting.
-- Validate age, discrimination, employment, immigration/work-authorization, electronic signature, consent capture, revocation, and record-retention requirements.
-- Confirm that agreement acceptance before operational workspace activation is lawful, understandable, unbundled from optional connector permissions, and accessible to users who decline.
-- Verify the exact ten-plus-page rendered agreement, reading level, headings, pagination, export integrity, version/hash capture, and screen-reader access.
-- Ensure that product language accurately reflects implemented controls. Do not promise private storage, immediate revocation, deletion, auditing, or provider behavior until evidence confirms it.
-- Approve final copy, acceptance workflow, version-change handling, support contacts, translated versions if any, and sign-off record before publication.
-- Align with M0.10: the separate AI processing consent (named inference providers, processing locations, data classes, purposes, and decline behavior); CVs generated from confirmed facts; the user-named agent persona and the rule that it is presentation only; conversation transcripts and notifications as personal data; and whether recipients must be told a communication was prepared with AI assistance.
-
-**End of draft.** No legal or product approval is implied.

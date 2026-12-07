@@ -1,6 +1,6 @@
 # Roadmap and milestone tracker
 
-Status: **Established** for completed milestones and gate definitions. M1.1 was explicitly requested and is complete. The rest of M1 and milestones M2–M6 are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M1.1 on 2026-12-07.
+Status: **Established** for completed milestones and gate definitions. M1.1 to M1.9 and M2.1 were explicitly requested and are complete. The rest of M1 and M2, and milestones M3–M6, are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M2.1 on 2026-12-07.
 
 Gates are measurable: every item is a decision accepted in the [decision register](decision-register.md), an acceptance criterion with passing evidence, or a stated measurement. "Pass" for an acceptance criterion means automated tests or recorded evidence in the milestone's verification notes.
 
@@ -93,6 +93,15 @@ M1 exit gates: the CI part of "Build and boundaries" is in place, but dependency
 | Activation and accessibility | AC-075, AXP-015 to AXP-017 pass; accessibility audit meets the DEC-029 target |
 | End to end | A new user completes onboarding in staging with the reviewed agreement and reaches `ready` |
 
+### M2 progress
+
+| Slice | Scope | Entry | State |
+|---|---|---|---|
+| M2.1 | Consent management for legal agreements: versioned document registry with pinned content hashes, the AI Delegation Agreement `0.1.0-draft` (23 sections, 6,654 substantive words), affirmative acceptance with required acknowledgements, append-only acceptance and withdrawal history, re-consent on material versions, export, and server-side gates for `platform_access`, `external_connection`, and `agent_activation`. Tables, migrations, domain service, validation, queries, actions, and a Better Auth session contract. No UI, no change to authentication, no connector or action-class consent | Explicit request ([ADR 0023](architecture/decisions/0023-legal-agreement-consent-and-gates.md)). DEC-020 stays Open, so the draft cannot be accepted in production | **Complete** 2026-12-07 |
+| M2 remainder | Onboarding stages, AI processing consent, persona, profile, CVs, targets, geography, delegation policy, readiness | DEC-020 to DEC-035 Accepted; M1 remainder; explicit request | Not started |
+
+M2.1 verification (2026-12-07): `npm run lint`, `npm run typecheck`, `npm run test` (175 tests), and `npm run build` pass. Migrations `0001_legal_consent` and `0002_legal_consent_immutability` were applied to the development database; both tables and all four append-only triggers are present. AC-006 and AC-007 are met for the agreement only in their server-side part: no reviewed version exists, and review screens are not built. SEC-010, SEC-011, and ARC-182 stay open until the operational workspace, readiness, and onboarding call the gates.
+
 ### M3: Discovery and matching
 
 | Entry | DEC-040, DEC-041, DEC-043 to DEC-050 Accepted |
@@ -157,3 +166,4 @@ A milestone's scope or gates change only through an explicit request, recorded h
 | 2026-12-07 | Avatar rendering library added on explicit request: DiceBear and the custom `plush` style ([ADR 0015](architecture/decisions/0015-avatar-rendering-library.md)). Outside M1 scope; DEC-028 catalog decisions remain Proposed |
 | 2026-12-07 | M1.7 authentication UI requested and completed; DEC-014 accepted for React Hook Form ([ADR 0020](architecture/decisions/0020-authentication-ui-and-forms.md)) |
 | 2026-12-07 | M1.9 Resend delivery of authentication codes requested and completed ([ADR 0022](architecture/decisions/0022-resend-delivery-for-authentication-codes.md)) |
+| 2026-12-07 | M2 split: M2.1 consent management for legal agreements requested and completed ahead of the M1 remainder and the M2 entry decisions ([ADR 0023](architecture/decisions/0023-legal-agreement-consent-and-gates.md)). DEC-020 and DEC-033 remain Open |

@@ -40,6 +40,7 @@ Set `DATABASE_URL` in `.env` to a Neon connection string (`postgres://` or `post
 | `BETTER_AUTH_URL` | Yes, at the first auth request | Same | Application origin, for example `http://localhost:3000`; HTTPS enables secure cookies |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Yes, at the first auth request | Same | Google OAuth client; redirect URI `<BETTER_AUTH_URL>/api/auth/callback/google` |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Yes, at the first auth request | Same | GitHub OAuth app; callback URL `<BETTER_AUTH_URL>/api/auth/callback/github` |
+| `CONSENT_DRAFT_ACCEPTANCE` | No; defaults to `disabled` | `src/modules/consent/server/consent.ts` | `enabled` lets draft legal documents be accepted for local testing; refused when `NODE_ENV=production` ([ADR 0023](../architecture/decisions/0023-legal-agreement-consent-and-gates.md)) |
 
 Add every new variable to the Zod schema in `src/lib/env.ts` and to `.env.example`. Server code reads validated values through `getServerEnv()` and `getAuthEnv()` in `src/lib/server-env.ts`, which is server-only. Both parse on first use, and `getDb()` and `getAuth()` create their clients on first use, so the application builds and CI runs without any of these variables. Auth variables are validated separately, so Drizzle Kit needs only `DATABASE_URL`.
 
@@ -47,7 +48,9 @@ The auth screens are `/sign-in`, `/sign-in/code`, `/sign-up`, and `/forgot-passw
 
 Email OTP codes need no variable yet. In `npm run dev` (`NODE_ENV=development`), sign-in and password-reset codes are printed to the server log as `auth.otp.development_delivery`; in any other mode no code is delivered until an email sender is wired in ([ADR 0017](../architecture/decisions/0017-email-otp-sign-in.md)).
 
-Apply the auth tables with `npm run db:migrate` against the intended database; generating a migration (`npm run db:generate`) does not connect.
+Apply the auth and consent tables with `npm run db:migrate` against the intended database; generating a migration (`npm run db:generate`) does not connect. Migration `0002` is a custom SQL migration (append-only triggers) and is not regenerated from the schema.
+
+Registered legal document versions are never edited. To change agreement text, register a new version in `src/modules/consent/constants/legal-documents.ts`, pin its hash from `computeLegalDocumentHash`, and replace `docs/product/ai-delegation-agreement-draft.md` with the output of `renderLegalDocumentMarkdown`. `legal-documents.test.ts` fails until the hash and the review copy match.
 
 ## Commands
 

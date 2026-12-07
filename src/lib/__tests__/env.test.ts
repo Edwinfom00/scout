@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { isEmailEnvDeclared, parseAuthEnv, parseEmailEnv, parseServerEnv } from "@/lib/env"
+import {
+  isEmailEnvDeclared,
+  parseAuthEnv,
+  parseConsentEnv,
+  parseEmailEnv,
+  parseServerEnv,
+} from "@/lib/env"
 
 const validDatabaseUrl = "postgresql://user:password@host.neon.tech/scout?sslmode=require"
 
@@ -107,5 +113,32 @@ describe("isEmailEnvDeclared", () => {
     { RESEND_API_KEY: "re_123", EMAIL_DOMAIN: "scout.dev" },
   ])("is true when any email variable is set: %o", (source) => {
     expect(isEmailEnvDeclared(source)).toBe(true)
+  })
+})
+
+describe("parseConsentEnv", () => {
+  it("disables draft acceptance by default", () => {
+    expect(parseConsentEnv({})).toEqual({ CONSENT_DRAFT_ACCEPTANCE: "disabled" })
+    expect(parseConsentEnv({ CONSENT_DRAFT_ACCEPTANCE: " " })).toEqual({
+      CONSENT_DRAFT_ACCEPTANCE: "disabled",
+    })
+  })
+
+  it("enables draft acceptance outside production", () => {
+    expect(
+      parseConsentEnv({ NODE_ENV: "development", CONSENT_DRAFT_ACCEPTANCE: "enabled" }),
+    ).toEqual({ CONSENT_DRAFT_ACCEPTANCE: "enabled" })
+  })
+
+  it("refuses draft acceptance in production", () => {
+    expect(() =>
+      parseConsentEnv({ NODE_ENV: "production", CONSENT_DRAFT_ACCEPTANCE: "enabled" }),
+    ).toThrow(/CONSENT_DRAFT_ACCEPTANCE/)
+  })
+
+  it("rejects unknown values", () => {
+    expect(() => parseConsentEnv({ CONSENT_DRAFT_ACCEPTANCE: "true" })).toThrow(
+      /CONSENT_DRAFT_ACCEPTANCE/,
+    )
   })
 })

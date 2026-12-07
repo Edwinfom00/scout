@@ -36,7 +36,7 @@ Status: **Established** as the single tracker of unresolved decisions, compiled 
 
 | ID | Decision | Status | Source | Owner | Blocks |
 |---|---|---|---|---|---|
-| DEC-020 | Professional review and approval of the AI Delegation Agreement (B1) | Open | FR-021, M0.6 | Legal, Product | M2 |
+| DEC-020 | Professional review and approval of the AI Delegation Agreement (B1) | Open. Version `0.1.0-draft` is registered as a draft ([ADR 0023](architecture/decisions/0023-legal-agreement-consent-and-gates.md)); acceptance of it is refused in production until a reviewed version is published | FR-021, M0.6 | Legal, Product | M2 |
 | DEC-021 | DeepSeek tenant-private data-processing and cross-border acceptance (B2) | Open | ADR 0011 | Legal, Security | M2 |
 | DEC-022 | AI processing notice text and launch jurisdictions | Open (jurisdictions found in audit; not named anywhere) | M0.10 onboarding §3 | Legal | M2 |
 | DEC-023 | Whether declining AI processing consent can still reach activation | Proposed (no) | BR-070 | Product, Legal | M2 |
@@ -49,7 +49,7 @@ Status: **Established** as the single tracker of unresolved decisions, compiled 
 | DEC-030 | Activation sequence content and the first mission after activation | Proposed | M0.10 onboarding §9 | Product | M2 |
 | DEC-031 | Policy and agreement rendering rules (PDF, 11-point, 4,000 words) | Proposed | [Delegation policy](product/ai-delegation-policy.md) | Product, Legal | M2 |
 | DEC-032 | Special-category personal data: no inference, and the exact list | Proposed | M0.10 transparency §2 | Legal, Product | M2 |
-| DEC-033 | Retention schedule for every data class (B9) | Open | M0.6 lifecycle §2 | Legal, Security | M2 |
+| DEC-033 | Retention schedule for every data class (B9) | Open. Legal acceptance records are append-only and block user deletion (`ON DELETE RESTRICT`) until this is decided ([ADR 0023](architecture/decisions/0023-legal-agreement-consent-and-gates.md)) | M0.6 lifecycle §2 | Legal, Security | M2 |
 | DEC-034 | DeepSeek model identifiers, fallback models, explicit provider instance configuration | Open | ADR 0001, matrix | Engineering | M2 |
 | DEC-035 | Numeric limits for interactive inference: per-call and envelope tokens, money, rates | Open | M0.7 | Operations | M2 |
 

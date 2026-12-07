@@ -25,6 +25,7 @@ Status: **Established process**.
 - [0020: Authentication UI and form foundation](0020-authentication-ui-and-forms.md)
 - [0021: Interface localization and theme preference](0021-interface-localization-and-theme.md)
 - [0022: Resend delivery for authentication codes](0022-resend-delivery-for-authentication-codes.md)
+- [0023: Legal agreement consent records and access gates](0023-legal-agreement-consent-and-gates.md)
 
 ## Proposed decisions
 

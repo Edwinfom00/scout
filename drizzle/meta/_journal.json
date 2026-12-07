@@ -8,6 +8,20 @@
       "when": 1796638878910,
       "tag": "0000_funny_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796647858453,
+      "tag": "0001_legal_consent",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796647862319,
+      "tag": "0002_legal_consent_immutability",
+      "breakpoints": true
     }
   ]
 }
