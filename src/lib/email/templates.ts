@@ -41,6 +41,23 @@ import {
   type WeeklyDigestEmailProps,
 } from "@/emails/weekly-digest"
 import { WelcomeEmail, welcomeSubject, type WelcomeEmailProps } from "@/emails/welcome"
+import type { EmailSender } from "@/lib/email/senders"
+
+export const EMAIL_TEMPLATE = {
+  Welcome: "welcome",
+  SignInCode: "sign-in-code",
+  PasswordResetCode: "password-reset-code",
+  PasswordChanged: "password-changed",
+  NewSignIn: "new-sign-in",
+  AgentUpdate: "agent-update",
+  WeeklyDigest: "weekly-digest",
+  SupportReply: "support-reply",
+  PaymentReceipt: "payment-receipt",
+} as const
+
+export const EMAIL_TYPES = ["transactional", "notification"] as const
+
+export type EmailType = (typeof EMAIL_TYPES)[number]
 
 export type RenderedEmail = {
   subject: string
@@ -49,15 +66,15 @@ export type RenderedEmail = {
 }
 
 export type EmailTemplateProps = {
-  welcome: WelcomeEmailProps
-  "sign-in-code": SignInCodeEmailProps
-  "password-reset-code": PasswordResetCodeEmailProps
-  "password-changed": PasswordChangedEmailProps
-  "new-sign-in": NewSignInEmailProps
-  "agent-update": AgentUpdateEmailProps
-  "weekly-digest": WeeklyDigestEmailProps
-  "support-reply": SupportReplyEmailProps
-  "payment-receipt": PaymentReceiptEmailProps
+  [EMAIL_TEMPLATE.Welcome]: WelcomeEmailProps
+  [EMAIL_TEMPLATE.SignInCode]: SignInCodeEmailProps
+  [EMAIL_TEMPLATE.PasswordResetCode]: PasswordResetCodeEmailProps
+  [EMAIL_TEMPLATE.PasswordChanged]: PasswordChangedEmailProps
+  [EMAIL_TEMPLATE.NewSignIn]: NewSignInEmailProps
+  [EMAIL_TEMPLATE.AgentUpdate]: AgentUpdateEmailProps
+  [EMAIL_TEMPLATE.WeeklyDigest]: WeeklyDigestEmailProps
+  [EMAIL_TEMPLATE.SupportReply]: SupportReplyEmailProps
+  [EMAIL_TEMPLATE.PaymentReceipt]: PaymentReceiptEmailProps
 }
 
 export type EmailTemplateName = keyof EmailTemplateProps
@@ -67,6 +84,8 @@ export type EmailTemplate<Name extends EmailTemplateName = EmailTemplateName> = 
 }[Name]
 
 type EmailTemplateDefinition<Props> = {
+  sender: EmailSender
+  type: EmailType
   subject: string | ((props: Props) => string)
   component: (props: Props) => ReactElement
 }
@@ -76,15 +95,60 @@ type EmailTemplateDefinitions = {
 }
 
 export const EMAIL_TEMPLATE_DEFINITIONS: EmailTemplateDefinitions = {
-  welcome: { subject: welcomeSubject, component: WelcomeEmail },
-  "sign-in-code": { subject: signInCodeSubject, component: SignInCodeEmail },
-  "password-reset-code": { subject: passwordResetCodeSubject, component: PasswordResetCodeEmail },
-  "password-changed": { subject: passwordChangedSubject, component: PasswordChangedEmail },
-  "new-sign-in": { subject: newSignInSubject, component: NewSignInEmail },
-  "agent-update": { subject: agentUpdateSubject, component: AgentUpdateEmail },
-  "weekly-digest": { subject: weeklyDigestSubject, component: WeeklyDigestEmail },
-  "support-reply": { subject: supportReplySubject, component: SupportReplyEmail },
-  "payment-receipt": { subject: paymentReceiptSubject, component: PaymentReceiptEmail },
+  [EMAIL_TEMPLATE.Welcome]: {
+    sender: "welcome",
+    type: "transactional",
+    subject: welcomeSubject,
+    component: WelcomeEmail,
+  },
+  [EMAIL_TEMPLATE.SignInCode]: {
+    sender: "verify",
+    type: "transactional",
+    subject: signInCodeSubject,
+    component: SignInCodeEmail,
+  },
+  [EMAIL_TEMPLATE.PasswordResetCode]: {
+    sender: "security",
+    type: "transactional",
+    subject: passwordResetCodeSubject,
+    component: PasswordResetCodeEmail,
+  },
+  [EMAIL_TEMPLATE.PasswordChanged]: {
+    sender: "security",
+    type: "transactional",
+    subject: passwordChangedSubject,
+    component: PasswordChangedEmail,
+  },
+  [EMAIL_TEMPLATE.NewSignIn]: {
+    sender: "security",
+    type: "transactional",
+    subject: newSignInSubject,
+    component: NewSignInEmail,
+  },
+  [EMAIL_TEMPLATE.AgentUpdate]: {
+    sender: "notifications",
+    type: "notification",
+    subject: agentUpdateSubject,
+    component: AgentUpdateEmail,
+  },
+  [EMAIL_TEMPLATE.WeeklyDigest]: {
+    sender: "digest",
+    type: "notification",
+    subject: weeklyDigestSubject,
+    component: WeeklyDigestEmail,
+  },
+  [EMAIL_TEMPLATE.SupportReply]: {
+    sender: "support",
+    type: "transactional",
+    subject: supportReplySubject,
+    component: SupportReplyEmail,
+  },
+  [EMAIL_TEMPLATE.PaymentReceipt]: {
+    sender: "billing",
+    type: "transactional",
+    subject: paymentReceiptSubject,
+    component: PaymentReceiptEmail,
+  },
 }
 
 const HTML_ENTITIES: Record<string, string> = {

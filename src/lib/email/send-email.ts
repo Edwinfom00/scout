@@ -2,20 +2,17 @@ import "server-only"
 import { Resend } from "resend"
 import { getEmailEnv } from "@/lib/server-env"
 import {
+  EMAIL_TEMPLATE_DEFINITIONS,
   renderEmailTemplate,
   type EmailTemplate,
   type EmailTemplateName,
+  type EmailTemplateProps,
+  type EmailType,
 } from "@/lib/email/templates"
-import { formatSenderAddress, type EmailSender } from "@/lib/email/senders"
-
-export const EMAIL_TYPES = ["transactional", "notification"] as const
-
-export type EmailType = (typeof EMAIL_TYPES)[number]
+import { formatSenderAddress } from "@/lib/email/senders"
 
 export type SendEmailInput<Name extends EmailTemplateName> = {
-  type: EmailType
-  sender: EmailSender
-  template: EmailTemplate<Name>
+  props: EmailTemplateProps[Name]
   to: string | string[]
   replyTo?: string | string[]
   idempotencyKey?: string
@@ -41,16 +38,13 @@ function getResendClient(apiKey: string): Resend {
   return resendClient
 }
 
-export async function sendEmail<Name extends EmailTemplateName>({
-  type,
-  sender,
-  template,
-  to,
-  replyTo,
-  idempotencyKey,
-}: SendEmailInput<Name>): Promise<SendEmailResult> {
+export async function sendEmail<Name extends EmailTemplateName>(
+  name: Name,
+  { props, to, replyTo, idempotencyKey }: SendEmailInput<Name>,
+): Promise<SendEmailResult> {
   const env = getEmailEnv()
-  const { subject, html, text } = await renderEmailTemplate(template)
+  const { sender, type } = EMAIL_TEMPLATE_DEFINITIONS[name]
+  const { subject, html, text } = await renderEmailTemplate({ name, props } as EmailTemplate<Name>)
 
   const { data, error } = await getResendClient(env.RESEND_API_KEY).emails.send(
     {
@@ -63,14 +57,14 @@ export async function sendEmail<Name extends EmailTemplateName>({
       tags: [
         { name: "type", value: type },
         { name: "sender", value: sender },
-        { name: "template", value: String(template.name).replace(/[^\w-]/g, "_") },
+        { name: "template", value: name.replace(/[^\w-]/g, "_") },
       ],
     },
     idempotencyKey ? { idempotencyKey } : undefined,
   )
 
   if (error || !data) {
-    throw new EmailDeliveryError(type, template.name, {
+    throw new EmailDeliveryError(type, name, {
       name: error?.name ?? "unknown_error",
       message: error?.message ?? "Resend returned no email id",
     })

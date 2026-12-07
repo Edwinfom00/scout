@@ -16,7 +16,8 @@ Accepted by the user's request on 2026-12-07:
 | Rendering | `react-email` 6 for components and `render` (HTML and plain text). `@react-email/components` is deprecated upstream and is not used |
 | Preview | `@react-email/ui` (dev dependency); `npm run email:dev` serves `src/emails/` at `http://localhost:3003` |
 | Location | One template per file in `src/emails/`, with a default export and `PreviewProps`. Shared layout, blocks, and tokens live in `src/emails/_components/`, which the preview ignores |
-| Registry | `src/lib/email/templates.ts` maps each name to its component and subject (static or built from props). `renderEmailTemplate` is async |
+| Registry | `src/lib/email/templates.ts` maps each name to its sender, type (`transactional` or `notification`), component, and subject (static or built from props). `renderEmailTemplate` is async |
+| Sending | `EMAIL_TEMPLATE` is the enum of template names. `sendEmail(EMAIL_TEMPLATE.X, { props, to })` takes the sender and type from the registry, so callers never choose them |
 | Style | Matte layout adapted to the [brand](../../product/brand.md): warm canvas, 640 px white card with a soft shadow, 48 px headline, plain label/value rows without separators, ink button with cream text, centered sign-in code in a system-UI face with tabular figures |
 
 Templates and senders:
@@ -38,6 +39,7 @@ Templates are presentation only. This record does not wire any of them to a flow
 ## Consequences
 
 - `sendEmail` renders HTML and plain text from the same component.
+- Changing a template's sender or type is a registry edit, not a change at each call site.
 - Template copy that describes behavior (session revocation, approval before acting) must change if that behavior changes.
 - Templates take preformatted strings for dates, amounts, and durations; callers format them.
 

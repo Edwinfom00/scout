@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  EMAIL_TEMPLATE,
   EMAIL_TEMPLATE_DEFINITIONS,
   escapeHtml,
   renderEmailTemplate,
@@ -20,6 +21,26 @@ function previewTemplate(name: EmailTemplateName): EmailTemplate {
 }
 
 const templateNames = Object.keys(EMAIL_TEMPLATE_DEFINITIONS) as EmailTemplateName[]
+
+describe("EMAIL_TEMPLATE", () => {
+  it("registers every template in the enum", () => {
+    expect(Object.values(EMAIL_TEMPLATE).sort()).toEqual([...templateNames].sort())
+  })
+
+  it.each([
+    [EMAIL_TEMPLATE.Welcome, "welcome", "transactional"],
+    [EMAIL_TEMPLATE.SignInCode, "verify", "transactional"],
+    [EMAIL_TEMPLATE.PasswordResetCode, "security", "transactional"],
+    [EMAIL_TEMPLATE.PasswordChanged, "security", "transactional"],
+    [EMAIL_TEMPLATE.NewSignIn, "security", "transactional"],
+    [EMAIL_TEMPLATE.AgentUpdate, "notifications", "notification"],
+    [EMAIL_TEMPLATE.WeeklyDigest, "digest", "notification"],
+    [EMAIL_TEMPLATE.SupportReply, "support", "transactional"],
+    [EMAIL_TEMPLATE.PaymentReceipt, "billing", "transactional"],
+  ] as const)("sends %s from the %s sender as %s", (name, sender, type) => {
+    expect(EMAIL_TEMPLATE_DEFINITIONS[name]).toMatchObject({ sender, type })
+  })
+})
 
 describe("renderEmailTemplate", () => {
   it.each(templateNames)("renders %s from its preview props", async (name) => {
