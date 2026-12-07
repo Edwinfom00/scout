@@ -2,6 +2,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { emailOTP } from "better-auth/plugins/email-otp";
 import { getDb } from "@/db";
 import * as authSchema from "@/db/auth-schema";
 import type { AuthEnv } from "@/lib/env";
@@ -9,6 +10,8 @@ import { getAuthEnv } from "@/lib/server-env";
 import {
   AUTH_APP_NAME,
   AUTH_COOKIE_PREFIX,
+  AUTH_DISABLED_PATHS,
+  AUTH_EMAIL_OTP,
   AUTH_RATE_LIMIT,
   AUTH_SESSION,
 } from "@/modules/identity/constants/auth";
@@ -17,15 +20,23 @@ import {
   type AuthSecurityEventSink,
 } from "@/modules/identity/server/auth-events";
 import { createAuthDatabaseHooks } from "@/modules/identity/server/auth-hooks";
+import { createSendVerificationOtp } from "@/modules/identity/server/auth-otp";
+import {
+  resolveOtpMailer,
+  unavailableOtpMailer,
+  type AuthOtpMailer,
+} from "@/modules/identity/server/auth-otp-mailer";
 
 type CreateAuthOptions = {
   env: AuthEnv;
   emit?: AuthSecurityEventSink;
+  otpMailer?: AuthOtpMailer;
 };
 
 export function createAuth({
   env,
   emit = logAuthSecurityEvent,
+  otpMailer = unavailableOtpMailer,
 }: CreateAuthOptions) {
   return betterAuth({
     appName: AUTH_APP_NAME,
@@ -50,6 +61,7 @@ export function createAuth({
     emailAndPassword: {
       enabled: false,
     },
+    disabledPaths: [...AUTH_DISABLED_PATHS],
     session: {
       expiresIn: AUTH_SESSION.expiresIn,
       updateAge: AUTH_SESSION.updateAge,
@@ -85,7 +97,16 @@ export function createAuth({
     telemetry: {
       enabled: false,
     },
-    plugins: [nextCookies()],
+    plugins: [
+      emailOTP({
+        sendVerificationOTP: createSendVerificationOtp(otpMailer, emit),
+        otpLength: AUTH_EMAIL_OTP.length,
+        expiresIn: AUTH_EMAIL_OTP.expiresIn,
+        allowedAttempts: AUTH_EMAIL_OTP.allowedAttempts,
+        storeOTP: "hashed",
+      }),
+      nextCookies(),
+    ],
   });
 }
 
@@ -94,6 +115,9 @@ export type Auth = ReturnType<typeof createAuth>;
 let auth: Auth | undefined;
 
 export function getAuth(): Auth {
-  auth ??= createAuth({ env: getAuthEnv() });
+  auth ??= createAuth({
+    env: getAuthEnv(),
+    otpMailer: resolveOtpMailer(process.env.NODE_ENV),
+  });
   return auth;
 }

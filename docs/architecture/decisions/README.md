@@ -19,6 +19,7 @@ Status: **Established process**.
 - [0014: UI styling and component foundation](0014-ui-styling-and-component-foundation.md)
 - [0015: Avatar rendering library](0015-avatar-rendering-library.md)
 - [0016: Better Auth server and social sign-in](0016-better-auth-server-and-social-sign-in.md)
+- [0017: Email OTP sign-in](0017-email-otp-sign-in.md)
 
 ## Proposed decisions
 

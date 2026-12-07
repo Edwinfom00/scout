@@ -23,6 +23,8 @@ export const AUTH_RATE_LIMIT = {
   max: 100,
   customRules: {
     "/sign-in/social": { window: MINUTE, max: 10 },
+    "/email-otp/send-verification-otp": { window: MINUTE, max: 3 },
+    "/sign-in/email-otp": { window: MINUTE, max: 5 },
     "/callback/*": { window: MINUTE, max: 10 },
     "/link-social": { window: MINUTE, max: 5 },
     "/unlink-account": { window: MINUTE, max: 5 },
@@ -31,3 +33,23 @@ export const AUTH_RATE_LIMIT = {
     "/delete-user": { window: HOUR, max: 3 },
   },
 } as const
+
+export const AUTH_OTP_PURPOSES = ["sign-in"] as const
+
+export type AuthOtpPurpose = (typeof AUTH_OTP_PURPOSES)[number]
+
+export const AUTH_EMAIL_OTP = {
+  length: 6,
+  expiresIn: 5 * MINUTE,
+  allowedAttempts: 3,
+} as const
+
+export const AUTH_DISABLED_PATHS = [
+  "/email-otp/check-verification-otp",
+  "/email-otp/verify-email",
+  "/email-otp/request-password-reset",
+  "/email-otp/reset-password",
+  "/forget-password/email-otp",
+  "/email-otp/request-email-change",
+  "/email-otp/change-email",
+]

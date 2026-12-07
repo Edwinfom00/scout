@@ -28,7 +28,7 @@ Status: **Established** as the single tracker of unresolved decisions, compiled 
 | DEC-014 | Validation and form libraries (Velo uses Zod, `drizzle-zod`, React Hook Form) | **Accepted** 2026-12-07 for Zod 4 (environment and boundary validation); `drizzle-zod` and React Hook Form remain **Open** until a milestone needs them | Conventions | Engineering | M1 |
 | DEC-015 | Hosting platform, environments, regions, backup policy, recovery objectives | Open | [Providers and deployment](architecture/providers-and-deployment.md) | Operations | M1 |
 | DEC-016 | Neon plan and region; Trigger.dev plan | Open | Provider capability matrix | Operations | M1 |
-| DEC-017 | Sign-in methods and identity recovery methods for Better Auth | **Accepted** 2026-12-07 for sign-in: Google and GitHub OAuth only ([ADR 0016](architecture/decisions/0016-better-auth-server-and-social-sign-in.md)); identity recovery methods remain **Open** | M0.6 open list | Product, Security | M1 |
+| DEC-017 | Sign-in methods and identity recovery methods for Better Auth | **Accepted** 2026-12-07 for sign-in: Google and GitHub OAuth ([ADR 0016](architecture/decisions/0016-better-auth-server-and-social-sign-in.md)) and email OTP ([ADR 0017](architecture/decisions/0017-email-otp-sign-in.md)); identity recovery methods remain **Open** | M0.6 open list | Product, Security | M1 |
 | DEC-018 | Database row-level security as additional control | Proposed | [Data and tenancy](architecture/data-and-tenancy.md) | Engineering, Security | M1 |
 | DEC-019 | Exact names and payloads for event-catalog entries marked Proposed; `budget` and `opportunities` topic names | Proposed | [Event catalog](architecture/messaging-and-execution.md#event-catalog) | Engineering | M1 |
 
