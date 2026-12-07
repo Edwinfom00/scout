@@ -54,10 +54,14 @@ Status: **Confirmed**, except rules explicitly marked **Proposed**.
 - **BR-055:** Cost optimization never permits lower-quality evidence, fabricated data, skipped consent checks, or duplicate action.
 - **BR-056 (Proposed):** The weekly budget resets Monday at 00:00 in the user's configured timezone; changing timezone does not grant an early reset.
 - **BR-057 (Proposed):** Waiting on providers, scheduled delays, and paused-for-user time do not count as execution; active model, tool, and orchestration time does.
+- **BR-058 (Proposed):** Execution time lost to a Scout-attributable fault is credited back to the current period; a credit never exceeds the time charged for the failed work or raises the period above five hours.
 
 ## Free-first model
 
 - **BR-060:** The MVP provides onboarding, profile and CV validation, geographic targeting, Discovery, Copilot, bounded Autopilot, templates, and opportunity management without a required subscription.
 - **BR-061:** Free-first does not promise unlimited model, search, storage, connector, or compute usage.
 - **BR-062:** Monetization, paid tiers, and purchasable budget extensions require a later product decision.
+- **BR-063 (Proposed):** The free tier serves one individual's own career search; operating Scout for other people for payment, resale, and recruiter or agency use are not permitted. Requires professional legal review.
+- **BR-064 (Proposed):** Multiple accounts to multiply quota, automated access outside the product interface, and bulk extraction of the shared opportunity index are not permitted. Enforcement is an audited operator decision, never a model judgment alone, and never deletes user data.
+- **BR-065 (Proposed):** An entitlement decrease or downgrade deletes no data and charges nothing retroactively; excess active missions pause until the user selects which remain active.
 

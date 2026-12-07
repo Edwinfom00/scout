@@ -1,6 +1,6 @@
 # Domain modules and dependency rules
 
-Status: **Established through M0.5**. Physical source paths remain **Proposed** until an implementation milestone initializes the application.
+Status: **Established through M0.7**. Physical source paths remain **Proposed** until an implementation milestone initializes the application.
 
 ## Module model
 
@@ -23,7 +23,9 @@ Each module owns its domain vocabulary, invariants, public commands and queries,
 | PAR | Skills | Immutable platform and tenant-private skill versions, candidates, evaluation metadata, activation, and compatibility | Capability registry query, intelligence evidence query |
 | PAR control | Delegation | Modes, policy versions, approvals, action-class authority, escalation rules | Identity, consent, readiness queries |
 | PAR control | Consent | Connector and action-class grants, narrowing, revocation | Connections query, audit port |
-| PAR control | Budget and Cost | Weekly ledgers, reservations, time accounting, internal limit decisions | Clock and cost-policy ports, audit port |
+| PAR control | Budget and Cost | Quota periods, usage segments, tenant usage ledger, tenant reservations, settlement, credits, resource suspensions, tenant internal envelopes | Entitlements query, Cost Guard commands, clock and cost-policy ports, audit port |
+| Foundation | Cost Guard | Shared, provider, operator, and global spend ledgers, price book, provider budgets, global cap allocations, degradation level | Clock and cost-policy ports, audit port |
+| Foundation | Entitlements | Versioned plans, closed feature/entitlement registry, tenant entitlement assignments, entitlement decisions, disabled billing inbox | Identity query, audit port |
 | PAR control | Execution | Versioned missions, occurrences, schedule intent, plans, Trigger.dev dispatch, checkpoints, retries, cancellation, idempotency, audit linkage | Delegation, consent, budget, skills, intelligence queries, capability registry, Trigger port, audit port |
 | PAR control | Tool Registry | Provider-agnostic capability contracts, verification/enabled state, adapter bindings, normalized tool schemas and outcomes | Capability-specific provider ports and configuration |
 | Cross-cutting | Audit | Append-only security and activity facts, user projections | Clock only; accepts sanitized records from all modules |
@@ -140,6 +142,10 @@ Application use cases may compose owner queries into a Context Compiler request,
 ## M0.5 agent runtime ownership
 
 The Execution module composes mission triggers, skill references, Intelligence context manifests, and control-plane decisions through public contracts; it does not own those modules' records. The Scheduler is an Execution capability using Trigger.dev wake-ups and the transactional outbox, not an independent authority or source of truth. The Tool Registry resolves capability contracts to verified adapters but does not own connection credentials, consent, policy, budget, or provider-specific domain rules. See the [Agent Runtime specification](agent-runtime.md) for lifecycles, scheduling, planning, and recovery.
+
+## M0.7 economics ownership
+
+Budget and Cost (PAR) owns tenant quota, metering, tenant ledger, reservations, envelopes, and suspensions. Cost Guard (Foundation) owns shared, provider, operator, and global spend ledgers, the price book, provider budgets, the global cap, and degradation level; it holds no tenant identity, so both the GDE and PAR may depend on it without violating the GDE-to-PAR rule. Execution requests reservations and reports usage segments through Budget and Cost commands, which in turn hold provider and global allowances through Cost Guard. Entitlements owns plans and assignments; it exposes decisions to the central policy decision and Budget and Cost but grants no authority. GDE work reserves against Cost Guard shared scopes only. See [economics and resource management](economics/README.md).
 
 ## Proposed physical organization
 

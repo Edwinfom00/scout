@@ -13,6 +13,7 @@ Status: **Established process**.
 - [0007: Persistent intelligence and context compilation](0007-persistent-intelligence-and-context-compilation.md)
 - [0008: Persistent agent runtime and mission execution](0008-persistent-agent-runtime-and-missions.md)
 - [0009: Trust, permissions, and security recovery](0009-trust-permissions-and-security-recovery.md)
+- [0010: Economics, quotas, and resource governance](0010-economics-quotas-and-resource-governance.md)
 
 Create a record when a choice changes module boundaries, data ownership, public contracts, security, runtime, dependencies, deployment, or operations.
 

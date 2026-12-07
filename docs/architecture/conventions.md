@@ -121,6 +121,18 @@ Status: **Established for documentation contracts**, except items marked **Propo
 6. **Keep evidence minimal and recoverable.** Audit evidence explains decisions without becoming an unrestricted personal-data archive. Deletion covers derived indexes and provider copies under an accepted retention policy.
 7. **Fail closed on unknown security choices.** Missing retention, provider configuration, sandbox, recipient, or legal requirements are not filled with guessed defaults.
 
+## M0.7 economics refinements
+
+Status: **Established for documentation contracts**, except items marked **Proposed** or **Open** in [Economics and resource management](economics/README.md).
+
+1. **Two economies.** User entitlements (autonomous seconds, features) and internal resource controls (tokens, money, provider calls, concurrency) are separate; neither relaxes the other, and users never see internal money.
+2. **Reserve, then spend.** Every expensive unit holds all applicable dimensions, sized for worst-case in-flight duration and maximum model output, before it starts.
+3. **Ledgers are truth.** Append-only, idempotent ledgers own balances; metrics and provider consoles are projections or reconciliation inputs.
+4. **Scope before work.** Each unit carries one cost scope; shared costs never reach a user, and tenant costs are never reclassified as shared.
+5. **Reuse is the first cost control.** No-op detection, completed outcomes, shared indexing, caches, memory, incremental processing, and deterministic skills precede inference.
+6. **Degrade coverage, never safety.** Degradation is deterministic and visible; control-plane commands, deletion, audit, and export remain available, and evidence quality never drops.
+7. **Entitlements and billing grant no authority.** Plans are closed, versioned policy inputs bounded by product ceilings; billing is a disabled port.
+
 ## Velo-specific choices not inherited automatically
 
 Several technologies first observed in Velo were independently selected for Scout in [ADR 0001](decisions/0001-validated-application-stack.md). That decision does not import Velo's App Router layout, UI libraries, styling, providers, onboarding implementation, tenancy model, deployment configuration, or product domain.

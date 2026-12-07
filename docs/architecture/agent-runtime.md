@@ -282,7 +282,7 @@ Internal resource controls are distinct from the user entitlement and are never 
 - tool/source quotas, timeout, response size, and circuit-breaker state;
 - storage/artifact limits and optional workspace lifetime where applicable.
 
-Every applicable bound must be configured and checked before the corresponding work. Missing numeric thresholds, weekly reset semantics, or cost policy fail closed. No thresholds are defined by this document. The control plane records reservations, actual receipts, reconciliation, and reason codes.
+Every applicable bound must be configured and checked before the corresponding work. Missing numeric thresholds, weekly reset semantics, or cost policy fail closed. No thresholds are defined by this document. The control plane records reservations, actual receipts, reconciliation, and reason codes. M0.7 details quota periods, metering, token accounting, ledgers, suspension, and degradation in [economics and resource management](economics/README.md).
 
 ## Provider-agnostic Tool Registry
 

@@ -1,8 +1,8 @@
 # Architecture documentation
 
-Status: **Established through M0.6**, except items explicitly marked **Proposed** or **Open**.
+Status: **Established through M0.7**, except items explicitly marked **Proposed** or **Open**.
 
-M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persistent intelligence inside those boundaries. M0.4 defines discovery infrastructure within the GDE/PAR boundary. M0.5 defines persistent agent runtime and mission execution. M0.6 defines trust and security documentation contracts. These milestones authorize documentation and accepted decision records only; they do not authorize application scaffolding, dependencies, provider accounts, databases, extensions, migrations, deployments, or infrastructure.
+M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persistent intelligence inside those boundaries. M0.4 defines discovery infrastructure within the GDE/PAR boundary. M0.5 defines persistent agent runtime and mission execution. M0.6 defines trust and security documentation contracts. M0.7 defines economics, quotas, metering, cost controls, degradation, and entitlements. These milestones authorize documentation and accepted decision records only; they do not authorize application scaffolding, dependencies, provider accounts, databases, extensions, migrations, deployments, or infrastructure.
 
 ## Map
 
@@ -16,8 +16,9 @@ M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persi
 | [Discovery infrastructure](discovery/README.md) | Source registry, native retrieval, extraction, synchronization, geographic matching, compliance, cost, and recovery |
 | [Persistent intelligence](intelligence/README.md) | Memory types, isolation, cache, invalidation, retrieval, learning, skills, context compilation, and recovery |
 | [Trust and security](trust-security/README.md) | Centralized permissions, consent, threat controls, human approval, audit, retention, deletion, and incident recovery |
+| [Economics and resource management](economics/README.md) | Free-first model, weekly quota, metering, token accounting, reservations, cost attribution, provider budgets, global caps, degradation, entitlements, future billing contracts |
 | [Providers and deployment](providers-and-deployment.md) | Provider ports, capability registration, runtime topology, secrets, and degradation |
-| [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.6 implementation constraints |
+| [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.7 implementation constraints |
 | [Architectural conventions](conventions.md) | Reusable engineering and repository conventions |
 | [Decision records](decisions/README.md) | Accepted architectural choices and their rationale |
 
@@ -29,6 +30,7 @@ The [M0.1 product documentation](../product/README.md) remains authoritative for
 - A persistence change starts with [data ownership](data-and-tenancy.md) and requires an owner-issued migration.
 - A background or external action starts with [messaging and execution](messaging-and-execution.md), then the applicable provider port.
 - An intelligence, retrieval, learning, context, or skill change starts with the [persistent intelligence map](intelligence/README.md).
+- A quota, cost, metering, entitlement, or billing change starts with the [economics map](economics/README.md).
 - A deployment or vendor change starts with [providers and deployment](providers-and-deployment.md) and may require a new decision record.
 
 ## Product traceability
@@ -40,7 +42,8 @@ The [M0.1 product documentation](../product/README.md) remains authoritative for
 | Discovery cost, source compliance, geography, matching, and private email separation | [Discovery infrastructure](discovery/README.md) |
 | Private intelligence and learning (`FR-011`, `FR-012`) | PAR boundary, tenant-owned data, and persistent intelligence architecture |
 | Versioned skills, missions, and durable work (`FR-013`, `FR-014`) | [Agent runtime and mission execution](agent-runtime.md), Skills/Execution modules, and persistent intelligence |
-| Isolation, idempotency, secrets, recovery, and degradation (`QR-003`–`QR-007`, `QR-010`) | Data/tenancy, messaging/execution, and providers/deployment |
+| Isolation, idempotency, secrets, recovery, and degradation (`QR-003`–`QR-007`, `QR-010`) | Data/tenancy, messaging/execution, providers/deployment, and [economics degradation](economics/cost-controls-and-degradation.md) |
+| Weekly budget, internal cost controls, free-first model (`FR-017`, `FR-018`, BR-050–BR-065) | [Economics and resource management](economics/README.md) |
 
 ## M0.2 decision summary
 
@@ -99,6 +102,19 @@ Status: **Established for documentation contracts**. Implementation, provider co
 7. Retention periods, legal notice obligations, detailed response-time objectives, and provider-specific security configuration remain **Open** pending acceptance and professional review.
 8. The AI Delegation Agreement is a product artifact draft only; it is not legal advice or approved terms and must receive professional review before being presented as binding.
 9. M0.6 authorizes documentation only; no application code, dependency installation, provider account, database object, job, deployment, or infrastructure is initialized.
+
+## M0.7 economics summary
+
+Status: **Established for documentation contracts**. Reset timing, charging of waiting time, fault credits, degradation boundaries, commercial-use restrictions, downgrade handling, and every numeric value remain **Proposed** or **Open**.
+
+1. User entitlements (autonomous seconds, features) and internal resource controls (tokens, money, provider calls, concurrency) are separate economies; neither relaxes the other.
+2. The five-hour weekly ceiling is absolute: no carry-over, borrowing, transfer, pooling, or plan above it without amending BR-050.
+3. Append-only, idempotent ledgers are the only source of balances: tenant ledgers in PAR Budget and Cost, and shared, provider, operator, and global ledgers in a Foundation Cost Guard module with no tenant identity. All dimensions are held before work starts, including worst-case in-flight duration and maximum model output.
+4. Every unit has one cost scope before execution. Shared platform, discovery, and procedural costs are never charged to users.
+5. Tenant envelopes, partitioned provider budgets, and a global spending cap drive deterministic degradation levels that reduce coverage and optional features, never safety, evidence quality, or data rights.
+6. Exhaustion suspends at committed checkpoints; resumption requires full re-admission and recovery.
+7. A new Entitlements module provides versioned plans and a closed feature registry as a deny-by-default policy input. A disabled billing port can only request entitlement changes.
+8. M0.7 authorizes documentation only; no application code, dependency, payment provider, pricing, database object, job, deployment, or infrastructure is initialized.
 
 ## Status discipline
 

@@ -1,6 +1,6 @@
 # Architecture acceptance criteria
 
-Status: **Established through M0.6**.
+Status: **Established through M0.7**.
 
 These criteria constrain later implementation. They supplement, and do not replace, the [M0.1 product acceptance criteria](../product/acceptance-criteria.md).
 
@@ -186,3 +186,17 @@ Detailed M0.6 security criteria are maintained in [Trust and Security acceptance
 - **ARC-188:** Memory and account deletion revoke authority first and account for canonical records, artifacts, derivatives, caches, embeddings, provider copies, backups, and truthful unresolved exceptions.
 - **ARC-189:** Incident recovery cannot restore revoked authority, deleted data for new use, consumed grants, or already spent budget as active.
 - **ARC-190:** M0.6 adds documentation only; no application code, dependency manifest, package, database object, provider account, job, deployment, or infrastructure is initialized.
+
+## M0.7 economics and resource management
+
+Detailed M0.7 criteria are maintained in [Economics acceptance criteria](economics/acceptance-criteria.md). The principal architecture gates are:
+
+- **ARC-200:** Charged autonomous time per tenant and quota period cannot exceed 18,000 seconds under concurrency, retries, credits, or entitlement changes; unused time never carries over or transfers.
+- **ARC-201:** Every expensive unit holds all applicable dimensions before it starts, including worst-case in-flight duration and maximum model output; overrun count is zero.
+- **ARC-202:** The append-only, idempotent usage ledger is the only balance source; metrics and provider consoles cannot admit or deny work.
+- **ARC-203:** Every unit has exactly one cost scope before execution; shared ledgers hold no tenant identity and shared work is never charged to a user.
+- **ARC-204:** Tenant envelopes, partitioned provider budgets, and the global spending cap fail closed when unconfigured and drive deterministic, audited degradation levels.
+- **ARC-205:** No degradation or exhaustion path blocks pause, cancel, revoke, kill switch, consent changes, deletion, own-data viewing, audit, or export, or lowers evidence quality.
+- **ARC-206:** Exhaustion suspends at a committed checkpoint and resumes only through full re-admission and recovery.
+- **ARC-207:** Entitlements are a closed, versioned, deny-by-default policy input that cannot exceed product ceilings or grant authority; billing remains disabled.
+- **ARC-208:** M0.7 adds documentation only; no application code, dependency manifest, package, database object, provider or payment account, job, deployment, or infrastructure is initialized.
