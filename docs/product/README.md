@@ -18,6 +18,7 @@ Scout is a free-first autonomous career agent. Each user has one persistent, pro
 | [MVP scope](mvp-scope.md) | Included, conditional, and deferred capabilities |
 | [Non-goals](non-goals.md) | Explicit exclusions |
 | [Acceptance criteria](acceptance-criteria.md) | Verifiable MVP outcomes |
+| [Brand](brand.md) | Name styling, logo mark, colors, and icon assets |
 
 Technical choices belong in [architecture decision records](../architecture/decisions/README.md). Quota, metering, cost-control, entitlement, and future billing mechanics for the budget and free-first rules are specified in [economics and resource management](../architecture/economics/README.md). Connected tools, LinkedIn gating, uploads, and verified provider constraints are specified in [integrations](../architecture/integrations/README.md). Agent persona, onboarding experience, conversation, proactivity, presence, memory transparency, and notifications are specified in [agent identity and experience](../architecture/agent-experience/README.md) (M0.10). The validated stack is [ADR 0001](../architecture/decisions/0001-validated-application-stack.md). Milestone status is in the [roadmap](../roadmap.md).
 

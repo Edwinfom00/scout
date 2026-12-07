@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Scout",
+  title: "Scout.",
   description: "Scout is a persistent career agent.",
 }
 
