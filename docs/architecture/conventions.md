@@ -109,6 +109,18 @@ Status: **Established for documentation contracts**, except items marked **Propo
 7. **Separate hard entitlements from resource policy.** The five-hour weekly ceiling is binding; reset semantics and numeric internal limits remain unresolved and cannot be guessed.
 8. **Keep execution optionalities explicit.** Daytona is not required; no workspace is enabled without an accepted isolation and resource policy.
 
+## M0.6 trust and security refinements
+
+Status: **Established for documentation contracts**, except items marked **Proposed** or **Open** in [Trust and Security](trust-security/README.md).
+
+1. **One policy authority.** Every private operation and external effect uses the central deterministic control plane; user interface, model, route, skill, worker, and adapter logic cannot grant authority independently.
+2. **No implicit consent.** Agreement acceptance, delegation-policy approval, privacy acknowledgement, connector scopes, action-class consent, and per-action approval are separate, versioned records.
+3. **Bind approvals to exact effects.** Human approvals and short-lived grants identify tenant, action, recipient/target, final payload hash, relevant versions, and expiry; changes invalidate them.
+4. **Revoke before cleanup.** Revocation, account deletion, and kill-switch activation deny new work first, invalidate unused grants, stop queued work, and reconcile unavoidable in-flight effects.
+5. **Treat external data as untrusted.** Uploaded and retrieved content and model output cannot change facts, permissions, policy, or execution state; deterministic validation gates every effect.
+6. **Keep evidence minimal and recoverable.** Audit evidence explains decisions without becoming an unrestricted personal-data archive. Deletion covers derived indexes and provider copies under an accepted retention policy.
+7. **Fail closed on unknown security choices.** Missing retention, provider configuration, sandbox, recipient, or legal requirements are not filled with guessed defaults.
+
 ## Velo-specific choices not inherited automatically
 
 Several technologies first observed in Velo were independently selected for Scout in [ADR 0001](decisions/0001-validated-application-stack.md). That decision does not import Velo's App Router layout, UI libraries, styling, providers, onboarding implementation, tenancy model, deployment configuration, or product domain.

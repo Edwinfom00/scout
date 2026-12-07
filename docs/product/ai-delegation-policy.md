@@ -6,6 +6,8 @@ Status: **Confirmed requirement**. Measurement defaults marked **Proposed**.
 
 Every user must own a comprehensive, versioned delegation policy that translates their goals, evidence, preferences, risk tolerance, and consent into enforceable rules for Scout. The policy is both human-readable and machine-enforceable.
 
+The user-facing legal-form draft is maintained separately in the [AI Delegation Agreement draft](ai-delegation-agreement-draft.md). That draft is not approved legal text and must not be used as live terms until professional review and product approval. The policy remains a machine-enforceable, tenant-owned artifact; accepting an agreement does not itself grant a connector scope or action permission.
+
 The policy is generated during onboarding after profile, CV, target, geographic, connection, and template context is available. Onboarding is incomplete until the user reviews and explicitly approves it.
 
 ## Minimum artifact
@@ -55,4 +57,8 @@ Emergency narrowing, pausing, or revocation is immediate. Broader authority alwa
 Scout must pause for the user when information is unknown or sensitive, an answer would create a legal attestation, a claim lacks evidence, an opportunity appears deceptive, a platform capability is unverified, an action conflicts with the policy, or a limit would be exceeded.
 
 The exact list of always-confirm actions is **Open** and must be accepted before implementation.
+
+## Trust and access gate
+
+Operational workspace activation requires completion of the mandatory onboarding gates, approval of the current user-specific policy version, acceptance of the current professionally reviewed agreement version, and separate consent for any connector or action scope. The onboarding flow needed to construct and review these items is not itself operational access. A user who declines or withdraws agreement acceptance cannot enter the operational workspace; connected-tool permissions remain independently revocable.
 

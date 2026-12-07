@@ -1,8 +1,8 @@
 # Architecture documentation
 
-Status: **Established through M0.5**, except items explicitly marked **Proposed** or **Open**.
+Status: **Established through M0.6**, except items explicitly marked **Proposed** or **Open**.
 
-M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persistent intelligence inside those boundaries. M0.4 defines discovery infrastructure within the GDE/PAR boundary. M0.5 defines persistent agent runtime and mission execution. These milestones authorize documentation and accepted decision records only; they do not authorize application scaffolding, dependencies, provider accounts, databases, extensions, migrations, deployments, or infrastructure.
+M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persistent intelligence inside those boundaries. M0.4 defines discovery infrastructure within the GDE/PAR boundary. M0.5 defines persistent agent runtime and mission execution. M0.6 defines trust and security documentation contracts. These milestones authorize documentation and accepted decision records only; they do not authorize application scaffolding, dependencies, provider accounts, databases, extensions, migrations, deployments, or infrastructure.
 
 ## Map
 
@@ -15,8 +15,9 @@ M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persi
 | [Agent runtime and mission execution](agent-runtime.md) | Agent/session/mission lifecycles, mission scheduling, memory-first planning, tool registry, resource controls, and recovery |
 | [Discovery infrastructure](discovery/README.md) | Source registry, native retrieval, extraction, synchronization, geographic matching, compliance, cost, and recovery |
 | [Persistent intelligence](intelligence/README.md) | Memory types, isolation, cache, invalidation, retrieval, learning, skills, context compilation, and recovery |
+| [Trust and security](trust-security/README.md) | Centralized permissions, consent, threat controls, human approval, audit, retention, deletion, and incident recovery |
 | [Providers and deployment](providers-and-deployment.md) | Provider ports, capability registration, runtime topology, secrets, and degradation |
-| [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.5 implementation constraints |
+| [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.6 implementation constraints |
 | [Architectural conventions](conventions.md) | Reusable engineering and repository conventions |
 | [Decision records](decisions/README.md) | Accepted architectural choices and their rationale |
 
@@ -84,6 +85,20 @@ The [M0.1 product documentation](../product/README.md) remains authoritative for
 6. Five-hour weekly autonomous execution is a confirmed maximum. Weekly reset/accounting semantics and numeric resource thresholds remain unresolved and fail closed.
 7. Daytona remains optional and disabled until a separate isolation/runtime decision is accepted.
 8. M0.5 authorizes documentation only; no application code, dependency installation, database object, job, workspace, deployment, or infrastructure is initialized.
+
+## M0.6 trust and security summary
+
+Status: **Established for documentation contracts**. Implementation, provider configuration, legal text, and numeric retention or response targets are not authorized or selected.
+
+1. Central policy evaluation is deny-by-default and is the only authority path; every read or side effect is checked at its boundary using trusted tenant context.
+2. Policy, versioned consent, connector scopes, mode, capability verification, onboarding readiness, budgets, and operator controls are distinct inputs. No one approval implies another.
+3. Every approval and consent is scoped, versioned, attributable, revocable, and checked again immediately before use. Revocation invalidates unused grants and stops new work.
+4. Human approval binds to the exact action, recipient, final content, target, versions, and expiry; changes invalidate approval. Ambiguous authority or facts require a pause.
+5. Uploaded files, provider results, webpages, email, and model outputs are untrusted data. Prompt injection cannot alter policy or authorize tools.
+6. Tenant isolation, private object access, credential handling, recipient verification, factuality, idempotency, and audit evidence are explicit security invariants.
+7. Retention periods, legal notice obligations, detailed response-time objectives, and provider-specific security configuration remain **Open** pending acceptance and professional review.
+8. The AI Delegation Agreement is a product artifact draft only; it is not legal advice or approved terms and must receive professional review before being presented as binding.
+9. M0.6 authorizes documentation only; no application code, dependency installation, provider account, database object, job, deployment, or infrastructure is initialized.
 
 ## Status discipline
 

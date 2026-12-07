@@ -9,6 +9,8 @@ Status: **Confirmed product acceptance criteria**. Numeric quality thresholds no
 - **AC-003:** Conflicting blocking facts prevent completion; unknown non-blocking facts are not invented.
 - **AC-004:** The user can define at least one role target and a MapLibre geographic target with remote and exclusion preferences.
 - **AC-005:** The user can review and approve a versioned delegation policy whose canonical rendering meets the ten-page minimum.
+- **AC-006:** The complete current professionally reviewed AI Delegation Agreement is available for review and export; operational workspace access remains blocked until the user affirmatively accepts that exact version.
+- **AC-007:** Agreement acceptance, policy approval, privacy acknowledgement, connector scopes, action-class consent, and per-action approval are distinct; declining one does not silently grant another.
 
 ## Discovery and index
 

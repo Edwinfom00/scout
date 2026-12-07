@@ -13,10 +13,11 @@ Status: **Confirmed** for journey order and gates. Screen structure is **Propose
 7. The user connects optional tools and approves scopes separately for reading and acting.
 8. The user customizes communication templates and selects which may be used by each mode.
 9. Scout generates the user-specific AI delegation policy from the completed context.
-10. The user reviews and explicitly approves the policy, including action classes, escalation rules, and the five-hour weekly budget.
-11. Scout validates that every onboarding gate is satisfied and activates the workspace.
+10. The user reviews the complete individualized policy, including action classes, escalation rules, and the five-hour weekly ceiling, then explicitly approves that policy version.
+11. The user reviews and affirmatively accepts the current professionally reviewed AI Delegation Agreement version. This is separate from policy approval and all connector/action consents.
+12. Scout validates every onboarding gate server-side and activates the operational workspace.
 
-Exit state: validated profile, at least one valid CV, at least one target, geographic policy, approved delegation policy, selected initial mode, and recorded consents. Connected tools are optional unless required by the selected action.
+Exit state: validated profile, at least one valid CV, at least one target, geographic policy, approved delegation policy, accepted current agreement, selected initial mode, and recorded consents. Connected tools are optional unless required by the selected action. Until a draft agreement is professionally reviewed and approved, the operational agreement-acceptance gate remains unavailable and the workspace must not be activated.
 
 ## 2. Discovery
 

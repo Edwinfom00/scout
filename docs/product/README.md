@@ -14,6 +14,7 @@ Scout is a free-first autonomous career agent. It builds trusted career context,
 | [Feature catalog](feature-catalog.md) | Capability boundaries and ownership |
 | [Business rules](business-rules.md) | Product invariants and permission rules |
 | [AI delegation policy](ai-delegation-policy.md) | Required per-user policy artifact and approval model |
+| [AI Delegation Agreement draft](ai-delegation-agreement-draft.md) | Long-form user-facing delegation agreement draft; requires professional review before use |
 | [MVP scope](mvp-scope.md) | Included, conditional, and deferred capabilities |
 | [Non-goals](non-goals.md) | Explicit exclusions |
 | [Acceptance criteria](acceptance-criteria.md) | Verifiable MVP outcomes |

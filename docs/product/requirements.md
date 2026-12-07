@@ -26,6 +26,7 @@ Status: **Confirmed**, unless marked otherwise.
 | FR-018 | Enforce internal cost controls before and during AI, search, connector, upload, and durable-execution work. |
 | FR-019 | Keep LinkedIn capabilities disabled until the specific intended operations are verified. |
 | FR-020 | Provide an audit trail for policy changes, consent changes, external actions, budget use, failures, retries, and user interventions. |
+| FR-021 | Require affirmative acceptance of the current professionally reviewed AI Delegation Agreement before operational workspace activation, separate from policy approval and connector/action consent. |
 
 ## Quality and safety requirements
 

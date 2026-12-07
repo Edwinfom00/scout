@@ -5,9 +5,10 @@ Status: **Confirmed**, except rules explicitly marked **Proposed**.
 ## Access and readiness
 
 - **BR-001:** Operational features are unavailable until mandatory onboarding is complete.
-- **BR-002:** Completion requires a validated profile, at least one valid CV, at least one target, geographic preferences, an approved delegation policy, and a selected mode.
+- **BR-002:** Completion requires a validated profile, at least one valid CV, at least one target, geographic preferences, an approved delegation policy, acceptance of the current professionally reviewed AI Delegation Agreement, and a selected mode.
 - **BR-003:** A connected tool is optional for onboarding but mandatory before an action that depends on it.
 - **BR-004:** Blocking profile or CV contradictions prevent onboarding completion; unknown non-blocking facts remain visibly unknown.
+- **BR-005:** Agreement acceptance, delegation-policy approval, privacy acknowledgement, connector authorization, action-class consent, and per-action approval are separate. Limited onboarding access may be used to review and accept the current reviewed agreement, but operational workspace access remains blocked until all required gates pass.
 
 ## Discovery and opportunity data
 

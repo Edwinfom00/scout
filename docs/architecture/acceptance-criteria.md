@@ -1,6 +1,6 @@
 # Architecture acceptance criteria
 
-Status: **Established through M0.5**.
+Status: **Established through M0.6**.
 
 These criteria constrain later implementation. They supplement, and do not replace, the [M0.1 product acceptance criteria](../product/acceptance-criteria.md).
 
@@ -170,3 +170,19 @@ These criteria constrain later implementation. They supplement, and do not repla
 - **ARC-170:** Architecture and decision maps link the agent runtime contract, decision record, and implementation acceptance criteria.
 - **ARC-171:** Proposed mission-priority order, weekly reset/accounting semantics, numeric resource limits, and Daytona activation/isolation are visibly unresolved until accepted.
 - **ARC-172:** M0.5 adds no application code, dependency manifest, installed package, database schema/migration/object, scheduled job, provider account, workspace, deployment file, or infrastructure initialization.
+
+## M0.6 trust and security
+
+Detailed M0.6 security criteria are maintained in [Trust and Security acceptance criteria](trust-security/acceptance-criteria.md). The principal architecture gates are:
+
+- **ARC-180:** All authorization decisions are deterministic and centralized; missing or unavailable inputs fail closed, and no UI/model/worker/provider adapter can create or widen authority.
+- **ARC-181:** Agreement acceptance, policy approval, privacy acknowledgement, connector scopes, action-class consent, and one-action human approval remain separately versioned and revocable.
+- **ARC-182:** The onboarding service denies operational access until each required gate is proven from trusted server state; limited onboarding access cannot execute operational work.
+- **ARC-183:** A grant and approval bind to exact tenant, operation, recipient/target, final content or payload hash, policy/consent/capability versions, idempotency claim, and expiry; any mismatch denies execution.
+- **ARC-184:** Revocation and kill-switch changes deny new work synchronously, invalidate unused grants, stop queued work, and safely reconcile in-flight operations without blind replay.
+- **ARC-185:** Adversarial external content cannot change permissions, expose credentials, or bypass adapter enforcement; models have no authority to alter facts, policy, consent, mode, budget, or execution state.
+- **ARC-186:** UploadThing artifact access is verified private and tenant-authorized; OAuth credentials are confined to an accepted provider-backed secret boundary and never exposed to clients, models, events, or normal logs.
+- **ARC-187:** Recipient verification, claim provenance, exact-content approval, and idempotent submission are enforced immediately before every external effect.
+- **ARC-188:** Memory and account deletion revoke authority first and account for canonical records, artifacts, derivatives, caches, embeddings, provider copies, backups, and truthful unresolved exceptions.
+- **ARC-189:** Incident recovery cannot restore revoked authority, deleted data for new use, consumed grants, or already spent budget as active.
+- **ARC-190:** M0.6 adds documentation only; no application code, dependency manifest, package, database object, provider account, job, deployment, or infrastructure is initialized.
