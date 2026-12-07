@@ -2,6 +2,8 @@
 
 Status: **Established for M0.2**. Specific provider catalogs and infrastructure sizing remain **Open** where M0.1 does not decide them.
 
+The M0.5 provider-agnostic Tool Registry and its per-step filtering contract are specified in [Agent Runtime](agent-runtime.md#provider-agnostic-tool-registry). The registry does not replace capability-specific provider ports or centralized authorization.
+
 ## Provider boundary principles
 
 Validated vendors implement Scout-owned, capability-specific ports. Vendor SDK objects do not cross into domain contracts, and a single generic `Provider` interface does not erase material differences in consent, evidence, idempotency, or failure semantics.

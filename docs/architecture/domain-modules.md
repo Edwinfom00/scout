@@ -1,6 +1,6 @@
 # Domain modules and dependency rules
 
-Status: **Established through M0.3**. Physical source paths remain **Proposed** until an implementation milestone initializes the application.
+Status: **Established through M0.5**. Physical source paths remain **Proposed** until an implementation milestone initializes the application.
 
 ## Module model
 
@@ -24,7 +24,8 @@ Each module owns its domain vocabulary, invariants, public commands and queries,
 | PAR control | Delegation | Modes, policy versions, approvals, action-class authority, escalation rules | Identity, consent, readiness queries |
 | PAR control | Consent | Connector and action-class grants, narrowing, revocation | Connections query, audit port |
 | PAR control | Budget and Cost | Weekly ledgers, reservations, time accounting, internal limit decisions | Clock and cost-policy ports, audit port |
-| PAR control | Execution | Plans, steps, checkpoints, grants, idempotency, cancellation, recovery | Delegation, consent, budget, skills, Trigger port, audit port |
+| PAR control | Execution | Versioned missions, occurrences, schedule intent, plans, Trigger.dev dispatch, checkpoints, retries, cancellation, idempotency, audit linkage | Delegation, consent, budget, skills, intelligence queries, capability registry, Trigger port, audit port |
+| PAR control | Tool Registry | Provider-agnostic capability contracts, verification/enabled state, adapter bindings, normalized tool schemas and outcomes | Capability-specific provider ports and configuration |
 | Cross-cutting | Audit | Append-only security and activity facts, user projections | Clock only; accepts sanitized records from all modules |
 
 The table lists permitted domain dependencies, not blanket access. Consumers use public queries or commands. Cycles are resolved by application orchestration or events, never mutual internal imports.
@@ -135,6 +136,10 @@ M0.3 adds no new deployable service or vendor boundary. The Intelligence Cache a
 - the Execution module continues to own execution orchestration, durable step checkpoints, retry, cancellation, grants, action idempotency, and recovery state.
 
 Application use cases may compose owner queries into a Context Compiler request, but the compiler cannot read owner tables directly or persist into another owner. GDE code never invokes the private compiler or consumes private learning events. The detailed contracts are in the [persistent intelligence architecture](intelligence/README.md).
+
+## M0.5 agent runtime ownership
+
+The Execution module composes mission triggers, skill references, Intelligence context manifests, and control-plane decisions through public contracts; it does not own those modules' records. The Scheduler is an Execution capability using Trigger.dev wake-ups and the transactional outbox, not an independent authority or source of truth. The Tool Registry resolves capability contracts to verified adapters but does not own connection credentials, consent, policy, budget, or provider-specific domain rules. See the [Agent Runtime specification](agent-runtime.md) for lifecycles, scheduling, planning, and recovery.
 
 ## Proposed physical organization
 

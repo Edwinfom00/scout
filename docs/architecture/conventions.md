@@ -96,6 +96,19 @@ Status: **Established for documentation contracts**. Source catalogs, per-source
 5. **Match deterministically first.** Structured constraints, freshness, geography, and PostgreSQL full-text search precede optional pgvector reranking. Similarity cannot satisfy eligibility.
 6. **Make crawls recoverable and measurable.** Bounded work, checkpoints, idempotency, actual cost receipts, and freshness validation are required before enabling recurring sync.
 
+## M0.5 agent runtime refinements
+
+Status: **Established for documentation contracts**, except items marked **Proposed** or **Open** in the [Agent Runtime specification](agent-runtime.md).
+
+1. **Keep identity separate from work.** Persistent agent, authentication session, agent session, mission, occurrence, and execution are distinct records; only the trusted identity/ownership contracts establish scope.
+2. **Treat schedules as wake-ups.** Scout mission and execution state plus the transactional outbox are canonical; Trigger.dev is an at-least-once durable adapter.
+3. **Plan from memory and deterministic rules first.** Reuse validated artifacts, compile a versioned provenance-bearing context, and invoke inference only for bounded unresolved work.
+4. **Pin executable contracts.** Missions and skills are versioned; execution checkpoints retain compatible readers; provider tools are declared capabilities with normalized contracts.
+5. **Authorize each effect at its boundary.** Planning or prior approval does not grant future authority; recheck current policy, consent, mode, capability, budget, and idempotency immediately before side effects.
+6. **Bound work and recover from commits.** Logical work keys, fenced concurrency claims, atomic reservations, checkpoints, and reconciliation make duplicate delivery safe.
+7. **Separate hard entitlements from resource policy.** The five-hour weekly ceiling is binding; reset semantics and numeric internal limits remain unresolved and cannot be guessed.
+8. **Keep execution optionalities explicit.** Daytona is not required; no workspace is enabled without an accepted isolation and resource policy.
+
 ## Velo-specific choices not inherited automatically
 
 Several technologies first observed in Velo were independently selected for Scout in [ADR 0001](decisions/0001-validated-application-stack.md). That decision does not import Velo's App Router layout, UI libraries, styling, providers, onboarding implementation, tenancy model, deployment configuration, or product domain.

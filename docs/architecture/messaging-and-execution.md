@@ -2,6 +2,8 @@
 
 Status: **Established for M0.2**.
 
+For M0.5 mission kinds, agent/session/mission lifecycle, memory-first planning, scheduling, Tool Registry, concurrency, and recovery contracts, see the [Agent Runtime specification](agent-runtime.md), whose execution-state diagram refines the earlier generic lifecycle. This document remains authoritative for shared event envelopes, transactional publication, external-action idempotency, and realtime transport.
+
 ## Messaging roles
 
 Scout distinguishes three message types:

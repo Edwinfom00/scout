@@ -1,6 +1,6 @@
 # Architecture acceptance criteria
 
-Status: **Established through M0.3**.
+Status: **Established through M0.5**.
 
 These criteria constrain later implementation. They supplement, and do not replace, the [M0.1 product acceptance criteria](../product/acceptance-criteria.md).
 
@@ -132,3 +132,41 @@ These criteria constrain later implementation. They supplement, and do not repla
 - **ARC-130:** The discovery documentation map links the source registry, extraction/synchronization, geography/matching, and compliance/cost/recovery contracts.
 - **ARC-131:** Open source catalogs, legal approvals, monetary/token/rate/freshness thresholds, geocoding provider, and spatial-extension choices are not silently selected.
 - **ARC-132:** M0.4 adds no application code, dependency manifest, installed package, source/provider account, browser worker, schema, migration, database object/extension, job, deployment file, or infrastructure initialization.
+
+## M0.5 agent runtime
+
+### Identity, missions, and state
+
+- **ARC-140:** Closing or expiring an authentication/agent session does not change `agent_id`, cancel durable work, or grant authority; an explicit command is required to pause or cancel.
+- **ARC-141:** Permanent, one-time, and event-driven missions have immutable versions, validated trigger contracts, deterministic occurrence keys, and no authority before current gates pass.
+- **ARC-142:** Duplicate, delayed, and lost scheduler/event wake-ups recover from Scout state and produce at most one logical occurrence per mission trigger key.
+- **ARC-143:** Agent, mission, occurrence, execution, and step state transitions reject illegal predecessors, stale versions, and stale fencing tokens; terminal executions cannot be resumed in place.
+- **ARC-144:** Pausing/retiring a mission stops future occurrences and safely handles existing runs without erasing accepted side effects.
+
+### Planning, skills, and provider tools
+
+- **ARC-150:** A trace proves exact-result/dependency-validated reuse and canonical-memory checks occur before incremental work, retrieval expansion, or new inference.
+- **ARC-151:** Plans are finite typed step graphs; deterministic skills are preferred, and model output cannot add a capability, bypass a gate, or create unbounded work.
+- **ARC-152:** Every inference request references a versioned Context Manifest with tenant-safe provenance, dependency/freshness checks, and a hard reserved token budget; no prompt exceeds the configured bound.
+- **ARC-153:** Every execution pins immutable compatible skill versions and checkpoint schemas; incompatible versions pause rather than reinterpret prior state.
+- **ARC-154:** The Tool Registry returns only the exact verified, healthy, consented, policy-allowed capability subset for a step and normalizes adapter outcomes without vendor types in domain contracts.
+- **ARC-155:** Every side-effect adapter rejects absent, expired, mismatched, revoked, or consumed grants and reconciles ambiguous results instead of blindly resubmitting.
+
+### Authority, resources, and recovery
+
+- **ARC-160:** Discovery cannot obtain an external-action grant; Copilot requires approval bound to exact target and content; Autopilot requires current approved action-class authority.
+- **ARC-161:** Every new unit, resume, retry, and external side effect rechecks current mode, policy, consent, capability, freshness, cancellation, budget, and resource envelope.
+- **ARC-162:** Concurrent mission/step claims use atomic reservations and fencing so duplicate workers cannot commit twice, exceed configured concurrency, or spend a budget reservation more than once.
+- **ARC-163:** The five-hour weekly autonomous ceiling cannot be exceeded under concurrent reservations; unresolved reset and active/waiting accounting rules are not silently assumed.
+- **ARC-164:** Missing internal token, cost, retry, rate, runtime, or concurrency configuration fails closed before the affected operation; receipts reconcile to reservations.
+- **ARC-165:** Cancellation stops future dispatch immediately, reconciles in-flight effects, and preserves a truthful completed/partial/cancelled outcome.
+- **ARC-166:** Worker interruption before and after checkpoint commit resumes from the latest compatible accepted output; Trigger.dev history loss does not lose mission, execution, budget, or action truth.
+- **ARC-167:** SSE disconnect, replay, and polling fallback converge on the current tenant-scoped durable projection and never affect authority or execution.
+- **ARC-168:** Human intervention is an authenticated typed command bound to current versions; material target/content/policy/consent changes invalidate stale approval.
+- **ARC-169:** Optional Daytona absence leaves the baseline runtime operational; workspace access, if later enabled, cannot widen authority or bypass durable execution.
+
+### M0.5 documentation-only gate
+
+- **ARC-170:** Architecture and decision maps link the agent runtime contract, decision record, and implementation acceptance criteria.
+- **ARC-171:** Proposed mission-priority order, weekly reset/accounting semantics, numeric resource limits, and Daytona activation/isolation are visibly unresolved until accepted.
+- **ARC-172:** M0.5 adds no application code, dependency manifest, installed package, database schema/migration/object, scheduled job, provider account, workspace, deployment file, or infrastructure initialization.

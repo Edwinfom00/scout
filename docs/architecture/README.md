@@ -1,8 +1,8 @@
 # Architecture documentation
 
-Status: **Established through M0.4**, except items explicitly marked **Proposed** or **Open**.
+Status: **Established through M0.5**, except items explicitly marked **Proposed** or **Open**.
 
-M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persistent intelligence inside those boundaries. M0.4 defines discovery infrastructure within the GDE/PAR boundary. These milestones authorize documentation and accepted decision records only; they do not authorize application scaffolding, dependencies, provider accounts, databases, extensions, migrations, deployments, or infrastructure.
+M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persistent intelligence inside those boundaries. M0.4 defines discovery infrastructure within the GDE/PAR boundary. M0.5 defines persistent agent runtime and mission execution. These milestones authorize documentation and accepted decision records only; they do not authorize application scaffolding, dependencies, provider accounts, databases, extensions, migrations, deployments, or infrastructure.
 
 ## Map
 
@@ -12,10 +12,11 @@ M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persi
 | [Domain modules](domain-modules.md) | Module ownership, public contracts, dependency rules, and deterministic services |
 | [Data and tenancy](data-and-tenancy.md) | Persistent agent identity, tenant isolation, database ownership, transactions, and deletion |
 | [Messaging and execution](messaging-and-execution.md) | Events, durable jobs, checkpoints, realtime delivery, idempotency, policy and budget gates |
+| [Agent runtime and mission execution](agent-runtime.md) | Agent/session/mission lifecycles, mission scheduling, memory-first planning, tool registry, resource controls, and recovery |
 | [Discovery infrastructure](discovery/README.md) | Source registry, native retrieval, extraction, synchronization, geographic matching, compliance, cost, and recovery |
 | [Persistent intelligence](intelligence/README.md) | Memory types, isolation, cache, invalidation, retrieval, learning, skills, context compilation, and recovery |
 | [Providers and deployment](providers-and-deployment.md) | Provider ports, capability registration, runtime topology, secrets, and degradation |
-| [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.4 implementation constraints |
+| [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.5 implementation constraints |
 | [Architectural conventions](conventions.md) | Reusable engineering and repository conventions |
 | [Decision records](decisions/README.md) | Accepted architectural choices and their rationale |
 
@@ -37,7 +38,7 @@ The [M0.1 product documentation](../product/README.md) remains authoritative for
 | Native-first discovery and shared index (`FR-009`, `FR-010`) | GDE boundary, domain modules, and provider ports |
 | Discovery cost, source compliance, geography, matching, and private email separation | [Discovery infrastructure](discovery/README.md) |
 | Private intelligence and learning (`FR-011`, `FR-012`) | PAR boundary, tenant-owned data, and persistent intelligence architecture |
-| Versioned skills and durable work (`FR-013`, `FR-014`) | Skills/Execution modules, persistent intelligence, and durable execution lifecycle |
+| Versioned skills, missions, and durable work (`FR-013`, `FR-014`) | [Agent runtime and mission execution](agent-runtime.md), Skills/Execution modules, and persistent intelligence |
 | Isolation, idempotency, secrets, recovery, and degradation (`QR-003`–`QR-007`, `QR-010`) | Data/tenancy, messaging/execution, and providers/deployment |
 
 ## M0.2 decision summary
@@ -72,6 +73,17 @@ The [M0.1 product documentation](../product/README.md) remains authoritative for
 6. Private email discoveries and their derivatives remain PAR-owned and cannot train or enrich shared GDE records.
 7. Source compliance, rate limits, cost reservation, retries, freshness, and operator kill switches gate every expensive or external stage.
 8. M0.4 authorizes this documentation design only; application code, dependency installation, database activation, source enablement, and infrastructure are excluded.
+
+## M0.5 agent runtime summary
+
+1. Persistent identity, authentication sessions, agent sessions, mission definitions, occurrences, and executions have distinct lifecycles and authority.
+2. Permanent, one-time, and allowlisted event-driven missions create deduplicated occurrences; schedules and event delivery never replace Scout's durable state.
+3. Planning is memory-first and deterministic-first: reuse valid outcomes and canonical memory, compile versioned context, execute bounded skill plans, and infer only when necessary.
+4. A provider-agnostic Tool Registry narrows capability-specific adapters; centralized policy, consent, mode, budget, cost, idempotency, and freshness checks gate every side effect.
+5. Trigger.dev is a durable adapter; Scout execution/checkpoint/action records and the transactional outbox remain canonical. SSE is a replayable projection only.
+6. Five-hour weekly autonomous execution is a confirmed maximum. Weekly reset/accounting semantics and numeric resource thresholds remain unresolved and fail closed.
+7. Daytona remains optional and disabled until a separate isolation/runtime decision is accepted.
+8. M0.5 authorizes documentation only; no application code, dependency installation, database object, job, workspace, deployment, or infrastructure is initialized.
 
 ## Status discipline
 
