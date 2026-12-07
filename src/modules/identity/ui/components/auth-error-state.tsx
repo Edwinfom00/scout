@@ -1,16 +1,17 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect } from "react"
 import { RotateCwIcon } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { useErrorBoundary } from "@/components/shared/error-boundary"
 import { Button } from "@/components/ui/button"
-import { AUTH_SHARED_COPY, AUTH_STATE_COPY } from "@/modules/identity/constants/copy"
+import { Link } from "@/i18n/navigation"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { AuthHeader } from "@/modules/identity/ui/components/auth-header"
 
 export function AuthErrorState() {
   const boundary = useErrorBoundary()
+  const t = useTranslations("auth")
 
   useEffect(() => {
     if (boundary?.error) console.error("[identity:view]", boundary.error)
@@ -19,15 +20,15 @@ export function AuthErrorState() {
   return (
     <div className="flex flex-col gap-8">
       <AuthHeader
-        eyebrow={AUTH_STATE_COPY.errorEyebrow}
-        title={AUTH_STATE_COPY.errorTitle}
-        description={AUTH_STATE_COPY.errorDescription}
+        eyebrow={t("state.errorEyebrow")}
+        title={t("state.errorTitle")}
+        description={t("state.errorDescription")}
       />
       <div className="flex flex-col gap-2">
         {boundary ? (
           <Button type="button" className="h-10 w-full rounded-md" onClick={() => boundary.retry()}>
             <RotateCwIcon data-icon="inline-start" />
-            {AUTH_STATE_COPY.retry}
+            {t("state.retry")}
           </Button>
         ) : null}
         <Button
@@ -36,7 +37,7 @@ export function AuthErrorState() {
           nativeButton={false}
           render={<Link href={AUTH_ROUTES.signIn} />}
         >
-          {AUTH_SHARED_COPY.backToSignIn}
+          {t("shared.backToSignIn")}
         </Button>
       </div>
     </div>

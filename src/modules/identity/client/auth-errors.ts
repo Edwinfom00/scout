@@ -1,5 +1,5 @@
 import type { AuthErrorMessage, AuthResult } from "@/modules/identity/@types"
-import { AUTH_ERROR_MESSAGES } from "@/modules/identity/constants/copy"
+import { AUTH_ERROR_MESSAGES } from "@/modules/identity/constants/messages"
 
 export type AuthClientError = {
   code?: string

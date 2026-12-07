@@ -1,8 +1,9 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { sendSignInCode } from "@/modules/identity/client/auth-requests"
-import { VERIFY_CODE_COPY } from "@/modules/identity/constants/copy"
+import { AUTH_MESSAGE_VALUES } from "@/modules/identity/constants/messages"
 import { useResendCode } from "@/modules/identity/hooks/use-resend-code"
 import { useVerifyCode } from "@/modules/identity/hooks/use-verify-code"
 import { AuthHeader } from "@/modules/identity/ui/components/auth-header"
@@ -16,22 +17,23 @@ type VerifyCodeStepProps = {
 }
 
 export function VerifyCodeStep({ email, name, onBack }: VerifyCodeStepProps) {
+  const t = useTranslations("auth.verifyCode")
   const verifyCode = useVerifyCode({ email, name })
   const resendCode = useResendCode({ send: () => sendSignInCode(email) })
 
   return (
     <div className="flex flex-col gap-8">
       <AuthHeader
-        eyebrow={VERIFY_CODE_COPY.eyebrow}
-        title={VERIFY_CODE_COPY.title}
-        description={VERIFY_CODE_COPY.description(email)}
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        description={t("description", { ...AUTH_MESSAGE_VALUES, email })}
       />
       <div className="flex flex-col gap-5">
         <VerifyCodeForm {...verifyCode} />
         <ResendCodeButton {...resendCode} />
       </div>
       <Button type="button" variant="ghost" className="h-10 w-full rounded-md" onClick={onBack}>
-        {VERIFY_CODE_COPY.wrongEmail}
+        {t("wrongEmail")}
       </Button>
     </div>
   )

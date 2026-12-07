@@ -1,47 +1,36 @@
-import type { AuthSocialProvider } from "@/modules/identity/constants/auth";
-import { AUTH_ERROR_MESSAGES } from "@/modules/identity/constants/copy";
-import { AUTH_ROUTES } from "@/modules/identity/constants/routes";
-import { authClient } from "./auth-client";
-import { runAuthRequest } from "./auth-errors";
+import type { AuthSocialProvider } from "@/modules/identity/constants/auth"
+import { AUTH_ERROR_MESSAGES } from "@/modules/identity/constants/messages"
+import { authClient } from "./auth-client"
+import { runAuthRequest } from "./auth-errors"
 
-export function signInWithPassword(email: string, password: string) {
-  return runAuthRequest(() => authClient.signIn.email({ email, password }));
+export type SocialSignInUrls = {
+  callbackURL: string
+  errorCallbackURL: string
 }
 
-export function signInWithProvider(provider: AuthSocialProvider) {
+export function signInWithPassword(email: string, password: string) {
+  return runAuthRequest(() => authClient.signIn.email({ email, password }))
+}
+
+export function signInWithProvider(provider: AuthSocialProvider, urls: SocialSignInUrls) {
   return runAuthRequest(
-    () =>
-      authClient.signIn.social({
-        provider,
-        callbackURL: AUTH_ROUTES.afterSignIn,
-        errorCallbackURL: AUTH_ROUTES.signIn,
-      }),
+    () => authClient.signIn.social({ provider, ...urls }),
     AUTH_ERROR_MESSAGES.socialSignInFailed,
-  );
+  )
 }
 
 export function sendSignInCode(email: string) {
-  return runAuthRequest(() =>
-    authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" }),
-  );
+  return runAuthRequest(() => authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" }))
 }
 
 export function signInWithCode(email: string, otp: string, name?: string) {
-  return runAuthRequest(() => authClient.signIn.emailOtp({ email, otp, name }));
+  return runAuthRequest(() => authClient.signIn.emailOtp({ email, otp, name }))
 }
 
 export function sendPasswordResetCode(email: string) {
-  return runAuthRequest(() =>
-    authClient.emailOtp.requestPasswordReset({ email }),
-  );
+  return runAuthRequest(() => authClient.emailOtp.requestPasswordReset({ email }))
 }
 
-export function resetPasswordWithCode(
-  email: string,
-  otp: string,
-  password: string,
-) {
-  return runAuthRequest(() =>
-    authClient.emailOtp.resetPassword({ email, otp, password }),
-  );
+export function resetPasswordWithCode(email: string, otp: string, password: string) {
+  return runAuthRequest(() => authClient.emailOtp.resetPassword({ email, otp, password }))
 }

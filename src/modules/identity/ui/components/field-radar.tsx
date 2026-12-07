@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react"
+import { useTranslations } from "next-intl"
 import {
   AUTH_FIELD_CARDINALS,
   AUTH_FIELD_RINGS,
@@ -45,6 +46,8 @@ function cardinalPoint(angle: number) {
 }
 
 function RadarDial() {
+  const t = useTranslations("auth.field.cardinals")
+
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" className="absolute inset-0 size-full">
       {AUTH_FIELD_RINGS.map((ring) => (
@@ -54,13 +57,13 @@ function RadarDial() {
           cy={VIEWBOX_CENTER}
           r={OUTER_RADIUS * ring}
           fill="none"
-          className="stroke-white/15"
+          className="stroke-foreground/15"
           strokeWidth={ring === 1 ? 0.6 : 0.4}
           strokeDasharray={ring === 1 ? undefined : "1 2.2"}
         />
       ))}
-      <line x1="100" y1="4" x2="100" y2="196" className="stroke-white/12" strokeWidth="0.3" />
-      <line x1="4" y1="100" x2="196" y2="100" className="stroke-white/12" strokeWidth="0.3" />
+      <line x1="100" y1="4" x2="100" y2="196" className="stroke-foreground/12" strokeWidth="0.3" />
+      <line x1="4" y1="100" x2="196" y2="100" className="stroke-foreground/12" strokeWidth="0.3" />
       {Array.from({ length: AUTH_FIELD_TICK_COUNT }, (_, index) => {
         const isMajor = index % MAJOR_TICK_EVERY === 0
         return (
@@ -70,24 +73,24 @@ function RadarDial() {
             y1={VIEWBOX_CENTER - OUTER_RADIUS}
             x2={VIEWBOX_CENTER}
             y2={VIEWBOX_CENTER - OUTER_RADIUS + (isMajor ? 5 : 2.5)}
-            className={isMajor ? "stroke-white/55" : "stroke-white/20"}
+            className={isMajor ? "stroke-foreground/55" : "stroke-foreground/20"}
             strokeWidth={isMajor ? 0.6 : 0.4}
             transform={`rotate(${index * TICK_STEP_DEGREES} ${VIEWBOX_CENTER} ${VIEWBOX_CENTER})`}
           />
         )
       })}
-      {AUTH_FIELD_CARDINALS.map(({ label, angle }) => {
+      {AUTH_FIELD_CARDINALS.map(({ id, angle }) => {
         const point = cardinalPoint(angle)
         return (
           <text
-            key={label}
+            key={id}
             x={point.x}
             y={point.y}
             textAnchor="middle"
             dominantBaseline="central"
-            className="fill-white/50 font-mono text-[5px] tracking-widest"
+            className="fill-foreground/50 font-mono text-[5px] tracking-widest"
           >
-            {label}
+            {t(id)}
           </text>
         )
       })}
@@ -101,9 +104,9 @@ function RadarNeedle() {
       <g transform="translate(100 100) scale(2.6) translate(-16 -16)">
         <path d="M24 8 L19.25 19.25 L16 16 Z" className="fill-brand" />
         <path d="M24 8 L12.75 12.75 L16 16 Z" className="fill-[#6b95ff]" />
-        <path d="M8 24 L12.75 12.75 L16 16 Z" className="fill-white" />
-        <path d="M8 24 L19.25 19.25 L16 16 Z" className="fill-white/70" />
-        <circle cx="16" cy="16" r="1.5" className="fill-[#2a2a2a]" />
+        <path d="M8 24 L12.75 12.75 L16 16 Z" className="fill-foreground" />
+        <path d="M8 24 L19.25 19.25 L16 16 Z" className="fill-foreground/70" />
+        <circle cx="16" cy="16" r="1.5" className="fill-muted" />
       </g>
     </svg>
   )

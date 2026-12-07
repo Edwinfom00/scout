@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { AUTH_ERROR_MESSAGES } from "@/modules/identity/constants/copy"
+import { AUTH_ERROR_MESSAGES } from "@/modules/identity/constants/messages"
 import { runAuthRequest, toAuthErrorMessage } from "@/modules/identity/client/auth-errors"
 
 describe("toAuthErrorMessage", () => {

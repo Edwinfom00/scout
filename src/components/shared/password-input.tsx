@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { EyeIcon, EyeOffIcon } from "lucide-react"
+import { useTranslations } from "next-intl"
 import {
   InputGroup,
   InputGroupAddon,
@@ -9,14 +10,10 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 
-const PASSWORD_INPUT_COPY = {
-  show: "Show password",
-  hide: "Hide password",
-} as const
-
 type PasswordInputProps = Omit<React.ComponentProps<"input">, "type">
 
 export function PasswordInput({ disabled, ...props }: PasswordInputProps) {
+  const t = useTranslations("passwordInput")
   const [isVisible, setIsVisible] = useState(false)
 
   return (
@@ -25,7 +22,7 @@ export function PasswordInput({ disabled, ...props }: PasswordInputProps) {
       <InputGroupAddon align="inline-end">
         <InputGroupButton
           size="icon-xs"
-          aria-label={isVisible ? PASSWORD_INPUT_COPY.hide : PASSWORD_INPUT_COPY.show}
+          aria-label={isVisible ? t("hide") : t("show")}
           aria-pressed={isVisible}
           disabled={disabled}
           onClick={() => setIsVisible((value) => !value)}

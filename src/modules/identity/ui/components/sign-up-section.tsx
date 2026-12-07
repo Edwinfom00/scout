@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { SIGN_UP_COPY } from "@/modules/identity/constants/copy"
+import { useTranslations } from "next-intl"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { useRequestSignUpCode } from "@/modules/identity/hooks/use-request-sign-up-code"
 import { AuthFooterLink } from "@/modules/identity/ui/components/auth-footer-link"
@@ -13,6 +13,7 @@ import { VerifyCodeStep } from "@/modules/identity/ui/components/verify-code-ste
 type Recipient = { email: string; name: string }
 
 export function SignUpSection() {
+  const t = useTranslations("auth.signUp")
   const [recipient, setRecipient] = useState<Recipient | null>(null)
   const requestCode = useRequestSignUpCode({ onSent: setRecipient })
 
@@ -22,12 +23,12 @@ export function SignUpSection() {
 
   return (
     <div className="flex flex-col gap-8">
-      <AuthHeader eyebrow={SIGN_UP_COPY.eyebrow} title={SIGN_UP_COPY.title} description={SIGN_UP_COPY.description} />
+      <AuthHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
       <div className="flex flex-col gap-6">
         <SocialSignInButtons />
         <RequestSignUpCodeForm {...requestCode} />
       </div>
-      <AuthFooterLink prompt={SIGN_UP_COPY.footerPrompt} action={SIGN_UP_COPY.footerAction} href={AUTH_ROUTES.signIn} />
+      <AuthFooterLink prompt={t("footerPrompt")} action={t("footerAction")} href={AUTH_ROUTES.signIn} />
     </div>
   )
 }

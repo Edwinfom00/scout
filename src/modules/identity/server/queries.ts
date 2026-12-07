@@ -1,6 +1,7 @@
 import "server-only"
+import { getLocale } from "next-intl/server"
 import { headers } from "next/headers"
-import { redirect } from "next/navigation"
+import { redirect } from "@/i18n/navigation"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { getAuth } from "@/modules/identity/server/auth"
 
@@ -11,7 +12,7 @@ export async function getCurrentSession() {
 
 export async function redirectIfAuthenticated() {
   const session = await getCurrentSession()
-  if (session) redirect(AUTH_ROUTES.afterSignIn)
+  if (session) redirect({ href: AUTH_ROUTES.afterSignIn, locale: await getLocale() })
 }
 
 export class UnauthenticatedError extends Error {

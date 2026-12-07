@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { AUTH_VALIDATION_MESSAGES } from "@/modules/identity/constants/copy"
+import { AUTH_VALIDATION_MESSAGES } from "@/modules/identity/constants/messages"
 import { emailField, newPasswordField, otpField } from "./fields"
 
 export const forgotPasswordSchema = z.object({

@@ -1,9 +1,11 @@
 "use client"
 
-import { FormMessage } from "@/components/shared/form-message"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
-import { VERIFY_CODE_COPY } from "@/modules/identity/constants/copy"
+import { useTranslations } from "next-intl"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { AUTH_MESSAGE_VALUES } from "@/modules/identity/constants/messages"
 import type { useVerifyCode } from "@/modules/identity/hooks/use-verify-code"
+import { AuthFieldError } from "@/modules/identity/ui/components/auth-field-error"
+import { AuthFormMessage } from "@/modules/identity/ui/components/auth-form-message"
 import { CodeInput } from "@/modules/identity/ui/components/code-input"
 import { SubmitButton } from "@/modules/identity/ui/components/submit-button"
 
@@ -18,14 +20,15 @@ export function VerifyCodeForm({
   onCodeChange,
   onCodeComplete,
 }: VerifyCodeFormProps) {
+  const t = useTranslations("auth.verifyCode")
   const { errors } = form.formState
   const isInvalid = !!errors.otp
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <FormMessage message={formError} />
+      <AuthFormMessage message={formError} />
       <Field data-invalid={isInvalid} className="gap-3">
-        <FieldLabel htmlFor="verify-code-otp">{VERIFY_CODE_COPY.codeLabel}</FieldLabel>
+        <FieldLabel htmlFor="verify-code-otp">{t("codeLabel")}</FieldLabel>
         <CodeInput
           id="verify-code-otp"
           autoFocus
@@ -36,10 +39,10 @@ export function VerifyCodeForm({
           disabled={isPending}
           describedBy="verify-code-hint"
         />
-        <FieldDescription id="verify-code-hint">{VERIFY_CODE_COPY.codeHint}</FieldDescription>
-        <FieldError errors={[errors.otp]} />
+        <FieldDescription id="verify-code-hint">{t("codeHint", AUTH_MESSAGE_VALUES)}</FieldDescription>
+        <AuthFieldError error={errors.otp} />
       </Field>
-      <SubmitButton isPending={isPending} label={VERIFY_CODE_COPY.submit} pendingLabel={VERIFY_CODE_COPY.pending} />
+      <SubmitButton isPending={isPending} label={t("submit")} pendingLabel={t("pending")} />
     </form>
   )
 }

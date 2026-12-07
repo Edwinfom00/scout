@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { SIGN_IN_CODE_COPY } from "@/modules/identity/constants/copy"
+import { useTranslations } from "next-intl"
+import { AUTH_MESSAGE_VALUES } from "@/modules/identity/constants/messages"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { useRequestSignInCode } from "@/modules/identity/hooks/use-request-sign-in-code"
 import { AuthFooterLink } from "@/modules/identity/ui/components/auth-footer-link"
@@ -10,6 +11,7 @@ import { RequestSignInCodeForm } from "@/modules/identity/ui/components/request-
 import { VerifyCodeStep } from "@/modules/identity/ui/components/verify-code-step"
 
 export function SignInCodeSection() {
+  const t = useTranslations("auth.signInCode")
   const [email, setEmail] = useState<string | null>(null)
   const requestCode = useRequestSignInCode({ onSent: (recipient) => setEmail(recipient.email) })
 
@@ -20,16 +22,12 @@ export function SignInCodeSection() {
   return (
     <div className="flex flex-col gap-8">
       <AuthHeader
-        eyebrow={SIGN_IN_CODE_COPY.eyebrow}
-        title={SIGN_IN_CODE_COPY.title}
-        description={SIGN_IN_CODE_COPY.description}
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        description={t("description", AUTH_MESSAGE_VALUES)}
       />
       <RequestSignInCodeForm {...requestCode} />
-      <AuthFooterLink
-        prompt={SIGN_IN_CODE_COPY.footerPrompt}
-        action={SIGN_IN_CODE_COPY.footerAction}
-        href={AUTH_ROUTES.signIn}
-      />
+      <AuthFooterLink prompt={t("footerPrompt")} action={t("footerAction")} href={AUTH_ROUTES.signIn} />
     </div>
   )
 }

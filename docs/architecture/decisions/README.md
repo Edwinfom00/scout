@@ -23,6 +23,7 @@ Status: **Established process**.
 - [0018: Password sign-in and password recovery](0018-password-sign-in-and-recovery.md)
 - [0019: Email templates and preview](0019-email-templates-and-preview.md)
 - [0020: Authentication UI and form foundation](0020-authentication-ui-and-forms.md)
+- [0021: Interface localization and theme preference](0021-interface-localization-and-theme.md)
 
 ## Proposed decisions
 

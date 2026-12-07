@@ -1,0 +1,167 @@
+{
+  "metadata": {
+    "description": "Scout is a persistent career agent."
+  },
+  "preferences": {
+    "theme": {
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "locale": {
+      "label": "Language",
+      "en": "English",
+      "fr": "Français"
+    }
+  },
+  "passwordInput": {
+    "show": "Show password",
+    "hide": "Hide password"
+  },
+  "auth": {
+    "validation": {
+      "nameRequired": "Enter your name.",
+      "nameTooLong": "Use {nameMax} characters or fewer.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort": "Use at least {passwordMin} characters.",
+      "passwordTooLong": "Use {passwordMax} characters or fewer.",
+      "passwordsDoNotMatch": "Passwords do not match.",
+      "otpInvalid": "Enter the {otpLength}-digit code."
+    },
+    "errors": {
+      "invalidCredentials": "That email and password do not match. If you have never set a password, use an email code or reset your password.",
+      "invalidOtp": "That code is not correct. Check the email and try again.",
+      "expiredOtp": "That code has expired. Request a new one.",
+      "tooManyAttempts": "Too many wrong codes. Request a new one.",
+      "passwordTooShort": "Use at least {passwordMin} characters.",
+      "passwordTooLong": "Use {passwordMax} characters or fewer.",
+      "rateLimited": "Too many attempts. Wait a minute and try again.",
+      "socialSignInFailed": "We could not reach that provider. Try again.",
+      "socialCallbackFailed": "Sign-in with that provider did not complete. Try again or use your email.",
+      "network": "We could not reach Scout. Check your connection and try again.",
+      "generic": "Something went wrong. Try again."
+    },
+    "shared": {
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "socialDivider": "or continue with email",
+      "socialPending": "Redirecting…",
+      "providers": {
+        "google": "Google",
+        "github": "GitHub"
+      },
+      "backToSignIn": "Back to sign in",
+      "passwordReset": "Your password is set. Sign in with it now."
+    },
+    "signIn": {
+      "eyebrow": "Welcome back",
+      "title": "Your scout kept looking.",
+      "description": "Sign in to see what Scout found since your last visit.",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Your password",
+      "forgotPassword": "Forgot password?",
+      "useCode": "Email me a sign-in code",
+      "submit": "Sign in",
+      "pending": "Signing in…",
+      "footerPrompt": "New to Scout?",
+      "footerAction": "Create an account"
+    },
+    "signUp": {
+      "eyebrow": "Meet your scout",
+      "title": "Start your search, once.",
+      "description": "Create your account and Scout keeps looking for you from here on.",
+      "nameLabel": "Full name",
+      "namePlaceholder": "Ada Lovelace",
+      "submit": "Email me a code",
+      "pending": "Sending code…",
+      "footerPrompt": "Already have an account?",
+      "footerAction": "Sign in"
+    },
+    "signInCode": {
+      "eyebrow": "Passwordless",
+      "title": "Sign in with a code.",
+      "description": "We email you a {otpLength}-digit code. No password needed.",
+      "submit": "Email me a code",
+      "pending": "Sending code…",
+      "footerPrompt": "Prefer your password?",
+      "footerAction": "Sign in with password"
+    },
+    "verifyCode": {
+      "eyebrow": "Check your inbox",
+      "title": "Enter your code.",
+      "description": "We sent a {otpLength}-digit code to {email}.",
+      "codeLabel": "Verification code",
+      "codeHint": "The code expires in {otpExpiresIn} minutes.",
+      "submit": "Continue",
+      "pending": "Checking…",
+      "resendPrompt": "No code?",
+      "resend": "Send a new one",
+      "resending": "Sending…",
+      "resendIn": "Send a new one in {seconds}s",
+      "resent": "A new code is on its way.",
+      "wrongEmail": "Use a different email"
+    },
+    "forgotPassword": {
+      "eyebrow": "Password",
+      "title": "Set a new password.",
+      "description": "Forgot it, or never had one? We email you a code to set a new password.",
+      "submit": "Email me a code",
+      "pending": "Sending code…",
+      "footerPrompt": "Remembered it?",
+      "footerAction": "Sign in"
+    },
+    "resetPassword": {
+      "eyebrow": "Password",
+      "title": "Choose your password.",
+      "description": "Enter the code we sent to {email} and your new password. Every other session is signed out.",
+      "passwordLabel": "New password",
+      "passwordPlaceholder": "At least {passwordMin} characters",
+      "passwordHint": "Use {passwordMin} to {passwordMax} characters.",
+      "confirmPasswordLabel": "Confirm password",
+      "confirmPasswordPlaceholder": "Repeat your password",
+      "submit": "Set password",
+      "pending": "Saving…"
+    },
+    "state": {
+      "errorEyebrow": "Something broke",
+      "errorTitle": "This page did not load.",
+      "errorDescription": "Try again. If it keeps happening, come back in a few minutes.",
+      "retry": "Try again",
+      "loading": "Loading"
+    },
+    "field": {
+      "label": "Field report",
+      "status": "Scanning",
+      "headline": "Your next role is already out there.",
+      "accent": "Scout finds the direction.",
+      "fit": "{fit}% fit",
+      "cardinals": {
+        "north": "N",
+        "east": "E",
+        "south": "S",
+        "west": "W"
+      },
+      "funnel": {
+        "read": "openings read today",
+        "ranked": "ranked for you",
+        "worth": "worth your time"
+      },
+      "signals": {
+        "lumen": {
+          "role": "Senior Product Designer",
+          "place": "Lumen Labs · Remote"
+        },
+        "northwind": {
+          "role": "Design Systems Lead",
+          "place": "Northwind · Berlin"
+        },
+        "fieldnote": {
+          "role": "Staff UX Designer",
+          "place": "Fieldnote · Paris"
+        }
+      }
+    }
+  }
+}

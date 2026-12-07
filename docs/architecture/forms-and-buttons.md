@@ -15,7 +15,7 @@ Status: **Established** 2026-12-07 ([ADR 0020](decisions/0020-authentication-ui-
 
 - `useForm({ resolver: zodResolver(schema), defaultValues, mode: "onTouched" })`. Code inputs that submit on completion use `mode: "onSubmit"`.
 - Submit inside `useTransition`; expose `isPending`.
-- Keep `formError` state for a form-level message. Map expected failures to copy constants; never show raw server or library text.
+- Keep `formError` state for a form-level message. Map expected failures to message keys translated through `next-intl` ([ADR 0021](decisions/0021-interface-localization-and-theme.md)); never show raw server or library text.
 - Clear secrets after a failure (`form.resetField("password")`, empty code).
 
 ## Form component
@@ -44,6 +44,6 @@ Status: **Established** 2026-12-07 ([ADR 0020](decisions/0020-authentication-ui-
 | Destructive action | `destructive` |
 
 - One `default` button per form.
-- While pending: `disabled`, `aria-busy`, `<Spinner data-icon="inline-start" />`, and the pending label from copy. Icons in buttons carry `data-icon="inline-start"` or `"inline-end"`.
+- While pending: `disabled`, `aria-busy`, `<Spinner data-icon="inline-start" />`, and the translated pending label. Icons in buttons carry `data-icon="inline-start"` or `"inline-end"`.
 - Links styled as buttons use `nativeButton={false}` and `render={<Link href={...} />}` (Base UI), never `asChild`.
 - Non-submit buttons inside a form set `type="button"`.

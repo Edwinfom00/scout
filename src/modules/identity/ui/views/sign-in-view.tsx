@@ -1,5 +1,5 @@
+import { getTranslations } from "next-intl/server"
 import { getSearchParam, type SearchParams } from "@/lib/search-params"
-import { SIGN_IN_COPY } from "@/modules/identity/constants/copy"
 import { AUTH_ERROR_PARAM, AUTH_ROUTES, AUTH_STATUS_PARAM } from "@/modules/identity/constants/routes"
 import { redirectIfAuthenticated } from "@/modules/identity/server/queries"
 import { AuthFooterLink } from "@/modules/identity/ui/components/auth-footer-link"
@@ -15,10 +15,11 @@ type SignInViewProps = {
 export async function SignInView({ searchParams }: SignInViewProps) {
   await redirectIfAuthenticated()
   const params = await searchParams
+  const t = await getTranslations("auth.signIn")
 
   return (
     <div className="flex flex-col gap-8">
-      <AuthHeader eyebrow={SIGN_IN_COPY.eyebrow} title={SIGN_IN_COPY.title} description={SIGN_IN_COPY.description} />
+      <AuthHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
       <div className="flex flex-col gap-6">
         <AuthStatusNotice
           status={getSearchParam(params, AUTH_STATUS_PARAM)}
@@ -27,7 +28,7 @@ export async function SignInView({ searchParams }: SignInViewProps) {
         <SocialSignInButtons />
         <SignInSection />
       </div>
-      <AuthFooterLink prompt={SIGN_IN_COPY.footerPrompt} action={SIGN_IN_COPY.footerAction} href={AUTH_ROUTES.signUp} />
+      <AuthFooterLink prompt={t("footerPrompt")} action={t("footerAction")} href={AUTH_ROUTES.signUp} />
     </div>
   )
 }

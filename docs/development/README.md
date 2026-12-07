@@ -43,7 +43,7 @@ Set `DATABASE_URL` in `.env` to a Neon connection string (`postgres://` or `post
 
 Add every new variable to the Zod schema in `src/lib/env.ts` and to `.env.example`. Server code reads validated values through `getServerEnv()` and `getAuthEnv()` in `src/lib/server-env.ts`, which is server-only. Both parse on first use, and `getDb()` and `getAuth()` create their clients on first use, so the application builds and CI runs without any of these variables. Auth variables are validated separately, so Drizzle Kit needs only `DATABASE_URL`.
 
-The auth screens are `/sign-in`, `/sign-in/code`, `/sign-up`, and `/forgot-password` ([ADR 0020](../architecture/decisions/0020-authentication-ui-and-forms.md)); they show an error state until every auth variable above is set.
+The auth screens are `/sign-in`, `/sign-in/code`, `/sign-up`, and `/forgot-password`, with French under `/fr` ([ADR 0020](../architecture/decisions/0020-authentication-ui-and-forms.md), [ADR 0021](../architecture/decisions/0021-interface-localization-and-theme.md)); they show an error state until every auth variable above is set.
 
 Email OTP codes need no variable yet. In `npm run dev` (`NODE_ENV=development`), sign-in and password-reset codes are printed to the server log as `auth.otp.development_delivery`; in any other mode no code is delivered until an email sender is wired in ([ADR 0017](../architecture/decisions/0017-email-otp-sign-in.md)).
 

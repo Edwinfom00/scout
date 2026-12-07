@@ -1,0 +1,167 @@
+{
+  "metadata": {
+    "description": "Scout est un agent de carrière persistant."
+  },
+  "preferences": {
+    "theme": {
+      "label": "Thème",
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    },
+    "locale": {
+      "label": "Langue",
+      "en": "English",
+      "fr": "Français"
+    }
+  },
+  "passwordInput": {
+    "show": "Afficher le mot de passe",
+    "hide": "Masquer le mot de passe"
+  },
+  "auth": {
+    "validation": {
+      "nameRequired": "Saisissez votre nom.",
+      "nameTooLong": "Utilisez {nameMax} caractères au maximum.",
+      "emailInvalid": "Saisissez une adresse e-mail valide.",
+      "passwordRequired": "Saisissez votre mot de passe.",
+      "passwordTooShort": "Utilisez au moins {passwordMin} caractères.",
+      "passwordTooLong": "Utilisez {passwordMax} caractères au maximum.",
+      "passwordsDoNotMatch": "Les mots de passe ne correspondent pas.",
+      "otpInvalid": "Saisissez le code à {otpLength} chiffres."
+    },
+    "errors": {
+      "invalidCredentials": "Cet e-mail et ce mot de passe ne correspondent pas. Si vous n’avez jamais défini de mot de passe, utilisez un code par e-mail ou réinitialisez votre mot de passe.",
+      "invalidOtp": "Ce code est incorrect. Vérifiez l’e-mail et réessayez.",
+      "expiredOtp": "Ce code a expiré. Demandez-en un nouveau.",
+      "tooManyAttempts": "Trop de codes erronés. Demandez-en un nouveau.",
+      "passwordTooShort": "Utilisez au moins {passwordMin} caractères.",
+      "passwordTooLong": "Utilisez {passwordMax} caractères au maximum.",
+      "rateLimited": "Trop de tentatives. Patientez une minute et réessayez.",
+      "socialSignInFailed": "Impossible de joindre ce fournisseur. Réessayez.",
+      "socialCallbackFailed": "La connexion avec ce fournisseur n’a pas abouti. Réessayez ou utilisez votre e-mail.",
+      "network": "Impossible de joindre Scout. Vérifiez votre connexion et réessayez.",
+      "generic": "Une erreur s’est produite. Réessayez."
+    },
+    "shared": {
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "vous@exemple.com",
+      "socialDivider": "ou continuer avec l’e-mail",
+      "socialPending": "Redirection…",
+      "providers": {
+        "google": "Google",
+        "github": "GitHub"
+      },
+      "backToSignIn": "Retour à la connexion",
+      "passwordReset": "Votre mot de passe est défini. Connectez-vous avec dès maintenant."
+    },
+    "signIn": {
+      "eyebrow": "Bon retour",
+      "title": "Votre scout a continué à chercher.",
+      "description": "Connectez-vous pour voir ce que Scout a trouvé depuis votre dernière visite.",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Votre mot de passe",
+      "forgotPassword": "Mot de passe oublié ?",
+      "useCode": "Recevoir un code de connexion par e-mail",
+      "submit": "Se connecter",
+      "pending": "Connexion…",
+      "footerPrompt": "Nouveau sur Scout ?",
+      "footerAction": "Créer un compte"
+    },
+    "signUp": {
+      "eyebrow": "Rencontrez votre scout",
+      "title": "Lancez votre recherche, une fois.",
+      "description": "Créez votre compte et Scout continue de chercher pour vous à partir de maintenant.",
+      "nameLabel": "Nom complet",
+      "namePlaceholder": "Ada Lovelace",
+      "submit": "Recevoir un code par e-mail",
+      "pending": "Envoi du code…",
+      "footerPrompt": "Vous avez déjà un compte ?",
+      "footerAction": "Se connecter"
+    },
+    "signInCode": {
+      "eyebrow": "Sans mot de passe",
+      "title": "Connectez-vous avec un code.",
+      "description": "Nous vous envoyons un code à {otpLength} chiffres par e-mail. Aucun mot de passe requis.",
+      "submit": "Recevoir un code par e-mail",
+      "pending": "Envoi du code…",
+      "footerPrompt": "Vous préférez votre mot de passe ?",
+      "footerAction": "Se connecter avec un mot de passe"
+    },
+    "verifyCode": {
+      "eyebrow": "Consultez votre boîte de réception",
+      "title": "Saisissez votre code.",
+      "description": "Nous avons envoyé un code à {otpLength} chiffres à {email}.",
+      "codeLabel": "Code de vérification",
+      "codeHint": "Le code expire dans {otpExpiresIn} minutes.",
+      "submit": "Continuer",
+      "pending": "Vérification…",
+      "resendPrompt": "Pas de code ?",
+      "resend": "En envoyer un nouveau",
+      "resending": "Envoi…",
+      "resendIn": "En envoyer un nouveau dans {seconds} s",
+      "resent": "Un nouveau code est en route.",
+      "wrongEmail": "Utiliser une autre adresse e-mail"
+    },
+    "forgotPassword": {
+      "eyebrow": "Mot de passe",
+      "title": "Définissez un nouveau mot de passe.",
+      "description": "Oublié, ou jamais défini ? Nous vous envoyons un code par e-mail pour en définir un nouveau.",
+      "submit": "Recevoir un code par e-mail",
+      "pending": "Envoi du code…",
+      "footerPrompt": "Il vous est revenu ?",
+      "footerAction": "Se connecter"
+    },
+    "resetPassword": {
+      "eyebrow": "Mot de passe",
+      "title": "Choisissez votre mot de passe.",
+      "description": "Saisissez le code envoyé à {email} et votre nouveau mot de passe. Toutes vos autres sessions seront déconnectées.",
+      "passwordLabel": "Nouveau mot de passe",
+      "passwordPlaceholder": "Au moins {passwordMin} caractères",
+      "passwordHint": "Utilisez entre {passwordMin} et {passwordMax} caractères.",
+      "confirmPasswordLabel": "Confirmer le mot de passe",
+      "confirmPasswordPlaceholder": "Répétez votre mot de passe",
+      "submit": "Définir le mot de passe",
+      "pending": "Enregistrement…"
+    },
+    "state": {
+      "errorEyebrow": "Un problème est survenu",
+      "errorTitle": "Cette page ne s’est pas chargée.",
+      "errorDescription": "Réessayez. Si le problème persiste, revenez dans quelques minutes.",
+      "retry": "Réessayer",
+      "loading": "Chargement"
+    },
+    "field": {
+      "label": "Rapport de terrain",
+      "status": "Balayage",
+      "headline": "Votre prochain poste existe déjà.",
+      "accent": "Scout trouve la direction.",
+      "fit": "{fit} %",
+      "cardinals": {
+        "north": "N",
+        "east": "E",
+        "south": "S",
+        "west": "O"
+      },
+      "funnel": {
+        "read": "offres lues aujourd’hui",
+        "ranked": "classées pour vous",
+        "worth": "valent votre temps"
+      },
+      "signals": {
+        "lumen": {
+          "role": "Product Designer senior",
+          "place": "Lumen Labs · Télétravail"
+        },
+        "northwind": {
+          "role": "Responsable Design System",
+          "place": "Northwind · Berlin"
+        },
+        "fieldnote": {
+          "role": "Staff UX Designer",
+          "place": "Fieldnote · Paris"
+        }
+      }
+    }
+  }
+}

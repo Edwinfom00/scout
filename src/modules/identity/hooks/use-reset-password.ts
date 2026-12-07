@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useRouter } from "next/navigation"
+import { useRouter } from "@/i18n/navigation"
 import { useForm } from "react-hook-form"
 import type { AuthErrorMessage } from "@/modules/identity/@types"
 import { resetPasswordWithCode } from "@/modules/identity/client/auth-requests"

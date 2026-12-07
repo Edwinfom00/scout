@@ -1,14 +1,16 @@
+import { useTranslations } from "next-intl"
 import { Skeleton } from "@/components/ui/skeleton"
-import { AUTH_STATE_COPY } from "@/modules/identity/constants/copy"
 
 type AuthFormSkeletonProps = {
   fields?: number
 }
 
 export function AuthFormSkeleton({ fields = 2 }: AuthFormSkeletonProps) {
+  const t = useTranslations("auth.state")
+
   return (
     <div role="status" aria-busy="true" className="flex flex-col gap-8">
-      <span className="sr-only">{AUTH_STATE_COPY.loading}</span>
+      <span className="sr-only">{t("loading")}</span>
       <div className="flex flex-col gap-3">
         <Skeleton className="h-3 w-32" />
         <Skeleton className="h-9 w-4/5" />

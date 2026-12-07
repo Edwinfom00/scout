@@ -1,6 +1,6 @@
 # 0020: Authentication UI and form foundation
 
-Status: **Accepted**
+Status: **Accepted**; copy location and panel colors amended by [ADR 0021](0021-interface-localization-and-theme.md)
 Date: 2026-12-07
 
 ## Context

@@ -1,9 +1,9 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { sendPasswordResetCode } from "@/modules/identity/client/auth-requests"
-import { FORGOT_PASSWORD_COPY, RESET_PASSWORD_COPY, VERIFY_CODE_COPY } from "@/modules/identity/constants/copy"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { useForgotPassword } from "@/modules/identity/hooks/use-forgot-password"
 import { useResendCode } from "@/modules/identity/hooks/use-resend-code"
@@ -20,28 +20,30 @@ type ResetPasswordStepProps = {
 }
 
 function ResetPasswordStep({ email, onBack }: ResetPasswordStepProps) {
+  const t = useTranslations("auth")
   const resetPassword = useResetPassword({ email })
   const resendCode = useResendCode({ send: () => sendPasswordResetCode(email) })
 
   return (
     <div className="flex flex-col gap-8">
       <AuthHeader
-        eyebrow={RESET_PASSWORD_COPY.eyebrow}
-        title={RESET_PASSWORD_COPY.title}
-        description={RESET_PASSWORD_COPY.description(email)}
+        eyebrow={t("resetPassword.eyebrow")}
+        title={t("resetPassword.title")}
+        description={t("resetPassword.description", { email })}
       />
       <div className="flex flex-col gap-5">
         <ResetPasswordForm {...resetPassword} />
         <ResendCodeButton {...resendCode} />
       </div>
       <Button type="button" variant="ghost" className="h-10 w-full rounded-md" onClick={onBack}>
-        {VERIFY_CODE_COPY.wrongEmail}
+        {t("verifyCode.wrongEmail")}
       </Button>
     </div>
   )
 }
 
 export function ForgotPasswordSection() {
+  const t = useTranslations("auth.forgotPassword")
   const [email, setEmail] = useState<string | null>(null)
   const forgotPassword = useForgotPassword({ onSent: (recipient) => setEmail(recipient.email) })
 
@@ -51,17 +53,9 @@ export function ForgotPasswordSection() {
 
   return (
     <div className="flex flex-col gap-8">
-      <AuthHeader
-        eyebrow={FORGOT_PASSWORD_COPY.eyebrow}
-        title={FORGOT_PASSWORD_COPY.title}
-        description={FORGOT_PASSWORD_COPY.description}
-      />
+      <AuthHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
       <ForgotPasswordForm {...forgotPassword} />
-      <AuthFooterLink
-        prompt={FORGOT_PASSWORD_COPY.footerPrompt}
-        action={FORGOT_PASSWORD_COPY.footerAction}
-        href={AUTH_ROUTES.signIn}
-      />
+      <AuthFooterLink prompt={t("footerPrompt")} action={t("footerAction")} href={AUTH_ROUTES.signIn} />
     </div>
   )
 }

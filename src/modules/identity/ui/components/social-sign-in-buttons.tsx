@@ -1,20 +1,21 @@
 "use client"
 
-import { FormMessage } from "@/components/shared/form-message"
+import { useTranslations } from "next-intl"
 import { SocialProviderIcon } from "@/components/shared/social-provider-icon"
 import { Button } from "@/components/ui/button"
 import { FieldSeparator } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { AUTH_SOCIAL_PROVIDERS } from "@/modules/identity/constants/auth"
-import { AUTH_SHARED_COPY } from "@/modules/identity/constants/copy"
 import { useSocialSignIn } from "@/modules/identity/hooks/use-social-sign-in"
+import { AuthFormMessage } from "@/modules/identity/ui/components/auth-form-message"
 
 export function SocialSignInButtons() {
+  const t = useTranslations("auth.shared")
   const { signInWith, isPending, pendingProvider, error } = useSocialSignIn()
 
   return (
     <div className="flex flex-col gap-6">
-      <FormMessage message={error} />
+      <AuthFormMessage message={error} />
       <div className="grid grid-cols-2 gap-3">
         {AUTH_SOCIAL_PROVIDERS.map((provider) => {
           const isProviderPending = pendingProvider === provider
@@ -33,12 +34,12 @@ export function SocialSignInButtons() {
               ) : (
                 <SocialProviderIcon provider={provider} data-icon="inline-start" />
               )}
-              {isProviderPending ? AUTH_SHARED_COPY.socialPending : AUTH_SHARED_COPY.providers[provider]}
+              {isProviderPending ? t("socialPending") : t(`providers.${provider}`)}
             </Button>
           )
         })}
       </div>
-      <FieldSeparator>{AUTH_SHARED_COPY.socialDivider}</FieldSeparator>
+      <FieldSeparator>{t("socialDivider")}</FieldSeparator>
     </div>
   )
 }

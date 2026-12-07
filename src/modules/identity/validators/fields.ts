@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { AUTH_VALIDATION_MESSAGES } from "@/modules/identity/constants/copy"
+import { AUTH_VALIDATION_MESSAGES } from "@/modules/identity/constants/messages"
 import {
   EMAIL_MAX_LENGTH,
   NAME_MAX_LENGTH,
