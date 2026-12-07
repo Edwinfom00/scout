@@ -19,6 +19,8 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@dicebear/collection": "^9.4.2",
+    "@dicebear/core": "^9.4.3",
     "@neondatabase/serverless": "^1.2.2",
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",

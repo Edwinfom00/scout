@@ -143,3 +143,4 @@ A milestone's scope or gates change only through an explicit request, recorded h
 |---|---|
 | 2026-12-07 | M1 split: M1.1 project initialization requested and completed with DEC-010, DEC-013, DEC-014 (Zod), and ADR 0014 accepted. The remaining M1 entry decisions still gate the rest of M1 |
 | 2026-12-07 | M1.2 tests and CI requested and completed with DEC-011 and DEC-012 accepted |
+| 2026-12-07 | Avatar rendering library added on explicit request: DiceBear and the custom `plush` style ([ADR 0015](architecture/decisions/0015-avatar-rendering-library.md)). Outside M1 scope; DEC-028 catalog decisions remain Proposed |
