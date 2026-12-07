@@ -33,7 +33,7 @@ M0.4 specifies the Global Discovery Engine (GDE) contracts and its one-way relat
 - Email connector catalog, scopes, retention, and supported import workflow.
 - Any private search behavior that sends user targeting or profile information outside Scout.
 
-An unaccepted choice stays disabled. A source existing in the registry or a library being named here does not grant legal permission, user consent, or installation authorization.
+The Cheerio, Crawlee, and Playwright stage bindings are recorded as **Proposed** in [ADR 0013](../decisions/0013-discovery-retrieval-stage-bindings.md). An unaccepted choice stays disabled. A source existing in the registry or a library being named here does not grant legal permission, user consent, or installation authorization.
 
 ## Reading path
 

@@ -16,6 +16,8 @@ Every unit of work carries exactly one cost scope, fixed before execution (M0.4 
 | `tenant_storage` | CV artifacts, private memory, private embeddings, private cache | tenant | No | Yes | Yes |
 | `operator` | Backfills, migrations, re-embedding after model change, incident reprocessing | operator | No | No | Yes |
 
+M0.10 work is attributed as follows: conversation turns, onboarding conversational capture, CV extraction, and generated-CV wording proposals are `tenant_interactive`; proactive recommendation generation and background work started from a conversation are `tenant_autonomous`; persona versions, conversation records, and notifications at rest are `tenant_storage`. In-app notification delivery and presence projection are `shared_platform` baseline. Out-of-app notification delivery has no accepted channel; its scope is decided with the channel.
+
 ## 2. Attribution rules
 
 1. **Shared stays shared.** Shared work is never charged to a tenant, even when a tenant request triggered it, for example a pre-action primary-source refresh (BR-011). The shared ledger records no tenant identity.

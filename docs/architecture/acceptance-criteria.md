@@ -109,7 +109,7 @@ These criteria constrain later implementation. They supplement, and do not repla
 
 ### Escalation, synchronization, and cost
 
-- **ARC-110:** An execution trace demonstrates reuse-first ordered escalation across structured HTTP/JSON-LD, Cheerio, bounded Crawlee, approved Playwright, validated AI extraction, and approved external search fallback; each escalation records an evidence gap and decision.
+- **ARC-110:** An execution trace demonstrates reuse-first ordered escalation across structured HTTP/JSON-LD, static HTML parsing, bounded crawling, approved browser rendering, validated AI extraction, and approved external search fallback; each escalation records an evidence gap and decision. Library bindings for the parsing, crawling, and rendering stages (Cheerio, Crawlee, Playwright) are **Proposed** in [ADR 0013](decisions/0013-discovery-retrieval-stage-bindings.md).
 - **ARC-111:** Budget, compliance, rate, page/byte/time/concurrency, and source-scope gates run before every corresponding network, browser, model, or fallback call; missing configuration fails closed.
 - **ARC-112:** Source sync survives duplicate delivery and interruption using logical work keys, leases, durable checkpoints, and at-least-once idempotency; cursor advancement commits with accepted observations.
 - **ARC-113:** A partial or failed scan cannot mark missing listings removed; only an authorized complete reconciliation may establish removal.

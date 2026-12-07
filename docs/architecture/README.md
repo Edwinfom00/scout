@@ -1,6 +1,6 @@
 # Architecture documentation
 
-Status: **Established through M0.10**, except items explicitly marked **Proposed** or **Open**. No M0.9 exists in the repository ([readiness review](../m0-readiness-review.md) C1).
+Status: **Established through M0.10** and the M0 audit, except items explicitly marked **Proposed** or **Open**. No M0.9 exists in the repository ([readiness review](../m0-readiness-review.md) C1). Unresolved items are tracked in the [decision register](../decision-register.md).
 
 M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persistent intelligence inside those boundaries. M0.4 defines discovery infrastructure within the GDE/PAR boundary. M0.5 defines persistent agent runtime and mission execution. M0.6 defines trust and security documentation contracts. M0.7 defines economics, quotas, metering, cost controls, degradation, and entitlements. M0.8 defines provider-agnostic integrations, OAuth and webhook lifecycles, credential isolation, connection health, native-first routing, and verified provider constraints. M0.10 defines agent identity and persona, the onboarding journey, conversation, proactivity, presence, memory transparency, notifications, and intervention experience. These milestones authorize documentation and accepted decision records only; they do not authorize application scaffolding, dependencies, provider accounts, databases, extensions, migrations, deployments, or infrastructure.
 
@@ -22,7 +22,7 @@ M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persi
 | [Providers and deployment](providers-and-deployment.md) | Provider ports, capability registration, runtime topology, secrets, and degradation |
 | [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.10 implementation constraints |
 | [Architectural conventions](conventions.md) | Reusable engineering and repository conventions |
-| [Decision records](decisions/README.md) | Accepted architectural choices and their rationale |
+| [Decision records](decisions/README.md) | Accepted and proposed architectural choices and their rationale |
 
 The [M0.1 product documentation](../product/README.md) remains authoritative for product behavior. Architecture refines how to implement confirmed requirements; it does not resolve product items marked **Open** or promote **Proposed** defaults.
 
@@ -76,7 +76,7 @@ The [M0.1 product documentation](../product/README.md) remains authoritative for
 ## M0.4 discovery summary
 
 1. GDE source registrations and capability-specific adapters gate every public retrieval; exact source catalogs and operation approvals remain open.
-2. Retrieval escalates from reusable structured evidence through native HTTP, JSON-LD, Cheerio, bounded Crawlee, Playwright, and AI extraction; approved external search providers are last-resort fallbacks.
+2. Retrieval escalates from reusable structured evidence through native HTTP, JSON-LD, static parsing, bounded crawling, browser rendering, and AI extraction; approved external search providers are last-resort fallbacks. The Cheerio, Crawlee, and Playwright bindings are **Proposed** in [ADR 0013](decisions/0013-discovery-retrieval-stage-bindings.md).
 3. Source observations, extraction evidence, canonical records, public knowledge, cost receipts, and sync checkpoints retain versioned provenance.
 4. PostgreSQL full-text retrieval is deterministic-first; pgvector is a private-scope-checked supplementary ranking signal, never an eligibility or truth authority.
 5. MapLibre remains presentation-only; geography and work eligibility are server-validated, with unknown location or visa facts preserved as unknown.

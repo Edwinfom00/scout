@@ -9,7 +9,7 @@ These criteria extend, not replace, the [architecture acceptance criteria](../ac
 - **SEC-001:** Every route, worker, schedule, skill, and provider side-effect path reaches the same deterministic policy decision; bypass attempts are covered by tests.
 - **SEC-002:** Missing, unavailable, stale, conflicting, or unresolved policy/consent/configuration inputs fail closed and return an explicit stable reason.
 - **SEC-003:** A policy decision records the trusted actor, tenant, purpose, operation, mode, versions, evidence references, and result; identical versioned inputs and clock produce the same result.
-- **SEC-004:** Policy approval, service-agreement acceptance, privacy acknowledgement, connector authorization, action-class consent, and per-action approval are distinct records and cannot be substituted.
+- **SEC-004:** Policy approval, service-agreement acceptance, privacy acknowledgement, AI processing consent (M0.10), connector authorization, action-class consent, and per-action approval are distinct records and cannot be substituted.
 - **SEC-005:** Permission matrices are closed by default: unspecified action, field, connector scope, destination, or mode is denied.
 - **SEC-006:** Every side-effect grant is exact-scope, tenant-bound, time-bounded, content/target-bound, single-use, and rejected when expired, revoked, mismatched, or already consumed.
 

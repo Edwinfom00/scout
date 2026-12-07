@@ -1,0 +1,120 @@
+# Decision register
+
+Status: **Established** as the single tracker of unresolved decisions, compiled in the M0 audit on 2026-12-07. Each entry is **Open** (no candidate) or **Proposed** (a documented candidate awaiting acceptance). Nothing here is decided by being listed.
+
+## How to use it
+
+- **Blocks** names the earliest [roadmap](roadmap.md) milestone that cannot start (M0 exit, M1) or cannot complete (M2–M6, Release) without the decision.
+- To resolve an entry: record the outcome in its source document (or an ADR when it changes boundaries, dependencies, security, or operations), then mark the entry **Accepted** here with the date and link. Do not delete entries.
+- A capability that depends on an unresolved entry stays disabled or fails closed.
+- Owners are roles: Product, Legal, Security, Operations, Engineering.
+
+## M0 exit
+
+| ID | Decision | Status | Source | Owner | Blocks |
+|---|---|---|---|---|---|
+| DEC-001 | Does M0.9 exist? If so, its scope; if not, record that it was skipped | Open | [Readiness review](m0-readiness-review.md) C1 | Product | M0 exit |
+| DEC-002 | Confirm that the M0.10 onboarding order supersedes the M0.1 order | Proposed (applied in docs) | C4, [user journeys](product/user-journeys.md) | Product | M0 exit |
+| DEC-003 | Make FR-006 vendor-neutral ("through the accepted connected-tool broker or direct adapters") or keep Composio in the requirement | Open | C9, FR-006, ADR 0011 | Product | M0 exit |
+
+## M1 entry (foundation)
+
+| ID | Decision | Status | Source | Owner | Blocks |
+|---|---|---|---|---|---|
+| DEC-010 | Package manager, Node.js, Next.js, TypeScript, and library versions | Open | [Development](development/README.md) | Engineering | M1 |
+| DEC-011 | Test levels, tooling, and minimum quality gates | Proposed (risk-based order) | [Conventions](architecture/conventions.md) M0.2 item 5 | Engineering | M1 |
+| DEC-012 | CI pipeline and required checks | Open | Conventions | Engineering | M1 |
+| DEC-013 | Physical module layout | Proposed (Velo shape plus domain, port, adapter, task locations) | Conventions verification basis | Engineering | M1 |
+| DEC-014 | Validation and form libraries (Velo uses Zod, `drizzle-zod`, React Hook Form) | Open | Conventions | Engineering | M1 |
+| DEC-015 | Hosting platform, environments, regions, backup policy, recovery objectives | Open | [Providers and deployment](architecture/providers-and-deployment.md) | Operations | M1 |
+| DEC-016 | Neon plan and region; Trigger.dev plan | Open | Provider capability matrix | Operations | M1 |
+| DEC-017 | Sign-in methods and identity recovery methods for Better Auth | Open (found in audit; no document decides it) | M0.6 open list | Product, Security | M1 |
+| DEC-018 | Database row-level security as additional control | Proposed | [Data and tenancy](architecture/data-and-tenancy.md) | Engineering, Security | M1 |
+| DEC-019 | Exact names and payloads for event-catalog entries marked Proposed; `budget` and `opportunities` topic names | Proposed | [Event catalog](architecture/messaging-and-execution.md#event-catalog) | Engineering | M1 |
+
+## M2: onboarding, profile, CV, geography
+
+| ID | Decision | Status | Source | Owner | Blocks |
+|---|---|---|---|---|---|
+| DEC-020 | Professional review and approval of the AI Delegation Agreement (B1) | Open | FR-021, M0.6 | Legal, Product | M2 |
+| DEC-021 | DeepSeek tenant-private data-processing and cross-border acceptance (B2) | Open | ADR 0011 | Legal, Security | M2 |
+| DEC-022 | AI processing notice text and launch jurisdictions | Open (jurisdictions found in audit; not named anywhere) | M0.10 onboarding §3 | Legal | M2 |
+| DEC-023 | Whether declining AI processing consent can still reach activation | Proposed (no) | BR-070 | Product, Legal | M2 |
+| DEC-024 | UploadThing paid plan, region, signed URL lifetime, callback verification (B3) | Open | ADR 0011 | Product, Operations | M2 |
+| DEC-025 | Malware scanning mechanism and parser isolation for uploads | Open | M0.6 threat model | Security | M2 |
+| DEC-026 | Tile source, geocoder, and country/region boundary data (B4) | Open (self-hosted OSM-derived tiles Proposed) | M0.4, M0.8 | Product, Engineering | M2 |
+| DEC-027 | Launch language, supported conversation languages, localization at launch | Open (English Proposed) | Requirements, M0.10 | Product | M2 |
+| DEC-028 | Persona catalogs: avatars and style, personality presets, accent palette, name length | Proposed (non-photorealistic; `direct`, `warm`, `analytical`) | M0.10 persona | Product | M2 |
+| DEC-029 | Accessibility, browser-support, and geographic coverage targets, including contrast target | Open | Requirements, M0.10 | Product | M2 |
+| DEC-030 | Activation sequence content and the first mission after activation | Proposed | M0.10 onboarding §9 | Product | M2 |
+| DEC-031 | Policy and agreement rendering rules (PDF, 11-point, 4,000 words) | Proposed | [Delegation policy](product/ai-delegation-policy.md) | Product, Legal | M2 |
+| DEC-032 | Special-category personal data: no inference, and the exact list | Proposed | M0.10 transparency §2 | Legal, Product | M2 |
+| DEC-033 | Retention schedule for every data class (B9) | Open | M0.6 lifecycle §2 | Legal, Security | M2 |
+| DEC-034 | DeepSeek model identifiers, fallback models, explicit provider instance configuration | Open | ADR 0001, matrix | Engineering | M2 |
+| DEC-035 | Numeric limits for interactive inference: per-call and envelope tokens, money, rates | Open | M0.7 | Operations | M2 |
+
+## M3: discovery and matching
+
+| ID | Decision | Status | Source | Owner | Blocks |
+|---|---|---|---|---|---|
+| DEC-040 | Initial native job sources and per-source compliance approvals (B6) | Open | M0.4 | Product, Legal | M3 |
+| DEC-041 | Accept, revise, or reject ADR 0013 retrieval library bindings | Proposed | [ADR 0013](architecture/decisions/0013-discovery-retrieval-stage-bindings.md) | Engineering | M3 |
+| DEC-042 | External search fallback providers | Open | M0.4 | Product | M3 (not required for MVP, AC-053) |
+| DEC-043 | Weekly reset rule (BR-056) and timezone-change mechanic | Proposed | M0.7 | Product | M3 (any autonomous mission) |
+| DEC-044 | Charge policy for waiting time (BR-057) | Proposed | M0.7 | Product | M3 |
+| DEC-045 | Numeric limits for discovery, missions, concurrency, retries, freshness, matching rules, provider budgets, global cap | Open | M0.4, M0.5, M0.7, M0.8 | Operations, Product | M3 |
+| DEC-046 | Degradation level boundaries | Proposed | M0.7 | Operations | M3 |
+| DEC-047 | Entitlement values: active missions, intervals, concurrency, storage, templates, connected tools, exports | Open | M0.7 entitlements | Product | M3 |
+| DEC-048 | Embedding model, dimensions, distance metric, index parameters | Open | M0.3 | Engineering | M3 |
+| DEC-049 | Spatial extension (none until accepted) | Open | M0.4 | Engineering | M3 |
+| DEC-050 | Two-person approval for raising budgets and caps | Open | M0.7 | Operations | M3 |
+
+## M4: Copilot, connections, conversation, notifications
+
+| ID | Decision | Status | Source | Owner | Blocks |
+|---|---|---|---|---|---|
+| DEC-060 | First connector and action (send-only email) and scopes | Proposed | ADR 0011 | Product | M4 |
+| DEC-061 | OAuth client ownership, restricted-scope assessment, Microsoft publisher verification | Open | ADR 0011 | Product, Security | M4 |
+| DEC-062 | Composio multi-tenant commercial and retention terms (B7) | Open | ADR 0011 | Legal | M4 |
+| DEC-063 | Deterministic `Message-ID` for sends | Proposed | M0.8 | Engineering | M4 |
+| DEC-064 | Grant TTLs | Open | M0.6 | Security | M4 |
+| DEC-065 | Closed intent registry contents | Open | M0.10 | Product | M4 |
+| DEC-066 | Out-of-app notification channels and providers; frequency caps, quiet hours, digests (B10) | Open | M0.10 | Product | M4 |
+| DEC-067 | Out-of-app notification content rules | Proposed | M0.10 | Product, Security | M4 |
+| DEC-068 | Intervention expiry, reminders, mission-level pause behavior by kind | Open | M0.5, M0.10 | Product | M4 |
+| DEC-069 | Disclosure of AI assistance to recipients | Open | M0.10 | Legal | M4 |
+| DEC-070 | Webhook debounce windows, subscription renewal margins, probe intervals | Open | M0.8 | Engineering | M4 |
+
+## M5: Autopilot
+
+| ID | Decision | Status | Source | Owner | Blocks |
+|---|---|---|---|---|---|
+| DEC-080 | Always-confirm action classes (B8) | Open | M0.6 | Product | M5 |
+| DEC-081 | Mission priority order and user-set priority | Proposed | M0.5 | Product | M5 |
+| DEC-082 | Eligible event types, mission creation and edit UX, recurrence and timezone semantics | Open | M0.5 | Product | M5 |
+| DEC-083 | Fault credits (BR-058) | Proposed | M0.7 | Product | M5 |
+| DEC-084 | Suspended-execution expiry | Open | M0.7 | Product | M5 |
+
+## M6 and release
+
+| ID | Decision | Status | Source | Owner | Blocks |
+|---|---|---|---|---|---|
+| DEC-090 | Commercial-use and anti-abuse restrictions (BR-063, BR-064) | Proposed | M0.7 | Product, Legal | Release |
+| DEC-091 | Incident severity, response objectives, on-call ownership, breach-notice process | Open | M0.6 | Security, Legal | Release |
+| DEC-092 | Kill-switch propagation objectives | Open | M0.6 | Security | Release |
+| DEC-093 | Support access model, break-glass roles, dual control | Open | M0.6 | Security | Release |
+| DEC-094 | Audit log integrity mechanism | Open | M0.6 | Security | Release |
+| DEC-095 | Legal holds and statutory retention exceptions | Open | M0.6 | Legal | Release |
+| DEC-096 | Success measures and numeric efficiency targets | Proposed (measures); Open (targets) | Vision, M0.3, M0.4 | Product | Release |
+
+## Deferred beyond the MVP
+
+| ID | Decision | Status | Source | Owner |
+|---|---|---|---|---|
+| DEC-100 | LinkedIn partner eligibility and automation terms | Open | M0.8 | Legal |
+| DEC-101 | Mailbox reading (restricted scopes) | Open | M0.8 | Product, Security |
+| DEC-102 | Daytona isolation, network, secret, resource, cleanup policy | Open | M0.5 | Security |
+| DEC-103 | Paid plans, pricing, currency, tax, refunds, payment provider; downgrade handling (BR-065, Proposed) | Open | M0.7 | Product, Legal |
+| DEC-104 | Account transfer and merge | Open | Data and tenancy | Product |
+| DEC-105 | User-uploaded or generated avatars | Open | M0.10 | Product |
+| DEC-106 | Service extraction, database per service, broker, regional placement | Open | M0.2 | Engineering |

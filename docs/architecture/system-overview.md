@@ -1,6 +1,6 @@
 # System overview
 
-Status: **Established for M0.2**.
+Status: **Established for M0.2**. Later milestones refine, and do not contradict, these boundaries; see the [architecture map](README.md).
 
 ## Architectural objective
 

@@ -1,6 +1,6 @@
 # Provider abstractions and deployment topology
 
-Status: **Established for M0.2**. Specific provider catalogs and infrastructure sizing remain **Open** where M0.1 does not decide them.
+Status: **Established for M0.2**, extended by M0.8 and M0.10. Specific provider catalogs and infrastructure sizing remain **Open** where M0.1 does not decide them.
 
 The M0.5 provider-agnostic Tool Registry and its per-step filtering contract are specified in [Agent Runtime](agent-runtime.md#provider-agnostic-tool-registry). The registry does not replace capability-specific provider ports or centralized authorization.
 
@@ -16,9 +16,11 @@ Validated vendors implement Scout-owned, capability-specific ports. Vendor SDK o
 | Persistence | Neon through Drizzle, with pgvector for derived embeddings | Transactions, owner repositories, migrations, outbox/inbox primitives, and rebuildable vector retrieval indexes |
 | Model inference | DeepSeek through Vercel AI SDK | Bounded structured inference and streaming text under token/cost policy |
 | Durable execution | Trigger.dev | Enqueue, schedule, retry, cancel signal, and run correlation |
-| Connected tools | Composio | Inspect scoped capabilities, connection health, revoke, and invoke an authorized operation |
+| Connected tools | Composio (direct first-party adapters **Proposed** as alternative bindings, ADR 0011) | Inspect scoped capabilities, connection health, revoke, and invoke an authorized operation |
 | File transport | UploadThing | Upload authorization, storage reference, retrieval, and deletion |
-| Geographic presentation | MapLibre | Render and edit geometry; server modules validate and own geographic policy |
+| Geographic presentation | MapLibre (GL JS 5.0 or later for globe projection, M0.10) | Render and edit geometry; server modules validate and own geographic policy |
+| Map tiles and place data | **Open** (no provider accepted; public OSM servers excluded) | Basemap tiles for the map and globe; place-level geocoding; country and region reference data |
+| Notification channel | In-app only (Scout SSE and inbox); out-of-app providers **Open** | Deliver notification projections; never carry authority or sensitive content |
 | Job source | Capability-specific native adapters | Retrieve source records with provenance, freshness, rate-limit, and verification semantics |
 | Search fallback | Approved fallback adapters only | Search after documented coverage insufficiency and label fallback provenance |
 | Clock/configuration | Platform adapters | Supply controlled time and accepted policy configuration to deterministic services |

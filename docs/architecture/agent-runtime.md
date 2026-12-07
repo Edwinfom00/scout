@@ -53,7 +53,7 @@ These are separate concepts:
 ```mermaid
 stateDiagram-v2
     [*] --> provisioned
-    provisioned --> ready: onboarding and policy approval complete
+    provisioned --> ready: every onboarding gate proven by ReadinessService
     ready --> paused: user or operator pauses
     paused --> ready: explicit resume and readiness recheck
     ready --> suspended: access, policy, or integrity hold

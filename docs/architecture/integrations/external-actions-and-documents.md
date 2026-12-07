@@ -25,7 +25,7 @@ This document places every integration operation behind the [central policy deci
 | Send or publish externally | Immediately before the adapter call | One-use execution grant bound to connection, recipient, payload hash, versions, idempotency claim ([ARC-183](../acceptance-criteria.md)) |
 | Upload a document | Upload authorization middleware | Tenant, onboarding state, file type and size policy, storage plan supports private access |
 | Read a document | Each read | Tenant ownership; signed URL issued only after authorization and never stored |
-| Run inference on tenant data | Before each request | Provider data eligibility, Context Manifest, token reservation |
+| Run inference on tenant data | Before each request | Current AI processing consent covering the provider and data class (M0.10), provider data eligibility, Context Manifest, token reservation |
 | Create a sandbox workspace | Not reachable | Capability disabled |
 
 ### Integration permission matrix
@@ -36,7 +36,7 @@ This document places every integration operation behind the [central policy deci
 | `email.send` | Never | Exact approval of sender connection, recipients, subject, body, attachments | Approved action class, verified recipient, approved template ([policy](../trust-security/policy-and-approval.md#permission-matrix)) | Approved message only |
 | `email.read_sync` | Disabled | Disabled | Disabled | n/a until restricted-scope blockers are resolved |
 | `document.upload` / `document.read` | Owner only | Owner only | Read for an approved mission's minimum fields | File to storage provider only |
-| `inference.private` | Allowed for private recommendation tasks when provider data eligibility is accepted | Same | Same, within mission scope | Context Manifest content only |
+| `inference.private` | Allowed for private recommendation tasks when AI processing consent is current and provider data eligibility is accepted | Same | Same, within mission scope | Context Manifest content only |
 | `inference.public` (GDE) | Not a tenant action | Not a tenant action | Not a tenant action | Public source evidence only |
 | `workspace.create` (Daytona) | Disabled | Disabled | Disabled | n/a |
 | Any LinkedIn capability | Disabled | Disabled | Disabled | n/a |

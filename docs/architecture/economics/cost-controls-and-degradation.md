@@ -93,7 +93,9 @@ Degradation is a deterministic, versioned function of ledger state, provider bud
 | `essential` | Essential threshold reached | No new inference or paid provider calls; serve index, memory, and cached results; Copilot offers template-only drafting; running units finish inside their reservations and block |
 | `halted` | Hard cap, kill switch, or unreconciled spend | No metered work; control-plane only |
 
-**Always available at every level:** authentication, viewing own data and audit, pause, cancel, revoke, kill switch, consent and policy changes, deletion requests, quota display, and data export (export may be queued but is not refused).
+**Always available at every level:** authentication, viewing own data and audit, pause, cancel, revoke, kill switch, consent and policy changes, deletion requests, quota display, and data export (export may be queued but is not refused). M0.10 adds: the stop and pause control, `control` and `intervention` notifications, presence, the memory view, persona settings, and conversation intents answerable from projections without inference.
+
+M0.10 optional features degrade in this order: proactive recommendation generation is deferred at `conserve`; inference-backed conversation intents are limited to user-started requests at `restrict` and unavailable at `essential`; the since-you-were-away briefing always remains, built from projections.
 
 **Never allowed at any level:** lower evidence standards, skipped freshness or recipient verification, use of an unevaluated model, silent loss of coverage, or a duplicate external action. Reduced coverage is labelled, for example "external search fallback paused".
 

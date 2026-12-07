@@ -31,6 +31,7 @@ M0.10 defines who the user's agent is and how the user experiences it: a customi
 
 - **Agent Persona (PAR, new):** persona versions, catalogs references, lifecycle. No dependency on control-plane modules.
 - **Conversation (PAR, new):** agent sessions, conversation turns, context anchors, conversation-originated command proposals, closed intent registry, presence projection.
+- **Matching (PAR, expanded):** owns proactive `Recommendation` records (assigned in the M0 audit).
 - **Notifications (PAR, new):** notification records, inbox state, per-class preferences, channel delivery ports (in-app established; others **Open**).
 - **Onboarding (PAR, expanded):** journey version, stage progress, invalidation; readiness composition adds AI processing consent and persona.
 - **Consent (PAR control, expanded):** adds the AI processing consent record kind.

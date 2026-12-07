@@ -25,7 +25,7 @@ Honor source-provided retry timing; use bounded exponential backoff with jitter 
 ```text
 DiscoveryCostReservation.v1 {
   reservationId
-  scope: shared-public | tenant-private
+  costScope: shared_discovery | tenant_autonomous | tenant_interactive
   sourceId?
   operationClass
   policyVersion
@@ -49,7 +49,7 @@ DiscoveryCostReceipt.v1 {
 }
 ```
 
-The central Cost Guard reserves before work, enforces per-step hard limits, settles actual usage, and releases unused reservation. A stage may proceed only if its estimate fits the remaining run, source, worker, and configured system envelope. Unknown or missing required price/token configuration fails closed for that expensive stage. A provider cannot self-report an unbounded allowance.
+`costScope` uses the M0.7 [cost scope](../economics/attribution-and-observability.md#1-cost-scopes) keys; the original M0.4 values `shared-public` and `tenant-private` map to `shared_discovery` and to the applicable tenant scope respectively. The central Cost Guard reserves before work, enforces per-step hard limits, settles actual usage, and releases unused reservation. A stage may proceed only if its estimate fits the remaining run, source, worker, and configured system envelope. Unknown or missing required price/token configuration fails closed for that expensive stage. A provider cannot self-report an unbounded allowance.
 
 Shared public crawling and indexing are charged to a coarse shared operational cost ledger, never to a user identity or private budget namespace. User browsing in Discovery does not consume the five-hour autonomous execution allowance (BR-050). A tenant-private email import or any autonomous PAR work uses the applicable tenant controls and cannot be reclassified as shared GDE work. Cost allocation does not change the existing user budget or invent subscription entitlements.
 

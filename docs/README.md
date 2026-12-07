@@ -11,7 +11,7 @@ Every decision-bearing document must label claims with one of these statuses:
 - **Open**: requires a product or technical decision.
 - **Superseded**: retained for history and linked to its replacement.
 
-Absence of a decision is not permission to choose a stack, dependency, service, or infrastructure component.
+Absence of a decision is not permission to choose a stack, dependency, service, or infrastructure component. Unresolved decisions are tracked in the [decision register](decision-register.md).
 
 ## Map
 
@@ -21,8 +21,9 @@ Absence of a decision is not permission to choose a stack, dependency, service, 
 | Decisions | Accepted and rejected architectural choices with rationale | [Decision records](architecture/decisions/README.md) |
 | Product | Scope, actors, capabilities, language, and domain glossary | [Product documentation](product/README.md) |
 | Development | Exact setup, verification, and delivery commands | [Development documentation](development/README.md) |
-| Roadmap | Milestone status, M0 exit gate, and proposed delivery slices | [Roadmap](roadmap.md) |
-| M0 readiness | Contradictions, unresolved decisions, and implementation blockers before closing M0 | [M0 readiness review](m0-readiness-review.md) |
+| Roadmap | Milestone tracker: M0 status, M0 exit gate, and M1–M6 entry decisions and measurable exit gates | [Roadmap](roadmap.md) |
+| Decision register | Every Open or Proposed decision with owner and the milestone it blocks | [Decision register](decision-register.md) |
+| M0 readiness | Final M0 audit: findings and resolutions, verification by area, blockers, M1 readiness | [M0 readiness review](m0-readiness-review.md) |
 
 ## Maintenance rules
 

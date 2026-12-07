@@ -300,5 +300,6 @@ This section is an internal drafting aid and should be removed from any final ag
 - Verify the exact ten-plus-page rendered agreement, reading level, headings, pagination, export integrity, version/hash capture, and screen-reader access.
 - Ensure that product language accurately reflects implemented controls. Do not promise private storage, immediate revocation, deletion, auditing, or provider behavior until evidence confirms it.
 - Approve final copy, acceptance workflow, version-change handling, support contacts, translated versions if any, and sign-off record before publication.
+- Align with M0.10: the separate AI processing consent (named inference providers, processing locations, data classes, purposes, and decline behavior); CVs generated from confirmed facts; the user-named agent persona and the rule that it is presentation only; conversation transcripts and notifications as personal data; and whether recipients must be told a communication was prepared with AI assistance.
 
 **End of draft.** No legal or product approval is implied.

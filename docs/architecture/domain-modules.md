@@ -21,7 +21,7 @@ Each module owns its domain vocabulary, invariants, public commands and queries,
 | PAR | Templates | Versioned content, variables, preview rules, eligibility | Profile query, delegation query |
 | GDE | Discovery | Source plan, retrieval, fallback decision, refresh requests | Source and fallback ports, opportunity-index commands |
 | GDE | Opportunity Index | Source records, canonical opportunities, provenance, freshness, deduplication | Audit/operations port only |
-| PAR | Matching | Private scores, reasons, concerns, recommendation state | Published opportunity reads, profile, target, geography, intelligence queries |
+| PAR | Matching | Private scores, reasons, concerns, recommendation state, proactive `Recommendation` records (M0.10) | Published opportunity reads, profile, target, geography, intelligence queries |
 | PAR | Intelligence | Private memory, provenance, feedback, outcomes, inferences, corrections, private cache, retrieval, context manifests, and consolidation | Profile evidence references, published opportunity reads, skills query, audit port |
 | PAR | Skills | Immutable platform and tenant-private skill versions, candidates, evaluation metadata, activation, and compatibility | Capability registry query, intelligence evidence query |
 | PAR control | Delegation | Modes, policy versions, approvals, action-class authority, escalation rules | Identity, consent, readiness queries |

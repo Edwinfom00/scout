@@ -105,6 +105,8 @@ Recommendation {
 }
 ```
 
+Matching owns `Recommendation` records and their state. Notifications owns the inbox entry that presents one and references it by ID.
+
 Rules:
 
 - A recommendation is an in-app item. Acting on it goes through the normal mode and approval path.

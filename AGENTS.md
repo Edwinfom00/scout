@@ -7,7 +7,7 @@ Before changing the repository:
 1. Read `docs/README.md` and `docs/roadmap.md`.
 2. Read `docs/architecture/conventions.md`.
 3. Read any accepted decision records relevant to the task.
-4. Check `docs/m0-readiness-review.md` for blockers and unresolved decisions that affect the task.
+4. Check `docs/decision-register.md` for unresolved decisions that affect the task, and the roadmap for the active milestone's entry decisions and exit gates. Never resolve a register entry by implementing it.
 5. Confirm that the requested milestone authorizes the intended application, dependency, or infrastructure change. An accepted stack decision records direction but does not itself authorize initialization.
 
 Use documentation status precisely:

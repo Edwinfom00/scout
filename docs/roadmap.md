@@ -1,48 +1,126 @@
-# Roadmap
+# Roadmap and milestone tracker
 
-Status: **Established** for completed milestones. Future milestones are **Proposed** and not authorized. Created in M0.10; no roadmap document existed before.
+Status: **Established** for completed milestones and gate definitions. Milestones M1–M6 are **Proposed** and not authorized: each starts only on an explicit request. Last updated by the M0 audit on 2026-12-07.
 
-A milestone authorizes only the work it names. Completing M0 does not authorize implementation; M1 requires an explicit request.
+Gates are measurable: every item is a decision accepted in the [decision register](decision-register.md), an acceptance criterion with passing evidence, or a stated measurement. "Pass" for an acceptance criterion means automated tests or recorded evidence in the milestone's verification notes.
 
 ## M0: Definition
 
-M0 defines Scout in documentation and accepted decision records. It adds no application code, dependency, provider account, database object, job, deployment, or infrastructure.
+M0 defines Scout in documentation and decision records. It adds no application code, dependency, provider account, database object, job, deployment, or infrastructure.
 
-| Milestone | Scope | Primary sources | Decision records | Status |
+| Milestone | Scope | Sources | Decision records | Status |
 |---|---|---|---|---|
 | M0.1 | Product baseline, requirements, journeys, rules, delegation policy, MVP scope, validated stack | [Product](product/README.md) | [0001](architecture/decisions/0001-validated-application-stack.md) | Complete |
-| M0.2 | System boundaries, modules, tenancy, messaging and execution, providers and deployment, conventions | [Architecture](architecture/README.md) | 0002–0006 | Complete |
+| M0.2 | Boundaries, modules, tenancy, messaging and execution, providers and deployment, conventions | [Architecture](architecture/README.md) | 0002–0006 | Complete |
 | M0.3 | Persistent intelligence | [Intelligence](architecture/intelligence/README.md) | [0007](architecture/decisions/0007-persistent-intelligence-and-context-compilation.md) | Complete |
-| M0.4 | Discovery infrastructure | [Discovery](architecture/discovery/README.md) | None (see readiness review C3) | Complete, decision record missing |
+| M0.4 | Discovery infrastructure | [Discovery](architecture/discovery/README.md) | [0013](architecture/decisions/0013-discovery-retrieval-stage-bindings.md) (Proposed, added in audit) | Complete |
 | M0.5 | Agent runtime and missions | [Agent runtime](architecture/agent-runtime.md) | [0008](architecture/decisions/0008-persistent-agent-runtime-and-missions.md) | Complete |
 | M0.6 | Trust and security | [Trust and security](architecture/trust-security/README.md) | [0009](architecture/decisions/0009-trust-permissions-and-security-recovery.md) | Complete |
 | M0.7 | Economics and resource management | [Economics](architecture/economics/README.md) | [0010](architecture/decisions/0010-economics-quotas-and-resource-governance.md) | Complete |
 | M0.8 | Integrations | [Integrations](architecture/integrations/README.md) | [0011](architecture/decisions/0011-provider-agnostic-integration-architecture.md) | Complete |
-| M0.9 | Not defined in the repository | None | None | **Open** (see readiness review C1) |
+| M0.9 | Not found in the repository or its history | None | None | **Open** (DEC-001) |
 | M0.10 | Agent identity and experience | [Agent experience](architecture/agent-experience/README.md) | [0012](architecture/decisions/0012-agent-identity-persona-and-experience.md) | Complete |
+| M0 audit | Final documentation audit | [M0 readiness review](m0-readiness-review.md), [decision register](decision-register.md) | 0013 | Complete |
 
-## M0 exit gate
+### M0 exit gate
 
-M0 closes when all of the following hold. Current state is in the [M0 readiness review](m0-readiness-review.md).
+| # | Gate | Measure | State |
+|---|---|---|---|
+| 1 | M0.9 resolved | DEC-001 Accepted | Not met |
+| 2 | Contradictions resolved | Every row in readiness review §1 is Resolved; DEC-002 and DEC-003 Accepted | Not met (C1, C4, C9 pending) |
+| 3 | Unresolved decisions tracked | Every **Open** or **Proposed** statement in `docs/` maps to a DEC entry; audit sample finds none missing | Met (2026-12-07 audit) |
+| 4 | Dependencies recorded | Every library or provider named for use has an Accepted or Proposed ADR | Met (ADR 0013 added) |
+| 5 | Documentation integrity | Zero broken relative links or anchors in `docs/`; every durable document linked from an index | Met (2026-12-07) |
+| 6 | Documentation only | Repository contains only documentation, `LICENSE`, `README.md`, `AGENTS.md`, `CLAUDE.md` | Met |
+| 7 | Accountability | Each DEC entry blocking M1 or M2 has a named accountable person (recorded outside the repository) | Not met |
 
-1. Every M0 milestone is complete or explicitly withdrawn; M0.9 is resolved.
-2. Every contradiction in the readiness review is resolved or recorded as an accepted decision.
-3. Every **Open** item needed by the first implementation slice is accepted, or the dependent capability is explicitly deferred and disabled.
-4. Every implementation blocker has a named owner and a resolution path.
-5. The decision records cover every selected dependency.
+**M0 state: not closed.** Gates 1, 2, and 7 remain.
 
-**Current state: M0 is not ready to close.** See the readiness review.
+## M1–M6: Implementation (Proposed)
 
-## M1 and later (Proposed, not authorized)
+Each milestone lists entry decisions that must be **Accepted** before it starts and exit gates that must pass before it is marked complete. Milestones M2–M6 are the [MVP delivery slices](product/mvp-scope.md#proposed-delivery-slices) 1–5. A later milestone never weakens an earlier gate.
 
-The [MVP scope](product/mvp-scope.md) proposes five delivery slices. Each requires an explicit milestone request and must preserve the final module boundaries.
+### M1: Foundation
 
-| Slice | Content | Gated by |
-|---|---|---|
-| 1 | Identity, onboarding (including AI consent, persona, globe), profile, CV, targets, geography | Private storage, private inference review, tile source, agreement review, development tooling decisions |
-| 2 | Opportunity index, native discovery, matching, Discovery mode, recommendations | Native source catalog, source approvals, numeric limits |
-| 3 | Templates, connected tools, Copilot, consent, audit, conversation, notifications | Connector selection, OAuth client ownership, intent registry, notification channels |
-| 4 | Delegation policy, skills, durable execution, budgets, Autopilot | Always-confirm list, reset semantics, numeric thresholds |
-| 5 | Learning, recovery, exports, operational hardening | Retention schedule, incident objectives |
+Scope: repository and tooling initialization; CI; Identity (account, tenant, persistent agent in `provisioned`); tenant-scoped repositories; transactional outbox and inbox; Trigger.dev adapter; central policy decision that denies by default; `ReadinessService` (always not ready until M2 gates exist); kill switch; audit sink; SSE projection with cursor replay. Excluded: tenant-private inference, uploads, connectors, job sources, persona, conversation.
 
-The first implementation milestone must also define repository tooling, package manager, test strategy, and quality gates, which are **Open** in M0.
+| Entry | DEC-010 to DEC-019 Accepted; M1 explicitly requested |
+|---|---|
+
+| Exit gate | Measure |
+|---|---|
+| Build and boundaries | CI on the default branch runs type check, lint, tests, and build; dependency checks show 0 violations of ARC-002, ARC-003, ARC-004 |
+| Tenancy | ARC-010 to ARC-013 pass; cross-tenant read, write, event, job-payload, and realtime tests: 100% denied without existence leaks (ARC-012, SEC-020 subset) |
+| Determinism and fail-closed | ARC-020, ARC-025, SEC-001, SEC-002, SEC-005 pass; every unconfigured policy input yields a stable deny reason |
+| Durable messaging | ARC-030, ARC-031, ARC-034, ARC-035 pass, including duplicate delivery and worker interruption |
+| Controls | ARC-054 and SEC-015: kill switch stops autonomous work without a deployment |
+| Secrets | ARC-050 and INT-012: secret scan of logs, events, task payloads, and SSE finds 0 |
+| Developer documentation | [Development](development/README.md) lists exact commands; a clean checkout passes them |
+
+### M2: Onboarding, profile, CV, geography
+
+| Entry | DEC-020 to DEC-035 Accepted (includes blockers B1–B4) |
+|---|---|
+
+| Exit gate | Measure |
+|---|---|
+| Gates enforced | AC-001 to AC-007, ARC-182, ARC-223, SEC-010, SEC-011, AXP-010 pass; 0 activations without every gate in tests |
+| AI consent and inference | AC-072, ARC-224, AXP-011, AXP-012, INT-046, INT-037 pass |
+| Persona | AC-070, AC-071, AXP-001 to AXP-008, ARC-220 to ARC-222 pass, including metamorphic tests across all presets |
+| CVs | AC-002, AC-003, AC-073, AXP-013, SEC-021, SEC-024, INT-043 to INT-045 pass |
+| Geography | AC-004, AC-074, AXP-014, ARC-122, INT-053 pass |
+| Activation and accessibility | AC-075, AXP-015 to AXP-017 pass; accessibility audit meets the DEC-029 target |
+| End to end | A new user completes onboarding in staging with the reviewed agreement and reaches `ready` |
+
+### M3: Discovery and matching
+
+| Entry | DEC-040, DEC-041, DEC-043 to DEC-050 Accepted |
+|---|---|
+
+| Exit gate | Measure |
+|---|---|
+| Native ingestion | AC-010 to AC-014 pass for at least one verified native source |
+| Discovery architecture | ARC-100 to ARC-126 pass |
+| Quota and ledgers | ECO-001 to ECO-006, ECO-020 to ECO-028, ARC-200 to ARC-206 pass |
+| Recommendations | AC-077, AXP-027, AXP-028, ARC-227 pass |
+| Safety measures | Private-to-public flow, budget overrun, and unaccounted provider calls: 0 in load and fault tests |
+
+### M4: Copilot, connections, conversation, notifications
+
+| Entry | DEC-060 to DEC-070 Accepted |
+|---|---|
+
+| Exit gate | Measure |
+|---|---|
+| Connected action | AC-030 to AC-033 pass; one verified connected-tool action completes exactly once |
+| Copilot | AC-024, SEC-012, SEC-030 to SEC-035, INT-040 to INT-042 pass; duplicate sends: 0 |
+| Integrations | INT-001 to INT-026 and INT-030 to INT-036 pass |
+| Conversation and notifications | AC-076, AC-078, AXP-020 to AXP-026, AXP-030 to AXP-037, ARC-225, ARC-226, ARC-228 pass |
+| Templates and learning | AC-020 to AC-022, AC-032, AC-079 pass |
+
+### M5: Autopilot
+
+| Entry | DEC-080 to DEC-084 Accepted |
+|---|---|
+
+| Exit gate | Measure |
+|---|---|
+| Authority | AC-023, AC-025, AC-051, ARC-160 to ARC-169, SEC-013, SEC-016 pass |
+| Durable execution | AC-040 to AC-042, ARC-140 to ARC-155 pass |
+| Budget | AC-043 to AC-045, ECO-010 to ECO-015, ECO-030 to ECO-038 pass; charged time ≤ 18,000 seconds per tenant per period under concurrent load; overrun count 0 |
+
+### M6: Learning, recovery, hardening, release
+
+| Entry | DEC-090 to DEC-096 Accepted |
+|---|---|
+
+| Exit gate | Measure |
+|---|---|
+| Lifecycle | SEC-040 to SEC-046, ARC-052, ARC-053, ARC-188, ARC-189 pass; export and deletion complete across every owning module |
+| Intelligence | ARC-070 to ARC-095 pass; stale-reuse, deletion-influence, and duplicate-active-outcome violations: 0 |
+| Resilience | AC-053, ARC-043, ARC-044 pass; incident exercise completed per DEC-091 |
+| MVP release gate | Every product acceptance criterion passes ([MVP scope](product/mvp-scope.md#mvp-release-gate)); success measures from DEC-096 instrumented |
+
+## Change control
+
+A milestone's scope or gates change only through an explicit request, recorded here with the date. Moving a decision between milestones updates its **Blocks** column in the decision register.

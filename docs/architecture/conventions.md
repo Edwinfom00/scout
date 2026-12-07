@@ -162,25 +162,11 @@ Several technologies first observed in Velo were independently selected for Scou
 
 ## Open questions
 
-- Which connected tools ship first through Composio? M0.8 proposes send-only email (Gmail `gmail.send`, Outlook `Mail.Send`); acceptance remains open.
-- Which native job sources are supported at launch?
-- Which external search fallback providers are approved?
-- Which LinkedIn capabilities are contractually and technically permitted after verification? M0.8 found no self-serve API supporting Scout's use cases; partner eligibility and automation terms need legal review.
-- Who owns production OAuth clients, restricted-scope assessment, and publisher verification for connected mail?
-- Which storage plan and region, tile source, and geocoder are accepted, and when is DeepSeek eligible for tenant-private data?
-- What monetary and token thresholds back the internal cost controls?
-- What retention periods apply to execution logs, uploaded CVs, and learned intelligence?
-- Which actions remain confirmation-only even under Autopilot?
-- What testing levels and minimum quality gates are required before the first release?
-- Is localization required at launch, which language is the product default, and which conversation languages are supported?
-- Which avatar catalog, personality presets, and intent registry ship first?
-- Which out-of-app notification channel, if any, ships first, and with which frequency caps and quiet hours?
-- Can a user who declines AI processing consent reach activation?
-- Does M0.9 exist, and should M0.4's retrieval stack receive a decision record? See the [M0 readiness review](../m0-readiness-review.md).
+Every unresolved convention, product, legal, security, operations, and engineering decision is tracked once, with an owner and the milestone it blocks, in the [decision register](../decision-register.md). Do not resolve an item by implementing it.
 
 ## Verification basis
 
-Verified on 2026-12-07 from:
+Originally verified on 2026-12-07 from:
 
 - `C:\Users\PKT\.codex\AGENTS.md` and `C:\Users\PKT\.codex\RTK.md` for global project instructions.
 - `D:\Projects\velo\AGENTS.md` and `D:\Projects\velo\CLAUDE.md` for declared engineering preferences.
@@ -190,3 +176,20 @@ Verified on 2026-12-07 from:
 
 The Codex persistent memory database was available but contained zero memory records. No additional personal preferences were inferred from caches, logs, or unrelated projects.
 
+**Re-verified during the M0 audit (2026-12-07)** against a local Velo checkout at commit `24efcd0`:
+
+| Convention | Evidence | Result |
+|---|---|---|
+| Feature modules under a source root | `src/modules/<module>/` with 22 modules; Velo `AGENTS.md` "Modules" section | Confirmed |
+| No cross-module internals; shared code in shared areas | Velo `AGENTS.md`: share through `src/lib`, `src/components`, `src/hooks` | Confirmed |
+| Server-only marking | Velo `AGENTS.md`: `server/` files start with `import "server-only"` or `"use server"` | Confirmed |
+| Thin route entrypoints | Velo `AGENTS.md`: `src/app` is routing only | Confirmed |
+| Strict TypeScript and `@/` alias | `tsconfig.json`: `"strict": true`, `"@/*": ["./src/*"]` | Confirmed |
+| Double quotes, no semicolons, two-space indentation | Velo `AGENTS.md`; 9,048 double-quoted and 0 single-quoted module imports | Confirmed |
+| Kebab-case files, constants-owned copy, derived types | Velo `AGENTS.md` naming and copy rules | Confirmed |
+| No code comments | Velo `AGENTS.md` | Confirmed; also a global user rule |
+| No application tests | No `*.test.*` or `*.spec.*` files in Velo | Still true; not a convention to copy |
+
+Velo now also has CI (GitHub Actions, container image, deployment); Scout does not inherit CI or deployment choices. Velo's `AGENTS.md` prescribes Zod, `drizzle-zod`, and React Hook Form; Scout has not selected a validation or form library, and both are tracked in the decision register.
+
+**Proposed physical module shape** (from Velo, for acceptance in the first implementation milestone): `src/modules/<module>/` containing only the needed folders among `@types/`, `constants/`, `hooks/`, `server/`, `ui/`, and `validators/`, with `server/queries.ts` for reads and `server/actions.ts` for mutations. Scout also needs locations for domain services, ports, adapters, and Trigger.dev task entrypoints, which Velo's shape does not define.

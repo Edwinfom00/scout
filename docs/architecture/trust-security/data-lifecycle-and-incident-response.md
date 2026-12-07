@@ -29,6 +29,10 @@ Every data class needs an approved purpose, owner, retention trigger, deletion b
 | Executions, checkpoints, action receipts | Execution / Audit | Reconcile in-flight effects; retain minimal evidence needed for user and operational accountability | **Open** |
 | Model prompts and provider transcripts | Owning PAR feature/provider contract | Minimize; avoid persisting full prompt where references/hashes suffice; honor deletion and provider retention contract | **Open** |
 | Cache, embeddings, search indexes, compiled context | Derivative owner | Rebuildable; invalidate immediately on correction, consent boundary, or deletion; delete in cleanup | **Open** |
+| Agent persona versions (M0.10) | Agent Persona | Active version needed for operation; superseded versions kept only to explain what the user saw | **Open** |
+| Conversation turns, agent sessions, context anchors (M0.10) | Conversation | Private; transcript is not memory; deletion also removes derived proposals not yet confirmed | **Open** |
+| Notifications, recommendations, onboarding progress (M0.10) | Notifications, Conversation, Onboarding | Projections of committed facts; delete with the tenant; no out-of-app copies retained by Scout | **Open** |
+| AI processing consent records (M0.10) | Consent | Immutable versions; revocation is a state event; same legal review as other consents | **Open** |
 | Global public opportunity facts | GDE | Retain only with independent public provenance; remove any tenant-derived association | Not personal retention; source-specific schedule **Open** |
 | Security event and access logs | Security/Audit | Minimize and restrict; protect incident evidence; no blanket indefinite retention | **Open** |
 | Backups and disaster-recovery snapshots | Operations | Document expiry, restore-time deletion replay, encryption and access | **Open** |
@@ -53,7 +57,7 @@ Corrections supersede prior facts rather than rewriting the basis of completed d
 
 Deletion is tenant-wide and coordinated through owner-module contracts. The first committed step is a tombstone and authority freeze: revoke OAuth grants, invalidate execution grants, stop new missions, reject new uploads and inference, and cancel/stop work safely. Then each module reports its owned records and deletion outcomes. A module cannot delete another module's rows directly.
 
-Deletion inventory includes account and membership references; personal agent and profile; source CVs and uploaded objects; extracted text and facts; targets and geography; templates and private matches; typed memory and learning; policy, consents, and approvals; connections and provider-held data; executions, checkpoints, action receipts and projections; outbox/inbox payloads; caches, embeddings, indexes and compiled contexts; exports; telemetry and backups.
+Deletion inventory includes account and membership references; personal agent, persona versions, and profile; onboarding progress; agent sessions, conversation turns, recommendations, and notifications; source CVs and uploaded objects; extracted text and facts; targets and geography; templates and private matches; typed memory and learning; policy, consents, and approvals; connections and provider-held data; executions, checkpoints, action receipts and projections; outbox/inbox payloads; caches, embeddings, indexes and compiled contexts; exports; telemetry and backups.
 
 The coordinator retains a per-module completion ledger. If an external effect has already happened, it cannot be undone by account deletion; report it and preserve the minimal approved audit evidence. If a provider cannot confirm removal, disclose the limitation and keep deletion in a truthful pending/exception state. Global opportunity records remain only if the GDE can prove independent public provenance and remove private association; otherwise remove or re-evaluate them.
 

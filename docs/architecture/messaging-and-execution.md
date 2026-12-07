@@ -108,9 +108,36 @@ All interactive and background paths call the same services:
 - `CapabilityRegistry` for enabled, verified provider operations;
 - `ExecutionStateMachine` for legal transitions.
 
+Later milestones assigned these services to modules: `ReadinessService` is Onboarding's readiness composition; `AuthorityService` is the central policy decision ([M0.6](trust-security/policy-and-approval.md)); `BudgetService` is Budget and Cost; `CostGuard` is the Foundation Cost Guard module plus tenant envelopes in Budget and Cost ([M0.7](economics/README.md)); `CapabilityRegistry` is Tool Registry resolution over Provider Registry verification and health ([M0.8](integrations/README.md)); `ExecutionStateMachine` is the Execution module ([M0.5](agent-runtime.md)).
+
 These services return stable decision codes and evidence; they do not call models. A route, schedule, skill, or adapter may narrow behavior but cannot bypass or broaden a decision.
 
 The five-hour product limit is a hard upper bound. The exact reset rule remains **Proposed**, and internal monetary thresholds remain **Open**. Until accepted configuration exists, autonomous work that depends on it is disabled rather than assigned an invented default.
+
+## Event catalog
+
+Status: names marked **Established** are fixed by an accepted milestone. Names marked **Proposed** identify committed facts that existing consumers already depend on; the fact is required, the exact name and payload are fixed at implementation and must follow `EventEnvelope.v1`.
+
+| Event | Producer | Consumers | Status |
+|---|---|---|---|
+| `OpportunityCanonicalized.v1`, `OpportunityStateChanged.v1` | Opportunity Index (GDE) | Matching, Intelligence invalidation, event-driven missions | Established (M0.2, M0.4) |
+| `QuotaPeriodOpened` | Budget and Cost | Execution re-admission scan | Established (M0.7) |
+| `TenantEntitlementChanged` | Entitlements | Budget and Cost, Execution, Audit | Established (M0.7) |
+| `OnboardingStageCompleted.v1` | Onboarding | Conversation (presence), Audit | Established (M0.10) |
+| `AgentActivated.v1` | Identity | Agent Persona, Conversation, Notifications, Execution, Audit | Established (M0.10) |
+| `AgentPersonaDrafted.v1`, `AgentPersonaActivated.v1`, `AgentPersonaChanged.v1` | Agent Persona | Onboarding, Conversation, Context Compiler cache, Audit | Established (M0.10) |
+| `ExecutionStateChanged.v1` | Execution | Conversation (presence, briefing), Notifications, Audit | Proposed name |
+| `InterventionRequested.v1`, `InterventionResolved.v1` | Execution | Notifications, Conversation (presence) | Proposed name |
+| `ConsentChanged.v1` (granted, narrowed, revoked; includes AI processing consent) | Consent | Execution, Connections, Onboarding, Notifications, Audit | Proposed name |
+| `DelegationPolicyChanged.v1` (approved, review required) | Delegation | Execution, Onboarding, Notifications | Proposed name |
+| `ConnectionStateChanged.v1` | Connections | Execution, Tool Registry, Notifications | Proposed name |
+| `KillSwitchChanged.v1` | Control plane operator controls | Execution, Notifications, Audit | Proposed name |
+| `ResourceSuspensionChanged.v1` | Budget and Cost | Execution, Notifications, Conversation (presence) | Proposed name |
+| `MemoryChanged.v1` (recorded, corrected, deleted) | Intelligence | Cache and context invalidation, Conversation, Matching | Proposed name |
+| `RecommendationIssued.v1` | Matching | Notifications | Proposed name |
+| `TenantDeletionRequested.v1` | Identity | Every PAR owner's deletion handler | Proposed name |
+
+GDE events are global-scope; every other event is tenant-scope. No consumer may depend on an event that is absent from this catalog; adding one updates this table.
 
 ## Idempotency contract
 
@@ -127,7 +154,17 @@ On retry:
 
 Server-Sent Events (SSE) is the established initial server-to-client transport; normal HTTPS commands remain client-to-server. Polling is the fallback. This meets Scout's one-way progress and revocation-notice needs without introducing a bidirectional socket authority channel.
 
-Realtime topics are projections such as execution status, budget summary, connection health, opportunity refresh state, agent presence, and notifications ([M0.10](agent-experience/README.md)). A subscription is authenticated, tenant-scoped, and audience-filtered. The server sends monotonic projection versions and a cursor. On reconnect, the client requests events after its cursor; if the cursor is unavailable, it reloads the durable projection.
+Realtime topics are projections of committed state:
+
+| Topic | Projects | Status |
+|---|---|---|
+| `executions` | Mission and execution state, step progress, interventions, waits, retries, terminal outcomes | Established (M0.5) |
+| `connections` | Connection state, health, scope changes, subscription lapse | Established (M0.8) |
+| `provider-status` | Provider-wide degradation for providers the tenant uses | Established (M0.8) |
+| `presence` | Agent presence state and reason | Established (M0.10) |
+| `notifications` | Notification created, updated, resolved | Established (M0.10) |
+| `budget` | Time used and remaining, blocked reasons, reset time when accepted | Projection established (M0.2, M0.7); topic name Proposed |
+| `opportunities` | Opportunity refresh state for the tenant's private recommendations | Projection established (M0.2); topic name Proposed | A subscription is authenticated, tenant-scoped, and audience-filtered. The server sends monotonic projection versions and a cursor. On reconnect, the client requests events after its cursor; if the cursor is unavailable, it reloads the durable projection.
 
 Realtime messages contain no secrets and cannot mutate state. UI optimism is visibly pending until the command's committed projection arrives.
 
