@@ -1,13 +1,21 @@
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { AuthSecurityEvent } from "@/modules/identity/server/auth-events"
 import { createSendVerificationOtp } from "@/modules/identity/server/auth-otp"
 import {
   AuthOtpMailerUnavailableError,
   developmentConsoleOtpMailer,
+  resendOtpMailer,
   resolveOtpMailer,
   unavailableOtpMailer,
   type AuthOtpMailer,
 } from "@/modules/identity/server/auth-otp-mailer"
+
+const { sendEmail } = vi.hoisted(() => ({ sendEmail: vi.fn() }))
+
+vi.mock("@/lib/email", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/email")>()),
+  sendEmail,
+}))
 
 const email = "ada@example.com"
 const otp = "482913"
@@ -59,13 +67,25 @@ describe("createSendVerificationOtp", () => {
 })
 
 describe("resolveOtpMailer", () => {
-  it("uses the console mailer only in development", () => {
-    expect(resolveOtpMailer("development")).toBe(developmentConsoleOtpMailer)
+  it.each(["development", "production", "test", undefined])(
+    "sends through Resend when email is configured and NODE_ENV is %s",
+    (nodeEnv) => {
+      expect(resolveOtpMailer({ nodeEnv, emailConfigured: true })).toBe(resendOtpMailer)
+    },
+  )
+
+  it("uses the console mailer in development when email is not configured", () => {
+    expect(resolveOtpMailer({ nodeEnv: "development", emailConfigured: false })).toBe(
+      developmentConsoleOtpMailer,
+    )
   })
 
-  it.each(["production", "test", undefined])("fails closed when NODE_ENV is %s", (nodeEnv) => {
-    expect(resolveOtpMailer(nodeEnv)).toBe(unavailableOtpMailer)
-  })
+  it.each(["production", "test", undefined])(
+    "fails closed when email is not configured and NODE_ENV is %s",
+    (nodeEnv) => {
+      expect(resolveOtpMailer({ nodeEnv, emailConfigured: false })).toBe(unavailableOtpMailer)
+    },
+  )
 
   it("rejects delivery when no sender is configured", async () => {
     await expect(unavailableOtpMailer({ email, otp, purpose: "sign-in" })).rejects.toBeInstanceOf(
@@ -80,5 +100,31 @@ describe("resolveOtpMailer", () => {
 
     expect(info).toHaveBeenCalledOnce()
     expect(info.mock.calls[0]?.[0]).toContain(otp)
+  })
+})
+
+describe("resendOtpMailer", () => {
+  beforeEach(() => {
+    sendEmail.mockReset()
+    sendEmail.mockResolvedValue({ id: "email_1" })
+  })
+
+  it.each([
+    ["sign-in", "sign-in-code"],
+    ["forget-password", "password-reset-code"],
+  ] as const)("sends a %s code with the %s template", async (purpose, template) => {
+    await resendOtpMailer({ email, otp, purpose })
+
+    expect(sendEmail).toHaveBeenCalledWith(template, {
+      to: email,
+      props: { code: otp, email, expiresInMinutes: 5 },
+    })
+  })
+
+  it("propagates a provider rejection", async () => {
+    const failure = new Error("domain is not verified")
+    sendEmail.mockRejectedValue(failure)
+
+    await expect(resendOtpMailer({ email, otp, purpose: "sign-in" })).rejects.toBe(failure)
   })
 })

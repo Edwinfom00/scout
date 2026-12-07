@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { parseAuthEnv, parseEmailEnv, parseServerEnv } from "@/lib/env"
+import { isEmailEnvDeclared, parseAuthEnv, parseEmailEnv, parseServerEnv } from "@/lib/env"
 
 const validDatabaseUrl = "postgresql://user:password@host.neon.tech/scout?sslmode=require"
 
@@ -92,5 +92,20 @@ describe("parseEmailEnv", () => {
     expect(() => parseEmailEnv({ RESEND_API_KEY: "abc", EMAIL_DOMAIN: "scout.dev" })).toThrow(
       /RESEND_API_KEY/,
     )
+  })
+})
+
+describe("isEmailEnvDeclared", () => {
+  it("is false when no email variable is set", () => {
+    expect(isEmailEnvDeclared({})).toBe(false)
+    expect(isEmailEnvDeclared({ RESEND_API_KEY: "  ", EMAIL_DOMAIN: "" })).toBe(false)
+  })
+
+  it.each([
+    { RESEND_API_KEY: "re_123" },
+    { EMAIL_DOMAIN: "scout.dev" },
+    { RESEND_API_KEY: "re_123", EMAIL_DOMAIN: "scout.dev" },
+  ])("is true when any email variable is set: %o", (source) => {
+    expect(isEmailEnvDeclared(source)).toBe(true)
   })
 })

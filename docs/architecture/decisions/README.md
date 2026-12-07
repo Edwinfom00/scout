@@ -24,6 +24,7 @@ Status: **Established process**.
 - [0019: Email templates and preview](0019-email-templates-and-preview.md)
 - [0020: Authentication UI and form foundation](0020-authentication-ui-and-forms.md)
 - [0021: Interface localization and theme preference](0021-interface-localization-and-theme.md)
+- [0022: Resend delivery for authentication codes](0022-resend-delivery-for-authentication-codes.md)
 
 ## Proposed decisions
 

@@ -1,6 +1,6 @@
 # 0017: Email OTP sign-in
 
-Status: **Accepted**; password-reset codes enabled by [ADR 0018](0018-password-sign-in-and-recovery.md)
+Status: **Accepted**; password-reset codes enabled by [ADR 0018](0018-password-sign-in-and-recovery.md); Resend delivery added by [ADR 0022](0022-resend-delivery-for-authentication-codes.md)
 Date: 2026-12-07
 
 ## Context
@@ -17,12 +17,12 @@ Accepted by the user's request on 2026-12-07. This amends the sign-in half of DE
 | Code | 6 digits, 5-minute expiry, 3 attempts, stored hashed in `verification`; a new request rotates the code |
 | Surface | Only `sign-in` codes are delivered. Check, verify-email, password-reset, and change-email endpoints are in `disabledPaths` (404); a request for another code type is refused and emits `auth.otp.refused` |
 | Rate limiting | Code requests 3 per minute, sign-in attempts 5 per minute, per IP, in the existing database store |
-| Sender port | `AuthOtpMailer` in `src/modules/identity/server/auth-otp-mailer.ts`, injected into `createAuth({ otpMailer })`. `getAuth` uses `developmentConsoleOtpMailer` only when `NODE_ENV` is `development`; otherwise `unavailableOtpMailer`, which throws `AuthOtpMailerUnavailableError` |
+| Sender port | `AuthOtpMailer` in `src/modules/identity/server/auth-otp-mailer.ts`, injected into `createAuth({ otpMailer })`. `getAuth` selects the sender as described in [ADR 0022](0022-resend-delivery-for-authentication-codes.md): `resendOtpMailer` when email is configured, otherwise `developmentConsoleOtpMailer` in development and `unavailableOtpMailer` (throws `AuthOtpMailerUnavailableError`) elsewhere |
 | Events | `auth.otp.sent`, `auth.otp.delivery_failed` (purpose only), `auth.otp.refused`; never the email address or code |
 
 ## Consequences
 
-- No email provider is selected. Outside development, codes are never delivered until a real `AuthOtpMailer` is wired into `getAuth`; that adapter needs its own provider decision and environment variables.
+- Superseded by [ADR 0022](0022-resend-delivery-for-authentication-codes.md): codes are delivered through Resend when `RESEND_API_KEY` and `EMAIL_DOMAIN` are set.
 - The development mailer prints the email address and code to the server log. It must never run outside local development.
 - Better Auth runs the sender through `runInBackgroundOrAwait` and swallows its errors, so the request endpoint always answers `{ success: true }`. A delivery failure is visible only through `auth.otp.delivery_failed`.
 - Sign-in by email code opens accounts to any address that can receive mail; anti-abuse beyond rate limiting (captcha, disposable-domain blocking) is not decided.

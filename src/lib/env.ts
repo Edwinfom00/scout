@@ -53,3 +53,7 @@ export function parseAuthEnv(source: EnvSource = process.env): AuthEnv {
 export function parseEmailEnv(source: EnvSource = process.env): EmailEnv {
   return parseEnv(emailEnvSchema, "email", source)
 }
+
+export function isEmailEnvDeclared(source: EnvSource = process.env): boolean {
+  return Object.keys(emailEnvSchema.shape).some((key) => Boolean(source[key]?.trim()))
+}

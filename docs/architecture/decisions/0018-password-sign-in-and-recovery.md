@@ -24,7 +24,7 @@ Accepted by the user's request on 2026-12-07. This amends the sign-in half of DE
 
 ## Consequences
 
-- The same mailer limits as ADR 0017 apply: outside development, reset codes are not delivered until a real sender is wired.
+- Reset codes are delivered through Resend with the `password-reset-code` template ([ADR 0022](0022-resend-delivery-for-authentication-codes.md)).
 - Better Auth's `/change-password` (current password plus session) is available with password sign-in. No client or UI exists.
 - Without database transactions (`neon-http`), session revocation, code consumption, and the password write are not atomic; sessions are revoked first, so a failure keeps the old password.
 - Anyone who controls the mailbox can set a password, the same trust boundary as email OTP sign-in.

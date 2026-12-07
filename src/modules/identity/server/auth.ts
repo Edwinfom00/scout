@@ -5,7 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { getDb } from "@/db";
 import * as authSchema from "@/db/auth-schema";
-import type { AuthEnv } from "@/lib/env";
+import { isEmailEnvDeclared, type AuthEnv } from "@/lib/env";
 import { getAuthEnv } from "@/lib/server-env";
 import {
   AUTH_APP_NAME,
@@ -125,7 +125,10 @@ let auth: Auth | undefined;
 export function getAuth(): Auth {
   auth ??= createAuth({
     env: getAuthEnv(),
-    otpMailer: resolveOtpMailer(process.env.NODE_ENV),
+    otpMailer: resolveOtpMailer({
+      nodeEnv: process.env.NODE_ENV,
+      emailConfigured: isEmailEnvDeclared(),
+    }),
   });
   return auth;
 }

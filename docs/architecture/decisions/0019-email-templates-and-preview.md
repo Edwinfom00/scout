@@ -34,7 +34,7 @@ Templates and senders:
 | `support-reply` | `support` | Support team reply |
 | `payment-receipt` | `billing` | Payment receipt |
 
-Templates are presentation only. This record does not wire any of them to a flow: the OTP mailer still uses the development console sender, and new-sign-in detection, notifications, digests, support, and billing remain governed by their own milestones and register entries.
+Templates are presentation only. This record does not wire any of them to a flow; [ADR 0022](0022-resend-delivery-for-authentication-codes.md) later wired `sign-in-code` and `password-reset-code` to the OTP mailer, and new-sign-in detection, notifications, digests, support, and billing remain governed by their own milestones and register entries.
 
 ## Consequences
 
