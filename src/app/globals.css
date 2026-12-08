@@ -131,3 +131,17 @@
     @apply font-sans;
     }
 }
+@layer base {
+  html:has([data-hidden-scrollbars]),
+  [data-hidden-scrollbars],
+  [data-hidden-scrollbars] * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html:has([data-hidden-scrollbars])::-webkit-scrollbar,
+  [data-hidden-scrollbars]::-webkit-scrollbar,
+  [data-hidden-scrollbars] *::-webkit-scrollbar {
+    display: none;
+  }
+}

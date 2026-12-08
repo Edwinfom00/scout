@@ -7,7 +7,11 @@ import {
   toBaseNoticeState,
 } from "@/modules/onboarding/server/onboarding-progress"
 
-const FRESH: OnboardingRecordStates = { notice: "not_acknowledged", aiConsent: "not_decided" }
+const FRESH: OnboardingRecordStates = {
+  notice: "not_acknowledged",
+  aiConsent: "not_decided",
+  persona: "not_confirmed",
+}
 
 describe("toBaseNoticeState", () => {
   it.each([
@@ -60,26 +64,64 @@ describe("deriveOnboardingProgress", () => {
   })
 
   it("invalidates the first stage when a new notice version needs acknowledgement", () => {
-    const progress = deriveOnboardingProgress({ notice: "reacknowledgement_required", aiConsent: "granted" })
+    const progress = deriveOnboardingProgress({
+      ...FRESH,
+      notice: "reacknowledgement_required",
+      aiConsent: "granted",
+    })
     expect(progress.stages[0].state).toBe("invalidated")
     expect(progress.currentStage).toBe("account_and_notices")
   })
 
   it.each(["granted", "declined"] as const)("completes AI consent when %s", (aiConsent) => {
-    const progress = deriveOnboardingProgress({ notice: "acknowledged", aiConsent })
+    const progress = deriveOnboardingProgress({ ...FRESH, notice: "acknowledged", aiConsent })
     expect(progress.stages[1].state).toBe("completed")
     expect(progress.currentStage).toBe("persona")
   })
 
   it("returns to AI consent when the notice requires a new decision", () => {
-    const progress = deriveOnboardingProgress({ notice: "acknowledged", aiConsent: "redecision_required" })
+    const progress = deriveOnboardingProgress({
+      ...FRESH,
+      notice: "acknowledged",
+      aiConsent: "redecision_required",
+    })
     expect(progress.stages[1].state).toBe("invalidated")
     expect(progress.currentStage).toBe("ai_consent")
   })
 
-  it("never marks a stage after AI consent complete or available", () => {
-    const progress = deriveOnboardingProgress({ notice: "acknowledged", aiConsent: "granted" })
-    for (const stage of progress.stages.slice(2)) {
+  it("offers the persona stage once AI consent is decided", () => {
+    const progress = deriveOnboardingProgress({ ...FRESH, notice: "acknowledged", aiConsent: "declined" })
+    expect(progress.stages[2]).toEqual({ key: "persona", state: "not_started", available: true })
+    expect(progress.currentStage).toBe("persona")
+  })
+
+  it("completes the persona stage once a persona version is confirmed", () => {
+    const progress = deriveOnboardingProgress({
+      notice: "acknowledged",
+      aiConsent: "granted",
+      persona: "confirmed",
+    })
+    expect(progress.stages[2].state).toBe("completed")
+    expect(progress.currentStage).toBe("professional_knowledge")
+  })
+
+  it("keeps earlier invalidated stages current even with a confirmed persona", () => {
+    const progress = deriveOnboardingProgress({
+      notice: "acknowledged",
+      aiConsent: "redecision_required",
+      persona: "confirmed",
+    })
+    expect(progress.stages[2].state).toBe("completed")
+    expect(progress.currentStage).toBe("ai_consent")
+  })
+
+  it("never marks a stage after the persona complete or available", () => {
+    const progress = deriveOnboardingProgress({
+      notice: "acknowledged",
+      aiConsent: "granted",
+      persona: "confirmed",
+    })
+    for (const stage of progress.stages.slice(3)) {
       expect(stage).toMatchObject({ state: "not_started", available: false })
     }
   })

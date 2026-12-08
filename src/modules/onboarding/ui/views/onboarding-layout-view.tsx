@@ -15,7 +15,7 @@ export function OnboardingLayoutView({ children }: OnboardingLayoutViewProps) {
   const t = useTranslations("onboarding.shell")
 
   return (
-    <div className="flex min-h-svh flex-1 flex-col bg-background">
+    <div data-hidden-scrollbars="" className="flex min-h-svh flex-1 flex-col bg-background">
       <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-background/85 px-4 backdrop-blur sm:px-6">
         <Link
           href={ONBOARDING_ROUTES.onboarding}

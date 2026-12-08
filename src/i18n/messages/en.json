@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Up next",
       "title": "You are up to date.",
-      "description": "Next, you will meet and personalize your agent. That step is not available yet, so you can stop here for now.",
+      "description": "Next, you will build your professional profile. That step is not available yet, so you can stop here for now.",
       "receipt": "Privacy notice {version} acknowledged",
       "receiptAt": "on {date}",
       "aiReceipt": {
@@ -260,7 +260,10 @@
       },
       "declinedNote": "While AI processing is declined, Scout cannot read CVs, rank opportunities, or draft for you.",
       "changeDecision": "Change decision",
-      "comingSoon": "Meeting your agent is being prepared. Your progress is saved."
+      "comingSoon": "Building your professional profile is being prepared. Your progress is saved.",
+      "personaReceipt": "{name} confirmed as your agent",
+      "personaReceiptDefault": "{name} confirmed with the default settings",
+      "editPersona": "Edit {name}"
     },
     "state": {
       "loading": "Loading your setup…",
@@ -300,6 +303,100 @@
         "notice_unavailable": "The AI processing notice is not available right now.",
         "notice_changed": "The AI processing notice changed while you were reading. Reload the page to see the new version.",
         "store_unavailable": "We could not save your decision. Try again in a moment.",
+        "generic": "Something went wrong. Try again."
+      }
+    },
+    "persona": {
+      "title": "Meet your agent.",
+      "description": "This is the AI agent that will work on your job search. Give it a name and a look, or keep the defaults. None of this changes what it is allowed to do.",
+      "editTitle": "Edit your agent.",
+      "editDescription": "Change its name, look, or style. Each change is saved as a new version, and it never changes what your agent is allowed to do.",
+      "cancel": "Keep my current agent",
+      "preview": {
+        "inactive": "Inactive until activation",
+        "introductionLabel": "How it introduces itself"
+      },
+      "introduction": {
+        "ai_agent": "Hi, I'm {name}. I'm an AI agent, not a person.",
+        "capabilities": "Nothing is switched on yet: I can't search, apply, or contact anyone for you until you finish setup and activate me.",
+        "limits": "I will never invent facts about you, act outside the boundaries you approve, or work around a consent you have not given.",
+        "stop": "Once I'm active, you can pause or stop me at any time with the stop control.",
+        "changeable": "You can change my name and style whenever you like. That never changes what I'm allowed to do."
+      },
+      "name": {
+        "label": "Name",
+        "hint": "Up to {max} characters: letters, numbers, spaces, hyphens, and apostrophes."
+      },
+      "avatar": {
+        "legend": "Avatar",
+        "hint": "Pick how your agent looks."
+      },
+      "accent": {
+        "legend": "Accent color",
+        "hint": "Used around your agent's avatar.",
+        "options": {
+          "cobalt": "Cobalt",
+          "sky": "Sky",
+          "indigo": "Indigo",
+          "iris": "Iris",
+          "orchid": "Orchid",
+          "graphite": "Graphite"
+        }
+      },
+      "personality": {
+        "legend": "Personality",
+        "hint": "Changes only how your agent phrases its messages to you. Warnings, unknowns, costs, and approvals are always shown in full.",
+        "options": {
+          "warm": {
+            "title": "Warm",
+            "description": "Friendly and encouraging, with a balanced level of detail.",
+            "sample": "Good news: three roles fit what you asked for. Shall we look at them together?"
+          },
+          "direct": {
+            "title": "Direct",
+            "description": "Short and to the point.",
+            "sample": "Three roles match. Here they are."
+          },
+          "analytical": {
+            "title": "Analytical",
+            "description": "Formal and thorough, with the reasoning shown.",
+            "sample": "Three roles meet your criteria. Each is compared below against your seniority, location, and salary requirements."
+          }
+        }
+      },
+      "language": {
+        "label": "Conversation language",
+        "hint": "The language your agent writes to you in. It is set separately from the interface language.",
+        "options": {
+          "en": {
+            "native": "English",
+            "label": "English"
+          },
+          "fr": {
+            "native": "Français",
+            "label": "French"
+          }
+        }
+      },
+      "issues": {
+        "name_required": "Give your agent a name.",
+        "name_too_long": "Use {max} characters or fewer.",
+        "name_invalid_characters": "Use only letters, numbers, single spaces, hyphens, and apostrophes, without one at the start or end.",
+        "name_mixed_scripts": "Use letters from a single alphabet.",
+        "name_reserved": "That name is reserved. Choose another.",
+        "unknown_avatar": "Choose one of the avatars.",
+        "unknown_accent_color": "Choose one of the accent colors.",
+        "unknown_personality": "Choose one of the personalities.",
+        "unsupported_language": "Choose an available language."
+      },
+      "boundaryNote": "Your agent stays inactive until you finish setup. You can edit all of this later.",
+      "submit": "Confirm my agent",
+      "pending": "Saving…",
+      "reset": "Use the defaults",
+      "errors": {
+        "invalid_input": "Something in that request was not valid. Reload the page and try again.",
+        "unauthenticated": "Your session ended. Sign in again to continue.",
+        "store_unavailable": "We could not save your agent. Try again in a moment.",
         "generic": "Something went wrong. Try again."
       }
     }

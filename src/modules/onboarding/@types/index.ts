@@ -1,6 +1,7 @@
+import type { PersonaCatalog, PersonaCreator, PersonaIssues } from "@/modules/agent-persona/@types"
 import type { AiProcessingDecision } from "@/modules/consent/@types"
 import type { ONBOARDING_STAGE_KEYS, ONBOARDING_STAGE_STATES } from "@/modules/onboarding/constants/journey"
-import type { ONBOARDING_ERRORS } from "@/modules/onboarding/constants/messages"
+import type { ONBOARDING_ERRORS, PERSONA_STAGE_ERRORS } from "@/modules/onboarding/constants/messages"
 
 type Member<T extends readonly unknown[]> = T[number]
 
@@ -26,9 +27,12 @@ export type BaseNoticeState = "acknowledged" | "not_acknowledged" | "reacknowled
 
 export type AiConsentState = "granted" | "declined" | "not_decided" | "redecision_required"
 
+export type PersonaStageState = "confirmed" | "not_confirmed"
+
 export type OnboardingRecordStates = {
   notice: BaseNoticeState
   aiConsent: AiConsentState
+  persona: PersonaStageState
 }
 
 export type BaseNoticeBlock =
@@ -59,6 +63,24 @@ export type AiConsentOverview = {
   decision: AiConsentDecisionReceipt | null
 }
 
+export type AgentPersonaView = {
+  version: number
+  displayName: string
+  avatarKey: string
+  avatarImage: string
+  accentColorKey: string
+  personalityPresetKey: string
+  conversationLanguage: string
+  createdBy: PersonaCreator
+  confirmedAt: Date
+}
+
+export type PersonaOverview = {
+  state: PersonaStageState
+  current: AgentPersonaView | null
+  catalog: PersonaCatalog
+}
+
 export type OnboardingOverview = {
   firstName: string | null
   progress: OnboardingProgress
@@ -66,6 +88,14 @@ export type OnboardingOverview = {
   noticeState: BaseNoticeState
   acknowledgement: { version: string; acknowledgedAt: Date } | null
   aiConsent: AiConsentOverview
+  persona: PersonaOverview
 }
 
 export type OnboardingResult = { ok: true } | { ok: false; error: OnboardingError }
+
+export type PersonaStageError = Member<typeof PERSONA_STAGE_ERRORS>
+
+export type PersonaStageResult =
+  | { ok: true }
+  | { ok: false; error: "invalid_input"; issues: PersonaIssues }
+  | { ok: false; error: Exclude<PersonaStageError, "invalid_input"> }

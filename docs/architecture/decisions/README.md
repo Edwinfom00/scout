@@ -29,6 +29,7 @@ Status: **Established process**.
 - [0024: Container image and Dokploy delivery](0024-container-image-and-dokploy-delivery.md)
 - [0025: Onboarding shell and the base notice stage](0025-onboarding-shell-and-base-notice-stage.md)
 - [0026: AI processing consent stage](0026-ai-processing-consent-stage.md)
+- [0027: Agent persona stage](0027-agent-persona-stage.md)
 
 ## Proposed decisions
 

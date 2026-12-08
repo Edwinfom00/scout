@@ -10,3 +10,5 @@ export const ONBOARDING_ERRORS = [
   "notice_changed",
   "store_unavailable",
 ] as const
+
+export const PERSONA_STAGE_ERRORS = ["invalid_input", "unauthenticated", "store_unavailable"] as const

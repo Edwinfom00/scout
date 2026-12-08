@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Ensuite",
       "title": "Vous êtes à jour.",
-      "description": "Vous allez ensuite rencontrer et personnaliser votre agent. Cette étape n’est pas encore disponible : vous pouvez vous arrêter ici pour l’instant.",
+      "description": "Vous allez ensuite construire votre profil professionnel. Cette étape n'est pas encore disponible, vous pouvez donc vous arrêter ici pour le moment.",
       "receipt": "Notice de confidentialité {version} confirmée",
       "receiptAt": "le {date}",
       "aiReceipt": {
@@ -260,7 +260,10 @@
       },
       "declinedNote": "Tant que le traitement par IA est refusé, Scout ne peut ni lire vos CV, ni classer des opportunités, ni rédiger pour vous.",
       "changeDecision": "Modifier la décision",
-      "comingSoon": "La rencontre avec votre agent est en préparation. Votre progression est enregistrée."
+      "comingSoon": "La construction de votre profil professionnel est en préparation. Votre progression est enregistrée.",
+      "personaReceipt": "{name} confirmé comme votre agent",
+      "personaReceiptDefault": "{name} confirmé avec les réglages par défaut",
+      "editPersona": "Modifier {name}"
     },
     "state": {
       "loading": "Chargement de votre configuration…",
@@ -301,6 +304,100 @@
         "notice_changed": "La notice de traitement par IA a changé pendant votre lecture. Rechargez la page pour voir la nouvelle version.",
         "store_unavailable": "Nous n’avons pas pu enregistrer votre décision. Réessayez dans un instant.",
         "generic": "Une erreur est survenue. Réessayez."
+      }
+    },
+    "persona": {
+      "title": "Faites connaissance avec votre agent.",
+      "description": "Voici l'agent IA qui travaillera sur votre recherche d'emploi. Donnez-lui un nom et une apparence, ou gardez les réglages par défaut. Rien de tout cela ne change ce qu'il a le droit de faire.",
+      "editTitle": "Modifier votre agent.",
+      "editDescription": "Changez son nom, son apparence ou son style. Chaque modification est enregistrée comme une nouvelle version et ne change jamais ce que votre agent a le droit de faire.",
+      "cancel": "Garder mon agent actuel",
+      "preview": {
+        "inactive": "Inactif jusqu'à l'activation",
+        "introductionLabel": "Comment il se présente"
+      },
+      "introduction": {
+        "ai_agent": "Bonjour, je suis {name}. Je suis un agent IA, pas une personne.",
+        "capabilities": "Rien n'est encore activé : je ne peux ni chercher, ni postuler, ni contacter qui que ce soit pour vous avant que vous ayez terminé la configuration et que vous m'ayez activé.",
+        "limits": "Je n'inventerai jamais de faits sur vous, je n'agirai jamais hors des limites que vous approuvez et je ne contournerai jamais un consentement que vous n'avez pas donné.",
+        "stop": "Une fois actif, vous pourrez me mettre en pause ou m'arrêter à tout moment avec la commande d'arrêt.",
+        "changeable": "Vous pouvez changer mon nom et mon style quand vous le souhaitez. Cela ne change jamais ce que j'ai le droit de faire."
+      },
+      "name": {
+        "label": "Nom",
+        "hint": "Jusqu'à {max} caractères : lettres, chiffres, espaces, traits d'union et apostrophes."
+      },
+      "avatar": {
+        "legend": "Avatar",
+        "hint": "Choisissez l'apparence de votre agent."
+      },
+      "accent": {
+        "legend": "Couleur d'accent",
+        "hint": "Utilisée autour de l'avatar de votre agent.",
+        "options": {
+          "cobalt": "Cobalt",
+          "sky": "Ciel",
+          "indigo": "Indigo",
+          "iris": "Iris",
+          "orchid": "Orchidée",
+          "graphite": "Graphite"
+        }
+      },
+      "personality": {
+        "legend": "Personnalité",
+        "hint": "Change uniquement la façon dont votre agent formule ses messages. Les avertissements, inconnues, coûts et approbations sont toujours affichés en entier.",
+        "options": {
+          "warm": {
+            "title": "Chaleureux",
+            "description": "Aimable et encourageant, avec un niveau de détail équilibré.",
+            "sample": "Bonne nouvelle : trois postes correspondent à votre demande. On les regarde ensemble ?"
+          },
+          "direct": {
+            "title": "Direct",
+            "description": "Court et droit au but.",
+            "sample": "Trois postes correspondent. Les voici."
+          },
+          "analytical": {
+            "title": "Analytique",
+            "description": "Formel et complet, avec le raisonnement détaillé.",
+            "sample": "Trois postes répondent à vos critères. Chacun est comparé ci-dessous à vos exigences de séniorité, de lieu et de salaire."
+          }
+        }
+      },
+      "language": {
+        "label": "Langue de conversation",
+        "hint": "La langue dans laquelle votre agent vous écrit. Elle se règle séparément de la langue de l'interface.",
+        "options": {
+          "en": {
+            "native": "English",
+            "label": "Anglais"
+          },
+          "fr": {
+            "native": "Français",
+            "label": "Français"
+          }
+        }
+      },
+      "issues": {
+        "name_required": "Donnez un nom à votre agent.",
+        "name_too_long": "Utilisez {max} caractères au maximum.",
+        "name_invalid_characters": "Utilisez uniquement des lettres, des chiffres, des espaces simples, des traits d'union et des apostrophes, sans en mettre au début ni à la fin.",
+        "name_mixed_scripts": "Utilisez les lettres d'un seul alphabet.",
+        "name_reserved": "Ce nom est réservé. Choisissez-en un autre.",
+        "unknown_avatar": "Choisissez l'un des avatars.",
+        "unknown_accent_color": "Choisissez l'une des couleurs d'accent.",
+        "unknown_personality": "Choisissez l'une des personnalités.",
+        "unsupported_language": "Choisissez une langue disponible."
+      },
+      "boundaryNote": "Votre agent reste inactif jusqu'à la fin de la configuration. Vous pourrez tout modifier plus tard.",
+      "submit": "Confirmer mon agent",
+      "pending": "Enregistrement…",
+      "reset": "Revenir aux réglages par défaut",
+      "errors": {
+        "invalid_input": "Un élément de cette demande n'est pas valide. Rechargez la page et réessayez.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+        "store_unavailable": "Nous n'avons pas pu enregistrer votre agent. Réessayez dans un instant.",
+        "generic": "Une erreur s'est produite. Réessayez."
       }
     }
   }

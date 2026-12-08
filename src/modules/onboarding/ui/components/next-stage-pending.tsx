@@ -1,14 +1,20 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import { CircleCheckIcon, CircleSlashIcon, LockIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
+import { PERSONA_ACCENT_CLASS, personaAccentStyle } from "@/modules/onboarding/ui/components/persona-accent"
+import { PersonaStage } from "@/modules/onboarding/ui/components/persona-stage"
 import { StageHeader } from "@/modules/onboarding/ui/components/stage-header"
 
-type NextStagePendingProps = Pick<OnboardingOverview, "acknowledgement" | "aiConsent">
+type NextStagePendingProps = Pick<OnboardingOverview, "acknowledgement" | "aiConsent" | "persona">
+
+type EditedStage = "ai_consent" | "persona" | null
 
 type ReceiptProps = {
   icon: React.ReactNode
@@ -32,20 +38,33 @@ function Receipt({ icon, title, detail, children }: ReceiptProps) {
   )
 }
 
-export function NextStagePending({ acknowledgement, aiConsent }: NextStagePendingProps) {
+export function NextStagePending({ acknowledgement, aiConsent, persona }: NextStagePendingProps) {
   const t = useTranslations("onboarding")
   const format = useFormatter()
-  const [isChangingDecision, setIsChangingDecision] = useState(false)
+  const [editedStage, setEditedStage] = useState<EditedStage>(null)
   const formatDate = (date: Date) => format.dateTime(date, { dateStyle: "long", timeStyle: "short" })
   const decision = aiConsent.decision
+  const agent = persona.current
+  const closeEditor = () => setEditedStage(null)
 
-  if (isChangingDecision) {
+  if (editedStage === "ai_consent") {
     return (
       <AiConsentStage
         notice={aiConsent.notice}
         state={aiConsent.state}
-        onCancel={() => setIsChangingDecision(false)}
-        onRecorded={() => setIsChangingDecision(false)}
+        onCancel={closeEditor}
+        onRecorded={closeEditor}
+      />
+    )
+  }
+
+  if (editedStage === "persona") {
+    return (
+      <PersonaStage
+        current={persona.current}
+        catalog={persona.catalog}
+        onCancel={closeEditor}
+        onConfirmed={closeEditor}
       />
     )
   }
@@ -81,18 +100,47 @@ export function NextStagePending({ acknowledgement, aiConsent }: NextStagePendin
                 type="button"
                 variant="link"
                 className="h-auto self-start p-0 text-sm"
-                onClick={() => setIsChangingDecision(true)}
+                onClick={() => setEditedStage("ai_consent")}
               >
                 {t("next.changeDecision")}
               </Button>
             ) : null}
           </Receipt>
         ) : null}
+        {agent ? (
+          <Receipt
+            icon={
+              <span
+                style={personaAccentStyle(persona.catalog, agent.accentColorKey)}
+                className={cn(PERSONA_ACCENT_CLASS, "-my-1 flex size-7 shrink-0 items-center justify-center rounded-full ring-2 ring-(--persona-accent)")}
+              >
+                {agent.avatarImage ? (
+                  <Image src={agent.avatarImage} alt="" width={28} height={28} unoptimized className="size-7" />
+                ) : null}
+              </span>
+            }
+            title={
+              agent.createdBy === "system_default"
+                ? t("next.personaReceiptDefault", { name: agent.displayName })
+                : t("next.personaReceipt", { name: agent.displayName })
+            }
+            detail={t("next.receiptAt", { date: formatDate(agent.confirmedAt) })}
+          >
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto self-start p-0 text-sm"
+              onClick={() => setEditedStage("persona")}
+            >
+              {t("next.editPersona", { name: agent.displayName })}
+            </Button>
+          </Receipt>
+        ) : null}
         <div className="flex items-start gap-3 rounded-lg border border-dashed p-4">
           <LockIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium">
-              {t("shell.stepNumber", { number: "03" })} · {t("stages.persona")}
+              {t("shell.stepNumber", { number: "04" })} · {t("stages.professional_knowledge")}
             </p>
             <p className="text-sm text-muted-foreground">{t("next.comingSoon")}</p>
           </div>

@@ -1,12 +1,13 @@
 import "server-only"
 import { neon } from "@neondatabase/serverless"
 import { drizzle } from "drizzle-orm/neon-http"
+import * as agentPersonaSchema from "@/db/agent-persona-schema"
 import * as authSchema from "@/db/auth-schema"
 import * as consentSchema from "@/db/consent-schema"
 import { getServerEnv } from "@/lib/server-env"
 
 function createDatabase() {
-  return drizzle(neon(getServerEnv().DATABASE_URL), { schema: { ...authSchema, ...consentSchema } })
+  return drizzle(neon(getServerEnv().DATABASE_URL), { schema: { ...authSchema, ...consentSchema, ...agentPersonaSchema } })
 }
 
 export type Database = ReturnType<typeof createDatabase>

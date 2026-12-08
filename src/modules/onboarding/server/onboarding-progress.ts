@@ -8,6 +8,7 @@ import type {
   OnboardingStage,
   OnboardingStageKey,
   OnboardingStageState,
+  PersonaStageState,
 } from "@/modules/onboarding/@types"
 import {
   AVAILABLE_ONBOARDING_STAGES,
@@ -42,6 +43,11 @@ export function toAiConsentState(consentState: AiProcessingConsentState): AiCons
   return "not_decided"
 }
 
+const PERSONA_STAGE_STATES: Record<PersonaStageState, OnboardingStageState> = {
+  confirmed: "completed",
+  not_confirmed: "not_started",
+}
+
 function isAvailable(key: OnboardingStageKey) {
   return (AVAILABLE_ONBOARDING_STAGES as readonly OnboardingStageKey[]).includes(key)
 }
@@ -49,6 +55,7 @@ function isAvailable(key: OnboardingStageKey) {
 function stageStateOf(key: OnboardingStageKey, records: OnboardingRecordStates): OnboardingStageState {
   if (key === "account_and_notices") return NOTICE_STAGE_STATES[records.notice]
   if (key === "ai_consent") return AI_CONSENT_STAGE_STATES[records.aiConsent]
+  if (key === "persona") return PERSONA_STAGE_STATES[records.persona]
   return "not_started"
 }
 

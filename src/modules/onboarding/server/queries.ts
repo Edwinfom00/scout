@@ -1,6 +1,8 @@
 import "server-only"
 import { getLocale } from "next-intl/server"
 import { redirect } from "@/i18n/navigation"
+import type { PersonaCatalog, PersonaStatus } from "@/modules/agent-persona/@types"
+import { getMyPersonaStatus, getPersonaCatalog } from "@/modules/agent-persona/server/queries"
 import type { AnyLegalDocumentVersion } from "@/modules/consent/@types"
 import {
   getAiProcessingNoticeForReview,
@@ -10,7 +12,11 @@ import {
 } from "@/modules/consent/server/queries"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { getCurrentSession } from "@/modules/identity/server/queries"
-import type { BaseNoticeDocument, OnboardingOverview } from "@/modules/onboarding/@types"
+import type {
+  AgentPersonaView,
+  BaseNoticeDocument,
+  OnboardingOverview,
+} from "@/modules/onboarding/@types"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { ONBOARDING_ROUTES } from "@/modules/onboarding/constants/routes"
 import {
@@ -44,14 +50,38 @@ function toNoticeDocument(document: AnyLegalDocumentVersion): BaseNoticeDocument
   }
 }
 
+function toPersonaView(status: PersonaStatus, catalog: PersonaCatalog): AgentPersonaView | null {
+  if (status.state !== "confirmed") return null
+  const persona = status.current
+  const avatar =
+    catalog.avatars.find((candidate) => candidate.key === persona.avatarKey) ??
+    catalog.avatars.find((candidate) => candidate.key === catalog.defaults.avatarKey)
+
+  return {
+    version: persona.version,
+    displayName: persona.displayName,
+    avatarKey: persona.avatarKey,
+    avatarImage: avatar?.image ?? "",
+    accentColorKey: persona.accentColorKey,
+    personalityPresetKey: persona.personalityPresetKey,
+    conversationLanguage: persona.conversationLanguage,
+    createdBy: persona.createdBy,
+    confirmedAt: persona.createdAt,
+  }
+}
+
 export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   const session = await getCurrentSession()
   if (!session) {
     return redirect({ href: AUTH_ROUTES.signIn, locale: await getLocale() })
   }
 
-  const [statuses, aiStatus] = await Promise.all([getMyConsentStatus(), getMyAiProcessingStatus()])
-  if (!statuses.ok || !aiStatus.ok) throw new OnboardingStateUnavailableError()
+  const [statuses, aiStatus, personaStatus] = await Promise.all([
+    getMyConsentStatus(),
+    getMyAiProcessingStatus(),
+    getMyPersonaStatus(),
+  ])
+  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok) throw new OnboardingStateUnavailableError()
 
   const noticeStatus = statuses.value.find(
     (status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND,
@@ -61,10 +91,16 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   const document = getLegalDocumentForReview(BASE_NOTICE_DOCUMENT_KIND)
   const aiNotice = getAiProcessingNoticeForReview()
   const aiDecision = aiStatus.value.decision
+  const personaState = personaStatus.value.state
+  const personaCatalog = getPersonaCatalog()
 
   return {
     firstName: firstNameOf(session.user.name),
-    progress: deriveOnboardingProgress({ notice: noticeState, aiConsent: aiConsentState }),
+    progress: deriveOnboardingProgress({
+      notice: noticeState,
+      aiConsent: aiConsentState,
+      persona: personaState,
+    }),
     noticeState,
     acknowledgement:
       noticeState === "acknowledged" && noticeStatus?.acceptance
@@ -85,6 +121,11 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
               decidedAt: aiDecision.decidedAt,
             }
           : null,
+    },
+    persona: {
+      state: personaState,
+      current: toPersonaView(personaStatus.value, personaCatalog),
+      catalog: personaCatalog,
     },
   }
 }
