@@ -2,12 +2,17 @@ import { describe, expect, it } from "vitest"
 import type { ProfileModel } from "@/modules/professional-profile/@types"
 import { createAssistRequestLimiter } from "@/modules/professional-profile/server/assist-request-limiter"
 import {
-  cleanSkillSuggestions,
   createEntryProposalService,
   groundEducationProposal,
   groundExperienceProposal,
+  groundSkillSuggestions,
 } from "@/modules/professional-profile/server/entry-proposal"
-import type { ModelEducation, ModelExperience } from "@/modules/professional-profile/validators/entry-proposal"
+import type {
+  ModelEducation,
+  ModelExperience,
+  ModelSkill,
+} from "@/modules/professional-profile/validators/entry-proposal"
+import { foldText } from "@/modules/professional-profile/validators/skill-text"
 
 const NOW = new Date("2026-12-08T12:00:00.000Z")
 
@@ -41,13 +46,21 @@ function education(overrides: Partial<ModelEducation> = {}): ModelEducation {
   }
 }
 
+function skill(name: string, overrides: Partial<ModelSkill> = {}): ModelSkill {
+  return { name, kind: "hard", basis: "related", reason: null, ...overrides }
+}
+
 function model(overrides: Partial<ProfileModel> = {}): ProfileModel {
   return {
     extractExperience: async () => experience(),
     extractEducation: async () => education(),
-    suggestSkills: async () => ({ skills: ["Route planning", "Excel"] }),
+    suggestSkills: async () => ({ skills: [skill("Route planning"), skill("Excel")] }),
     ...overrides,
   }
+}
+
+function grounding(rawSource: string, overrides: Partial<Parameters<typeof groundSkillSuggestions>[1]> = {}) {
+  return { rawSource, foldedSource: foldText(rawSource), exclude: [], limit: 8, statedFirst: false, ...overrides }
 }
 
 describe("groundExperienceProposal", () => {
@@ -145,10 +158,18 @@ describe("groundEducationProposal", () => {
   })
 })
 
-describe("cleanSkillSuggestions", () => {
+describe("groundSkillSuggestions", () => {
   it("trims, deduplicates ignoring case and accents, skips excluded skills, and caps the count", () => {
-    const names = [" Excel ", "excel", "Négociation", "Negociation", "", "x".repeat(61), ...Array.from({ length: 12 }, (_, index) => `Skill ${index}`)]
-    expect(cleanSkillSuggestions(names, ["négociation"])).toEqual([
+    const items = [
+      skill(" Excel "),
+      skill("excel"),
+      skill("Négociation"),
+      skill("Negociation"),
+      skill(""),
+      skill("x".repeat(61)),
+      ...Array.from({ length: 12 }, (_, index) => skill(`Skill ${index}`)),
+    ]
+    expect(groundSkillSuggestions(items, grounding("", { exclude: ["négociation"] })).map((item) => item.name)).toEqual([
       "Excel",
       "Skill 0",
       "Skill 1",
@@ -158,6 +179,36 @@ describe("cleanSkillSuggestions", () => {
       "Skill 5",
       "Skill 6",
     ])
+  })
+
+  it("decides stated or related from the profile text, not from the model", () => {
+    const items = [skill("Route planning", { basis: "stated" }), skill("Excel", { basis: "related" })]
+    expect(groundSkillSuggestions(items, grounding("Built weekly reports in excel for 12 carriers."))).toMatchObject([
+      { name: "Route planning", basis: "related" },
+      { name: "Excel", basis: "stated" },
+    ])
+  })
+
+  it("puts stated skills first when asked, keeping the model order inside each group", () => {
+    const items = [skill("Route planning"), skill("Excel"), skill("Inventory"), skill("SAP")]
+    const result = groundSkillSuggestions(items, grounding("Excel and SAP daily", { statedFirst: true }))
+    expect(result.map((item) => item.name)).toEqual(["Excel", "SAP", "Route planning", "Inventory"])
+  })
+
+  it("keeps the kind, shortens long reasons, and drops reasons with invented figures", () => {
+    const long = `Common for coordinators ${"who plan routes ".repeat(12)}`
+    const result = groundSkillSuggestions(
+      [
+        skill("Teamwork", { kind: "soft", reason: "  Shown by   working with 12 carriers. " }),
+        skill("Excel", { reason: "Used by 90% of coordinators." }),
+        skill("Routing", { reason: long }),
+      ],
+      grounding("Managed 12 carriers."),
+    )
+    expect(result[0]).toEqual({ name: "Teamwork", kind: "soft", basis: "related", reason: "Shown by working with 12 carriers." })
+    expect(result[1]?.reason).toBeNull()
+    expect(result[2]?.reason?.length).toBeLessThanOrEqual(120)
+    expect(result[2]?.reason?.endsWith("…")).toBe(true)
   })
 })
 
@@ -206,26 +257,67 @@ describe("entry proposal service", () => {
     expect(await service.proposeEntry({ kind: "experience", description: ROLE })).toEqual({ ok: false, error: "nothing_found" })
   })
 
-  it("suggests skills from a query or from role titles, without excluded skills", async () => {
+  it("suggests skills from the profile context, grounded and without excluded skills", async () => {
     const requests: unknown[] = []
     const service = createEntryProposalService({
       model: model({
         suggestSkills: async (request) => {
           requests.push(request)
-          return { skills: ["Route planning", "Excel"] }
+          return { skills: [skill("Route planning"), skill("Excel"), skill("Carrier management")] }
         },
       }),
     })
-    expect(await service.suggestSkills({ query: "", roles: ["Logistics coordinator", " "], exclude: ["Excel"] })).toEqual({
-      ok: true,
-      value: ["Route planning"],
+    const result = await service.suggestSkills({
+      query: "",
+      headline: "",
+      roles: [
+        { title: "Logistics coordinator", summary: "Managed  carrier management for 12 carriers" },
+        { title: " ", summary: "" },
+      ],
+      education: [{ qualification: "MSc Supply Chain", fieldOfStudy: "" }],
+      exclude: ["Excel"],
     })
-    expect(requests).toEqual([{ query: "", roles: ["Logistics coordinator"], exclude: ["Excel"] }])
+    expect(result).toEqual({
+      ok: true,
+      value: [
+        { name: "Carrier management", kind: "hard", basis: "stated", reason: null },
+        { name: "Route planning", kind: "hard", basis: "related", reason: null },
+      ],
+    })
+    expect(requests).toEqual([
+      {
+        query: "",
+        headline: "",
+        roles: [{ title: "Logistics coordinator", summary: "Managed carrier management for 12 carriers" }],
+        education: [{ qualification: "MSc Supply Chain", fieldOfStudy: "" }],
+        exclude: ["Excel"],
+      },
+    ])
   })
 
-  it("rejects a skill request with neither a query nor a role", async () => {
+  it("accepts a query alone and keeps the model order for it", async () => {
+    const service = createEntryProposalService({
+      model: model({ suggestSkills: async () => ({ skills: [skill("Python"), skill("Pandas")] }) }),
+    })
+    expect(await service.suggestSkills({ query: "pyth", roles: [], exclude: [] })).toMatchObject({
+      ok: true,
+      value: [{ name: "Python" }, { name: "Pandas" }],
+    })
+  })
+
+  it("rejects a skill request with no query and no profile context", async () => {
     const service = createEntryProposalService({ model: model() })
     expect(await service.suggestSkills({ query: " ", roles: [], exclude: [] })).toEqual({ ok: false, error: "invalid_input" })
+    expect(
+      await service.suggestSkills({ query: "", headline: " ", roles: [{ title: " ", summary: " " }], exclude: [] }),
+    ).toEqual({ ok: false, error: "invalid_input" })
+  })
+
+  it("reports nothing found when every suggestion is filtered out or the output is malformed", async () => {
+    const excluded = createEntryProposalService({ model: model({ suggestSkills: async () => ({ skills: [skill("Excel")] }) }) })
+    expect(await excluded.suggestSkills({ query: "exc", roles: [], exclude: ["excel"] })).toEqual({ ok: false, error: "nothing_found" })
+    const malformed = createEntryProposalService({ model: model({ suggestSkills: async () => ({ skills: ["Excel"] }) }) })
+    expect(await malformed.suggestSkills({ query: "exc", roles: [], exclude: [] })).toEqual({ ok: false, error: "nothing_found" })
   })
 })
 

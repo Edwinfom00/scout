@@ -494,13 +494,10 @@
       },
       "skills": {
         "legend": "Compétences",
-        "hint": "Saisissez une compétence puis appuyez sur Entrée, ou choisissez une suggestion. Retour arrière supprime la dernière.",
+        "hint": "Saisissez une compétence puis appuyez sur Entrée, ou choisissez une suggestion. Les flèches parcourent les suggestions ; Retour arrière supprime la dernière compétence.",
         "placeholder": "Saisissez une compétence, par exemple Excel ou Négociation",
         "remove": "Supprimer {name}",
-        "create": "Ajouter « {name} »",
-        "aiForRoles": "Suggérées pour vos postes",
-        "aiForQuery": "Suggérées par l'IA",
-        "aiNote": "Les suggestions de l'IA utilisent votre recherche et vos intitulés de poste, selon votre consentement au traitement par IA.",
+        "aiNote": "Les suggestions de l'IA utilisent votre recherche, votre titre, vos postes et votre formation, selon votre consentement au traitement par IA.",
         "aiErrors": {
           "invalid_input": "Cette recherche ne peut pas être envoyée à l'IA.",
           "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
@@ -517,7 +514,30 @@
         },
         "count": "{count} compétences sur {max}",
         "inputLabel": "Ajouter une compétence",
-        "placeholderMore": "Ajouter une autre compétence"
+        "placeholderMore": "Ajouter une autre compétence",
+        "aiAdded": "Ajoutée depuis une suggestion de l'IA",
+        "added": "{name} ajoutée.",
+        "full": "Limite de compétences atteinte",
+        "list": {
+          "label": "Suggestions de compétences",
+          "create": "Ajouter « {name} »",
+          "inProfile": "Dans votre profil",
+          "strength": "Qualité",
+          "loading": "Recherche d'autres suggestions…"
+        },
+        "suggested": {
+          "title": "Suggérées à partir de votre profil",
+          "refresh": "Actualiser",
+          "stated": "Déjà dans votre profil",
+          "related": "Adaptées à vos postes",
+          "strengths": "Qualités",
+          "addAll": "Tout ajouter ({count})",
+          "loading": "Lecture de vos postes…",
+          "needsContext": "Ajoutez un titre ou un poste pour obtenir des suggestions à partir de votre profil.",
+          "reasonHint": "Survolez une suggestion pour voir pourquoi elle vous correspond.",
+          "statedFallback": "Mentionnée dans votre titre, vos postes ou votre formation.",
+          "relatedFallback": "Courante pour des postes comme les vôtres."
+        }
       },
       "list": {
         "aiAssisted": "Rempli avec l'IA",

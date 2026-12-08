@@ -4,6 +4,7 @@ import type {
   EntryProposalResult,
   ExperienceProposal,
   ProfileModel,
+  SkillSuggestion,
   SkillSuggestionResult,
 } from "@/modules/professional-profile/@types"
 import {
@@ -20,25 +21,17 @@ import {
   skillSuggestionRequestSchema,
   type ModelEducation,
   type ModelExperience,
+  type ModelSkill,
 } from "@/modules/professional-profile/validators/entry-proposal"
 import { isMonth, monthOf, yearOfMonth } from "@/modules/professional-profile/validators/profile-dates"
-
-function fold(value: string) {
-  return value
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLocaleLowerCase("en")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim()
-}
+import {
+  foldText as fold,
+  mentionedIn,
+  skillContextSource,
+} from "@/modules/professional-profile/validators/skill-text"
 
 function singleLine(value: string | null, max: number) {
   return (value ?? "").normalize("NFC").replace(/\s+/g, " ").trim().slice(0, max)
-}
-
-function statedIn(source: string, value: string) {
-  const folded = fold(value)
-  return folded !== "" && ` ${source} `.includes(` ${folded} `)
 }
 
 function numbersIn(value: string) {
@@ -47,7 +40,7 @@ function numbersIn(value: string) {
 
 function groundedText(source: string, value: string | null, max: number) {
   const text = singleLine(value, max)
-  return statedIn(source, text) ? text : ""
+  return mentionedIn(source, text) ? text : ""
 }
 
 function groundedMonth(rawSource: string, value: string | null, currentMonth: string) {
@@ -134,18 +127,51 @@ export function groundEducationProposal(
   return { ...fields, unknownFields: EDUCATION_PROPOSAL_FIELDS.filter((field) => fields[field] === "") }
 }
 
-export function cleanSkillSuggestions(names: readonly string[], exclude: readonly string[]) {
+function wordsWithin(text: string, max: number) {
+  if (text.length <= max) return text
+  const cut = text.slice(0, max - 1)
+  const lastSpace = cut.lastIndexOf(" ")
+  return `${(lastSpace > max / 2 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.-]+$/u, "")}…`
+}
+
+function groundedReason(rawSource: string, value: string | null) {
+  const reason = singleLine(value, SKILL_SUGGESTION_LIMITS.reasonMax * 2)
+  if (reason === "") return null
+  const sourceNumbers = new Set(numbersIn(rawSource))
+  if (!numbersIn(reason).every((number) => sourceNumbers.has(number))) return null
+  return wordsWithin(reason, SKILL_SUGGESTION_LIMITS.reasonMax)
+}
+
+export type SkillGroundingContext = {
+  rawSource: string
+  foldedSource: string
+  exclude: readonly string[]
+  limit: number
+  statedFirst: boolean
+}
+
+export function groundSkillSuggestions(
+  items: readonly ModelSkill[],
+  { rawSource, foldedSource, exclude, limit, statedFirst }: SkillGroundingContext,
+): SkillSuggestion[] {
   const seen = new Set(exclude.map(fold))
-  const skills: string[] = []
-  for (const name of names) {
-    const skill = singleLine(name, PROFILE_LIMITS.skill + 1)
-    const key = fold(skill)
-    if (key === "" || skill.length > PROFILE_LIMITS.skill || seen.has(key)) continue
+  const skills: SkillSuggestion[] = []
+  for (const item of items) {
+    const name = singleLine(item.name, PROFILE_LIMITS.skill + 1)
+    const key = fold(name)
+    if (key === "" || name.length > PROFILE_LIMITS.skill || seen.has(key)) continue
     seen.add(key)
-    skills.push(skill)
-    if (skills.length === SKILL_SUGGESTION_LIMITS.results) break
+    skills.push({
+      name,
+      kind: item.kind,
+      basis: mentionedIn(foldedSource, name) ? "stated" : "related",
+      reason: groundedReason(rawSource, item.reason),
+    })
   }
-  return skills
+  const ordered = statedFirst
+    ? [...skills.filter((skill) => skill.basis === "stated"), ...skills.filter((skill) => skill.basis === "related")]
+    : skills
+  return ordered.slice(0, limit)
 }
 
 export type EntryProposalServiceOptions = {
@@ -191,13 +217,26 @@ export function createEntryProposalService({
   async function suggestSkills(input: unknown): Promise<SkillSuggestionResult> {
     const request = skillSuggestionRequestSchema.safeParse(input)
     if (!request.success) return { ok: false, error: "invalid_input" }
-    const roles = request.data.roles.filter((role) => role !== "")
+    const context = request.data
 
-    const result = await call(() => model.suggestSkills({ ...request.data, roles }))
+    const result = await call(() => model.suggestSkills(context))
     if (!result.ok) return { ok: false, error: "assist_unavailable" }
     const parsed = modelSkillsSchema.safeParse(result.output)
     if (!parsed.success) return { ok: false, error: "nothing_found" }
-    return { ok: true, value: cleanSkillSuggestions(parsed.data.skills, request.data.exclude) }
+
+    const rawSource = [
+      context.headline,
+      ...context.roles.flatMap((role) => [role.title, role.summary]),
+      ...context.education.flatMap((entry) => [entry.qualification, entry.fieldOfStudy]),
+    ].join("\n")
+    const skills = groundSkillSuggestions(parsed.data.skills, {
+      rawSource,
+      foldedSource: skillContextSource(context),
+      exclude: context.exclude,
+      limit: context.query === "" ? SKILL_SUGGESTION_LIMITS.profileResults : SKILL_SUGGESTION_LIMITS.queryResults,
+      statedFirst: context.query === "",
+    })
+    return skills.length > 0 ? { ok: true, value: skills } : { ok: false, error: "nothing_found" }
   }
 
   return { proposeEntry, suggestSkills }

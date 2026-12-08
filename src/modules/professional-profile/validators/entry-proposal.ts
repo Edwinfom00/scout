@@ -4,6 +4,8 @@ import {
   ENTRY_PROPOSAL_LIMITS,
   PROFILE_ENTRY_KINDS,
   PROFILE_LIMITS,
+  SKILL_BASES,
+  SKILL_KINDS,
   SKILL_SUGGESTION_LIMITS,
 } from "@/modules/professional-profile/constants/profile"
 
@@ -25,14 +27,41 @@ const contextText = (max: number) =>
     .transform((value) => value.normalize("NFC").replace(/\s+/g, " ").trim())
     .pipe(z.string().max(max))
 
+const excerpt = (max: number) =>
+  z.string().transform((value) => value.normalize("NFC").replace(/\s+/g, " ").trim().slice(0, max))
+
+const contextRoleSchema = z
+  .object({
+    title: contextText(PROFILE_LIMITS.title),
+    summary: excerpt(SKILL_SUGGESTION_LIMITS.contextSummary).default(""),
+  })
+  .strict()
+
+const contextEducationSchema = z
+  .object({
+    qualification: contextText(PROFILE_LIMITS.qualification),
+    fieldOfStudy: contextText(PROFILE_LIMITS.fieldOfStudy).default(""),
+  })
+  .strict()
+
 export const skillSuggestionRequestSchema = z
   .object({
     query: contextText(SKILL_SUGGESTION_LIMITS.queryMax),
-    roles: z.array(contextText(PROFILE_LIMITS.title)).max(SKILL_SUGGESTION_LIMITS.contextRoles),
+    headline: contextText(PROFILE_LIMITS.headline).default(""),
+    roles: z.array(contextRoleSchema).max(SKILL_SUGGESTION_LIMITS.contextRoles),
+    education: z.array(contextEducationSchema).max(SKILL_SUGGESTION_LIMITS.contextEducation).default([]),
     exclude: z.array(contextText(PROFILE_LIMITS.skill)).max(PROFILE_LIMITS.skills),
   })
   .strict()
-  .refine((request) => request.query !== "" || request.roles.some((role) => role !== ""))
+  .transform((request) => ({
+    ...request,
+    roles: request.roles.filter((role) => role.title !== "" || role.summary !== ""),
+    education: request.education.filter((entry) => entry.qualification !== "" || entry.fieldOfStudy !== ""),
+  }))
+  .refine(
+    (request) =>
+      request.query !== "" || request.headline !== "" || request.roles.length > 0 || request.education.length > 0,
+  )
 
 export type SkillSuggestionRequestInput = z.input<typeof skillSuggestionRequestSchema>
 
@@ -66,5 +95,18 @@ export const modelEducationSchema = z.object({
 export type ModelEducation = z.infer<typeof modelEducationSchema>
 
 export const modelSkillsSchema = z.object({
-  skills: z.array(z.string()).describe("Short skill names, most relevant first"),
+  skills: z
+    .array(
+      z.object({
+        name: z.string().describe("A short, standard skill name"),
+        kind: z.enum(SKILL_KINDS).describe("hard for a tool, method, technology, or domain skill; soft for a behavior"),
+        basis: z
+          .enum(SKILL_BASES)
+          .describe("stated when the profile names or clearly describes the skill, otherwise related"),
+        reason: z.string().nullable().describe("One short sentence on why it fits this profile, or null"),
+      }),
+    )
+    .describe("Skill suggestions, most useful first"),
 })
+
+export type ModelSkill = z.infer<typeof modelSkillsSchema>["skills"][number]

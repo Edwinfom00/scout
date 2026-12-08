@@ -494,13 +494,10 @@
       },
       "skills": {
         "legend": "Skills",
-        "hint": "Type a skill and press Enter, or pick a suggestion. Backspace removes the last one.",
+        "hint": "Type a skill and press Enter, or pick a suggestion. Arrow keys move through suggestions; Backspace removes the last skill.",
         "placeholder": "Type a skill, such as Excel or Negotiation",
         "remove": "Remove {name}",
-        "create": "Add “{name}”",
-        "aiForRoles": "Suggested for your roles",
-        "aiForQuery": "Suggested by AI",
-        "aiNote": "AI suggestions use your search and role titles under your AI processing consent.",
+        "aiNote": "AI suggestions use your search, headline, roles, and education under your AI processing consent.",
         "aiErrors": {
           "unauthenticated": "Your session has expired. Sign in again to continue.",
           "consent_required": "AI suggestions need AI processing allowed in step 02.",
@@ -517,7 +514,30 @@
         },
         "count": "{count} of {max} skills",
         "inputLabel": "Add a skill",
-        "placeholderMore": "Add another skill"
+        "placeholderMore": "Add another skill",
+        "aiAdded": "Added from an AI suggestion",
+        "added": "{name} added.",
+        "full": "Skill limit reached",
+        "list": {
+          "label": "Skill suggestions",
+          "create": "Add “{name}”",
+          "inProfile": "In your profile",
+          "strength": "Strength",
+          "loading": "Looking for more suggestions…"
+        },
+        "suggested": {
+          "title": "Suggested from your profile",
+          "refresh": "Refresh",
+          "stated": "Already in your profile",
+          "related": "Fits your roles",
+          "strengths": "Strengths",
+          "addAll": "Add all {count}",
+          "loading": "Reading your roles…",
+          "needsContext": "Add a headline or a role to get suggestions from your profile.",
+          "reasonHint": "Point to a suggestion to see why it fits.",
+          "statedFallback": "Mentioned in your headline, roles, or education.",
+          "relatedFallback": "Common for roles like yours."
+        }
       },
       "list": {
         "aiAssisted": "Filled with AI",

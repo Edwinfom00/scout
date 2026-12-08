@@ -3,6 +3,11 @@ import { getAssistantAi } from "@/lib/ai/assistant-ai-center"
 import { getProfileAssistEnv } from "@/lib/server-env"
 import type { EntryProposalResult, SkillSuggestionResult } from "@/modules/professional-profile/@types"
 import {
+  assistCacheKey,
+  createAssistResultCache,
+  type AssistResultCache,
+} from "@/modules/professional-profile/server/assist-result-cache"
+import {
   createAssistRequestLimiter,
   type AssistRequestLimiter,
 } from "@/modules/professional-profile/server/assist-request-limiter"
@@ -12,14 +17,22 @@ import {
 } from "@/modules/professional-profile/server/entry-proposal"
 import { createProfileModel } from "@/modules/professional-profile/server/profile-ai-actions"
 import { logAssistFailure } from "@/modules/professional-profile/server/profile-events"
+import { skillSuggestionRequestSchema } from "@/modules/professional-profile/validators/entry-proposal"
+
+const SKILL_CACHE_TTL_MS = 10 * 60 * 1000
+const SKILL_CACHE_MAX_ENTRIES = 500
 
 type ProfileAssist = {
   service: EntryProposalService
   entryLimiter: AssistRequestLimiter
-  skillLimiter: AssistRequestLimiter
+  skillProfileLimiter: AssistRequestLimiter
+  skillSearchLimiter: AssistRequestLimiter
+  skillCache: AssistResultCache<SkillSuggestionOutcome>
 }
 
 type AssistUnavailable = { ok: false; error: "assist_not_configured" | "rate_limited" }
+
+type SkillSuggestionOutcome = SkillSuggestionResult | AssistUnavailable
 
 let assist: ProfileAssist | null | undefined
 
@@ -30,7 +43,12 @@ function createProfileAssist(): ProfileAssist | null {
   return {
     service: createEntryProposalService({ model: createProfileModel(ai), onFailure: logAssistFailure }),
     entryLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
-    skillLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
+    skillProfileLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
+    skillSearchLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
+    skillCache: createAssistResultCache<SkillSuggestionOutcome>({
+      ttlMs: SKILL_CACHE_TTL_MS,
+      maxEntries: SKILL_CACHE_MAX_ENTRIES,
+    }),
   }
 }
 
@@ -62,9 +80,21 @@ export async function proposeProfileEntryFromDescription(
 export async function suggestProfileSkills(
   userId: string,
   input: unknown,
-): Promise<SkillSuggestionResult | AssistUnavailable> {
+): Promise<SkillSuggestionOutcome> {
   const configured = getProfileAssist()
   if (configured === null) return { ok: false, error: "assist_not_configured" }
-  if (!configured.skillLimiter(userId)) return { ok: false, error: "rate_limited" }
-  return configured.service.suggestSkills(input)
+  const request = skillSuggestionRequestSchema.safeParse(input)
+  if (!request.success) return { ok: false, error: "invalid_input" }
+
+  const key = assistCacheKey(userId, request.data)
+  const cached = configured.skillCache.get(key)
+  if (cached !== undefined) return cached
+
+  const limiter = request.data.query === "" ? configured.skillProfileLimiter : configured.skillSearchLimiter
+  return configured.skillCache.share(key, async () => {
+    if (!limiter(userId)) return { ok: false, error: "rate_limited" }
+    const result = await configured.service.suggestSkills(request.data)
+    if (result.ok || result.error === "nothing_found") configured.skillCache.set(key, result)
+    return result
+  })
 }

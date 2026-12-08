@@ -8,6 +8,8 @@ import type {
   FACT_VERIFICATION_STATES,
   PROFILE_ERRORS,
   PROFILE_ISSUES,
+  SKILL_BASES,
+  SKILL_KINDS,
 } from "@/modules/professional-profile/constants/profile"
 
 type Member<T extends readonly unknown[]> = T[number]
@@ -136,9 +138,32 @@ export type EntryProposal =
 
 export type EntryProposalResult = { ok: true; value: EntryProposal } | { ok: false; error: EntryProposalError }
 
-export type SkillSuggestionResult = { ok: true; value: readonly string[] } | { ok: false; error: EntryProposalError }
+export type SkillKind = Member<typeof SKILL_KINDS>
 
-export type SkillSuggestionRequest = { query: string; roles: readonly string[]; exclude: readonly string[] }
+export type SkillBasis = Member<typeof SKILL_BASES>
+
+export type SkillSuggestion = {
+  name: string
+  kind: SkillKind
+  basis: SkillBasis
+  reason: string | null
+}
+
+export type SkillSuggestionResult =
+  | { ok: true; value: readonly SkillSuggestion[] }
+  | { ok: false; error: EntryProposalError }
+
+export type SkillContextRole = { title: string; summary: string }
+
+export type SkillContextEducation = { qualification: string; fieldOfStudy: string }
+
+export type SkillSuggestionRequest = {
+  query: string
+  headline: string
+  roles: readonly SkillContextRole[]
+  education: readonly SkillContextEducation[]
+  exclude: readonly string[]
+}
 
 export type ProfileModel = {
   extractExperience: (description: string) => Promise<unknown>

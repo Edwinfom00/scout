@@ -1,6 +1,6 @@
 import type { PersonaCatalog, PersonaCreator, PersonaIssues } from "@/modules/agent-persona/@types"
 import type { AiProcessingDecision } from "@/modules/consent/@types"
-import type { EntryProposal, ProfileFacts, ProfileIssues } from "@/modules/professional-profile/@types"
+import type { EntryProposal, ProfileFacts, ProfileIssues, SkillSuggestion } from "@/modules/professional-profile/@types"
 import type { ONBOARDING_STAGE_KEYS, ONBOARDING_STAGE_STATES } from "@/modules/onboarding/constants/journey"
 import type {
   PROFILE_ASSIST_ERRORS,
@@ -143,4 +143,6 @@ export type ProfileAssistError = Member<typeof PROFILE_ASSIST_ERRORS>
 
 export type EntryAssistResult = { ok: true; proposal: EntryProposal } | { ok: false; error: ProfileAssistError }
 
-export type SkillAssistResult = { ok: true; skills: readonly string[] } | { ok: false; error: ProfileAssistError }
+export type SkillAssistResult =
+  | { ok: true; skills: readonly SkillSuggestion[] }
+  | { ok: false; error: ProfileAssistError }

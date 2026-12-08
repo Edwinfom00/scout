@@ -20,6 +20,7 @@ import type {
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/messages"
 import { confirmProfile } from "@/modules/professional-profile/server/actions"
+import { logAssistFailure } from "@/modules/professional-profile/server/profile-events"
 import {
   proposeProfileEntryFromDescription,
   suggestProfileSkills,
@@ -110,11 +111,16 @@ export async function proposeProfileEntry(input: unknown): Promise<EntryAssistRe
 }
 
 export async function suggestSkills(input: unknown): Promise<SkillAssistResult> {
-  const subject = await privateInferenceSubject()
-  if ("error" in subject) return { ok: false, error: subject.error }
-  const result = await suggestProfileSkills(subject.userId, input)
-  if (!result.ok) return { ok: false, error: result.error }
-  return { ok: true, skills: result.value }
+  try {
+    const subject = await privateInferenceSubject()
+    if ("error" in subject) return { ok: false, error: subject.error }
+    const result = await suggestProfileSkills(subject.userId, input)
+    if (!result.ok) return { ok: false, error: result.error }
+    return { ok: true, skills: result.value }
+  } catch (error) {
+    logAssistFailure(error)
+    return { ok: false, error: "assist_unavailable" }
+  }
 }
 
 export async function searchLocations(query: unknown): Promise<PlaceSearchResult> {

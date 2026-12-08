@@ -170,6 +170,7 @@ A milestone's scope or gates change only through an explicit request, recorded h
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | M2.5 skill suggestions refined on explicit request, adapted from job-pilot: profile-grounded suggestions with kind, basis, and reason; a "Suggested from your profile" panel; a keyboard combobox; a per-user result cache and separate search budget. Stored skill facts unchanged (name and origin); proficiency levels not added |
 | 2026-12-07 | M1 split: M1.1 project initialization requested and completed with DEC-010, DEC-013, DEC-014 (Zod), and ADR 0014 accepted. The remaining M1 entry decisions still gate the rest of M1 |
 | 2026-12-07 | M1.2 tests and CI requested and completed with DEC-011 and DEC-012 accepted |
 | 2026-12-07 | M1.3 Better Auth server requested and completed; DEC-017 accepted for sign-in methods only |
