@@ -1,5 +1,10 @@
 import type {
   ACCEPTANCE_CAPTURE_METHODS,
+  AI_PROCESSING_CONSENT_STATES,
+  AI_PROCESSING_DATA_CLASSES,
+  AI_PROCESSING_DECISIONS,
+  AI_PROCESSING_NOTICE_KIND,
+  AI_PROCESSING_PURPOSES,
   CONSENT_DENIAL_REASONS,
   CONSENT_ERRORS,
   CONSENT_OPERATIONS,
@@ -15,6 +20,18 @@ import type {
 type Member<T extends readonly unknown[]> = T[number]
 
 export type LegalDocumentKind = Member<typeof LEGAL_DOCUMENT_KINDS>
+
+export type AiProcessingNoticeKind = typeof AI_PROCESSING_NOTICE_KIND
+
+export type RegisteredDocumentKind = LegalDocumentKind | AiProcessingNoticeKind
+
+export type AiProcessingDecision = Member<typeof AI_PROCESSING_DECISIONS>
+
+export type AiProcessingConsentState = Member<typeof AI_PROCESSING_CONSENT_STATES>
+
+export type AiProcessingDataClass = Member<typeof AI_PROCESSING_DATA_CLASSES>
+
+export type AiProcessingPurpose = Member<typeof AI_PROCESSING_PURPOSES>
 
 export type LegalDocumentStatus = Member<typeof LEGAL_DOCUMENT_STATUSES>
 
@@ -52,8 +69,8 @@ export type LegalDocumentApproval = {
   approvedAt: string
 }
 
-export type LegalDocumentVersion = {
-  kind: LegalDocumentKind
+export type LegalDocumentVersion<K extends RegisteredDocumentKind = LegalDocumentKind> = {
+  kind: K
   version: string
   title: string
   status: LegalDocumentStatus
@@ -65,6 +82,46 @@ export type LegalDocumentVersion = {
   requiredAcknowledgements: readonly string[]
   preamble: readonly LegalDocumentBlock[]
   sections: readonly LegalDocumentSection[]
+}
+
+export type AnyLegalDocumentVersion = LegalDocumentVersion<RegisteredDocumentKind>
+
+export type AiProcessingNoticeVersion = LegalDocumentVersion<AiProcessingNoticeKind>
+
+export type AiProcessingProviderDisclosure = {
+  providerKey: string
+  processingLocation: string
+  dataClasses: readonly AiProcessingDataClass[]
+}
+
+export type AiProcessingDisclosure = {
+  providers: readonly AiProcessingProviderDisclosure[]
+  purposes: readonly AiProcessingPurpose[]
+}
+
+export type AiProcessingDecisionRecord = {
+  id: string
+  sequence: number
+  userId: string
+  noticeVersion: string
+  noticeStatus: LegalDocumentStatus
+  noticeLanguage: LegalDocumentLanguage
+  noticeContentHash: string
+  providersDisclosed: readonly AiProcessingProviderDisclosure[]
+  purposes: readonly AiProcessingPurpose[]
+  decision: AiProcessingDecision
+  captureMethod: AcceptanceCaptureMethod
+  sessionId: string | null
+  decidedAt: Date
+}
+
+export type NewAiProcessingDecision = Omit<AiProcessingDecisionRecord, "id" | "sequence" | "decidedAt">
+
+export type AiProcessingConsentStatus = {
+  state: AiProcessingConsentState
+  currentVersion: string | null
+  currentContentHash: string | null
+  decision: AiProcessingDecisionRecord | null
 }
 
 export type ConsentSubject = {
@@ -149,11 +206,18 @@ export type ConsentChange =
       acceptanceId: string
       actor: RevocationActor
     }
+  | {
+      type: "consent.ai_processing.decided"
+      userId: string
+      noticeVersion: string
+      decision: AiProcessingDecision
+      decisionId: string
+    }
 
 export type ConsentChangeSink = (change: ConsentChange) => void | Promise<void>
 
 export type LegalDocumentExport = {
-  kind: LegalDocumentKind
+  kind: RegisteredDocumentKind
   version: string
   contentHash: string
   fileName: string

@@ -1,5 +1,18 @@
 export const LEGAL_DOCUMENT_KINDS = ["ai_delegation_agreement", "privacy_notice"] as const
 
+export const AI_PROCESSING_NOTICE_KIND = "ai_processing_notice" as const
+
+export const AI_PROCESSING_DECISIONS = ["granted", "declined"] as const
+
+export const AI_PROCESSING_CONSENT_STATES = [
+  "granted",
+  "declined",
+  "not_decided",
+  "redecision_required",
+  "notice_unavailable",
+  "record_mismatch",
+] as const
+
 export const LEGAL_DOCUMENT_STATUSES = ["draft", "published"] as const
 
 export const RECONSENT_REQUIREMENTS = ["required", "not_required"] as const
@@ -45,6 +58,21 @@ export const CONSENT_ERRORS = [
   "acknowledgements_incomplete",
   "nothing_to_revoke",
   "consent_store_unavailable",
+] as const
+
+export const AI_PROCESSING_DATA_CLASSES = [
+  "profile_facts",
+  "cv_text",
+  "target_preferences",
+  "geographic_preferences",
+  "conversation_messages",
+] as const
+
+export const AI_PROCESSING_PURPOSES = [
+  "profile_extraction",
+  "opportunity_ranking",
+  "document_drafting",
+  "agent_conversation",
 ] as const
 
 export const OPERATION_REQUIREMENTS = {

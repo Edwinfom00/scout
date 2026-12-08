@@ -11,6 +11,7 @@ import { NoticeBlock } from "@/modules/onboarding/ui/components/notice-block"
 
 type BaseNoticeDocumentProps = {
   notice: BaseNoticeDocumentData
+  label: string
 }
 
 function sectionAnchor(id: string) {
@@ -43,7 +44,7 @@ function useActiveSection(sectionIds: readonly string[]) {
   return [activeId, setActiveId] as const
 }
 
-export function BaseNoticeDocument({ notice }: BaseNoticeDocumentProps) {
+export function BaseNoticeDocument({ notice, label }: BaseNoticeDocumentProps) {
   const t = useTranslations("onboarding.notice")
   const sectionIds = useMemo(() => notice.sections.map((section) => section.id), [notice.sections])
   const [activeId, setActiveId] = useActiveSection(sectionIds)
@@ -58,7 +59,7 @@ export function BaseNoticeDocument({ notice }: BaseNoticeDocumentProps) {
   }
 
   return (
-    <section aria-label={t("heading")} className="flex flex-col gap-6">
+    <section aria-label={label} className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="font-mono text-[10px]">

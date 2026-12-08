@@ -1,5 +1,9 @@
 import "server-only"
 import type {
+  AiProcessingConsentStatus,
+  AiProcessingDecisionRecord,
+  AiProcessingNoticeVersion,
+  AnyLegalDocumentVersion,
   ConsentDenial,
   ConsentGateDecision,
   ConsentOperation,
@@ -15,7 +19,7 @@ export type DocumentSelectionPolicy = {
   allowDraftAcceptance: boolean
 }
 
-function isEffective(version: LegalDocumentVersion, now: Date) {
+function isEffective(version: AnyLegalDocumentVersion, now: Date) {
   return (
     version.status === "published" &&
     version.effectiveAt !== null &&
@@ -23,10 +27,10 @@ function isEffective(version: LegalDocumentVersion, now: Date) {
   )
 }
 
-export function selectCurrentVersion(
-  versions: readonly LegalDocumentVersion[],
+export function selectCurrentVersion<V extends AnyLegalDocumentVersion>(
+  versions: readonly V[],
   { now, allowDraftAcceptance }: DocumentSelectionPolicy,
-): LegalDocumentVersion | null {
+): V | null {
   const effective = versions.filter((version) => isEffective(version, now))
   if (effective.length > 0) return effective[effective.length - 1]
   if (!allowDraftAcceptance) return null
@@ -35,8 +39,8 @@ export function selectCurrentVersion(
 }
 
 export function satisfyingVersions(
-  versions: readonly LegalDocumentVersion[],
-  current: LegalDocumentVersion,
+  versions: readonly AnyLegalDocumentVersion[],
+  current: AnyLegalDocumentVersion,
 ): ReadonlySet<string> {
   const accepted = new Set<string>()
   const start = versions.findIndex((version) => version.version === current.version)
@@ -95,6 +99,50 @@ export function evaluateDocumentConsent(
     currentVersion: current?.version ?? null,
     currentContentHash: current?.contentHash ?? null,
     acceptance,
+  }
+}
+
+function latestDecision(decisions: readonly AiProcessingDecisionRecord[]) {
+  return decisions.reduce<AiProcessingDecisionRecord | null>(
+    (latest, decision) =>
+      latest === null || decision.sequence > latest.sequence ? decision : latest,
+    null,
+  )
+}
+
+function resolveAiProcessingState(
+  versions: readonly AiProcessingNoticeVersion[],
+  current: AiProcessingNoticeVersion | null,
+  decision: AiProcessingDecisionRecord | null,
+): AiProcessingConsentStatus["state"] {
+  if (current === null) return "notice_unavailable"
+  if (decision === null) return "not_decided"
+
+  const registered = versions.find((version) => version.version === decision.noticeVersion)
+  if (registered === undefined || registered.contentHash !== decision.noticeContentHash) {
+    return "record_mismatch"
+  }
+
+  if (!satisfyingVersions(versions, current).has(decision.noticeVersion)) {
+    return "redecision_required"
+  }
+
+  return decision.decision
+}
+
+export function evaluateAiProcessingConsent(
+  versions: readonly AiProcessingNoticeVersion[],
+  decisions: readonly AiProcessingDecisionRecord[],
+  policy: DocumentSelectionPolicy,
+): AiProcessingConsentStatus {
+  const current = selectCurrentVersion(versions, policy)
+  const decision = latestDecision(decisions)
+
+  return {
+    state: resolveAiProcessingState(versions, current, decision),
+    currentVersion: current?.version ?? null,
+    currentContentHash: current?.contentHash ?? null,
+    decision,
   }
 }
 

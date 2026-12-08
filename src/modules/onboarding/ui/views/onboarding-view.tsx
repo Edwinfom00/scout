@@ -1,22 +1,33 @@
+import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { getOnboardingOverview } from "@/modules/onboarding/server/queries"
+import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
 import { NextStagePending } from "@/modules/onboarding/ui/components/next-stage-pending"
 import { OnboardingFrame } from "@/modules/onboarding/ui/components/onboarding-frame"
 import { WelcomeStage } from "@/modules/onboarding/ui/components/welcome-stage"
+
+function CurrentStage({ overview }: { overview: OnboardingOverview }) {
+  switch (overview.progress.currentStage) {
+    case "account_and_notices":
+      return (
+        <WelcomeStage
+          firstName={overview.firstName}
+          notice={overview.notice}
+          noticeState={overview.noticeState}
+        />
+      )
+    case "ai_consent":
+      return <AiConsentStage notice={overview.aiConsent.notice} state={overview.aiConsent.state} />
+    default:
+      return <NextStagePending acknowledgement={overview.acknowledgement} aiConsent={overview.aiConsent} />
+  }
+}
 
 export async function OnboardingView() {
   const overview = await getOnboardingOverview()
 
   return (
     <OnboardingFrame progress={overview.progress}>
-      {overview.progress.currentStage === "account_and_notices" ? (
-        <WelcomeStage
-          firstName={overview.firstName}
-          notice={overview.notice}
-          noticeState={overview.noticeState}
-        />
-      ) : (
-        <NextStagePending acknowledgement={overview.acknowledgement} />
-      )}
+      <CurrentStage overview={overview} />
     </OnboardingFrame>
   )
 }

@@ -4,6 +4,7 @@ import {
   check,
   foreignKey,
   index,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -11,8 +12,13 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core"
+import type {
+  AiProcessingProviderDisclosure,
+  AiProcessingPurpose,
+} from "../modules/consent/@types"
 import {
   ACCEPTANCE_CAPTURE_METHODS,
+  AI_PROCESSING_DECISIONS,
   LEGAL_DOCUMENT_KINDS,
   LEGAL_DOCUMENT_LANGUAGES,
   LEGAL_DOCUMENT_STATUSES,
@@ -35,6 +41,8 @@ export const acceptanceCaptureMethod = pgEnum(
 export const revocationActor = pgEnum("revocation_actor", REVOCATION_ACTORS)
 
 export const revocationReason = pgEnum("revocation_reason", REVOCATION_REASONS)
+
+export const aiProcessingDecision = pgEnum("ai_processing_decision", AI_PROCESSING_DECISIONS)
 
 export const legalAcceptance = pgTable(
   "legal_acceptance",
@@ -88,5 +96,44 @@ export const legalAcceptanceRevocation = pgTable(
       foreignColumns: [legalAcceptance.id, legalAcceptance.userId],
     }).onDelete("restrict"),
     index("legal_acceptance_revocation_user_idx").on(table.userId),
+  ],
+)
+
+export const aiProcessingConsentDecision = pgTable(
+  "ai_processing_consent_decision",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sequence: bigint("sequence", { mode: "number" }).generatedAlwaysAsIdentity().notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    noticeVersion: text("notice_version").notNull(),
+    noticeStatus: legalDocumentStatus("notice_status").notNull(),
+    noticeLanguage: legalDocumentLanguage("notice_language").notNull(),
+    noticeContentHash: text("notice_content_hash").notNull(),
+    providersDisclosed: jsonb("providers_disclosed")
+      .$type<readonly AiProcessingProviderDisclosure[]>()
+      .notNull(),
+    purposes: text("purposes").array().$type<AiProcessingPurpose[]>().notNull(),
+    decision: aiProcessingDecision("decision").notNull(),
+    captureMethod: acceptanceCaptureMethod("capture_method").notNull(),
+    sessionId: uuid("session_id"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("ai_processing_consent_decision_sequence_unique").on(table.sequence),
+    index("ai_processing_consent_decision_user_sequence_idx").on(table.userId, table.sequence),
+    check(
+      "ai_processing_consent_decision_content_hash_check",
+      sql`${table.noticeContentHash} ~ '^[a-f0-9]{64}$'`,
+    ),
+    check(
+      "ai_processing_consent_decision_notice_version_check",
+      sql`char_length(${table.noticeVersion}) between 1 and 32`,
+    ),
+    check(
+      "ai_processing_consent_decision_providers_check",
+      sql`jsonb_typeof(${table.providersDisclosed}) = 'array' and jsonb_array_length(${table.providersDisclosed}) > 0`,
+    ),
   ],
 )

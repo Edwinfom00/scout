@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest"
+import type { OnboardingRecordStates } from "@/modules/onboarding/@types"
 import { ONBOARDING_STAGE_KEYS } from "@/modules/onboarding/constants/journey"
 import {
   deriveOnboardingProgress,
+  toAiConsentState,
   toBaseNoticeState,
 } from "@/modules/onboarding/server/onboarding-progress"
+
+const FRESH: OnboardingRecordStates = { notice: "not_acknowledged", aiConsent: "not_decided" }
 
 describe("toBaseNoticeState", () => {
   it.each([
@@ -18,15 +22,28 @@ describe("toBaseNoticeState", () => {
   })
 })
 
+describe("toAiConsentState", () => {
+  it.each([
+    ["granted", "granted"],
+    ["declined", "declined"],
+    ["redecision_required", "redecision_required"],
+    ["not_decided", "not_decided"],
+    ["notice_unavailable", "not_decided"],
+    ["record_mismatch", "not_decided"],
+  ] as const)("maps %s to %s", (consentState, expected) => {
+    expect(toAiConsentState(consentState)).toBe(expected)
+  })
+})
+
 describe("deriveOnboardingProgress", () => {
   it("lists every stage of the journey in order", () => {
-    const progress = deriveOnboardingProgress("not_acknowledged")
+    const progress = deriveOnboardingProgress(FRESH)
     expect(progress.stages.map((stage) => stage.key)).toEqual([...ONBOARDING_STAGE_KEYS])
     expect(progress.journeyVersion).toBe("1")
   })
 
   it("starts at the first stage until the notice is acknowledged", () => {
-    const progress = deriveOnboardingProgress("not_acknowledged")
+    const progress = deriveOnboardingProgress(FRESH)
     expect(progress.currentStage).toBe("account_and_notices")
     expect(progress.stages[0]).toEqual({
       key: "account_and_notices",
@@ -36,20 +53,33 @@ describe("deriveOnboardingProgress", () => {
   })
 
   it("moves to AI consent once the notice is acknowledged", () => {
-    const progress = deriveOnboardingProgress("acknowledged")
+    const progress = deriveOnboardingProgress({ ...FRESH, notice: "acknowledged" })
     expect(progress.stages[0].state).toBe("completed")
+    expect(progress.stages[1]).toEqual({ key: "ai_consent", state: "not_started", available: true })
     expect(progress.currentStage).toBe("ai_consent")
   })
 
   it("invalidates the first stage when a new notice version needs acknowledgement", () => {
-    const progress = deriveOnboardingProgress("reacknowledgement_required")
+    const progress = deriveOnboardingProgress({ notice: "reacknowledgement_required", aiConsent: "granted" })
     expect(progress.stages[0].state).toBe("invalidated")
     expect(progress.currentStage).toBe("account_and_notices")
   })
 
-  it("never marks a later stage complete or available", () => {
-    const progress = deriveOnboardingProgress("acknowledged")
-    for (const stage of progress.stages.slice(1)) {
+  it.each(["granted", "declined"] as const)("completes AI consent when %s", (aiConsent) => {
+    const progress = deriveOnboardingProgress({ notice: "acknowledged", aiConsent })
+    expect(progress.stages[1].state).toBe("completed")
+    expect(progress.currentStage).toBe("persona")
+  })
+
+  it("returns to AI consent when the notice requires a new decision", () => {
+    const progress = deriveOnboardingProgress({ notice: "acknowledged", aiConsent: "redecision_required" })
+    expect(progress.stages[1].state).toBe("invalidated")
+    expect(progress.currentStage).toBe("ai_consent")
+  })
+
+  it("never marks a stage after AI consent complete or available", () => {
+    const progress = deriveOnboardingProgress({ notice: "acknowledged", aiConsent: "granted" })
+    for (const stage of progress.stages.slice(2)) {
       expect(stage).toMatchObject({ state: "not_started", available: false })
     }
   })

@@ -1,8 +1,10 @@
 import "server-only"
-import type { LegalConsentState } from "@/modules/consent/@types"
+import type { AiProcessingConsentState, LegalConsentState } from "@/modules/consent/@types"
 import type {
+  AiConsentState,
   BaseNoticeState,
   OnboardingProgress,
+  OnboardingRecordStates,
   OnboardingStage,
   OnboardingStageKey,
   OnboardingStageState,
@@ -21,20 +23,39 @@ const NOTICE_STAGE_STATES: Record<BaseNoticeState, OnboardingStageState> = {
   not_acknowledged: "not_started",
 }
 
+const AI_CONSENT_STAGE_STATES: Record<AiConsentState, OnboardingStageState> = {
+  granted: "completed",
+  declined: "completed",
+  redecision_required: "invalidated",
+  not_decided: "not_started",
+}
+
 export function toBaseNoticeState(consentState: LegalConsentState): BaseNoticeState {
   if (consentState === "accepted") return "acknowledged"
   if (consentState === "reconsent_required") return "reacknowledgement_required"
   return "not_acknowledged"
 }
 
+export function toAiConsentState(consentState: AiProcessingConsentState): AiConsentState {
+  if (consentState === "granted" || consentState === "declined") return consentState
+  if (consentState === "redecision_required") return "redecision_required"
+  return "not_decided"
+}
+
 function isAvailable(key: OnboardingStageKey) {
   return (AVAILABLE_ONBOARDING_STAGES as readonly OnboardingStageKey[]).includes(key)
 }
 
-export function deriveOnboardingProgress(noticeState: BaseNoticeState): OnboardingProgress {
+function stageStateOf(key: OnboardingStageKey, records: OnboardingRecordStates): OnboardingStageState {
+  if (key === "account_and_notices") return NOTICE_STAGE_STATES[records.notice]
+  if (key === "ai_consent") return AI_CONSENT_STAGE_STATES[records.aiConsent]
+  return "not_started"
+}
+
+export function deriveOnboardingProgress(records: OnboardingRecordStates): OnboardingProgress {
   const stages: OnboardingStage[] = ONBOARDING_STAGE_KEYS.map((key) => ({
     key,
-    state: key === "account_and_notices" ? NOTICE_STAGE_STATES[noticeState] : "not_started",
+    state: stageStateOf(key, records),
     available: isAvailable(key),
   }))
 

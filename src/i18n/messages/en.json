@@ -250,17 +250,58 @@
     },
     "next": {
       "eyebrow": "Up next",
-      "title": "Welcome step complete.",
-      "description": "Next, you will decide whether Scout may use AI to process your information. That step is not available yet, so you can stop here for now.",
+      "title": "You are up to date.",
+      "description": "Next, you will meet and personalize your agent. That step is not available yet, so you can stop here for now.",
       "receipt": "Privacy notice {version} acknowledged",
       "receiptAt": "on {date}",
-      "comingSoon": "AI consent is being prepared. Your progress is saved."
+      "aiReceipt": {
+        "granted": "AI processing allowed under notice {version}",
+        "declined": "AI processing declined under notice {version}"
+      },
+      "declinedNote": "While AI processing is declined, Scout cannot read CVs, rank opportunities, or draft for you.",
+      "changeDecision": "Change decision",
+      "comingSoon": "Meeting your agent is being prepared. Your progress is saved."
     },
     "state": {
       "loading": "Loading your setup…",
       "errorTitle": "We could not load your setup.",
       "errorDescription": "Your progress is safe. Try again in a moment.",
       "retry": "Try again"
+    },
+    "aiConsent": {
+      "title": "Decide whether Scout may use AI.",
+      "description": "Read what Scout would send to an AI model, to whom, where it is processed, and why. Then allow or decline. Nothing is preselected.",
+      "redecideTitle": "The AI processing notice changed.",
+      "redecideDescription": "Scout changed the providers, locations, information, or purposes involved. Read the new version and decide again to continue.",
+      "noticeLabel": "AI processing notice",
+      "cancel": "Keep my current decision",
+      "unavailableTitle": "The AI processing notice is not available yet.",
+      "unavailableDescription": "Its provider and transfer review is not complete. You can continue once a reviewed version is published.",
+      "decision": {
+        "legend": "Your decision",
+        "hint": "You can change it at any time. Every decision is kept in your history.",
+        "options": {
+          "granted": {
+            "title": "Allow AI processing",
+            "description": "Scout may send the information listed above to the listed provider, for the listed purposes only."
+          },
+          "declined": {
+            "title": "Decline",
+            "description": "None of your private information is processed by AI. Scout cannot read CVs, rank opportunities, or draft for you."
+          }
+        },
+        "required": "Choose allow or decline to continue.",
+        "submit": "Record my decision",
+        "pending": "Saving…"
+      },
+      "errors": {
+        "invalid_input": "Something in that request was not valid. Reload the page and try again.",
+        "unauthenticated": "Your session ended. Sign in again to continue.",
+        "notice_unavailable": "The AI processing notice is not available right now.",
+        "notice_changed": "The AI processing notice changed while you were reading. Reload the page to see the new version.",
+        "store_unavailable": "We could not save your decision. Try again in a moment.",
+        "generic": "Something went wrong. Try again."
+      }
     }
   }
 }

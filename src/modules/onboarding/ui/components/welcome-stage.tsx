@@ -74,11 +74,14 @@ export function WelcomeStage({ firstName, notice, noticeState }: WelcomeStagePro
       </div>
       {notice ? (
         <>
-          <BaseNoticeDocument notice={notice} />
+          <BaseNoticeDocument notice={notice} label={t("notice.heading")} />
           <AcknowledgeNoticeSection version={notice.version} contentHash={notice.contentHash} />
         </>
       ) : (
-        <NoticeUnavailable />
+        <NoticeUnavailable
+          title={t("notice.unavailableTitle")}
+          description={t("notice.unavailableDescription")}
+        />
       )}
     </div>
   )

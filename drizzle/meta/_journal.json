@@ -29,6 +29,20 @@
       "when": 1796720785243,
       "tag": "0003_privacy_notice_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796722140373,
+      "tag": "0004_ai_processing_consent",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796722150021,
+      "tag": "0005_ai_processing_consent_immutability",
+      "breakpoints": true
     }
   ]
 }

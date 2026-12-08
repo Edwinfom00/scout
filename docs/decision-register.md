@@ -38,7 +38,7 @@ Status: **Established** as the single tracker of unresolved decisions, compiled 
 |---|---|---|---|---|---|
 | DEC-020 | Professional review and approval of the AI Delegation Agreement (B1) | Open. Version `0.1.0-draft` is registered as a draft ([ADR 0023](architecture/decisions/0023-legal-agreement-consent-and-gates.md)); acceptance of it is refused in production until a reviewed version is published | FR-021, M0.6 | Legal, Product | M2 |
 | DEC-021 | DeepSeek tenant-private data-processing and cross-border acceptance (B2) | Open | ADR 0011 | Legal, Security | M2 |
-| DEC-022 | AI processing notice text and launch jurisdictions | Open (jurisdictions found in audit; not named anywhere) | M0.10 onboarding §3 | Legal | M2 |
+| DEC-022 | AI processing notice text and launch jurisdictions | Open (jurisdictions found in audit; not named anywhere). Version `0.1.0-draft` is registered ([ADR 0026](architecture/decisions/0026-ai-processing-consent-stage.md)); decisions on it are refused in production until a reviewed version is published | M0.10 onboarding §3 | Legal | M2 |
 | DEC-023 | Whether declining AI processing consent can still reach activation | Proposed (no) | BR-070 | Product, Legal | M2 |
 | DEC-024 | UploadThing paid plan, region, signed URL lifetime, callback verification (B3) | Open | ADR 0011 | Product, Operations | M2 |
 | DEC-025 | Malware scanning mechanism and parser isolation for uploads | Open | M0.6 threat model | Security | M2 |

@@ -250,17 +250,58 @@
     },
     "next": {
       "eyebrow": "Ensuite",
-      "title": "Étape de bienvenue terminée.",
-      "description": "Vous déciderez ensuite si Scout peut utiliser l’IA pour traiter vos informations. Cette étape n’est pas encore disponible : vous pouvez vous arrêter ici pour l’instant.",
+      "title": "Vous êtes à jour.",
+      "description": "Vous allez ensuite rencontrer et personnaliser votre agent. Cette étape n’est pas encore disponible : vous pouvez vous arrêter ici pour l’instant.",
       "receipt": "Notice de confidentialité {version} confirmée",
       "receiptAt": "le {date}",
-      "comingSoon": "Le consentement IA est en préparation. Votre progression est enregistrée."
+      "aiReceipt": {
+        "granted": "Traitement par IA autorisé selon la notice {version}",
+        "declined": "Traitement par IA refusé selon la notice {version}"
+      },
+      "declinedNote": "Tant que le traitement par IA est refusé, Scout ne peut ni lire vos CV, ni classer des opportunités, ni rédiger pour vous.",
+      "changeDecision": "Modifier la décision",
+      "comingSoon": "La rencontre avec votre agent est en préparation. Votre progression est enregistrée."
     },
     "state": {
       "loading": "Chargement de votre configuration…",
       "errorTitle": "Impossible de charger votre configuration.",
       "errorDescription": "Votre progression est en sécurité. Réessayez dans un instant.",
       "retry": "Réessayer"
+    },
+    "aiConsent": {
+      "title": "Décidez si Scout peut utiliser l’IA.",
+      "description": "Lisez ce que Scout enverrait à un modèle d’IA, à qui, où le traitement a lieu et pourquoi. Puis autorisez ou refusez. Rien n’est présélectionné.",
+      "redecideTitle": "La notice de traitement par IA a changé.",
+      "redecideDescription": "Scout a modifié les fournisseurs, les lieux, les informations ou les finalités concernés. Lisez la nouvelle version et décidez à nouveau pour continuer.",
+      "noticeLabel": "Notice de traitement par IA",
+      "cancel": "Conserver ma décision actuelle",
+      "unavailableTitle": "La notice de traitement par IA n’est pas encore disponible.",
+      "unavailableDescription": "L’examen de son fournisseur et des transferts n’est pas terminé. Vous pourrez continuer dès qu’une version examinée sera publiée.",
+      "decision": {
+        "legend": "Votre décision",
+        "hint": "Vous pouvez la modifier à tout moment. Chaque décision est conservée dans votre historique.",
+        "options": {
+          "granted": {
+            "title": "Autoriser le traitement par IA",
+            "description": "Scout peut envoyer les informations listées ci-dessus au fournisseur indiqué, uniquement pour les finalités indiquées."
+          },
+          "declined": {
+            "title": "Refuser",
+            "description": "Aucune de vos informations privées n’est traitée par IA. Scout ne peut ni lire vos CV, ni classer des opportunités, ni rédiger pour vous."
+          }
+        },
+        "required": "Choisissez d’autoriser ou de refuser pour continuer.",
+        "submit": "Enregistrer ma décision",
+        "pending": "Enregistrement…"
+      },
+      "errors": {
+        "invalid_input": "Un élément de la requête n’est pas valide. Rechargez la page et réessayez.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+        "notice_unavailable": "La notice de traitement par IA n’est pas disponible pour le moment.",
+        "notice_changed": "La notice de traitement par IA a changé pendant votre lecture. Rechargez la page pour voir la nouvelle version.",
+        "store_unavailable": "Nous n’avons pas pu enregistrer votre décision. Réessayez dans un instant.",
+        "generic": "Une erreur est survenue. Réessayez."
+      }
     }
   }
 }

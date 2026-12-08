@@ -1,5 +1,6 @@
 export const ONBOARDING_VALIDATION_MESSAGES = {
   acknowledgementRequired: "acknowledgementRequired",
+  decisionRequired: "decisionRequired",
 } as const
 
 export const ONBOARDING_ERRORS = [

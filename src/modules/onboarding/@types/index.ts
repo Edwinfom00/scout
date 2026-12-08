@@ -1,3 +1,4 @@
+import type { AiProcessingDecision } from "@/modules/consent/@types"
 import type { ONBOARDING_STAGE_KEYS, ONBOARDING_STAGE_STATES } from "@/modules/onboarding/constants/journey"
 import type { ONBOARDING_ERRORS } from "@/modules/onboarding/constants/messages"
 
@@ -23,6 +24,13 @@ export type OnboardingProgress = {
 
 export type BaseNoticeState = "acknowledged" | "not_acknowledged" | "reacknowledgement_required"
 
+export type AiConsentState = "granted" | "declined" | "not_decided" | "redecision_required"
+
+export type OnboardingRecordStates = {
+  notice: BaseNoticeState
+  aiConsent: AiConsentState
+}
+
 export type BaseNoticeBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "list"; items: readonly string[] }
@@ -39,12 +47,25 @@ export type BaseNoticeDocument = {
   requiredAcknowledgements: readonly string[]
 }
 
+export type AiConsentDecisionReceipt = {
+  decision: AiProcessingDecision
+  version: string
+  decidedAt: Date
+}
+
+export type AiConsentOverview = {
+  state: AiConsentState
+  notice: BaseNoticeDocument | null
+  decision: AiConsentDecisionReceipt | null
+}
+
 export type OnboardingOverview = {
   firstName: string | null
   progress: OnboardingProgress
   notice: BaseNoticeDocument | null
   noticeState: BaseNoticeState
   acknowledgement: { version: string; acknowledgedAt: Date } | null
+  aiConsent: AiConsentOverview
 }
 
 export type OnboardingResult = { ok: true } | { ok: false; error: OnboardingError }

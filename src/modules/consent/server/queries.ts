@@ -1,5 +1,8 @@
 import "server-only"
 import type {
+  AiProcessingConsentStatus,
+  AiProcessingDisclosure,
+  AiProcessingNoticeVersion,
   ConsentResult,
   LegalAcceptanceRecord,
   LegalConsentStatus,
@@ -8,6 +11,7 @@ import type {
   LegalDocumentVersion,
 } from "@/modules/consent/@types"
 import { toConsentSubject } from "@/modules/consent/server/auth-contract"
+import { AI_PROCESSING_DISCLOSURES } from "@/modules/consent/constants/legal-documents"
 import { getConsentService } from "@/modules/consent/server/consent"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 
@@ -32,4 +36,21 @@ export async function getMyAcceptanceHistory(): Promise<ConsentResult<LegalAccep
   const session = await getCurrentSession()
   if (!session) return { ok: false, error: "unauthenticated" }
   return getConsentService().history(toConsentSubject(session).userId)
+}
+
+export type AiProcessingNoticeForReview = {
+  notice: AiProcessingNoticeVersion
+  disclosure: AiProcessingDisclosure
+}
+
+export function getAiProcessingNoticeForReview(): AiProcessingNoticeForReview | null {
+  const notice = getConsentService().currentAiProcessingNotice()
+  const disclosure = notice ? AI_PROCESSING_DISCLOSURES[notice.version] : undefined
+  return notice && disclosure ? { notice, disclosure } : null
+}
+
+export async function getMyAiProcessingStatus(): Promise<ConsentResult<AiProcessingConsentStatus>> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  return getConsentService().getAiProcessingStatus(toConsentSubject(session).userId)
 }

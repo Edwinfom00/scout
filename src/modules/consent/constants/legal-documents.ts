@@ -1,5 +1,14 @@
-import type { LegalDocumentKind, LegalDocumentVersion } from "@/modules/consent/@types"
+import type {
+  AiProcessingDisclosure,
+  AiProcessingNoticeVersion,
+  LegalDocumentKind,
+  LegalDocumentVersion,
+} from "@/modules/consent/@types"
 import { AI_DELEGATION_AGREEMENT_0_1_0_DRAFT_SECTIONS } from "@/modules/consent/constants/agreements/ai-delegation-agreement-0-1-0-draft"
+import {
+  AI_PROCESSING_NOTICE_0_1_0_DRAFT_DISCLOSURE,
+  AI_PROCESSING_NOTICE_0_1_0_DRAFT_SECTIONS,
+} from "@/modules/consent/constants/notices/ai-processing-notice-0-1-0-draft"
 import { BASE_PRIVACY_NOTICE_0_1_0_DRAFT_SECTIONS } from "@/modules/consent/constants/notices/base-privacy-notice-0-1-0-draft"
 
 const AI_DELEGATION_AGREEMENT_DRAFT_PREAMBLE = [
@@ -69,4 +78,32 @@ export const BASE_PRIVACY_NOTICE_VERSIONS: readonly LegalDocumentVersion[] = [
 export const LEGAL_DOCUMENT_REGISTRY: Record<LegalDocumentKind, readonly LegalDocumentVersion[]> = {
   ai_delegation_agreement: AI_DELEGATION_AGREEMENT_VERSIONS,
   privacy_notice: BASE_PRIVACY_NOTICE_VERSIONS,
+}
+
+const AI_PROCESSING_NOTICE_DRAFT_PREAMBLE = [
+  {
+    kind: "paragraph",
+    text: "**Professional legal and privacy review is required before publication or reliance.** This draft names an inference provider whose data-processing and cross-border review is not accepted. It cannot be offered outside development until that review and the notice text are accepted.",
+  },
+] as const
+
+export const AI_PROCESSING_NOTICE_VERSIONS: readonly AiProcessingNoticeVersion[] = [
+  {
+    kind: "ai_processing_notice",
+    version: "0.1.0-draft",
+    title: "Scout AI Processing Notice",
+    status: "draft",
+    language: "en",
+    effectiveAt: null,
+    approval: null,
+    reconsent: "required",
+    contentHash: "439d7a91af518e5bd1dd4b2daaf28cdd626a048d29e21b4fc58c8bc83f29a04c",
+    requiredAcknowledgements: ["information-sent", "providers-and-locations", "your-choice"],
+    preamble: AI_PROCESSING_NOTICE_DRAFT_PREAMBLE,
+    sections: AI_PROCESSING_NOTICE_0_1_0_DRAFT_SECTIONS,
+  },
+]
+
+export const AI_PROCESSING_DISCLOSURES: Readonly<Record<string, AiProcessingDisclosure>> = {
+  "0.1.0-draft": AI_PROCESSING_NOTICE_0_1_0_DRAFT_DISCLOSURE,
 }

@@ -29,6 +29,8 @@ function setup({
   const service = createConsentService({
     repository,
     registry,
+    aiProcessingNotices: [],
+    aiProcessingDisclosures: {},
     allowDraftAcceptance,
     clock,
     onChange: (change) => {
@@ -158,6 +160,8 @@ describe("accept", () => {
     const service = createConsentService({
       repository: createMemoryConsentRepository(),
       registry: { ai_delegation_agreement: versions, privacy_notice: [] },
+      aiProcessingNotices: [],
+      aiProcessingDisclosures: {},
       allowDraftAcceptance: false,
       clock: () => NOW,
       onChange: () => {

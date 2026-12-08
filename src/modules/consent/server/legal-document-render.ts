@@ -1,9 +1,9 @@
 import "server-only"
 import { createHash } from "node:crypto"
 import type {
+  AnyLegalDocumentVersion,
   LegalDocumentBlock,
   LegalDocumentLanguage,
-  LegalDocumentVersion,
 } from "@/modules/consent/@types"
 
 const DRAFT_BANNER = "**DRAFT FOR DISCUSSION — NOT APPROVED TERMS — NOT LEGAL ADVICE**"
@@ -31,7 +31,7 @@ function renderBlock(block: LegalDocumentBlock) {
   }
 }
 
-function renderMetadata(document: LegalDocumentVersion) {
+function renderMetadata(document: AnyLegalDocumentVersion) {
   const isDraft = document.status === "draft"
   return renderBlock({
     kind: "table",
@@ -52,7 +52,7 @@ function renderMetadata(document: LegalDocumentVersion) {
   })
 }
 
-export function renderLegalDocumentMarkdown(document: LegalDocumentVersion) {
+export function renderLegalDocumentMarkdown(document: AnyLegalDocumentVersion) {
   const parts = [`# ${document.title}`]
 
   if (document.status === "draft") parts.push(DRAFT_BANNER)
@@ -70,7 +70,7 @@ export function renderLegalDocumentMarkdown(document: LegalDocumentVersion) {
   return `${parts.join("\n\n")}\n`
 }
 
-export function computeLegalDocumentHash(document: LegalDocumentVersion) {
+export function computeLegalDocumentHash(document: AnyLegalDocumentVersion) {
   return createHash("sha256").update(renderLegalDocumentMarkdown(document), "utf8").digest("hex")
 }
 
@@ -85,7 +85,7 @@ function blockText(block: LegalDocumentBlock) {
   }
 }
 
-export function countSubstantiveWords(document: LegalDocumentVersion) {
+export function countSubstantiveWords(document: AnyLegalDocumentVersion) {
   return document.sections
     .flatMap((section) => section.blocks.map(blockText))
     .join(" ")
@@ -93,6 +93,6 @@ export function countSubstantiveWords(document: LegalDocumentVersion) {
     .filter((word) => /[\p{L}\p{N}]/u.test(word)).length
 }
 
-export function legalDocumentFileName(document: LegalDocumentVersion) {
+export function legalDocumentFileName(document: AnyLegalDocumentVersion) {
   return `scout-${document.kind.replaceAll("_", "-")}-${document.version}.md`
 }

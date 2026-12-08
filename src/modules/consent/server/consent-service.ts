@@ -1,6 +1,10 @@
 import "server-only"
 import type {
   AcceptanceCaptureMethod,
+  AiProcessingConsentStatus,
+  AiProcessingDecisionRecord,
+  AiProcessingDisclosure,
+  AiProcessingNoticeVersion,
   ConsentChange,
   ConsentChangeSink,
   ConsentGateDecision,
@@ -22,6 +26,7 @@ import {
 import {
   decideConsentGate,
   denyForUnavailableStore,
+  evaluateAiProcessingConsent,
   evaluateDocumentConsent,
   selectCurrentVersion,
 } from "@/modules/consent/server/consent-evaluation"
@@ -34,12 +39,15 @@ import {
   acceptLegalDocumentSchema,
   revokeLegalAcceptanceSchema,
 } from "@/modules/consent/validators/acceptance"
+import { recordAiProcessingDecisionSchema } from "@/modules/consent/validators/ai-processing"
 
 export type LegalDocumentRegistry = Record<LegalDocumentKind, readonly LegalDocumentVersion[]>
 
 export type ConsentServiceOptions = {
   repository: ConsentRepository
   registry: LegalDocumentRegistry
+  aiProcessingNotices: readonly AiProcessingNoticeVersion[]
+  aiProcessingDisclosures: Readonly<Record<string, AiProcessingDisclosure>>
   allowDraftAcceptance: boolean
   clock?: () => Date
   onChange?: ConsentChangeSink
@@ -56,6 +64,8 @@ const USER_REVOCATION: RevocationRequest = { actor: "user", reason: "user_withdr
 export function createConsentService({
   repository,
   registry,
+  aiProcessingNotices,
+  aiProcessingDisclosures,
   allowDraftAcceptance,
   clock = () => new Date(),
   onChange = () => undefined,
@@ -150,7 +160,7 @@ export function createConsentService({
     try {
       recorded = await repository.insertAcceptance({
         userId: subject.userId,
-        documentKind: document.kind,
+        documentKind: request.documentKind,
         documentVersion: document.version,
         documentStatus: document.status,
         documentLanguage: document.language,
@@ -239,7 +249,98 @@ export function createConsentService({
     }
   }
 
-  return { getStatuses, evaluate, accept, revoke, history, currentDocument, exportDocument }
+  const currentAiProcessingNotice = () => selectCurrentVersion(aiProcessingNotices, policy())
+
+  async function loadAiProcessingDecisions(
+    userId: string,
+  ): Promise<AiProcessingDecisionRecord[] | null> {
+    try {
+      return await repository.listAiProcessingDecisions(userId)
+    } catch {
+      return null
+    }
+  }
+
+  async function getAiProcessingStatus(
+    userId: string,
+  ): Promise<ConsentResult<AiProcessingConsentStatus>> {
+    const decisions = await loadAiProcessingDecisions(userId)
+    if (decisions === null) return { ok: false, error: "consent_store_unavailable" }
+    return { ok: true, value: evaluateAiProcessingConsent(aiProcessingNotices, decisions, policy()) }
+  }
+
+  async function recordAiProcessingDecision(
+    subject: ConsentSubject,
+    input: unknown,
+    captureMethod: AcceptanceCaptureMethod,
+  ): Promise<ConsentResult<AiProcessingDecisionRecord>> {
+    const parsed = recordAiProcessingDecisionSchema.safeParse(input)
+    if (!parsed.success) return { ok: false, error: "invalid_input" }
+
+    const request = parsed.data
+    const notice = currentAiProcessingNotice()
+    const disclosure = notice ? aiProcessingDisclosures[notice.version] : undefined
+    if (notice === null || disclosure === undefined) {
+      return { ok: false, error: "document_unavailable" }
+    }
+    if (request.noticeVersion !== notice.version) return { ok: false, error: "version_not_current" }
+    if (request.noticeContentHash !== notice.contentHash) {
+      return { ok: false, error: "content_hash_mismatch" }
+    }
+
+    const decisions = await loadAiProcessingDecisions(subject.userId)
+    if (decisions === null) return { ok: false, error: "consent_store_unavailable" }
+
+    const status = evaluateAiProcessingConsent(aiProcessingNotices, decisions, policy())
+    if (
+      status.decision !== null &&
+      status.state === request.decision &&
+      status.decision.noticeVersion === notice.version
+    ) {
+      return { ok: true, value: status.decision }
+    }
+
+    let recorded: AiProcessingDecisionRecord
+    try {
+      recorded = await repository.insertAiProcessingDecision({
+        userId: subject.userId,
+        noticeVersion: notice.version,
+        noticeStatus: notice.status,
+        noticeLanguage: notice.language,
+        noticeContentHash: notice.contentHash,
+        providersDisclosed: disclosure.providers,
+        purposes: disclosure.purposes,
+        decision: request.decision,
+        captureMethod,
+        sessionId: subject.sessionId,
+      })
+    } catch {
+      return { ok: false, error: "consent_store_unavailable" }
+    }
+
+    await publish({
+      type: "consent.ai_processing.decided",
+      userId: subject.userId,
+      noticeVersion: recorded.noticeVersion,
+      decision: recorded.decision,
+      decisionId: recorded.id,
+    })
+
+    return { ok: true, value: recorded }
+  }
+
+  return {
+    getStatuses,
+    evaluate,
+    accept,
+    revoke,
+    history,
+    currentDocument,
+    exportDocument,
+    currentAiProcessingNotice,
+    getAiProcessingStatus,
+    recordAiProcessingDecision,
+  }
 }
 
 export type ConsentService = ReturnType<typeof createConsentService>
