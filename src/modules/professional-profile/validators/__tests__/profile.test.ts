@@ -156,7 +156,7 @@ describe("professional profile schema", () => {
   })
 
   it("limits text length", () => {
-    expect(issuesOf(profile({ experiences: [experience({ summary: "x".repeat(1001) })] }))).toEqual({
+    expect(issuesOf(profile({ experiences: [experience({ summary: "x".repeat(2001) })] }))).toEqual({
       "experiences.0.summary": "text_too_long",
     })
   })

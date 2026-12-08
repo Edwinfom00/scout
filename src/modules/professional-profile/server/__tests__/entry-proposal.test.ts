@@ -98,10 +98,10 @@ describe("groundExperienceProposal", () => {
 
   it("trims an over-long summary to the whole bullets that fit", () => {
     const bullet = `• ${"Coordinated carriers and delivery schedules across the region".padEnd(118, ".")}`
-    const summary = Array.from({ length: 9 }, () => bullet).join("\n")
+    const summary = Array.from({ length: 18 }, () => bullet).join("\n")
     const grounded = groundExperienceProposal(ROLE, experience({ summary }), NOW)?.summary ?? ""
-    expect(grounded.length).toBeLessThanOrEqual(1000)
-    expect(grounded.split("\n")).toEqual(Array.from({ length: 8 }, () => bullet))
+    expect(grounded.length).toBeLessThanOrEqual(2000)
+    expect(grounded.split("\n")).toEqual(Array.from({ length: 16 }, () => bullet))
   })
 
   it("drops a summary that adds a figure the description does not contain", () => {

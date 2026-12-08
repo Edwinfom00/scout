@@ -3,7 +3,7 @@ export const PROFILE_LIMITS = {
   title: 120,
   organization: 120,
   location: 120,
-  summary: 1000,
+  summary: 2000,
   institution: 120,
   qualification: 120,
   fieldOfStudy: 120,
