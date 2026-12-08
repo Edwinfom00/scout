@@ -24,7 +24,7 @@ function setup({
   repository?: ReturnType<typeof createMemoryConsentRepository>
 } = {}) {
   const changes: ConsentChange[] = []
-  const registry = { ai_delegation_agreement: versions }
+  const registry = { ai_delegation_agreement: versions, privacy_notice: [] }
   const clock = vi.fn(() => NOW)
   const service = createConsentService({
     repository,
@@ -64,7 +64,7 @@ describe("accept", () => {
   it.each([
     ["missing affirmation", { affirmed: undefined }],
     ["false affirmation", { affirmed: false }],
-    ["unknown document kind", { documentKind: "privacy_notice" }],
+    ["unknown document kind", { documentKind: "service_terms" }],
     ["malformed hash", { contentHash: "abc" }],
     ["unexpected field", { userId: OTHER_USER_ID }],
     ["unknown acknowledged section", { acknowledgedSectionIds: ["scope", "revocation", "nope"] }],
@@ -157,7 +157,7 @@ describe("accept", () => {
     const versions = [makeVersion({ version: "1.0.0" })]
     const service = createConsentService({
       repository: createMemoryConsentRepository(),
-      registry: { ai_delegation_agreement: versions },
+      registry: { ai_delegation_agreement: versions, privacy_notice: [] },
       allowDraftAcceptance: false,
       clock: () => NOW,
       onChange: () => {

@@ -163,5 +163,104 @@
         }
       }
     }
+  },
+  "onboarding": {
+    "metadataTitle": "Set up your agent",
+    "shell": {
+      "railLabel": "Setup",
+      "railDescription": "{total} steps · nothing acts for you until activation",
+      "progress": "Step {current} of {total}",
+      "stepNumber": "Step {number}",
+      "signOut": "Sign out",
+      "signingOut": "Signing out…"
+    },
+    "stages": {
+      "account_and_notices": "Welcome",
+      "ai_consent": "AI consent",
+      "persona": "Meet your agent",
+      "professional_knowledge": "Professional profile",
+      "validated_cv": "Validated CV",
+      "geography": "Where you want to work",
+      "career_objectives": "Career objectives",
+      "tool_connections": "Tool connections",
+      "autonomy_boundaries": "Autonomy boundaries",
+      "agreement": "Agreement",
+      "activation": "Activation"
+    },
+    "stageStatus": {
+      "completed": "Done",
+      "current": "Current",
+      "invalidated": "Needs review",
+      "upcoming": "Upcoming",
+      "unavailable": "Not available yet"
+    },
+    "welcome": {
+      "title": "Welcome to Scout, {name}.",
+      "titleWithoutName": "Welcome to Scout.",
+      "description": "You and Scout will set up your agent together, one step at a time. Nothing acts on your behalf until you activate it at the end.",
+      "expectationsLabel": "Before you start",
+      "expectations": {
+        "resumable": {
+          "title": "Leave anytime",
+          "description": "Progress is saved as you go. Pick up where you stopped, on any device."
+        },
+        "inactive": {
+          "title": "Nothing runs yet",
+          "description": "Your agent stays inactive until every required step is complete and you activate it."
+        },
+        "separate": {
+          "title": "One decision at a time",
+          "description": "Each consent is asked for on its own. Nothing is preselected."
+        }
+      },
+      "reacknowledgeTitle": "The privacy notice changed.",
+      "reacknowledgeDescription": "Scout updated what it collects or why. Read the new version and acknowledge it to continue.",
+      "start": "Get started"
+    },
+    "notice": {
+      "heading": "Base privacy notice",
+      "description": "What Scout collects while you hold an account, why, and who processes it.",
+      "version": "Version {version}",
+      "draft": "Draft",
+      "draftWarning": "This notice is a draft under review. It is offered here only for development and testing.",
+      "languageNote": "This notice is available in English only.",
+      "scrollLabel": "Privacy notice text",
+      "unavailableTitle": "The privacy notice is not available yet.",
+      "unavailableDescription": "It is still being reviewed. You can continue once a reviewed version is published.",
+      "title": "Read the privacy notice.",
+      "back": "Back",
+      "sectionsLabel": "Jump to a section"
+    },
+    "acknowledge": {
+      "label": "I have read this privacy notice, including what Scout collects, why, and which providers process it.",
+      "hint": "This records which version you were shown. It is not consent to AI processing and does not let Scout act for you.",
+      "submit": "Acknowledge and continue",
+      "pending": "Saving…"
+    },
+    "validation": {
+      "acknowledgementRequired": "Tick the box to confirm you have read the notice."
+    },
+    "errors": {
+      "invalid_input": "Something in that request was not valid. Reload the page and try again.",
+      "unauthenticated": "Your session ended. Sign in again to continue.",
+      "notice_unavailable": "The privacy notice is not available right now.",
+      "notice_changed": "The privacy notice changed while you were reading. Reload the page to see the new version.",
+      "store_unavailable": "We could not save your acknowledgement. Try again in a moment.",
+      "generic": "Something went wrong. Try again."
+    },
+    "next": {
+      "eyebrow": "Up next",
+      "title": "Welcome step complete.",
+      "description": "Next, you will decide whether Scout may use AI to process your information. That step is not available yet, so you can stop here for now.",
+      "receipt": "Privacy notice {version} acknowledged",
+      "receiptAt": "on {date}",
+      "comingSoon": "AI consent is being prepared. Your progress is saved."
+    },
+    "state": {
+      "loading": "Loading your setup…",
+      "errorTitle": "We could not load your setup.",
+      "errorDescription": "Your progress is safe. Try again in a moment.",
+      "retry": "Try again"
+    }
   }
 }

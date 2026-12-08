@@ -28,7 +28,11 @@ describe("legal document registry", () => {
     },
   )
 
-  it.each(versions.map((version) => [`${version.kind}@${version.version}`, version] as const))(
+  it.each(
+    versions
+      .filter((version) => version.kind === "ai_delegation_agreement")
+      .map((version) => [`${version.kind}@${version.version}`, version] as const),
+  )(
     "%s meets the proposed substantive word floor",
     (_label, version) => {
       expect(countSubstantiveWords(version)).toBeGreaterThanOrEqual(
@@ -65,10 +69,13 @@ describe("legal document registry", () => {
     }
   })
 
-  it("matches the review copy in docs/product", () => {
-    const current = LEGAL_DOCUMENT_REGISTRY.ai_delegation_agreement.at(-1)
+  it.each([
+    ["ai_delegation_agreement", "docs/product/ai-delegation-agreement-draft.md"],
+    ["privacy_notice", "docs/product/base-privacy-notice-draft.md"],
+  ] as const)("matches the %s review copy in docs/product", (kind, path) => {
+    const current = LEGAL_DOCUMENT_REGISTRY[kind].at(-1)
     expect(current).toBeDefined()
-    const reviewCopy = readFileSync("docs/product/ai-delegation-agreement-draft.md", "utf8")
+    const reviewCopy = readFileSync(path, "utf8")
     expect(reviewCopy.replaceAll("\r\n", "\n")).toBe(renderLegalDocumentMarkdown(current!))
   })
 

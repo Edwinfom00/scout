@@ -1,4 +1,4 @@
-export const LEGAL_DOCUMENT_KINDS = ["ai_delegation_agreement"] as const
+export const LEGAL_DOCUMENT_KINDS = ["ai_delegation_agreement", "privacy_notice"] as const
 
 export const LEGAL_DOCUMENT_STATUSES = ["draft", "published"] as const
 

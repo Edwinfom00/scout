@@ -1,0 +1,38 @@
+"use server"
+
+import type { ConsentError } from "@/modules/consent/@types"
+import { acceptLegalDocument } from "@/modules/consent/server/actions"
+import { getLegalDocumentForReview } from "@/modules/consent/server/queries"
+import type { OnboardingError, OnboardingResult } from "@/modules/onboarding/@types"
+import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
+import { acknowledgeNoticeSchema } from "@/modules/onboarding/validators/acknowledge-notice"
+
+const CONSENT_TO_ONBOARDING_ERRORS: Record<ConsentError, OnboardingError> = {
+  invalid_input: "invalid_input",
+  unauthenticated: "unauthenticated",
+  document_unavailable: "notice_unavailable",
+  version_not_current: "notice_changed",
+  content_hash_mismatch: "notice_changed",
+  acknowledgements_incomplete: "invalid_input",
+  nothing_to_revoke: "invalid_input",
+  consent_store_unavailable: "store_unavailable",
+}
+
+export async function acknowledgeBaseNotice(input: unknown): Promise<OnboardingResult> {
+  const parsed = acknowledgeNoticeSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: "invalid_input" }
+
+  const document = getLegalDocumentForReview(BASE_NOTICE_DOCUMENT_KIND)
+  if (document === null) return { ok: false, error: "notice_unavailable" }
+
+  const result = await acceptLegalDocument({
+    documentKind: BASE_NOTICE_DOCUMENT_KIND,
+    version: parsed.data.version,
+    contentHash: parsed.data.contentHash,
+    acknowledgedSectionIds: [...document.requiredAcknowledgements],
+    affirmed: true,
+  })
+
+  if (!result.ok) return { ok: false, error: CONSENT_TO_ONBOARDING_ERRORS[result.error] }
+  return { ok: true }
+}

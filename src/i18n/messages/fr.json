@@ -163,5 +163,104 @@
         }
       }
     }
+  },
+  "onboarding": {
+    "metadataTitle": "Configurer votre agent",
+    "shell": {
+      "railLabel": "Configuration",
+      "railDescription": "{total} étapes · rien n’agit pour vous avant l’activation",
+      "progress": "Étape {current} sur {total}",
+      "stepNumber": "Étape {number}",
+      "signOut": "Se déconnecter",
+      "signingOut": "Déconnexion…"
+    },
+    "stages": {
+      "account_and_notices": "Bienvenue",
+      "ai_consent": "Consentement IA",
+      "persona": "Votre agent",
+      "professional_knowledge": "Profil professionnel",
+      "validated_cv": "CV validé",
+      "geography": "Où travailler",
+      "career_objectives": "Objectifs de carrière",
+      "tool_connections": "Connexions d’outils",
+      "autonomy_boundaries": "Limites d’autonomie",
+      "agreement": "Accord",
+      "activation": "Activation"
+    },
+    "stageStatus": {
+      "completed": "Terminé",
+      "current": "En cours",
+      "invalidated": "À revoir",
+      "upcoming": "À venir",
+      "unavailable": "Pas encore disponible"
+    },
+    "welcome": {
+      "title": "Bienvenue sur Scout, {name}.",
+      "titleWithoutName": "Bienvenue sur Scout.",
+      "description": "Vous allez configurer votre agent avec Scout, étape par étape. Rien n’agit en votre nom avant que vous ne l’activiez à la fin.",
+      "expectationsLabel": "Avant de commencer",
+      "expectations": {
+        "resumable": {
+          "title": "Partez quand vous voulez",
+          "description": "Votre progression est enregistrée. Reprenez là où vous vous êtes arrêté, sur n’importe quel appareil."
+        },
+        "inactive": {
+          "title": "Rien ne s’exécute encore",
+          "description": "Votre agent reste inactif tant que chaque étape requise n’est pas terminée et que vous ne l’avez pas activé."
+        },
+        "separate": {
+          "title": "Une décision à la fois",
+          "description": "Chaque consentement est demandé séparément. Rien n’est présélectionné."
+        }
+      },
+      "reacknowledgeTitle": "La notice de confidentialité a changé.",
+      "reacknowledgeDescription": "Scout a modifié ce qu’il collecte ou pourquoi. Lisez la nouvelle version et confirmez-la pour continuer.",
+      "start": "Commencer"
+    },
+    "notice": {
+      "heading": "Notice de confidentialité de base",
+      "description": "Ce que Scout collecte pendant que vous avez un compte, pourquoi, et qui le traite.",
+      "version": "Version {version}",
+      "draft": "Brouillon",
+      "draftWarning": "Cette notice est un brouillon en cours de revue. Elle n’est proposée ici que pour le développement et les tests.",
+      "languageNote": "Cette notice n’est disponible qu’en anglais.",
+      "scrollLabel": "Texte de la notice de confidentialité",
+      "unavailableTitle": "La notice de confidentialité n’est pas encore disponible.",
+      "unavailableDescription": "Elle est encore en cours de revue. Vous pourrez continuer dès qu’une version revue sera publiée.",
+      "title": "Lisez la notice de confidentialité.",
+      "back": "Retour",
+      "sectionsLabel": "Aller à une section"
+    },
+    "acknowledge": {
+      "label": "J’ai lu cette notice de confidentialité, y compris ce que Scout collecte, pourquoi, et quels prestataires le traitent.",
+      "hint": "Cela enregistre la version qui vous a été présentée. Ce n’est pas un consentement au traitement par IA et cela ne permet pas à Scout d’agir pour vous.",
+      "submit": "Confirmer et continuer",
+      "pending": "Enregistrement…"
+    },
+    "validation": {
+      "acknowledgementRequired": "Cochez la case pour confirmer que vous avez lu la notice."
+    },
+    "errors": {
+      "invalid_input": "Une partie de la demande n’était pas valide. Rechargez la page et réessayez.",
+      "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+      "notice_unavailable": "La notice de confidentialité n’est pas disponible pour le moment.",
+      "notice_changed": "La notice de confidentialité a changé pendant votre lecture. Rechargez la page pour voir la nouvelle version.",
+      "store_unavailable": "Nous n’avons pas pu enregistrer votre confirmation. Réessayez dans un instant.",
+      "generic": "Une erreur est survenue. Réessayez."
+    },
+    "next": {
+      "eyebrow": "Ensuite",
+      "title": "Étape de bienvenue terminée.",
+      "description": "Vous déciderez ensuite si Scout peut utiliser l’IA pour traiter vos informations. Cette étape n’est pas encore disponible : vous pouvez vous arrêter ici pour l’instant.",
+      "receipt": "Notice de confidentialité {version} confirmée",
+      "receiptAt": "le {date}",
+      "comingSoon": "Le consentement IA est en préparation. Votre progression est enregistrée."
+    },
+    "state": {
+      "loading": "Chargement de votre configuration…",
+      "errorTitle": "Impossible de charger votre configuration.",
+      "errorDescription": "Votre progression est en sécurité. Réessayez dans un instant.",
+      "retry": "Réessayer"
+    }
   }
 }

@@ -15,6 +15,7 @@ Scout is a free-first autonomous career agent. Each user has one persistent, pro
 | [Business rules](business-rules.md) | Product invariants and permission rules |
 | [AI delegation policy](ai-delegation-policy.md) | Required per-user policy artifact and approval model |
 | [AI Delegation Agreement draft](ai-delegation-agreement-draft.md) | Long-form user-facing delegation agreement draft, exported from the registered version in `src/modules/consent/`; requires professional review before use |
+| [Base privacy notice draft](base-privacy-notice-draft.md) | Base privacy notice shown in onboarding stage 0, exported from the registered version in `src/modules/consent/`; requires professional review before use (DEC-036) |
 | [Agreement review checklist](ai-delegation-agreement-review-checklist.md) | Internal checklist that must pass before an agreement version is published |
 | [MVP scope](mvp-scope.md) | Included, conditional, and deferred capabilities |
 | [Non-goals](non-goals.md) | Explicit exclusions |

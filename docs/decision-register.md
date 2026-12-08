@@ -52,6 +52,7 @@ Status: **Established** as the single tracker of unresolved decisions, compiled 
 | DEC-033 | Retention schedule for every data class (B9) | Open. Legal acceptance records are append-only and block user deletion (`ON DELETE RESTRICT`) until this is decided ([ADR 0023](architecture/decisions/0023-legal-agreement-consent-and-gates.md)) | M0.6 lifecycle §2 | Legal, Security | M2 |
 | DEC-034 | DeepSeek model identifiers, fallback models, explicit provider instance configuration | Open | ADR 0001, matrix | Engineering | M2 |
 | DEC-035 | Numeric limits for interactive inference: per-call and envelope tokens, money, rates | Open | M0.7 | Operations | M2 |
+| DEC-036 | Professional review and publication of the base privacy notice: controller, contact point, processing locations, transfers, retention | Open. Version `0.1.0-draft` is registered as Consent kind `privacy_notice` ([ADR 0025](architecture/decisions/0025-onboarding-shell-and-base-notice-stage.md)); acknowledgement is refused in production until a reviewed version is published | Onboarding stage 0, M0.6 §3 | Legal, Product | M2 |
 
 ## M3: discovery and matching
 

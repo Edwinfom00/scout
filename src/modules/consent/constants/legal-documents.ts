@@ -1,5 +1,6 @@
 import type { LegalDocumentKind, LegalDocumentVersion } from "@/modules/consent/@types"
 import { AI_DELEGATION_AGREEMENT_0_1_0_DRAFT_SECTIONS } from "@/modules/consent/constants/agreements/ai-delegation-agreement-0-1-0-draft"
+import { BASE_PRIVACY_NOTICE_0_1_0_DRAFT_SECTIONS } from "@/modules/consent/constants/notices/base-privacy-notice-0-1-0-draft"
 
 const AI_DELEGATION_AGREEMENT_DRAFT_PREAMBLE = [
   {
@@ -41,6 +42,31 @@ export const AI_DELEGATION_AGREEMENT_VERSIONS: readonly LegalDocumentVersion[] =
   },
 ]
 
+const BASE_PRIVACY_NOTICE_DRAFT_PREAMBLE = [
+  {
+    kind: "paragraph",
+    text: "**Professional legal and privacy review is required before publication or reliance.** This draft describes the processing Scout performs today. It names placeholders that must be supplied, and it is not a complete privacy notice for any jurisdiction.",
+  },
+] as const
+
+export const BASE_PRIVACY_NOTICE_VERSIONS: readonly LegalDocumentVersion[] = [
+  {
+    kind: "privacy_notice",
+    version: "0.1.0-draft",
+    title: "Scout Base Privacy Notice",
+    status: "draft",
+    language: "en",
+    effectiveAt: null,
+    approval: null,
+    reconsent: "required",
+    contentHash: "86a1d9b7742a5d823fbd0932da8d47a1527a850de931870a569e7a51b41e7059",
+    requiredAcknowledgements: ["information-we-collect", "how-we-use-information", "service-providers"],
+    preamble: BASE_PRIVACY_NOTICE_DRAFT_PREAMBLE,
+    sections: BASE_PRIVACY_NOTICE_0_1_0_DRAFT_SECTIONS,
+  },
+]
+
 export const LEGAL_DOCUMENT_REGISTRY: Record<LegalDocumentKind, readonly LegalDocumentVersion[]> = {
   ai_delegation_agreement: AI_DELEGATION_AGREEMENT_VERSIONS,
+  privacy_notice: BASE_PRIVACY_NOTICE_VERSIONS,
 }

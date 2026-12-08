@@ -27,6 +27,7 @@ Status: **Established process**.
 - [0022: Resend delivery for authentication codes](0022-resend-delivery-for-authentication-codes.md)
 - [0023: Legal agreement consent records and access gates](0023-legal-agreement-consent-and-gates.md)
 - [0024: Container image and Dokploy delivery](0024-container-image-and-dokploy-delivery.md)
+- [0025: Onboarding shell and the base notice stage](0025-onboarding-shell-and-base-notice-stage.md)
 
 ## Proposed decisions
 

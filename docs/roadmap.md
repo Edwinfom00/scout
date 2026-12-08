@@ -1,6 +1,6 @@
 # Roadmap and milestone tracker
 
-Status: **Established** for completed milestones and gate definitions. M1.1 to M1.10 and M2.1 were explicitly requested and are complete. The rest of M1 and M2, and milestones M3–M6, are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M2.1 on 2026-12-07.
+Status: **Established** for completed milestones and gate definitions. M1.1 to M1.10, M2.1, and M2.2 were explicitly requested and are complete. The rest of M1 and M2, and milestones M3–M6, are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M2.2 on 2026-12-08.
 
 Gates are measurable: every item is a decision accepted in the [decision register](decision-register.md), an acceptance criterion with passing evidence, or a stated measurement. "Pass" for an acceptance criterion means automated tests or recorded evidence in the milestone's verification notes.
 
@@ -99,9 +99,12 @@ M1 exit gates: the CI part of "Build and boundaries" is in place, but dependency
 | Slice | Scope | Entry | State |
 |---|---|---|---|
 | M2.1 | Consent management for legal agreements: versioned document registry with pinned content hashes, the AI Delegation Agreement `0.1.0-draft` (23 sections, 6,654 substantive words), affirmative acceptance with required acknowledgements, append-only acceptance and withdrawal history, re-consent on material versions, export, and server-side gates for `platform_access`, `external_connection`, and `agent_activation`. Tables, migrations, domain service, validation, queries, actions, and a Better Auth session contract. No UI, no change to authentication, no connector or action-class consent | Explicit request ([ADR 0023](architecture/decisions/0023-legal-agreement-consent-and-gates.md)). DEC-020 stays Open, so the draft cannot be accepted in production | **Complete** 2026-12-07 |
-| M2 remainder | Onboarding stages, AI processing consent, persona, profile, CVs, targets, geography, delegation policy, readiness | DEC-020 to DEC-035 Accepted; M1 remainder; explicit request | Not started |
+| M2.2 | Onboarding shell and stage 0: `(onboarding)` route with step rail and progress, base privacy notice `0.1.0-draft` as Consent kind `privacy_notice` (migration `0003`), acknowledgement through the Consent service, progress derived from owner records, `/` redirecting to onboarding or sign-in, sign out. Tenant and agent provisioning, a stored progress table, and stages 1 to 10 are excluded | Explicit request ([ADR 0025](architecture/decisions/0025-onboarding-shell-and-base-notice-stage.md)). DEC-036 stays Open, so the notice cannot be acknowledged in production | **Complete** 2026-12-08 |
+| M2 remainder | Onboarding stages 1 to 10, AI processing consent, persona, profile, CVs, targets, geography, delegation policy, readiness | DEC-020 to DEC-035 Accepted; M1 remainder; explicit request | Not started |
 
 M2.1 verification (2026-12-07): `npm run lint`, `npm run typecheck`, `npm run test` (175 tests), and `npm run build` pass. Migrations `0001_legal_consent` and `0002_legal_consent_immutability` were applied to the development database; both tables and all four append-only triggers are present. AC-006 and AC-007 are met for the agreement only in their server-side part: no reviewed version exists, and review screens are not built. SEC-010, SEC-011, and ARC-182 stay open until the operational workspace, readiness, and onboarding call the gates.
+
+M2.2 verification (2026-12-08): `npm run lint`, `npm run typecheck`, `npm run test` (197 tests), and `npm run build` pass. Migration `0003_privacy_notice_kind` was applied to the development database. Without a session, `/` and `/onboarding` redirect to `/sign-in`. Stage 0 checks only the notice acknowledgement; its tenant and agent conditions wait for the M1 remainder.
 
 ### M3: Discovery and matching
 
@@ -168,4 +171,5 @@ A milestone's scope or gates change only through an explicit request, recorded h
 | 2026-12-07 | M1.7 authentication UI requested and completed; DEC-014 accepted for React Hook Form ([ADR 0020](architecture/decisions/0020-authentication-ui-and-forms.md)) |
 | 2026-12-07 | M1.9 Resend delivery of authentication codes requested and completed ([ADR 0022](architecture/decisions/0022-resend-delivery-for-authentication-codes.md)) |
 | 2026-12-07 | M1.10 container image and Dokploy delivery requested and completed; DEC-015 accepted for the hosting platform only, DEC-012 amended ([ADR 0024](architecture/decisions/0024-container-image-and-dokploy-delivery.md)) |
+| 2026-12-08 | M2.2 onboarding shell and stage 0 (base privacy notice) requested and completed ahead of the M1 remainder ([ADR 0025](architecture/decisions/0025-onboarding-shell-and-base-notice-stage.md)). DEC-036 added and Open |
 | 2026-12-07 | M2 split: M2.1 consent management for legal agreements requested and completed ahead of the M1 remainder and the M2 entry decisions ([ADR 0023](architecture/decisions/0023-legal-agreement-consent-and-gates.md)). DEC-020 and DEC-033 remain Open |
