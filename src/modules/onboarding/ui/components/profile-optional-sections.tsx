@@ -87,12 +87,19 @@ export function ProfileOptionalSections({
     }
   }
 
-  const projectRows: ProfileEntryRow[] = projectValues.map((project, index) => ({
+  const projectPeriod = (start?: string, end?: string) => {
+    if (!start) return ""
+    const from = monthLabel(start)
+    if (end === start) return from
+    return `${from} – ${monthLabel(end ?? "") || "…"}`
+  }
+
+  const projectRows: ProfileEntryRow[] =projectValues.map((project, index) => ({
     key: projects.fields[index]?.fieldKey ?? project.id ?? String(index),
     title: project.name?.trim() || t("projects.untitled", { number: index + 1 }),
     meta: [
       project.role?.trim(),
-      project.startMonth ? `${monthLabel(project.startMonth)} – ${monthLabel(project.endMonth ?? "") || "…"}` : "",
+      projectPeriod(project.startMonth, project.endMonth),
       (project.skills ?? []).slice(0, 3).join(", "),
     ]
       .filter(Boolean)
@@ -162,7 +169,7 @@ export function ProfileOptionalSections({
         )
       case "projects":
         return (
-          <FieldSet key={section} className="animate-in fade-in-0 slide-in-from-top-1 duration-200">
+          <FieldSet key={section} className="min-w-0 animate-in fade-in-0 slide-in-from-top-1 duration-200">
             {sectionHeader(section)}
             <ProfileEntryList
               rows={projectRows}
@@ -179,7 +186,7 @@ export function ProfileOptionalSections({
         )
       case "certifications":
         return (
-          <FieldSet key={section} className="animate-in fade-in-0 slide-in-from-top-1 duration-200">
+          <FieldSet key={section} className="min-w-0 animate-in fade-in-0 slide-in-from-top-1 duration-200">
             {sectionHeader(section)}
             <ProfileEntryList
               rows={certificationRows}
@@ -200,7 +207,7 @@ export function ProfileOptionalSections({
         )
       case "languages":
         return (
-          <FieldSet key={section} className="animate-in fade-in-0 slide-in-from-top-1 duration-200">
+          <FieldSet key={section} className="min-w-0 animate-in fade-in-0 slide-in-from-top-1 duration-200">
             {sectionHeader(section)}
             {languages.fields.length > 0 ? (
               <ul className="flex flex-col gap-2">
@@ -280,7 +287,7 @@ export function ProfileOptionalSections({
         )
       case "links":
         return (
-          <FieldSet key={section} className="animate-in fade-in-0 slide-in-from-top-1 duration-200">
+          <FieldSet key={section} className="min-w-0 animate-in fade-in-0 slide-in-from-top-1 duration-200">
             {sectionHeader(section)}
             {links.fields.length > 0 ? (
               <ul className="flex flex-col gap-2">

@@ -72,7 +72,12 @@ export function ProfileForm({
 
   const roleRows: ProfileEntryRow[] = roles.map((role, index) => {
     const end = role.current ? t("experience.present") : monthLabel(role.endMonth ?? "")
-    const period = role.startMonth ? `${monthLabel(role.startMonth)} – ${end || "…"}` : ""
+    const sameMonth = !role.current && role.endMonth === role.startMonth
+    const period = !role.startMonth
+      ? ""
+      : sameMonth
+        ? monthLabel(role.startMonth)
+        : `${monthLabel(role.startMonth)} – ${end || "…"}`
     return {
       key: experiences.fields[index]?.fieldKey ?? role.id ?? String(index),
       title: role.title?.trim() || t("experience.untitled", { number: index + 1 }),
@@ -85,7 +90,7 @@ export function ProfileForm({
   const educationRows: ProfileEntryRow[] = schooling.map((entry, index) => ({
     key: education.fields[index]?.fieldKey ?? entry.id ?? String(index),
     title: entry.qualification?.trim() || t("education.untitled", { number: index + 1 }),
-    meta: [entry.institution?.trim(), [entry.startYear, entry.endYear].filter(Boolean).join(" – ")]
+    meta: [entry.institution?.trim(), [...new Set([entry.startYear, entry.endYear].filter(Boolean))].join(" – ")]
       .filter(Boolean)
       .join(" · "),
     origin: entry.origin,
@@ -148,7 +153,7 @@ export function ProfileForm({
             />
           </Field>
 
-          <FieldSet data-invalid={!!historyIssue}>
+          <FieldSet data-invalid={!!historyIssue} className="min-w-0">
             <FieldLegend>{t("experience.legend")}</FieldLegend>
             <FieldDescription>{t("experience.hint")}</FieldDescription>
             <ProfileEntryList
@@ -165,7 +170,7 @@ export function ProfileForm({
             <FieldError errors={[historyIssue ? { message: issueMessage(historyIssue) } : undefined]} />
           </FieldSet>
 
-          <FieldSet>
+          <FieldSet className="min-w-0">
             <FieldLegend>{t("education.legend")}</FieldLegend>
             <FieldDescription>{t("education.hint")}</FieldDescription>
             <ProfileEntryList
