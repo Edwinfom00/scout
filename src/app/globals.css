@@ -4,6 +4,38 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --animate-agent-float: agent-float 4s ease-in-out infinite;
+  --animate-agent-pop: agent-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  @keyframes agent-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    25% {
+      transform: translateY(-3px) rotate(-2deg);
+    }
+    50% {
+      transform: translateY(-5px) rotate(0deg);
+    }
+    75% {
+      transform: translateY(-3px) rotate(2deg);
+    }
+  }
+
+  @keyframes agent-pop {
+    0% {
+      transform: scale(0.6) rotate(-8deg);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+  }
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: var(--font-geist-sans);

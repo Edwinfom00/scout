@@ -58,6 +58,20 @@ export function useConfirmPersona({ current, catalog, onConfirmed }: UseConfirmP
 
   const values = useWatch({ control: form.control }) as PersonaChoicesInput
 
+  const shuffle = () => {
+    const pick = <T extends string>(options: readonly T[], current: string | undefined) => {
+      const others = options.filter((option) => option !== current)
+      const pool = others.length > 0 ? others : options
+      return pool[Math.floor(Math.random() * pool.length)]
+    }
+    const choices = form.getValues()
+    const options = { shouldDirty: true, shouldValidate: true }
+    setFormError(null)
+    form.setValue("avatarKey", pick(catalog.avatars.map((avatar) => avatar.key), choices.avatarKey), options)
+    form.setValue("accentColorKey", pick(catalog.accentColors.map((color) => color.key), choices.accentColorKey), options)
+    form.setValue("personalityPresetKey", pick(catalog.personalityPresets, choices.personalityPresetKey), options)
+  }
+
   const resetToDefaults = () => {
     setFormError(null)
     form.reset({ ...catalog.defaults }, { keepDefaultValues: true })
@@ -88,5 +102,5 @@ export function useConfirmPersona({ current, catalog, onConfirmed }: UseConfirmP
     })
   })
 
-  return { form, values, onSubmit, isPending, formError, resetToDefaults, catalog }
+  return { form, values, onSubmit, isPending, formError, resetToDefaults, shuffle, catalog }
 }

@@ -314,7 +314,8 @@
       "cancel": "Keep my current agent",
       "preview": {
         "inactive": "Inactive until activation",
-        "introductionLabel": "How it introduces itself"
+        "introductionLabel": "How it introduces itself",
+        "shuffle": "Shuffle"
       },
       "introduction": {
         "ai_agent": "Hi, I'm {name}. I'm an AI agent, not a person.",

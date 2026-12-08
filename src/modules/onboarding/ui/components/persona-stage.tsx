@@ -50,7 +50,12 @@ export function PersonaStage({ current, catalog, onCancel, onConfirmed }: Person
       </div>
       <div className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:items-start xl:gap-12">
         <div className="xl:sticky xl:top-20 xl:order-2">
-          <PersonaPreview values={persona.values} catalog={catalog} />
+          <PersonaPreview
+            values={persona.values}
+            catalog={catalog}
+            onShuffle={persona.shuffle}
+            disabled={persona.isPending}
+          />
         </div>
         <PersonaForm {...persona} />
       </div>

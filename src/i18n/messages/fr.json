@@ -314,7 +314,8 @@
       "cancel": "Garder mon agent actuel",
       "preview": {
         "inactive": "Inactif jusqu'à l'activation",
-        "introductionLabel": "Comment il se présente"
+        "introductionLabel": "Comment il se présente",
+        "shuffle": "Mélanger"
       },
       "introduction": {
         "ai_agent": "Bonjour, je suis {name}. Je suis un agent IA, pas une personne.",
