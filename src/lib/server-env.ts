@@ -1,13 +1,16 @@
 import "server-only"
 import {
+  isProfileAssistEnvDeclared,
   parseAuthEnv,
   parseConsentEnv,
   parseEmailEnv,
+  parseProfileAssistEnv,
   parseReleaseEnv,
   parseServerEnv,
   type AuthEnv,
   type ConsentEnv,
   type EmailEnv,
+  type ProfileAssistEnv,
   type ReleaseEnv,
   type ServerEnv,
 } from "@/lib/env"
@@ -17,6 +20,7 @@ let authEnv: AuthEnv | undefined
 let emailEnv: EmailEnv | undefined
 let consentEnv: ConsentEnv | undefined
 let releaseEnv: ReleaseEnv | undefined
+let profileAssistEnv: ProfileAssistEnv | undefined
 
 export function getServerEnv(): ServerEnv {
   serverEnv ??= parseServerEnv()
@@ -36,6 +40,12 @@ export function getEmailEnv(): EmailEnv {
 export function getConsentEnv(): ConsentEnv {
   consentEnv ??= parseConsentEnv()
   return consentEnv
+}
+
+export function getProfileAssistEnv(): ProfileAssistEnv | null {
+  if (!isProfileAssistEnvDeclared()) return null
+  profileAssistEnv ??= parseProfileAssistEnv()
+  return profileAssistEnv
 }
 
 export function getReleaseEnv(): ReleaseEnv {

@@ -1,7 +1,14 @@
 import type { PersonaCatalog, PersonaCreator, PersonaIssues } from "@/modules/agent-persona/@types"
 import type { AiProcessingDecision } from "@/modules/consent/@types"
+import type { EntryProposal, ProfileFacts, ProfileIssues } from "@/modules/professional-profile/@types"
 import type { ONBOARDING_STAGE_KEYS, ONBOARDING_STAGE_STATES } from "@/modules/onboarding/constants/journey"
-import type { ONBOARDING_ERRORS, PERSONA_STAGE_ERRORS } from "@/modules/onboarding/constants/messages"
+import type {
+  PROFILE_ASSIST_ERRORS,
+  PROFILE_ASSIST_STATES,
+  ONBOARDING_ERRORS,
+  PERSONA_STAGE_ERRORS,
+  PROFILE_STAGE_ERRORS,
+} from "@/modules/onboarding/constants/messages"
 
 type Member<T extends readonly unknown[]> = T[number]
 
@@ -29,10 +36,13 @@ export type AiConsentState = "granted" | "declined" | "not_decided" | "redecisio
 
 export type PersonaStageState = "confirmed" | "not_confirmed"
 
+export type ProfileStageState = "confirmed" | "not_confirmed"
+
 export type OnboardingRecordStates = {
   notice: BaseNoticeState
   aiConsent: AiConsentState
   persona: PersonaStageState
+  profile: ProfileStageState
 }
 
 export type BaseNoticeBlock =
@@ -81,6 +91,27 @@ export type PersonaOverview = {
   catalog: PersonaCatalog
 }
 
+export type ProfileAssistState = Member<typeof PROFILE_ASSIST_STATES>
+
+export type ProfileAgent = {
+  displayName: string
+  avatarImage: string
+  accentColorKey: string
+}
+
+export type ConfirmedProfileView = {
+  version: number
+  facts: ProfileFacts
+  confirmedAt: Date
+}
+
+export type ProfileOverview = {
+  state: ProfileStageState
+  current: ConfirmedProfileView | null
+  assist: ProfileAssistState
+  draftKey: string
+}
+
 export type OnboardingOverview = {
   firstName: string | null
   progress: OnboardingProgress
@@ -89,6 +120,7 @@ export type OnboardingOverview = {
   acknowledgement: { version: string; acknowledgedAt: Date } | null
   aiConsent: AiConsentOverview
   persona: PersonaOverview
+  profile: ProfileOverview
 }
 
 export type OnboardingResult = { ok: true } | { ok: false; error: OnboardingError }
@@ -99,3 +131,16 @@ export type PersonaStageResult =
   | { ok: true }
   | { ok: false; error: "invalid_input"; issues: PersonaIssues }
   | { ok: false; error: Exclude<PersonaStageError, "invalid_input"> }
+
+export type ProfileStageError = Member<typeof PROFILE_STAGE_ERRORS>
+
+export type ProfileStageResult =
+  | { ok: true }
+  | { ok: false; error: "invalid_input"; issues: ProfileIssues }
+  | { ok: false; error: Exclude<ProfileStageError, "invalid_input"> }
+
+export type ProfileAssistError = Member<typeof PROFILE_ASSIST_ERRORS>
+
+export type EntryAssistResult = { ok: true; proposal: EntryProposal } | { ok: false; error: ProfileAssistError }
+
+export type SkillAssistResult = { ok: true; skills: readonly string[] } | { ok: false; error: ProfileAssistError }

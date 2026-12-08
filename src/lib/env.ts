@@ -53,6 +53,19 @@ const consentEnvSchema = z
   )
   .transform(({ CONSENT_DRAFT_ACCEPTANCE }) => ({ CONSENT_DRAFT_ACCEPTANCE }))
 
+const MAX_ASSIST_OUTPUT_TOKENS = 4096
+
+const MAX_ASSIST_REQUESTS_PER_HOUR = 120
+
+const profileAssistEnvSchema = z.object({
+  DEEPSEEK_API_KEY: z.string().trim().min(1),
+  PROFILE_ASSIST_MODEL: z.string().trim().regex(/^[\w.:-]{1,128}$/),
+  PROFILE_ASSIST_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(64).max(MAX_ASSIST_OUTPUT_TOKENS),
+  PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR: z.coerce.number().int().min(1).max(MAX_ASSIST_REQUESTS_PER_HOUR),
+})
+
+export type ProfileAssistEnv = z.infer<typeof profileAssistEnvSchema>
+
 export type ServerEnv = z.infer<typeof serverEnvSchema>
 
 export type ConsentEnv = z.infer<typeof consentEnvSchema>
@@ -97,6 +110,14 @@ export function parseConsentEnv(source: EnvSource = process.env): ConsentEnv {
 
 export function isEmailEnvDeclared(source: EnvSource = process.env): boolean {
   return Object.keys(emailEnvSchema.shape).some((key) => Boolean(source[key]?.trim()))
+}
+
+export function isProfileAssistEnvDeclared(source: EnvSource = process.env): boolean {
+  return Object.keys(profileAssistEnvSchema.shape).some((key) => Boolean(source[key]?.trim()))
+}
+
+export function parseProfileAssistEnv(source: EnvSource = process.env): ProfileAssistEnv {
+  return parseEnv(profileAssistEnvSchema, "profile assist", source)
 }
 
 export function parseReleaseEnv(source: EnvSource = process.env): ReleaseEnv {

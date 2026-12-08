@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Up next",
       "title": "You are up to date.",
-      "description": "Next, you will build your professional profile. That step is not available yet, so you can stop here for now.",
+      "description": "Next, you will prepare a validated CV. That step is not available yet, so you can stop here for now.",
       "receipt": "Privacy notice {version} acknowledged",
       "receiptAt": "on {date}",
       "aiReceipt": {
@@ -260,10 +260,13 @@
       },
       "declinedNote": "While AI processing is declined, Scout cannot read CVs, rank opportunities, or draft for you.",
       "changeDecision": "Change decision",
-      "comingSoon": "Building your professional profile is being prepared. Your progress is saved.",
+      "comingSoon": "Preparing your validated CV is being built. Your progress is saved.",
       "personaReceipt": "{name} confirmed as your agent",
       "personaReceiptDefault": "{name} confirmed with the default settings",
-      "editPersona": "Edit {name}"
+      "editPersona": "Edit {name}",
+      "profileReceipt": "Professional profile version {version} confirmed",
+      "profileCounts": "{roles, plural, one {# role} other {# roles}}, {education, plural, one {# education entry} other {# education entries}}, {skills, plural, one {# skill} other {# skills}}",
+      "editProfile": "Edit profile"
     },
     "state": {
       "loading": "Loading your setup…",
@@ -399,6 +402,272 @@
         "unauthenticated": "Your session ended. Sign in again to continue.",
         "store_unavailable": "We could not save your agent. Try again in a moment.",
         "generic": "Something went wrong. Try again."
+      }
+    },
+    "profile": {
+      "title": "Your professional profile",
+      "editTitle": "Update your professional profile",
+      "description": "Tell {name} where you have worked and studied, and what you can do. Nothing here is used until you confirm it, and you can change it later.",
+      "editDescription": "Confirming changes creates a new version. Earlier versions are kept.",
+      "cancel": "Back to summary",
+      "draft": {
+        "autosave": "Your draft is saved on this device as you type, until you confirm it.",
+        "restored": "Restored the draft saved on this device on {date}.",
+        "discard": "Discard draft"
+      },
+      "headline": {
+        "label": "Headline",
+        "hint": "Optional. One line that sums up your work, such as “Operations lead in logistics”."
+      },
+      "issues": {
+        "required": "This field is required.",
+        "text_too_long": "This is too long.",
+        "invalid_month": "Choose a month and a year.",
+        "invalid_year": "Enter a four-digit year.",
+        "unknown_employment_type": "Choose an employment type from the list.",
+        "end_required": "Add an end date, or mark the role as current.",
+        "end_before_start": "The end is before the start.",
+        "date_in_future": "This date is in the future.",
+        "date_too_early": "This date is too far in the past.",
+        "date_too_late": "This date is too far in the future.",
+        "duplicate_entry": "This entry is already in your profile.",
+        "duplicate_skill": "This skill is already in your list.",
+        "too_many_entries": "There are too many entries in this section.",
+        "history_required": "Add at least one role or one education entry."
+      },
+      "errors": {
+        "invalid_input": "Some details need attention. Check the highlighted fields.",
+        "unauthenticated": "Your session has expired. Sign in again to continue.",
+        "store_unavailable": "We could not save your profile. Your draft is kept on this device; try again in a moment.",
+        "generic": "Something went wrong. Try again."
+      },
+      "boundaryNote": "Confirming records these facts as reviewed by you. Scout only uses confirmed facts, and never adds claims to your CV that are not here.",
+      "submit": "Confirm profile",
+      "pending": "Saving…",
+      "experience": {
+        "legend": "Work experience",
+        "hint": "Add each role. Open a role to edit it. Leave a detail empty when you do not know it.",
+        "add": "Add a role",
+        "empty": "No roles yet.",
+        "untitled": "Role {number}",
+        "present": "Present",
+        "employmentTypes": {
+          "full_time": "Full-time",
+          "part_time": "Part-time",
+          "contract": "Contract",
+          "freelance": "Freelance",
+          "internship": "Internship",
+          "apprenticeship": "Apprenticeship",
+          "volunteer": "Volunteer"
+        },
+        "fields": {
+          "title": "Job title",
+          "organization": "Organization",
+          "organizationPlaceholder": "Organization, such as Acme Freight",
+          "employmentType": "Employment type",
+          "employmentTypeUnknown": "Not specified",
+          "startMonth": "Start date",
+          "endMonth": "End date",
+          "startValue": "From {month}",
+          "endValue": "Until {month}",
+          "current": "I still work here",
+          "summary": "What you did and achieved",
+          "summaryPlaceholder": "What you did and achieved. Keep figures accurate; they will appear in your CV."
+        }
+      },
+      "education": {
+        "legend": "Education",
+        "hint": "Optional when you have added work experience.",
+        "add": "Add education",
+        "empty": "No education yet.",
+        "untitled": "Education {number}",
+        "fields": {
+          "qualification": "Qualification",
+          "institution": "Institution",
+          "institutionPlaceholder": "Institution, such as University of Lyon",
+          "startYear": "Start year",
+          "endYear": "End year",
+          "yearSearch": "Search a year",
+          "startValue": "From {year}",
+          "endValue": "Until {year}"
+        }
+      },
+      "skills": {
+        "legend": "Skills",
+        "hint": "Type a skill and press Enter, or pick a suggestion. Backspace removes the last one.",
+        "placeholder": "Type a skill, such as Excel or Negotiation",
+        "remove": "Remove {name}",
+        "create": "Add “{name}”",
+        "aiForRoles": "Suggested for your roles",
+        "aiForQuery": "Suggested by AI",
+        "aiNote": "AI suggestions use your search and role titles under your AI processing consent.",
+        "aiErrors": {
+          "unauthenticated": "Your session has expired. Sign in again to continue.",
+          "consent_required": "AI suggestions need AI processing allowed in step 02.",
+          "assist_not_configured": "AI suggestions are not available yet.",
+          "rate_limited": "Hourly limit for AI suggestions reached. Common skills still work.",
+          "assist_unavailable": "AI suggestions did not load. Common skills still work.",
+          "nothing_found": "No AI suggestions for this search.",
+          "generic": "Something went wrong. Try again.",
+          "invalid_input": "This search cannot be sent to the AI."
+        },
+        "aiUnavailable": {
+          "consent_required": "Allow AI processing in step 02 to get AI suggestions.",
+          "not_configured": "AI suggestions are not available yet."
+        },
+        "count": "{count} of {max} skills",
+        "inputLabel": "Add a skill",
+        "placeholderMore": "Add another skill"
+      },
+      "list": {
+        "aiAssisted": "Filled with AI",
+        "needsAttention": "Needs attention: open to fix",
+        "remove": "Remove {title}"
+      },
+      "dialog": {
+        "breadcrumb": "Profile",
+        "close": "Close",
+        "expand": "Expand",
+        "collapse": "Collapse",
+        "draftPromptTitle": "Save this entry as a draft?",
+        "draftPromptDescription": "You can finish it later on this device.",
+        "discardPromptTitle": "Discard your changes?",
+        "discardPromptDescription": "The entry keeps its previous details.",
+        "discard": "Discard",
+        "saveDraft": "Save draft",
+        "keepEditing": "Keep editing",
+        "newTitle": {
+          "experience": "New role",
+          "education": "New education"
+        },
+        "editTitle": {
+          "experience": "Edit role",
+          "education": "Edit education"
+        },
+        "description": {
+          "experience": "Add or edit a role in your professional profile.",
+          "education": "Add or edit an education entry in your professional profile."
+        },
+        "createMore": {
+          "experience": "Add another role",
+          "education": "Add another"
+        },
+        "cancel": "Cancel",
+        "add": {
+          "experience": "Add role",
+          "education": "Add education"
+        },
+        "save": "Save",
+        "noMatch": "No match",
+        "previousYear": "Previous year",
+        "nextYear": "Next year",
+        "clearDate": "Clear date",
+        "noYear": "No year"
+      },
+      "describe": {
+        "trigger": "Describe",
+        "title": {
+          "experience": "Tell {name} about this role",
+          "education": "Tell {name} about this education"
+        },
+        "placeholder": {
+          "experience": "For example: From March 2021 to June 2024 I was a logistics coordinator at Acme Freight in Lyon. I managed 12 carriers and cut late deliveries by 30%.",
+          "education": "For example: MSc in Supply Chain Management at the University of Lyon, 2018 to 2020."
+        },
+        "disclosure": "Sent to DeepSeek under your AI consent. Not stored.",
+        "cancel": "Cancel",
+        "generate": "Fill in",
+        "pending": "Filling in…",
+        "result": "{name} filled in the details from your description. Review them before saving.",
+        "notFound": "Not found: {fields}.",
+        "dismiss": "Dismiss",
+        "fields": {
+          "experience": {
+            "title": "job title",
+            "organization": "organization",
+            "location": "location",
+            "employmentType": "employment type",
+            "startMonth": "start date",
+            "endMonth": "end date",
+            "summary": "summary"
+          },
+          "education": {
+            "qualification": "qualification",
+            "institution": "institution",
+            "fieldOfStudy": "field of study",
+            "startYear": "start year",
+            "endYear": "end year"
+          }
+        },
+        "errors": {
+          "invalid_input": "Write between {min} and {max} characters.",
+          "description_too_short": "Add more detail: at least {min} characters.",
+          "unauthenticated": "Your session has expired. Sign in again to continue.",
+          "consent_required": "AI processing is not allowed for your account. Fill in the fields yourself.",
+          "assist_not_configured": "AI help is not available right now. Fill in the fields yourself.",
+          "rate_limited": "You have reached the hourly limit for AI help. Fill in the fields yourself or try again later.",
+          "assist_unavailable": "The AI service did not respond. Try again in a moment.",
+          "nothing_found": "Nothing usable was found in your description. Add the title and the organization, then try again.",
+          "generic": "Something went wrong. Try again."
+        },
+        "unavailable": {
+          "consent_required": "AI help needs AI processing allowed in step 02. You can fill in everything yourself.",
+          "not_configured": "AI help is not available yet. You can fill in everything yourself."
+        },
+        "subtitle": "Write it as you would say it. Only what you write is used; nothing is guessed.",
+        "count": "{count} / {max}"
+      },
+      "location": {
+        "label": "Location",
+        "title": "Location",
+        "description": "Search a city, choose Remote, or use what you typed.",
+        "placeholder": "Search a city or type a location",
+        "remote": "Remote",
+        "cities": "Cities",
+        "typeToSearch": "Type at least two letters to search cities.",
+        "noResults": "No city found. Press Enter to use what you typed.",
+        "useText": "Use “{query}”",
+        "clear": "Clear location",
+        "close": "Close",
+        "attribution": "City data: {source}"
+      },
+      "fieldOfStudy": {
+        "label": "Field of study",
+        "title": "Field of study",
+        "description": "Choose a common field or use what you typed.",
+        "placeholder": "Search a field or type your own",
+        "common": "Common fields",
+        "noResults": "No common field matches. Use what you typed.",
+        "useText": "Use “{query}”",
+        "clear": "Clear field",
+        "close": "Close",
+        "footer": "Fields follow the UNESCO ISCED-F classification.",
+        "options": {
+          "education": "Education",
+          "arts": "Arts and design",
+          "humanities": "Humanities",
+          "languages": "Languages",
+          "social_sciences": "Social and behavioural sciences",
+          "journalism": "Journalism and information",
+          "business": "Business and administration",
+          "law": "Law",
+          "biology": "Biological sciences",
+          "environment": "Environmental sciences",
+          "physical_sciences": "Physical sciences",
+          "mathematics": "Mathematics and statistics",
+          "computing": "Information and communication technologies",
+          "engineering": "Engineering",
+          "manufacturing": "Manufacturing and processing",
+          "architecture": "Architecture and construction",
+          "agriculture": "Agriculture, forestry, and fisheries",
+          "veterinary": "Veterinary science",
+          "health": "Health",
+          "welfare": "Social work and welfare",
+          "personal_services": "Hospitality, tourism, and personal services",
+          "occupational_safety": "Occupational health and safety",
+          "security": "Security services",
+          "transport": "Transport services"
+        }
       }
     }
   }

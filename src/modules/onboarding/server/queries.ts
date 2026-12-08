@@ -9,14 +9,20 @@ import {
   getLegalDocumentForReview,
   getMyAiProcessingStatus,
   getMyConsentStatus,
+  getMyPrivateInferenceDecision,
 } from "@/modules/consent/server/queries"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 import type {
   AgentPersonaView,
   BaseNoticeDocument,
+  ProfileAssistState,
   OnboardingOverview,
 } from "@/modules/onboarding/@types"
+import { PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/messages"
+import type { ProfileStatus } from "@/modules/professional-profile/@types"
+import { isProfileAssistConfigured } from "@/modules/professional-profile/server/profile-assist"
+import { getMyProfileStatus } from "@/modules/professional-profile/server/queries"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { ONBOARDING_ROUTES } from "@/modules/onboarding/constants/routes"
 import {
@@ -70,18 +76,33 @@ function toPersonaView(status: PersonaStatus, catalog: PersonaCatalog): AgentPer
   }
 }
 
+function toConfirmedProfile(status: ProfileStatus) {
+  if (status.state !== "confirmed") return null
+  return { version: status.current.version, facts: status.current.facts, confirmedAt: status.current.createdAt }
+}
+
+async function profileAssistState(): Promise<ProfileAssistState> {
+  if (!isProfileAssistConfigured()) return "not_configured"
+  const inference = await getMyPrivateInferenceDecision(PROFILE_ASSIST_INFERENCE)
+  return inference.allowed ? "available" : "consent_required"
+}
+
 export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   const session = await getCurrentSession()
   if (!session) {
     return redirect({ href: AUTH_ROUTES.signIn, locale: await getLocale() })
   }
 
-  const [statuses, aiStatus, personaStatus] = await Promise.all([
+  const [statuses, aiStatus, personaStatus, profileStatus, assist] = await Promise.all([
     getMyConsentStatus(),
     getMyAiProcessingStatus(),
     getMyPersonaStatus(),
+    getMyProfileStatus(),
+    profileAssistState(),
   ])
-  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok) throw new OnboardingStateUnavailableError()
+  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok) {
+    throw new OnboardingStateUnavailableError()
+  }
 
   const noticeStatus = statuses.value.find(
     (status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND,
@@ -100,6 +121,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       notice: noticeState,
       aiConsent: aiConsentState,
       persona: personaState,
+      profile: profileStatus.value.state,
     }),
     noticeState,
     acknowledgement:
@@ -126,6 +148,12 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       state: personaState,
       current: toPersonaView(personaStatus.value, personaCatalog),
       catalog: personaCatalog,
+    },
+    profile: {
+      state: profileStatus.value.state,
+      current: toConfirmedProfile(profileStatus.value),
+      assist,
+      draftKey: session.user.id,
     },
   }
 }

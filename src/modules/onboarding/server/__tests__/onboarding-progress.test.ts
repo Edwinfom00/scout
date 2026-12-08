@@ -11,6 +11,7 @@ const FRESH: OnboardingRecordStates = {
   notice: "not_acknowledged",
   aiConsent: "not_decided",
   persona: "not_confirmed",
+  profile: "not_confirmed",
 }
 
 describe("toBaseNoticeState", () => {
@@ -100,6 +101,7 @@ describe("deriveOnboardingProgress", () => {
       notice: "acknowledged",
       aiConsent: "granted",
       persona: "confirmed",
+      profile: "not_confirmed",
     })
     expect(progress.stages[2].state).toBe("completed")
     expect(progress.currentStage).toBe("professional_knowledge")
@@ -110,18 +112,41 @@ describe("deriveOnboardingProgress", () => {
       notice: "acknowledged",
       aiConsent: "redecision_required",
       persona: "confirmed",
+      profile: "not_confirmed",
     })
     expect(progress.stages[2].state).toBe("completed")
     expect(progress.currentStage).toBe("ai_consent")
   })
 
-  it("never marks a stage after the persona complete or available", () => {
+  it("offers the professional profile stage once the persona is confirmed", () => {
     const progress = deriveOnboardingProgress({
       notice: "acknowledged",
       aiConsent: "granted",
       persona: "confirmed",
+      profile: "not_confirmed",
     })
-    for (const stage of progress.stages.slice(3)) {
+    expect(progress.stages[3]).toEqual({ key: "professional_knowledge", state: "not_started", available: true })
+  })
+
+  it("completes the professional profile stage once a profile version is confirmed", () => {
+    const progress = deriveOnboardingProgress({
+      notice: "acknowledged",
+      aiConsent: "declined",
+      persona: "confirmed",
+      profile: "confirmed",
+    })
+    expect(progress.stages[3].state).toBe("completed")
+    expect(progress.currentStage).toBe("validated_cv")
+  })
+
+  it("never marks a stage after the professional profile complete or available", () => {
+    const progress = deriveOnboardingProgress({
+      notice: "acknowledged",
+      aiConsent: "granted",
+      persona: "confirmed",
+      profile: "confirmed",
+    })
+    for (const stage of progress.stages.slice(4)) {
       expect(stage).toMatchObject({ state: "not_started", available: false })
     }
   })

@@ -1,0 +1,173 @@
+"use client"
+
+import { BriefcaseBusinessIcon, GraduationCapIcon, PlusIcon, SparklesIcon } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useWatch } from "react-hook-form"
+import { FormMessage } from "@/components/shared/form-message"
+import { Button } from "@/components/ui/button"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
+import type { ProfileAssistState } from "@/modules/onboarding/@types"
+import type { ConfirmProfile } from "@/modules/onboarding/hooks/use-confirm-profile"
+import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
+import { ProfileEntryList, type ProfileEntryRow } from "@/modules/onboarding/ui/components/profile-entry-list"
+import { useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
+import { useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
+import { SkillSearch } from "@/modules/onboarding/ui/components/skill-search"
+
+type ProfileFormProps = ConfirmProfile & {
+  assist: ProfileAssistState
+  onNewExperience: (describe: boolean) => void
+  onEditExperience: (index: number) => void
+  onNewEducation: (describe: boolean) => void
+  onEditEducation: (index: number) => void
+}
+
+export function ProfileForm({
+  form,
+  experiences,
+  education,
+  skills,
+  addSkill,
+  onSubmit,
+  isPending,
+  formError,
+  assist,
+  onNewExperience,
+  onEditExperience,
+  onNewEducation,
+  onEditEducation,
+}: ProfileFormProps) {
+  const t = useTranslations("onboarding.profile")
+  const issueMessage = useProfileIssueMessage()
+  const monthLabel = useMonthLabel()
+  const errors = form.formState.errors
+  const historyIssue = errors.experiences?.message ?? errors.experiences?.root?.message
+  const roles = useWatch({ control: form.control, name: "experiences" }) ?? []
+  const schooling = useWatch({ control: form.control, name: "education" }) ?? []
+
+  const roleRows: ProfileEntryRow[] = roles.map((role, index) => {
+    const end = role.current ? t("experience.present") : monthLabel(role.endMonth ?? "")
+    const period = role.startMonth ? `${monthLabel(role.startMonth)} – ${end || "…"}` : ""
+    return {
+      key: experiences.fields[index]?.fieldKey ?? role.id ?? String(index),
+      title: role.title?.trim() || t("experience.untitled", { number: index + 1 }),
+      meta: [role.organization?.trim(), period].filter(Boolean).join(" · "),
+      aiAssisted: role.origin === "ai_assisted",
+      invalid: Boolean(errors.experiences?.[index]),
+    }
+  })
+
+  const educationRows: ProfileEntryRow[] = schooling.map((entry, index) => ({
+    key: education.fields[index]?.fieldKey ?? entry.id ?? String(index),
+    title: entry.qualification?.trim() || t("education.untitled", { number: index + 1 }),
+    meta: [entry.institution?.trim(), [entry.startYear, entry.endYear].filter(Boolean).join(" – ")]
+      .filter(Boolean)
+      .join(" · "),
+    aiAssisted: entry.origin === "ai_assisted",
+    invalid: Boolean(errors.education?.[index]),
+  }))
+
+  const addActions = (onNew: (describe: boolean) => void, full: boolean, addLabel: string) => (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="rounded-md"
+        disabled={isPending || full}
+        onClick={() => onNew(false)}
+      >
+        <PlusIcon data-icon="inline-start" />
+        {addLabel}
+      </Button>
+      {assist === "available" ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="rounded-md text-muted-foreground"
+          disabled={isPending || full}
+          onClick={() => onNew(true)}
+        >
+          <SparklesIcon data-icon="inline-start" className="text-brand" />
+          {t("describe.trigger")}
+        </Button>
+      ) : null}
+    </div>
+  )
+
+  return (
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-10">
+      <FormMessage message={formError ? t(`errors.${formError}`) : null} />
+      <FieldGroup className="gap-10">
+        <Field data-invalid={!!errors.headline}>
+          <FieldLabel htmlFor="profile-headline">{t("headline.label")}</FieldLabel>
+          <Input
+            id="profile-headline"
+            autoComplete="off"
+            maxLength={PROFILE_LIMITS.headline}
+            className="h-10 rounded-md"
+            aria-invalid={!!errors.headline}
+            aria-describedby="profile-headline-hint"
+            disabled={isPending}
+            {...form.register("headline")}
+          />
+          <FieldDescription id="profile-headline-hint">{t("headline.hint")}</FieldDescription>
+          <FieldError errors={[errors.headline && { message: issueMessage(errors.headline.message) }]} />
+        </Field>
+
+        <FieldSet data-invalid={!!historyIssue}>
+          <FieldLegend>{t("experience.legend")}</FieldLegend>
+          <FieldDescription>{t("experience.hint")}</FieldDescription>
+          <ProfileEntryList
+            rows={roleRows}
+            icon={<BriefcaseBusinessIcon aria-hidden="true" />}
+            emptyText={t("experience.empty")}
+            disabled={isPending}
+            onOpen={onEditExperience}
+            onRemove={(index) => experiences.remove(index)}
+          />
+          {addActions(onNewExperience, experiences.fields.length >= PROFILE_LIMITS.experiences, t("experience.add"))}
+          <FieldError errors={[historyIssue ? { message: issueMessage(historyIssue) } : undefined]} />
+        </FieldSet>
+
+        <FieldSet>
+          <FieldLegend>{t("education.legend")}</FieldLegend>
+          <FieldDescription>{t("education.hint")}</FieldDescription>
+          <ProfileEntryList
+            rows={educationRows}
+            icon={<GraduationCapIcon aria-hidden="true" />}
+            emptyText={t("education.empty")}
+            disabled={isPending}
+            onOpen={onEditEducation}
+            onRemove={(index) => education.remove(index)}
+          />
+          {addActions(onNewEducation, education.fields.length >= PROFILE_LIMITS.education, t("education.add"))}
+        </FieldSet>
+
+        <SkillSearch form={form} skills={skills} addSkill={addSkill} assist={assist} disabled={isPending} />
+        {assist !== "available" ? (
+          <p className="-mt-6 text-xs text-pretty text-muted-foreground">{t(`describe.unavailable.${assist}`)}</p>
+        ) : null}
+      </FieldGroup>
+
+      <div className="flex flex-col gap-3 border-t pt-8">
+        <p className="text-sm text-pretty text-muted-foreground">{t("boundaryNote")}</p>
+        <Button type="submit" className="h-10 w-full rounded-md" disabled={isPending} aria-busy={isPending}>
+          {isPending ? <Spinner data-icon="inline-start" /> : null}
+          {isPending ? t("pending") : t("submit")}
+        </Button>
+      </div>
+    </form>
+  )
+}

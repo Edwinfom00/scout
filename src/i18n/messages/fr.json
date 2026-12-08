@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Ensuite",
       "title": "Vous êtes à jour.",
-      "description": "Vous allez ensuite construire votre profil professionnel. Cette étape n'est pas encore disponible, vous pouvez donc vous arrêter ici pour le moment.",
+      "description": "Vous allez ensuite préparer un CV validé. Cette étape n'est pas encore disponible, vous pouvez donc vous arrêter ici pour le moment.",
       "receipt": "Notice de confidentialité {version} confirmée",
       "receiptAt": "le {date}",
       "aiReceipt": {
@@ -260,10 +260,13 @@
       },
       "declinedNote": "Tant que le traitement par IA est refusé, Scout ne peut ni lire vos CV, ni classer des opportunités, ni rédiger pour vous.",
       "changeDecision": "Modifier la décision",
-      "comingSoon": "La construction de votre profil professionnel est en préparation. Votre progression est enregistrée.",
+      "comingSoon": "La préparation de votre CV validé est en cours de construction. Votre progression est enregistrée.",
       "personaReceipt": "{name} confirmé comme votre agent",
       "personaReceiptDefault": "{name} confirmé avec les réglages par défaut",
-      "editPersona": "Modifier {name}"
+      "editPersona": "Modifier {name}",
+      "profileReceipt": "Profil professionnel version {version} confirmé",
+      "profileCounts": "{roles, plural, one {# poste} other {# postes}}, {education, plural, one {# formation} other {# formations}}, {skills, plural, one {# compétence} other {# compétences}}",
+      "editProfile": "Modifier le profil"
     },
     "state": {
       "loading": "Chargement de votre configuration…",
@@ -399,6 +402,272 @@
         "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
         "store_unavailable": "Nous n'avons pas pu enregistrer votre agent. Réessayez dans un instant.",
         "generic": "Une erreur s'est produite. Réessayez."
+      }
+    },
+    "profile": {
+      "title": "Votre profil professionnel",
+      "editTitle": "Mettre à jour votre profil professionnel",
+      "description": "Indiquez à {name} où vous avez travaillé et étudié, et ce que vous savez faire. Rien n'est utilisé avant votre confirmation, et vous pourrez le modifier ensuite.",
+      "editDescription": "Confirmer des modifications crée une nouvelle version. Les versions précédentes sont conservées.",
+      "cancel": "Retour au récapitulatif",
+      "draft": {
+        "autosave": "Votre brouillon est enregistré sur cet appareil pendant la saisie, jusqu'à votre confirmation.",
+        "restored": "Brouillon enregistré sur cet appareil le {date} restauré.",
+        "discard": "Supprimer le brouillon"
+      },
+      "headline": {
+        "label": "Titre de profil",
+        "hint": "Facultatif. Une ligne qui résume votre travail, par exemple « Responsable des opérations logistiques »."
+      },
+      "issues": {
+        "required": "Ce champ est obligatoire.",
+        "text_too_long": "Ce texte est trop long.",
+        "invalid_month": "Choisissez un mois et une année.",
+        "invalid_year": "Saisissez une année à quatre chiffres.",
+        "unknown_employment_type": "Choisissez un type de contrat dans la liste.",
+        "end_required": "Ajoutez une date de fin ou indiquez que le poste est en cours.",
+        "end_before_start": "La fin est antérieure au début.",
+        "date_in_future": "Cette date est dans le futur.",
+        "date_too_early": "Cette date est trop ancienne.",
+        "date_too_late": "Cette date est trop lointaine.",
+        "duplicate_entry": "Cette entrée figure déjà dans votre profil.",
+        "duplicate_skill": "Cette compétence figure déjà dans votre liste.",
+        "too_many_entries": "Cette section contient trop d'entrées.",
+        "history_required": "Ajoutez au moins un poste ou une formation."
+      },
+      "errors": {
+        "invalid_input": "Certains éléments sont à corriger. Vérifiez les champs signalés.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+        "store_unavailable": "Nous n'avons pas pu enregistrer votre profil. Votre brouillon est conservé sur cet appareil ; réessayez dans un instant.",
+        "generic": "Une erreur s'est produite. Réessayez."
+      },
+      "boundaryNote": "Confirmer enregistre ces éléments comme vérifiés par vous. Scout n'utilise que des éléments confirmés et n'ajoute jamais à votre CV une affirmation absente d'ici.",
+      "submit": "Confirmer le profil",
+      "pending": "Enregistrement…",
+      "experience": {
+        "legend": "Expérience professionnelle",
+        "hint": "Ajoutez chaque poste. Ouvrez un poste pour le modifier. Laissez un détail vide si vous ne le connaissez pas.",
+        "add": "Ajouter un poste",
+        "empty": "Aucun poste pour le moment.",
+        "untitled": "Poste {number}",
+        "present": "Aujourd'hui",
+        "employmentTypes": {
+          "full_time": "Temps plein",
+          "part_time": "Temps partiel",
+          "contract": "Contrat à durée déterminée",
+          "freelance": "Indépendant",
+          "internship": "Stage",
+          "apprenticeship": "Alternance",
+          "volunteer": "Bénévolat"
+        },
+        "fields": {
+          "title": "Intitulé du poste",
+          "organization": "Organisation",
+          "organizationPlaceholder": "Organisation, par exemple Acme Freight",
+          "employmentType": "Type de contrat",
+          "employmentTypeUnknown": "Non précisé",
+          "startMonth": "Date de début",
+          "endMonth": "Date de fin",
+          "startValue": "Depuis {month}",
+          "endValue": "Jusqu'à {month}",
+          "current": "J'occupe toujours ce poste",
+          "summary": "Ce que vous avez fait et accompli",
+          "summaryPlaceholder": "Ce que vous avez fait et accompli. Gardez des chiffres exacts : ils figureront dans votre CV."
+        }
+      },
+      "education": {
+        "legend": "Formation",
+        "hint": "Facultatif si vous avez ajouté une expérience professionnelle.",
+        "add": "Ajouter une formation",
+        "empty": "Aucune formation pour le moment.",
+        "untitled": "Formation {number}",
+        "fields": {
+          "qualification": "Diplôme",
+          "institution": "Établissement",
+          "institutionPlaceholder": "Établissement, par exemple Université de Lyon",
+          "startYear": "Année de début",
+          "endYear": "Année de fin",
+          "yearSearch": "Rechercher une année",
+          "startValue": "Depuis {year}",
+          "endValue": "Jusqu'à {year}"
+        }
+      },
+      "skills": {
+        "legend": "Compétences",
+        "hint": "Saisissez une compétence puis appuyez sur Entrée, ou choisissez une suggestion. Retour arrière supprime la dernière.",
+        "placeholder": "Saisissez une compétence, par exemple Excel ou Négociation",
+        "remove": "Supprimer {name}",
+        "create": "Ajouter « {name} »",
+        "aiForRoles": "Suggérées pour vos postes",
+        "aiForQuery": "Suggérées par l'IA",
+        "aiNote": "Les suggestions de l'IA utilisent votre recherche et vos intitulés de poste, selon votre consentement au traitement par IA.",
+        "aiErrors": {
+          "invalid_input": "Cette recherche ne peut pas être envoyée à l'IA.",
+          "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+          "consent_required": "Les suggestions de l'IA nécessitent d'autoriser le traitement par IA à l'étape 02.",
+          "assist_not_configured": "Les suggestions de l'IA ne sont pas encore disponibles.",
+          "rate_limited": "Limite horaire de suggestions par IA atteinte. Les compétences courantes restent disponibles.",
+          "assist_unavailable": "Les suggestions de l'IA n'ont pas pu être chargées. Les compétences courantes restent disponibles.",
+          "nothing_found": "Aucune suggestion de l'IA pour cette recherche.",
+          "generic": "Une erreur s'est produite. Réessayez."
+        },
+        "aiUnavailable": {
+          "consent_required": "Autorisez le traitement par IA à l'étape 02 pour obtenir des suggestions.",
+          "not_configured": "Les suggestions de l'IA ne sont pas encore disponibles."
+        },
+        "count": "{count} compétences sur {max}",
+        "inputLabel": "Ajouter une compétence",
+        "placeholderMore": "Ajouter une autre compétence"
+      },
+      "list": {
+        "aiAssisted": "Rempli avec l'IA",
+        "needsAttention": "À corriger : ouvrez l'entrée",
+        "remove": "Supprimer {title}"
+      },
+      "dialog": {
+        "breadcrumb": "Profil",
+        "close": "Fermer",
+        "expand": "Agrandir",
+        "collapse": "Réduire",
+        "draftPromptTitle": "Enregistrer cette entrée comme brouillon ?",
+        "draftPromptDescription": "Vous pourrez la terminer plus tard sur cet appareil.",
+        "discardPromptTitle": "Abandonner vos modifications ?",
+        "discardPromptDescription": "L'entrée garde ses informations précédentes.",
+        "discard": "Abandonner",
+        "saveDraft": "Enregistrer le brouillon",
+        "keepEditing": "Continuer",
+        "newTitle": {
+          "experience": "Nouveau poste",
+          "education": "Nouvelle formation"
+        },
+        "editTitle": {
+          "experience": "Modifier le poste",
+          "education": "Modifier la formation"
+        },
+        "description": {
+          "experience": "Ajoutez ou modifiez un poste de votre profil professionnel.",
+          "education": "Ajoutez ou modifiez une formation de votre profil professionnel."
+        },
+        "createMore": {
+          "experience": "Ajouter un autre poste",
+          "education": "Ajouter une autre"
+        },
+        "cancel": "Annuler",
+        "add": {
+          "experience": "Ajouter le poste",
+          "education": "Ajouter la formation"
+        },
+        "save": "Enregistrer",
+        "noMatch": "Aucun résultat",
+        "previousYear": "Année précédente",
+        "nextYear": "Année suivante",
+        "clearDate": "Effacer la date",
+        "noYear": "Aucune année"
+      },
+      "describe": {
+        "trigger": "Décrire",
+        "title": {
+          "experience": "Parlez de ce poste à {name}",
+          "education": "Parlez de cette formation à {name}"
+        },
+        "placeholder": {
+          "experience": "Par exemple : de mars 2021 à juin 2024, j'étais coordinateur logistique chez Acme Freight à Lyon. J'ai géré 12 transporteurs et réduit les retards de livraison de 30 %.",
+          "education": "Par exemple : master en gestion de la chaîne logistique à l'Université de Lyon, de 2018 à 2020."
+        },
+        "disclosure": "Envoyé à DeepSeek selon votre consentement IA. Non conservé.",
+        "cancel": "Annuler",
+        "generate": "Remplir",
+        "pending": "Remplissage…",
+        "result": "{name} a rempli les détails à partir de votre description. Vérifiez-les avant d'enregistrer.",
+        "notFound": "Absent : {fields}.",
+        "dismiss": "Fermer",
+        "fields": {
+          "experience": {
+            "title": "intitulé",
+            "organization": "organisation",
+            "location": "lieu",
+            "employmentType": "type de contrat",
+            "startMonth": "date de début",
+            "endMonth": "date de fin",
+            "summary": "résumé"
+          },
+          "education": {
+            "qualification": "diplôme",
+            "institution": "établissement",
+            "fieldOfStudy": "domaine d'études",
+            "startYear": "année de début",
+            "endYear": "année de fin"
+          }
+        },
+        "errors": {
+          "invalid_input": "Écrivez entre {min} et {max} caractères.",
+          "description_too_short": "Ajoutez des détails : au moins {min} caractères.",
+          "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+          "consent_required": "Le traitement par IA n'est pas autorisé pour votre compte. Remplissez les champs vous-même.",
+          "assist_not_configured": "L'aide de l'IA n'est pas disponible pour le moment. Remplissez les champs vous-même.",
+          "rate_limited": "Vous avez atteint la limite horaire d'aide par IA. Remplissez les champs vous-même ou réessayez plus tard.",
+          "assist_unavailable": "Le service d'IA n'a pas répondu. Réessayez dans un instant.",
+          "nothing_found": "Rien d'exploitable n'a été trouvé dans votre description. Ajoutez l'intitulé et l'organisation, puis réessayez.",
+          "generic": "Une erreur s'est produite. Réessayez."
+        },
+        "unavailable": {
+          "consent_required": "L'aide de l'IA nécessite d'autoriser le traitement par IA à l'étape 02. Vous pouvez tout remplir vous-même.",
+          "not_configured": "L'aide de l'IA n'est pas encore disponible. Vous pouvez tout remplir vous-même."
+        },
+        "subtitle": "Écrivez comme vous le diriez. Seul ce que vous écrivez est utilisé, rien n'est deviné.",
+        "count": "{count} / {max}"
+      },
+      "location": {
+        "label": "Lieu",
+        "title": "Lieu",
+        "description": "Recherchez une ville, choisissez Télétravail, ou utilisez votre saisie.",
+        "placeholder": "Rechercher une ville ou saisir un lieu",
+        "remote": "Télétravail",
+        "cities": "Villes",
+        "typeToSearch": "Saisissez au moins deux lettres pour rechercher une ville.",
+        "noResults": "Aucune ville trouvée. Appuyez sur Entrée pour utiliser votre saisie.",
+        "useText": "Utiliser « {query} »",
+        "clear": "Effacer le lieu",
+        "close": "Fermer",
+        "attribution": "Données des villes : {source}"
+      },
+      "fieldOfStudy": {
+        "label": "Domaine d'études",
+        "title": "Domaine d'études",
+        "description": "Choisissez un domaine courant ou utilisez votre saisie.",
+        "placeholder": "Rechercher un domaine ou saisir le vôtre",
+        "common": "Domaines courants",
+        "noResults": "Aucun domaine courant ne correspond. Utilisez votre saisie.",
+        "useText": "Utiliser « {query} »",
+        "clear": "Effacer le domaine",
+        "close": "Fermer",
+        "footer": "Les domaines suivent la classification CITE-F de l'UNESCO.",
+        "options": {
+          "education": "Éducation",
+          "arts": "Arts et design",
+          "humanities": "Lettres et sciences humaines",
+          "languages": "Langues",
+          "social_sciences": "Sciences sociales et comportementales",
+          "journalism": "Journalisme et information",
+          "business": "Commerce et administration",
+          "law": "Droit",
+          "biology": "Sciences biologiques",
+          "environment": "Sciences de l'environnement",
+          "physical_sciences": "Sciences physiques",
+          "mathematics": "Mathématiques et statistiques",
+          "computing": "Technologies de l'information et de la communication",
+          "engineering": "Ingénierie",
+          "manufacturing": "Industrie et transformation",
+          "architecture": "Architecture et construction",
+          "agriculture": "Agriculture, sylviculture et pêche",
+          "veterinary": "Sciences vétérinaires",
+          "health": "Santé",
+          "welfare": "Travail social et action sociale",
+          "personal_services": "Hôtellerie, tourisme et services à la personne",
+          "occupational_safety": "Santé et sécurité au travail",
+          "security": "Services de sécurité",
+          "transport": "Services de transport"
+        }
       }
     }
   }

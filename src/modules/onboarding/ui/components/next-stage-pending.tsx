@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { CircleCheckIcon, CircleSlashIcon, LockIcon } from "lucide-react"
+import { CircleCheckIcon, CircleSlashIcon, IdCardIcon, LockIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -10,11 +10,12 @@ import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
 import { PERSONA_ACCENT_CLASS, personaAccentStyle } from "@/modules/onboarding/ui/components/persona-accent"
 import { PersonaStage } from "@/modules/onboarding/ui/components/persona-stage"
+import { ProfileStage } from "@/modules/onboarding/ui/components/profile-stage"
 import { StageHeader } from "@/modules/onboarding/ui/components/stage-header"
 
-type NextStagePendingProps = Pick<OnboardingOverview, "acknowledgement" | "aiConsent" | "persona">
+type NextStagePendingProps = Pick<OnboardingOverview, "acknowledgement" | "aiConsent" | "persona" | "profile">
 
-type EditedStage = "ai_consent" | "persona" | null
+type EditedStage = "ai_consent" | "persona" | "professional_knowledge" | null
 
 type ReceiptProps = {
   icon: React.ReactNode
@@ -38,13 +39,14 @@ function Receipt({ icon, title, detail, children }: ReceiptProps) {
   )
 }
 
-export function NextStagePending({ acknowledgement, aiConsent, persona }: NextStagePendingProps) {
+export function NextStagePending({ acknowledgement, aiConsent, persona, profile }: NextStagePendingProps) {
   const t = useTranslations("onboarding")
   const format = useFormatter()
   const [editedStage, setEditedStage] = useState<EditedStage>(null)
   const formatDate = (date: Date) => format.dateTime(date, { dateStyle: "long", timeStyle: "short" })
   const decision = aiConsent.decision
   const agent = persona.current
+  const confirmedProfile = profile.current
   const closeEditor = () => setEditedStage(null)
 
   if (editedStage === "ai_consent") {
@@ -67,6 +69,10 @@ export function NextStagePending({ acknowledgement, aiConsent, persona }: NextSt
         onConfirmed={closeEditor}
       />
     )
+  }
+
+  if (editedStage === "professional_knowledge") {
+    return <ProfileStage profile={profile} persona={persona} onCancel={closeEditor} onConfirmed={closeEditor} />
   }
 
   return (
@@ -136,11 +142,34 @@ export function NextStagePending({ acknowledgement, aiConsent, persona }: NextSt
             </Button>
           </Receipt>
         ) : null}
+        {confirmedProfile ? (
+          <Receipt
+            icon={<IdCardIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />}
+            title={t("next.profileReceipt", { version: confirmedProfile.version })}
+            detail={t("next.receiptAt", { date: formatDate(confirmedProfile.confirmedAt) })}
+          >
+            <p className="text-sm text-muted-foreground">
+              {t("next.profileCounts", {
+                roles: confirmedProfile.facts.experiences.length,
+                education: confirmedProfile.facts.education.length,
+                skills: confirmedProfile.facts.skills.length,
+              })}
+            </p>
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto self-start p-0 text-sm"
+              onClick={() => setEditedStage("professional_knowledge")}
+            >
+              {t("next.editProfile")}
+            </Button>
+          </Receipt>
+        ) : null}
         <div className="flex items-start gap-3 rounded-lg border border-dashed p-4">
           <LockIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium">
-              {t("shell.stepNumber", { number: "04" })} · {t("stages.professional_knowledge")}
+              {t("shell.stepNumber", { number: "05" })} · {t("stages.validated_cv")}
             </p>
             <p className="text-sm text-muted-foreground">{t("next.comingSoon")}</p>
           </div>

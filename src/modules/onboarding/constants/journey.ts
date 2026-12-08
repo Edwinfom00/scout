@@ -22,6 +22,11 @@ export const ONBOARDING_STAGE_STATES = [
   "invalidated",
 ] as const
 
-export const AVAILABLE_ONBOARDING_STAGES = ["account_and_notices", "ai_consent", "persona"] as const satisfies readonly (typeof ONBOARDING_STAGE_KEYS)[number][]
+export const AVAILABLE_ONBOARDING_STAGES = [
+  "account_and_notices",
+  "ai_consent",
+  "persona",
+  "professional_knowledge",
+] as const satisfies readonly (typeof ONBOARDING_STAGE_KEYS)[number][]
 
 export const BASE_NOTICE_DOCUMENT_KIND = "privacy_notice" as const

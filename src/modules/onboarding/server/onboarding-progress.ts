@@ -9,6 +9,7 @@ import type {
   OnboardingStageKey,
   OnboardingStageState,
   PersonaStageState,
+  ProfileStageState,
 } from "@/modules/onboarding/@types"
 import {
   AVAILABLE_ONBOARDING_STAGES,
@@ -48,6 +49,11 @@ const PERSONA_STAGE_STATES: Record<PersonaStageState, OnboardingStageState> = {
   not_confirmed: "not_started",
 }
 
+const PROFILE_STAGE_STATES: Record<ProfileStageState, OnboardingStageState> = {
+  confirmed: "completed",
+  not_confirmed: "not_started",
+}
+
 function isAvailable(key: OnboardingStageKey) {
   return (AVAILABLE_ONBOARDING_STAGES as readonly OnboardingStageKey[]).includes(key)
 }
@@ -56,6 +62,7 @@ function stageStateOf(key: OnboardingStageKey, records: OnboardingRecordStates):
   if (key === "account_and_notices") return NOTICE_STAGE_STATES[records.notice]
   if (key === "ai_consent") return AI_CONSENT_STAGE_STATES[records.aiConsent]
   if (key === "persona") return PERSONA_STAGE_STATES[records.persona]
+  if (key === "professional_knowledge") return PROFILE_STAGE_STATES[records.profile]
   return "not_started"
 }
 

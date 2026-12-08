@@ -124,6 +124,23 @@ export type AiProcessingConsentStatus = {
   decision: AiProcessingDecisionRecord | null
 }
 
+export type PrivateInferenceRequest = {
+  purpose: AiProcessingPurpose
+  providerKey: string
+  dataClasses: readonly AiProcessingDataClass[]
+}
+
+export type PrivateInferenceDenial =
+  | "unauthenticated"
+  | "consent_store_unavailable"
+  | "ai_consent_not_granted"
+  | "purpose_not_disclosed"
+  | "provider_not_disclosed"
+
+export type PrivateInferenceDecision =
+  | { allowed: true; noticeVersion: string }
+  | { allowed: false; reason: PrivateInferenceDenial }
+
 export type ConsentSubject = {
   userId: string
   sessionId: string | null

@@ -1,0 +1,2 @@
+export const PROPERTY_PILL_CLASS =
+  "inline-flex h-7 max-w-56 items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 text-xs font-medium text-foreground/85 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50 data-[invalid=true]:border-destructive/60 data-[invalid=true]:text-destructive [&>span]:truncate [&_svg]:size-3.5 [&_svg]:shrink-0";

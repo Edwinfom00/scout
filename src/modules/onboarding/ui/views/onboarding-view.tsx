@@ -4,6 +4,7 @@ import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-st
 import { NextStagePending } from "@/modules/onboarding/ui/components/next-stage-pending"
 import { OnboardingFrame } from "@/modules/onboarding/ui/components/onboarding-frame"
 import { PersonaStage } from "@/modules/onboarding/ui/components/persona-stage"
+import { ProfileStage } from "@/modules/onboarding/ui/components/profile-stage"
 import { WelcomeStage } from "@/modules/onboarding/ui/components/welcome-stage"
 
 function CurrentStage({ overview }: { overview: OnboardingOverview }) {
@@ -20,12 +21,15 @@ function CurrentStage({ overview }: { overview: OnboardingOverview }) {
       return <AiConsentStage notice={overview.aiConsent.notice} state={overview.aiConsent.state} />
     case "persona":
       return <PersonaStage current={overview.persona.current} catalog={overview.persona.catalog} />
+    case "professional_knowledge":
+      return <ProfileStage profile={overview.profile} persona={overview.persona} />
     default:
       return (
         <NextStagePending
           acknowledgement={overview.acknowledgement}
           aiConsent={overview.aiConsent}
           persona={overview.persona}
+          profile={overview.profile}
         />
       )
   }

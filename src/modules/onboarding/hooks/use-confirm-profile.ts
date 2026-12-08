@@ -1,0 +1,167 @@
+"use client"
+
+import { useCallback, useEffect, useState, useTransition } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useFieldArray, useForm, type FieldPath } from "react-hook-form"
+import { useRouter } from "@/i18n/navigation"
+import type { ProfileOverview, ProfileStageError } from "@/modules/onboarding/@types"
+import { toProfileInput } from "@/modules/onboarding/hooks/profile-entry-values"
+import { draftFor, useProfileDraftStore } from "@/modules/onboarding/hooks/use-profile-draft-store"
+import { confirmProfessionalProfile } from "@/modules/onboarding/server/actions"
+import type { FactOrigin } from "@/modules/professional-profile/@types"
+import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
+import {
+  professionalProfileSchema,
+  type EducationInput,
+  type ExperienceInput,
+  type ProfessionalProfileInput,
+  type ProfessionalProfileValues,
+} from "@/modules/professional-profile/validators/profile"
+
+type FormError = ProfileStageError | "generic"
+
+type UseConfirmProfileOptions = Pick<ProfileOverview, "current" | "draftKey"> & {
+  onConfirmed?: () => void
+}
+
+const AUTOSAVE_DELAY_MS = 400
+
+function foldSkill(name: string) {
+  return name.normalize("NFKD").replace(/\p{M}/gu, "").trim().toLocaleLowerCase()
+}
+
+export function useConfirmProfile({ current, draftKey, onConfirmed }: UseConfirmProfileOptions) {
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const [formError, setFormError] = useState<FormError | null>(null)
+  const [restoredAt, setRestoredAt] = useState<Date | null>(null)
+  const [draftReady, setDraftReady] = useState(false)
+  const baseVersion = current?.version ?? null
+  const saveDraft = useProfileDraftStore((state) => state.saveDraft)
+  const clearDraft = useProfileDraftStore((state) => state.clearDraft)
+
+  const form = useForm<ProfessionalProfileInput, unknown, ProfessionalProfileValues>({
+    resolver: zodResolver(professionalProfileSchema),
+    defaultValues: toProfileInput(current?.facts ?? null),
+    mode: "onTouched",
+  })
+
+  const experiences = useFieldArray({ control: form.control, name: "experiences", keyName: "fieldKey" })
+  const education = useFieldArray({ control: form.control, name: "education", keyName: "fieldKey" })
+  const skills = useFieldArray({ control: form.control, name: "skills", keyName: "fieldKey" })
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.resolve(useProfileDraftStore.persist.rehydrate()).then(() => {
+      if (cancelled) return
+      const stored = useProfileDraftStore.getState().draft
+      const draft = draftFor(stored, draftKey, baseVersion)
+      if (stored !== null && draft === null) useProfileDraftStore.getState().clearDraft()
+      if (draft !== null) {
+        form.reset(draft.values, { keepDefaultValues: true })
+        setRestoredAt(new Date(draft.savedAt))
+      }
+      setDraftReady(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [draftKey, baseVersion, form])
+
+  useEffect(() => {
+    if (!draftReady) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const unsubscribe = form.subscribe({
+      formState: { values: true },
+      callback: ({ values }) => {
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+          saveDraft({ ownerKey: draftKey, baseVersion, values, savedAt: Date.now() })
+        }, AUTOSAVE_DELAY_MS)
+      },
+    })
+    return () => {
+      clearTimeout(timer)
+      unsubscribe()
+    }
+  }, [draftReady, draftKey, baseVersion, form, saveDraft])
+
+  const revalidateIfSubmitted = () => {
+    if (form.formState.isSubmitted) void form.trigger()
+  }
+
+  const discardDraft = () => {
+    clearDraft()
+    setRestoredAt(null)
+    setFormError(null)
+    form.reset(toProfileInput(current?.facts ?? null))
+  }
+
+  const saveExperience = (values: ExperienceInput, index: number | null) => {
+    if (index === null) experiences.append(values, { shouldFocus: false })
+    else experiences.update(index, values)
+    revalidateIfSubmitted()
+  }
+
+  const saveEducation = (values: EducationInput, index: number | null) => {
+    if (index === null) education.append(values, { shouldFocus: false })
+    else education.update(index, values)
+    revalidateIfSubmitted()
+  }
+
+  const addSkill = useCallback(
+    (name: string, origin: FactOrigin): "added" | "empty" | "duplicate" | "full" => {
+      const trimmed = name.replace(/\s+/g, " ").trim().slice(0, PROFILE_LIMITS.skill)
+      if (trimmed === "") return "empty"
+      const existing = form.getValues("skills")
+      if (existing.length >= PROFILE_LIMITS.skills) return "full"
+      if (existing.some((skill) => foldSkill(skill.name) === foldSkill(trimmed))) return "duplicate"
+      skills.append({ name: trimmed, origin }, { shouldFocus: false })
+      return "added"
+    },
+    [form, skills],
+  )
+
+  const onSubmit = form.handleSubmit((values) => {
+    setFormError(null)
+    startTransition(async () => {
+      try {
+        const result = await confirmProfessionalProfile(values)
+        if (result.ok) {
+          clearDraft()
+          onConfirmed?.()
+          router.refresh()
+          return
+        }
+        if (result.error === "invalid_input") {
+          const issues = Object.entries(result.issues)
+          if (issues.length === 0) setFormError("invalid_input")
+          for (const [path, issue] of issues) {
+            form.setError(path as FieldPath<ProfessionalProfileInput>, { type: "server", message: issue })
+          }
+          return
+        }
+        setFormError(result.error)
+      } catch {
+        setFormError("generic")
+      }
+    })
+  })
+
+  return {
+    form,
+    experiences,
+    education,
+    skills,
+    onSubmit,
+    isPending,
+    formError,
+    saveExperience,
+    saveEducation,
+    addSkill,
+    restoredAt,
+    discardDraft,
+  }
+}
+
+export type ConfirmProfile = ReturnType<typeof useConfirmProfile>

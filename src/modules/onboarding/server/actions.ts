@@ -4,14 +4,26 @@ import type { PersonaError } from "@/modules/agent-persona/@types"
 import { confirmPersona } from "@/modules/agent-persona/server/actions"
 import type { ConsentError } from "@/modules/consent/@types"
 import { acceptLegalDocument, recordAiProcessingDecision } from "@/modules/consent/server/actions"
-import { getLegalDocumentForReview } from "@/modules/consent/server/queries"
+import { getLegalDocumentForReview, getMyPrivateInferenceDecision } from "@/modules/consent/server/queries"
+import type { PlaceSearchResult } from "@/modules/geography/@types"
+import { searchPlaces } from "@/modules/geography/server/queries"
+import { getCurrentSession } from "@/modules/identity/server/queries"
 import type {
+  EntryAssistResult,
+  SkillAssistResult,
   OnboardingError,
   OnboardingResult,
   PersonaStageError,
   PersonaStageResult,
+  ProfileStageResult,
 } from "@/modules/onboarding/@types"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
+import { PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/messages"
+import { confirmProfile } from "@/modules/professional-profile/server/actions"
+import {
+  proposeProfileEntryFromDescription,
+  suggestProfileSkills,
+} from "@/modules/professional-profile/server/profile-assist"
 import { acknowledgeNoticeSchema } from "@/modules/onboarding/validators/acknowledge-notice"
 import { aiConsentDecisionSchema } from "@/modules/onboarding/validators/ai-consent-decision"
 
@@ -69,4 +81,44 @@ export async function confirmAgentPersona(input: unknown): Promise<PersonaStageR
   if (result.ok) return { ok: true }
   if (result.error === "invalid_input") return { ok: false, error: "invalid_input", issues: result.issues }
   return { ok: false, error: PERSONA_TO_STAGE_ERRORS[result.error] }
+}
+
+export async function confirmProfessionalProfile(input: unknown): Promise<ProfileStageResult> {
+  const result = await confirmProfile(input)
+  if (result.ok) return { ok: true }
+  if (result.error === "invalid_input") return { ok: false, error: "invalid_input", issues: result.issues }
+  if (result.error === "unauthenticated") return { ok: false, error: "unauthenticated" }
+  return { ok: false, error: "store_unavailable" }
+}
+
+async function privateInferenceSubject(): Promise<{ userId: string } | { error: "unauthenticated" | "consent_required" }> {
+  const session = await getCurrentSession()
+  if (!session) return { error: "unauthenticated" }
+  const inference = await getMyPrivateInferenceDecision(PROFILE_ASSIST_INFERENCE)
+  if (!inference.allowed) {
+    return { error: inference.reason === "unauthenticated" ? "unauthenticated" : "consent_required" }
+  }
+  return { userId: session.user.id }
+}
+
+export async function proposeProfileEntry(input: unknown): Promise<EntryAssistResult> {
+  const subject = await privateInferenceSubject()
+  if ("error" in subject) return { ok: false, error: subject.error }
+  const result = await proposeProfileEntryFromDescription(subject.userId, input)
+  if (!result.ok) return { ok: false, error: result.error }
+  return { ok: true, proposal: result.value }
+}
+
+export async function suggestSkills(input: unknown): Promise<SkillAssistResult> {
+  const subject = await privateInferenceSubject()
+  if ("error" in subject) return { ok: false, error: subject.error }
+  const result = await suggestProfileSkills(subject.userId, input)
+  if (!result.ok) return { ok: false, error: result.error }
+  return { ok: true, skills: result.value }
+}
+
+export async function searchLocations(query: unknown): Promise<PlaceSearchResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  return searchPlaces(query)
 }

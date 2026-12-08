@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["all-the-cities"],
   turbopack: {
     rules: {
       "*.css": {

@@ -4,10 +4,13 @@ import { drizzle } from "drizzle-orm/neon-http"
 import * as agentPersonaSchema from "@/db/agent-persona-schema"
 import * as authSchema from "@/db/auth-schema"
 import * as consentSchema from "@/db/consent-schema"
+import * as professionalProfileSchema from "@/db/professional-profile-schema"
 import { getServerEnv } from "@/lib/server-env"
 
 function createDatabase() {
-  return drizzle(neon(getServerEnv().DATABASE_URL), { schema: { ...authSchema, ...consentSchema, ...agentPersonaSchema } })
+  return drizzle(neon(getServerEnv().DATABASE_URL), {
+    schema: { ...authSchema, ...consentSchema, ...agentPersonaSchema, ...professionalProfileSchema },
+  })
 }
 
 export type Database = ReturnType<typeof createDatabase>
