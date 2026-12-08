@@ -19,6 +19,7 @@ M0.2 defines Scout's implementation boundaries and contracts. M0.3 defines persi
 | [Economics and resource management](economics/README.md) | Free-first model, weekly quota, metering, token accounting, reservations, cost attribution, provider budgets, global caps, degradation, entitlements, future billing contracts |
 | [Integrations](integrations/README.md) | Provider capability matrix, adapter contracts, capability discovery, OAuth lifecycle, credentials, webhooks, connection health, routing, resilience, private documents, idempotent external actions |
 | [Agent identity and experience](agent-experience/README.md) | Persona independent of the model, onboarding stages and activation, conversation and continuity, proactive recommendations, presence, memory transparency, notifications, human intervention |
+| [Assistant AI center](assistant-ai.md) | The single entry point for non-agent model calls, how to add an action, and the inventory of every AI call |
 | [Providers and deployment](providers-and-deployment.md) | Provider ports, capability registration, runtime topology, secrets, and degradation |
 | [Architecture acceptance criteria](acceptance-criteria.md) | Verifiable M0.2 through M0.10 implementation constraints |
 | [Architectural conventions](conventions.md) | Reusable engineering and repository conventions |

@@ -64,7 +64,13 @@ describe("professional profile boundaries", () => {
   })
 
   it("keeps persona out of the model instructions", () => {
-    const model = readFileSync(join(MODULES_ROOT, "professional-profile", "server", "deepseek-profile-model.ts"), "utf8")
-    expect(model).not.toMatch(/persona|displayName|personality/i)
+    const actions = readFileSync(join(MODULES_ROOT, "professional-profile", "server", "profile-ai-actions.ts"), "utf8")
+    expect(actions).not.toMatch(/persona|displayName|personality/i)
+  })
+
+  it("calls AI only through the assistant AI center", () => {
+    const actions = readFileSync(join(MODULES_ROOT, "professional-profile", "server", "profile-ai-actions.ts"), "utf8")
+    expect(actions).toMatch(/from\s+"@\/lib\/ai\/assistant-ai"/)
+    expect(actions).not.toMatch(/deepseek/i)
   })
 })

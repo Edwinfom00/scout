@@ -1,16 +1,16 @@
 import "server-only"
-import type { ProfileAssistEnv } from "@/lib/env"
+import { getAssistantAi } from "@/lib/ai/assistant-ai-center"
 import { getProfileAssistEnv } from "@/lib/server-env"
 import type { EntryProposalResult, SkillSuggestionResult } from "@/modules/professional-profile/@types"
 import {
   createAssistRequestLimiter,
   type AssistRequestLimiter,
 } from "@/modules/professional-profile/server/assist-request-limiter"
-import { createDeepSeekProfileModel } from "@/modules/professional-profile/server/deepseek-profile-model"
 import {
   createEntryProposalService,
   type EntryProposalService,
 } from "@/modules/professional-profile/server/entry-proposal"
+import { createProfileModel } from "@/modules/professional-profile/server/profile-ai-actions"
 import { logAssistFailure } from "@/modules/professional-profile/server/profile-events"
 
 type ProfileAssist = {
@@ -23,22 +23,24 @@ type AssistUnavailable = { ok: false; error: "assist_not_configured" | "rate_lim
 
 let assist: ProfileAssist | null | undefined
 
-function readEnv(): ProfileAssistEnv | null {
-  try {
-    return getProfileAssistEnv()
-  } catch (error) {
-    logAssistFailure(error)
-    return null
+function createProfileAssist(): ProfileAssist | null {
+  const env = getProfileAssistEnv()
+  const ai = getAssistantAi()
+  if (env === null || ai === null) return null
+  return {
+    service: createEntryProposalService({ model: createProfileModel(ai), onFailure: logAssistFailure }),
+    entryLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
+    skillLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
   }
 }
 
 function getProfileAssist(): ProfileAssist | null {
   if (assist !== undefined) return assist
-  const env = readEnv()
-  assist = env && {
-    service: createEntryProposalService({ model: createDeepSeekProfileModel(env), onFailure: logAssistFailure }),
-    entryLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
-    skillLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
+  try {
+    assist = createProfileAssist()
+  } catch (error) {
+    logAssistFailure(error)
+    assist = null
   }
   return assist
 }

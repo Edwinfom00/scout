@@ -85,6 +85,7 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | `src/modules/<module>/` | One folder per [domain module](domain-modules.md), containing only the needed folders among `@types/`, `constants/`, `hooks/`, `server/`, `ui/`, and `validators/`; `server/queries.ts` for reads and `server/actions.ts` for mutations |
 | `src/components/ui/` | Generated shadcn/ui primitives ([ADR 0014](decisions/0014-ui-styling-and-component-foundation.md)) |
 | `src/components/`, `src/hooks/`, `src/lib/` | Genuinely shared UI, client hooks, and utilities |
+| `src/lib/ai/` | The [assistant AI center](assistant-ai.md): the only code that imports `ai` or `@ai-sdk/*`; feature modules define actions on it |
 | `src/lib/env.ts`, `src/lib/server-env.ts` | Environment schema (Zod) and the server-only validated environment |
 | `src/db/` | Lazy database client (`getDb()`) and Drizzle table definitions in `*-schema.ts` files; Better Auth tables in `auth-schema.ts` |
 | `drizzle/` | Generated, reviewed SQL migrations |

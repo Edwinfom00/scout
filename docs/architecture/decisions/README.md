@@ -31,6 +31,7 @@ Status: **Established process**.
 - [0026: AI processing consent stage](0026-ai-processing-consent-stage.md)
 - [0027: Agent persona stage](0027-agent-persona-stage.md)
 - [0028: Professional profile stage](0028-professional-profile-stage.md)
+- [0029: Assistant AI center](0029-assistant-ai-center.md)
 
 ## Proposed decisions
 

@@ -138,8 +138,10 @@ export type EntryProposalResult = { ok: true; value: EntryProposal } | { ok: fal
 
 export type SkillSuggestionResult = { ok: true; value: readonly string[] } | { ok: false; error: EntryProposalError }
 
+export type SkillSuggestionRequest = { query: string; roles: readonly string[]; exclude: readonly string[] }
+
 export type ProfileModel = {
   extractExperience: (description: string) => Promise<unknown>
   extractEducation: (description: string) => Promise<unknown>
-  suggestSkills: (request: { query: string; roles: readonly string[]; exclude: readonly string[] }) => Promise<unknown>
+  suggestSkills: (request: SkillSuggestionRequest) => Promise<unknown>
 }
