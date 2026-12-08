@@ -7,7 +7,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
-  serverExternalPackages: ["all-the-cities"],
+  serverExternalPackages: ["all-the-cities", "pdfjs-dist"],
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "6mb",
+    },
+  },
   outputFileTracingIncludes: {
     "/*": ["src/lib/ai/actions/**/*.md"],
   },

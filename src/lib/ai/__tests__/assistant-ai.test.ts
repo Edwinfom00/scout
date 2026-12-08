@@ -62,6 +62,20 @@ describe("assistant AI center", () => {
     expect(JSON.stringify(call.prompt)).toContain("<value>\\nhello\\n</value>")
   })
 
+  it("applies an action's own timeout instead of the default", async () => {
+    const model = new MockLanguageModelV4({
+      doGenerate: ({ abortSignal }) =>
+        new Promise((_, reject) => {
+          abortSignal?.addEventListener("abort", () => reject(abortSignal.reason))
+        }),
+    })
+    const ai = createAssistantAi({ model, maxOutputTokens: 256 })
+    const slowAction = defineAssistantAiAction<string>({ ...echoAction, name: "slow", timeoutMs: 20 })
+    const startedAt = Date.now()
+    await expect(ai.run(slowAction, "hello")).rejects.toBeDefined()
+    expect(Date.now() - startedAt).toBeLessThan(5_000)
+  })
+
   it("reports a succeeded call with the action name, duration, and tokens but no content", async () => {
     const calls: AssistantAiCall[] = []
     const ai = createAssistantAi({

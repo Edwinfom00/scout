@@ -57,11 +57,24 @@ const MAX_ASSIST_OUTPUT_TOKENS = 4096
 
 const MAX_ASSIST_REQUESTS_PER_HOUR = 120
 
+const MAX_CV_IMPORT_OUTPUT_TOKENS = 8192
+
+const PROFILE_ASSIST_REQUIRED_KEYS = [
+  "DEEPSEEK_API_KEY",
+  "PROFILE_ASSIST_MODEL",
+  "PROFILE_ASSIST_MAX_OUTPUT_TOKENS",
+  "PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR",
+] as const
+
 const profileAssistEnvSchema = z.object({
   DEEPSEEK_API_KEY: z.string().trim().min(1),
   PROFILE_ASSIST_MODEL: z.string().trim().regex(/^[\w.:-]{1,128}$/),
   PROFILE_ASSIST_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(64).max(MAX_ASSIST_OUTPUT_TOKENS),
   PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR: z.coerce.number().int().min(1).max(MAX_ASSIST_REQUESTS_PER_HOUR),
+  PROFILE_CV_IMPORT_MAX_OUTPUT_TOKENS: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.coerce.number().int().min(64).max(MAX_CV_IMPORT_OUTPUT_TOKENS).optional(),
+  ),
 })
 
 export type ProfileAssistEnv = z.infer<typeof profileAssistEnvSchema>
@@ -113,7 +126,7 @@ export function isEmailEnvDeclared(source: EnvSource = process.env): boolean {
 }
 
 export function isProfileAssistEnvDeclared(source: EnvSource = process.env): boolean {
-  return Object.keys(profileAssistEnvSchema.shape).some((key) => Boolean(source[key]?.trim()))
+  return PROFILE_ASSIST_REQUIRED_KEYS.some((key) => Boolean(source[key]?.trim()))
 }
 
 export function parseProfileAssistEnv(source: EnvSource = process.env): ProfileAssistEnv {

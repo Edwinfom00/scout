@@ -6,14 +6,13 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import type { ProfileAssistState } from "@/modules/onboarding/@types"
+import type { ProfileAssistState, ProfileDialogKind } from "@/modules/onboarding/@types"
 import type { EntryDescribe } from "@/modules/onboarding/hooks/use-entry-describe"
-import type { ProfileEntryKind } from "@/modules/professional-profile/@types"
 
 type EntryDialogFooterProps = {
-  kind: ProfileEntryKind
+  kind: ProfileDialogKind
   assist: ProfileAssistState
-  describe: EntryDescribe
+  describe?: EntryDescribe
   isNew: boolean
   createMore: boolean
   onCreateMoreChange: (value: boolean) => void
@@ -31,7 +30,7 @@ export function EntryDialogFooter({
 }: EntryDialogFooterProps) {
   const t = useTranslations("onboarding.profile")
   const switchId = `create-more-${kind}`
-  const describeButton = (
+  const describeButton = describe ? (
     <Button
       type="button"
       variant="ghost"
@@ -44,12 +43,12 @@ export function EntryDialogFooter({
       <SparklesIcon data-icon="inline-start" className="text-brand" />
       {t("describe.trigger")}
     </Button>
-  )
+  ) : null
 
   return (
     <div className="flex flex-row items-center gap-3 border-t px-4 py-3 max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
       <div className="mr-auto">
-        {assist === "available" ? (
+        {describeButton === null ? null : assist === "available" ? (
           describeButton
         ) : (
           <Tooltip>
@@ -69,7 +68,7 @@ export function EntryDialogFooter({
       <Button type="button" variant="outline" size="sm" className="rounded-md max-sm:hidden" onClick={onCancel}>
         {t("dialog.cancel")}
       </Button>
-      <Button type="submit" size="sm" className="rounded-md max-sm:h-9 max-sm:px-4" disabled={describe.isPending}>
+      <Button type="submit" size="sm" className="rounded-md max-sm:h-9 max-sm:px-4" disabled={describe?.isPending}>
         {isNew ? t(`dialog.add.${kind}`) : t("dialog.save")}
       </Button>
     </div>

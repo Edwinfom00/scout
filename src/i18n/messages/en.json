@@ -433,7 +433,8 @@
         "duplicate_entry": "This entry is already in your profile.",
         "duplicate_skill": "This skill is already in your list.",
         "too_many_entries": "There are too many entries in this section.",
-        "history_required": "Add at least one role or one education entry."
+        "history_required": "Add at least one role or one education entry.",
+        "invalid_url": "Enter a web address, such as https://example.com."
       },
       "errors": {
         "invalid_input": "Some details need attention. Check the highlighted fields.",
@@ -543,7 +544,8 @@
         "aiAssisted": "Filled with AI",
         "needsAttention": "Needs attention: open to fix",
         "remove": "Remove {title}",
-        "reorder": "Reorder {title}"
+        "reorder": "Reorder {title}",
+        "fromCv": "Imported from your CV"
       },
       "dialog": {
         "breadcrumb": "Profile",
@@ -559,24 +561,34 @@
         "keepEditing": "Keep editing",
         "newTitle": {
           "experience": "New role",
-          "education": "New education"
+          "education": "New education",
+          "project": "New project",
+          "certification": "New certification"
         },
         "editTitle": {
           "experience": "Edit role",
-          "education": "Edit education"
+          "education": "Edit education",
+          "project": "Edit project",
+          "certification": "Edit certification"
         },
         "description": {
           "experience": "Add or edit a role in your professional profile.",
-          "education": "Add or edit an education entry in your professional profile."
+          "education": "Add or edit an education entry in your professional profile.",
+          "project": "Add or edit a project in your professional profile.",
+          "certification": "Add or edit a certification in your professional profile."
         },
         "createMore": {
           "experience": "Add another role",
-          "education": "Add another"
+          "education": "Add another",
+          "project": "Add another project",
+          "certification": "Add another"
         },
         "cancel": "Cancel",
         "add": {
           "experience": "Add role",
-          "education": "Add education"
+          "education": "Add education",
+          "project": "Add project",
+          "certification": "Add certification"
         },
         "save": "Save",
         "noMatch": "No match",
@@ -708,6 +720,163 @@
           "occupational_safety": "Occupational health and safety",
           "security": "Security services",
           "transport": "Transport services"
+        }
+      },
+      "summary": {
+        "legend": "About you",
+        "hint": "Optional. A short introduction in your own words, as it would open your CV.",
+        "label": "About you",
+        "placeholder": "Who you are professionally, what you are good at, and what you are looking for."
+      },
+      "projects": {
+        "legend": "Projects",
+        "hint": "Personal, academic, open-source, or freelance work you want employers to see.",
+        "add": "Add a project",
+        "empty": "No projects yet.",
+        "untitled": "Project {number}",
+        "fields": {
+          "name": "Project name",
+          "role": "Your role",
+          "rolePlaceholder": "Your role, such as Lead developer",
+          "summary": "What it is and what you did",
+          "summaryPlaceholder": "What the project is, what you did, and what came of it.",
+          "skills": "Skills used",
+          "skillsPlaceholder": "Skills used, separated by commas",
+          "url": "Link"
+        }
+      },
+      "languages": {
+        "legend": "Languages",
+        "hint": "The languages you speak, and how well.",
+        "add": "Add a language",
+        "empty": "No languages yet.",
+        "placeholder": "Language, such as Spanish",
+        "name": "Language {number}",
+        "levelLabel": "Level",
+        "noLevel": "No level",
+        "remove": "Remove {name}",
+        "levels": {
+          "native": "Native or bilingual",
+          "fluent": "Fluent",
+          "professional": "Professional",
+          "conversational": "Conversational",
+          "basic": "Basic"
+        }
+      },
+      "certifications": {
+        "legend": "Certifications",
+        "hint": "Certifications, licenses, and accreditations, with their dates when you have them.",
+        "add": "Add a certification",
+        "empty": "No certifications yet.",
+        "untitled": "Certification {number}",
+        "fields": {
+          "name": "Certification",
+          "issuer": "Issuer",
+          "issuerPlaceholder": "Issuer, such as Amazon Web Services",
+          "issueMonth": "Issued",
+          "expiryMonth": "Expires",
+          "issuedValue": "Issued {month}",
+          "expiresValue": "Expires {month}",
+          "credentialUrl": "Credential link"
+        }
+      },
+      "links": {
+        "legend": "Links",
+        "hint": "LinkedIn, GitHub, a portfolio, or a personal site.",
+        "add": "Add a link",
+        "empty": "No links yet.",
+        "placeholder": "https://",
+        "url": "Link {number}",
+        "remove": "Remove {url}"
+      },
+      "more": {
+        "title": "Add more to your profile",
+        "hint": "Optional sections appear here once you open them or import them from your CV.",
+        "sections": {
+          "summary": "About you",
+          "projects": "Projects",
+          "languages": "Languages",
+          "certifications": "Certifications",
+          "links": "Links"
+        }
+      },
+      "cvImport": {
+        "title": "Start from your CV",
+        "dropNow": "Drop to import",
+        "description": "Drop a PDF here or choose a file. {name} reads it and suggests entries for every section. You choose what to add.",
+        "choose": "Choose a PDF",
+        "uploading": "Sending…",
+        "privacy": "Read once and never stored. Contact details are removed before the text reaches the AI. Text PDF, up to {max} MB and {pages} pages.",
+        "dismiss": "Dismiss",
+        "applied": "Added {count, plural, one {# item} other {# items}} from {file}. Check them below, then confirm your profile.",
+        "unavailable": {
+          "available": "",
+          "consent_required": "Importing a CV needs AI processing allowed in step 02. You can still fill in your profile yourself.",
+          "not_configured": "Importing a CV is not available yet. You can still fill in your profile yourself."
+        },
+        "sections": {
+          "profile": "Headline and about",
+          "experiences": "Work experience",
+          "education": "Education",
+          "skills": "Skills",
+          "projects": "Projects",
+          "languages": "Languages",
+          "certifications": "Certifications",
+          "links": "Links"
+        },
+        "progress": {
+          "reading": "{name} is opening your CV",
+          "extracting": "{name} is reading your CV",
+          "file": "{file} · {pages, plural, one {# page} other {# pages}}",
+          "stop": "Stop",
+          "label": "Import progress",
+          "found": "{count} found",
+          "none": "None",
+          "failed": "Not read",
+          "keepEditing": "You can keep editing your profile while this runs. Nothing is added until you review it."
+        },
+        "failed": {
+          "title": "{file} could not be imported",
+          "close": "Close",
+          "retry": "Try another file",
+          "unreadable_pdf": "The file could not be opened as a PDF. Export your CV to PDF again and retry.",
+          "no_text_layer": "This PDF has no readable text, as with a scan or a photo. Export it from your editor as a text PDF.",
+          "too_many_pages": "This PDF has more than {pages} pages. Import a shorter CV.",
+          "extraction_failed": "{name} could not read your CV this time. Try again in a moment.",
+          "nothing_found": "{name} found nothing it could add from this CV.",
+          "interrupted": "The import stopped before it finished. Choose the file again to restart."
+        },
+        "review": {
+          "title": "{name} found {count, plural, one {# item} other {# items}} in {file}",
+          "description": "Choose what to add. Everything stays editable, and nothing is saved until you confirm your profile.",
+          "partial": "{count, plural, one {# section was} other {# sections were}} not read. Add them yourself if needed.",
+          "selectSection": "Select all in {section}",
+          "selectedOf": "{selected} of {total}",
+          "footnote": "The file and its text are deleted once you add or discard these items.",
+          "discard": "Discard",
+          "apply": "{count, plural, =0 {Nothing selected} one {Add # item} other {Add # items}}",
+          "status": {
+            "duplicate": "Already in your profile",
+            "over_limit": "Section full",
+            "replaces": "Replaces what you wrote"
+          },
+          "missing": "Not in your CV: {fields}. Add it after.",
+          "missingFields": {
+            "startMonth": "start date",
+            "endMonth": "end date"
+          }
+        },
+        "errors": {
+          "invalid_file": "Choose a file to import.",
+          "not_a_pdf": "Only PDF files can be imported.",
+          "file_too_large": "This file is larger than {max} MB.",
+          "import_in_progress": "An import is already running. Wait for it to finish.",
+          "rate_limited": "You have imported several CVs this hour. Try again later.",
+          "assist_not_configured": "Importing a CV is not available right now.",
+          "store_unavailable": "The import could not start. Try again in a moment.",
+          "unauthenticated": "Your session has expired. Sign in again to continue.",
+          "consent_required": "Importing a CV needs AI processing allowed in step 02.",
+          "generic": "Something went wrong. Try again."
         }
       }
     }

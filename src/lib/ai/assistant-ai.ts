@@ -9,6 +9,8 @@ export type AssistantAiAction<Input> = {
   instructions: string | (() => string)
   schema: z.ZodType
   prompt: (input: Input) => string
+  timeoutMs?: number
+  maxOutputTokens?: number
 }
 
 export type AssistantAiCall = {
@@ -61,9 +63,9 @@ export function createAssistantAi({
         system: typeof action.instructions === "function" ? action.instructions() : action.instructions,
         prompt: action.prompt(input),
         temperature: 0,
-        maxOutputTokens,
+        maxOutputTokens: action.maxOutputTokens ?? maxOutputTokens,
         maxRetries: 0,
-        timeout: REQUEST_TIMEOUT_MS,
+        timeout: action.timeoutMs ?? REQUEST_TIMEOUT_MS,
       })
       report({
         action: action.name,

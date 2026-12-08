@@ -7,11 +7,11 @@ import {
   useProfileDraftStore,
   type EntryDraftValues,
 } from "@/modules/onboarding/hooks/use-profile-draft-store"
-import type { ProfileEntryKind } from "@/modules/professional-profile/@types"
+import type { ProfileDialogKind } from "@/modules/onboarding/@types"
 
 type EditorTarget = { index: number | null } | null
 
-type UseEntryEditorOptions<Kind extends ProfileEntryKind, TOutput> = {
+type UseEntryEditorOptions<Kind extends ProfileDialogKind, TOutput> = {
   kind: Kind
   resolver: Resolver<EntryDraftValues[Kind], unknown, TOutput>
   blank: () => EntryDraftValues[Kind]
@@ -19,7 +19,7 @@ type UseEntryEditorOptions<Kind extends ProfileEntryKind, TOutput> = {
   onSave: (values: EntryDraftValues[Kind], index: number | null) => void
 }
 
-export function useEntryEditor<Kind extends ProfileEntryKind, TOutput>({
+export function useEntryEditor<Kind extends ProfileDialogKind, TOutput>({
   kind,
   resolver,
   blank,

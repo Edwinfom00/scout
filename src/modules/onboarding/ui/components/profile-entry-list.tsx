@@ -1,17 +1,18 @@
 "use client"
 
-import { CircleAlertIcon, GripVerticalIcon, SparklesIcon, XIcon } from "lucide-react"
+import { CircleAlertIcon, FileTextIcon, GripVerticalIcon, SparklesIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useRef } from "react"
 import { useDrag, useDrop } from "react-dnd"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import type { FactOrigin } from "@/modules/professional-profile/@types"
 
 export type ProfileEntryRow = {
   key: string
   title: string
   meta: string
-  aiAssisted: boolean
+  origin: FactOrigin | undefined
   invalid: boolean
 }
 
@@ -140,8 +141,10 @@ function ProfileEntryItem({
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-sm font-medium">{row.title}</span>
-            {row.aiAssisted ? (
+            {row.origin === "ai_assisted" ? (
               <SparklesIcon aria-label={t("aiAssisted")} className="size-3 shrink-0 text-brand" />
+            ) : row.origin === "cv_import" ? (
+              <FileTextIcon aria-label={t("fromCv")} className="size-3 shrink-0 text-brand" />
             ) : null}
           </span>
           <span className={cn("truncate text-xs text-muted-foreground", row.invalid && "text-destructive")}>

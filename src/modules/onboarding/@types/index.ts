@@ -1,8 +1,16 @@
 import type { PersonaCatalog, PersonaCreator, PersonaIssues } from "@/modules/agent-persona/@types"
 import type { AiProcessingDecision } from "@/modules/consent/@types"
-import type { EntryProposal, ProfileFacts, ProfileIssues, SkillSuggestion } from "@/modules/professional-profile/@types"
+import type {
+  CvImportError,
+  CvImportView,
+  EntryProposal,
+  ProfileFacts,
+  ProfileIssues,
+  SkillSuggestion,
+} from "@/modules/professional-profile/@types"
 import type { ONBOARDING_STAGE_KEYS, ONBOARDING_STAGE_STATES } from "@/modules/onboarding/constants/journey"
 import type {
+  PROFILE_DIALOG_KINDS,
   PROFILE_ASSIST_ERRORS,
   PROFILE_ASSIST_STATES,
   ONBOARDING_ERRORS,
@@ -146,3 +154,15 @@ export type EntryAssistResult = { ok: true; proposal: EntryProposal } | { ok: fa
 export type SkillAssistResult =
   | { ok: true; skills: readonly SkillSuggestion[] }
   | { ok: false; error: ProfileAssistError }
+
+export type CvImportStageError = CvImportError | "unauthenticated" | "consent_required"
+
+export type CvImportStageResult = { ok: true; job: CvImportView } | { ok: false; error: CvImportStageError }
+
+export type CvImportReadStageResult =
+  | { ok: true; job: CvImportView | null }
+  | { ok: false; error: "unauthenticated" | "store_unavailable" }
+
+export type CvImportDismissResult = { ok: true } | { ok: false; error: "unauthenticated" | "store_unavailable" }
+
+export type ProfileDialogKind = Member<typeof PROFILE_DIALOG_KINDS>

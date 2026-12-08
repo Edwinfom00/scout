@@ -32,3 +32,13 @@ export const PROFILE_ASSIST_INFERENCE = {
   providerKey: "deepseek",
   dataClasses: ["profile_facts"],
 } as const
+
+export const CV_IMPORT_INFERENCE = {
+  purpose: "profile_extraction",
+  providerKey: "deepseek",
+  dataClasses: ["cv_text"],
+} as const
+
+export const CV_IMPORT_POLL_INTERVAL_MS = 1500
+
+export const PROFILE_DIALOG_KINDS = ["experience", "education", "project", "certification"] as const

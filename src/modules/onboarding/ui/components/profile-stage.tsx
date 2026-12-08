@@ -7,17 +7,28 @@ import { useFormatter, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import {
+  blankCertification,
   blankEducation,
   blankExperience,
+  blankProject,
   educationFromProposal,
   experienceFromProposal,
 } from "@/modules/onboarding/hooks/profile-entry-values"
 import { useConfirmProfile } from "@/modules/onboarding/hooks/use-confirm-profile"
+import { useCvImport } from "@/modules/onboarding/hooks/use-cv-import"
 import { useEntryDescribe } from "@/modules/onboarding/hooks/use-entry-describe"
 import { useEntryEditor } from "@/modules/onboarding/hooks/use-entry-editor"
-import { educationEntrySchema, experienceEntrySchema } from "@/modules/professional-profile/validators/profile"
+import {
+  certificationEntrySchema,
+  educationEntrySchema,
+  experienceEntrySchema,
+  projectEntrySchema,
+} from "@/modules/professional-profile/validators/profile"
+import { CertificationDialog } from "@/modules/onboarding/ui/components/certification-dialog"
+import { CvImportPanel } from "@/modules/onboarding/ui/components/cv-import-panel"
 import { EducationDialog } from "@/modules/onboarding/ui/components/education-dialog"
 import { ExperienceDialog } from "@/modules/onboarding/ui/components/experience-dialog"
+import { ProjectDialog } from "@/modules/onboarding/ui/components/project-dialog"
 import { ProfileForm } from "@/modules/onboarding/ui/components/profile-form"
 import { StageHeader } from "@/modules/onboarding/ui/components/stage-header"
 import { personaAccentStyle } from "@/modules/onboarding/ui/components/persona-accent"
@@ -55,6 +66,24 @@ export function ProfileStage({ profile, persona, onCancel, onConfirmed }: Profil
     ownerKey: profile.draftKey,
     onSave: profileForm.saveEducation,
   })
+  const projectEditor = useEntryEditor({
+    kind: "project",
+    resolver: zodResolver(projectEntrySchema),
+    blank: blankProject,
+    ownerKey: profile.draftKey,
+    onSave: profileForm.saveProject,
+  })
+  const certificationEditor = useEntryEditor({
+    kind: "certification",
+    resolver: zodResolver(certificationEntrySchema),
+    blank: blankCertification,
+    ownerKey: profile.draftKey,
+    onSave: profileForm.saveCertification,
+  })
+  const cvImport = useCvImport({
+    getValues: profileForm.form.getValues,
+    applyImport: profileForm.applyImport,
+  })
   const experienceDescribe = useEntryDescribe("experience", (entry) =>
     experienceEditor.apply(experienceFromProposal(entry)),
   )
@@ -88,6 +117,8 @@ export function ProfileStage({ profile, persona, onCancel, onConfirmed }: Profil
           description={isEditing ? t("profile.editDescription") : t("profile.description", { name: agentName })}
         />
       </div>
+
+      <CvImportPanel cvImport={cvImport} assist={profile.assist} agent={agent} disabled={profileForm.isPending} />
 
       <div className="flex items-start gap-3 rounded-md border bg-muted/30 p-3 text-sm">
         <HardDriveIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -134,6 +165,15 @@ export function ProfileStage({ profile, persona, onCancel, onConfirmed }: Profil
           educationDescribe.reset()
           educationEditor.openEdit(index, profileForm.form.getValues(`education.${index}`))
         }}
+        onNewProject={projectEditor.openNew}
+        onEditProject={(index) => projectEditor.openEdit(index, profileForm.form.getValues(`projects.${index}`) ?? blankProject())}
+        onNewCertification={certificationEditor.openNew}
+        onEditCertification={(index) =>
+          certificationEditor.openEdit(
+            index,
+            profileForm.form.getValues(`certifications.${index}`) ?? blankCertification(),
+          )
+        }
       />
 
       <ExperienceDialog
@@ -148,6 +188,8 @@ export function ProfileStage({ profile, persona, onCancel, onConfirmed }: Profil
         assist={profile.assist}
         agent={agent}
       />
+      <ProjectDialog editor={projectEditor} assist={profile.assist} />
+      <CertificationDialog editor={certificationEditor} assist={profile.assist} />
     </div>
   )
 }

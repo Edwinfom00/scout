@@ -63,6 +63,26 @@ describe("professional profile boundaries", () => {
     expect(gate.indexOf("getMyPrivateInferenceDecision")).toBeGreaterThan(-1)
   })
 
+  it("checks CV consent before reading the uploaded file or starting an import", () => {
+    const actions = readFileSync(join(MODULES_ROOT, "onboarding", "server", "actions.ts"), "utf8")
+    const body = actions.slice(actions.indexOf("export async function startCvImport"))
+    const gate = body.indexOf("privateInferenceSubject(CV_IMPORT_INFERENCE)")
+    expect(gate).toBeGreaterThan(-1)
+    expect(gate).toBeLessThan(body.indexOf("arrayBuffer()"))
+    expect(gate).toBeLessThan(body.indexOf("startProfileCvImport("))
+    const messages = readFileSync(join(MODULES_ROOT, "onboarding", "constants", "messages.ts"), "utf8")
+    expect(messages).toMatch(/CV_IMPORT_INFERENCE = \{[^}]*dataClasses: \["cv_text"\]/)
+  })
+
+  it("keeps CV import prompts free of persona and runs them through the center", () => {
+    const root = join(process.cwd(), "src", "lib", "ai", "actions", "cv-import")
+    const prompts = readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => readFileSync(join(entry.parentPath, entry.name), "utf8"))
+    expect(prompts.length).toBeGreaterThan(8)
+    for (const prompt of prompts) expect(prompt).not.toMatch(/\bpersona\b|displayName|personality/i)
+  })
+
   it("keeps persona out of the model instructions", () => {
     const actions = readFileSync(join(MODULES_ROOT, "professional-profile", "server", "profile-ai-actions.ts"), "utf8")
     expect(actions).not.toMatch(/persona|displayName|personality/i)

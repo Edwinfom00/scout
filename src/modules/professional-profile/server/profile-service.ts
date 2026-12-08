@@ -92,6 +92,10 @@ export function createProfileService({
       experienceCount: facts.experiences.length,
       educationCount: facts.education.length,
       skillCount: facts.skills.length,
+      projectCount: facts.projects.length,
+      languageCount: facts.languages.length,
+      certificationCount: facts.certifications.length,
+      linkCount: facts.links.length,
     })
 
     return { ok: true, value: recorded }

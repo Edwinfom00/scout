@@ -30,20 +30,20 @@ import {
   skillContextSource,
 } from "@/modules/professional-profile/validators/skill-text"
 
-function singleLine(value: string | null, max: number) {
+export function singleLine(value: string | null, max: number) {
   return (value ?? "").normalize("NFC").replace(/\s+/g, " ").trim().slice(0, max)
 }
 
-function numbersIn(value: string) {
+export function numbersIn(value: string) {
   return value.match(/\d+(?:[.,]\d+)?/g) ?? []
 }
 
-function groundedText(source: string, value: string | null, max: number) {
+export function groundedText(source: string, value: string | null, max: number) {
   const text = singleLine(value, max)
   return mentionedIn(source, text) ? text : ""
 }
 
-function groundedMonth(rawSource: string, value: string | null, currentMonth: string) {
+export function groundedMonth(rawSource: string, value: string | null, currentMonth: string) {
   const month = (value ?? "").trim()
   if (!isMonth(month) || month > currentMonth) return ""
   if (yearOfMonth(month) < PROFILE_LIMITS.earliestYear) return ""
@@ -65,7 +65,7 @@ function wholeLinesWithin(text: string, max: number) {
   return kept.length > 0 ? kept.join("\n") : text.slice(0, max)
 }
 
-function groundedSummary(rawSource: string, value: string | null) {
+export function groundedSummary(rawSource: string, value: string | null) {
   const normalized = (value ?? "").normalize("NFC").replace(/\r\n?/g, "\n").trim()
   const summary = wholeLinesWithin(normalized, PROFILE_LIMITS.summary)
   const sourceNumbers = new Set(numbersIn(rawSource))

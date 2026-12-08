@@ -3,6 +3,7 @@ import { asc, eq } from "drizzle-orm"
 import type { Database } from "@/db"
 import { professionalProfileVersion } from "@/db/professional-profile-schema"
 import type { NewProfileVersion, ProfileVersionRecord } from "@/modules/professional-profile/@types"
+import { withProfileSections } from "@/modules/professional-profile/server/profile-content"
 
 export type ProfileRepository = {
   listVersions(userId: string): Promise<ProfileVersionRecord[]>
@@ -17,7 +18,7 @@ function toProfileVersion(row: ProfileVersionRow): ProfileVersionRecord {
     sequence: row.sequence,
     userId: row.userId,
     version: row.version,
-    facts: row.facts,
+    facts: withProfileSections(row.facts),
     verification: row.verification,
     contentHash: row.contentHash,
     sessionId: row.sessionId,

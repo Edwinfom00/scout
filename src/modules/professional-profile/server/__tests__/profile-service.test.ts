@@ -105,6 +105,10 @@ describe("professional profile service", () => {
         experienceCount: 1,
         educationCount: 0,
         skillCount: 1,
+        projectCount: 0,
+        languageCount: 0,
+        certificationCount: 0,
+        linkCount: 0,
       },
     ])
     expect(JSON.stringify(changes)).not.toMatch(/Acme|Excel|Logistics/)

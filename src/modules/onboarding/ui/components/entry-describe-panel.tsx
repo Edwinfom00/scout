@@ -46,7 +46,7 @@ function useModifierLabel() {
   return useSyncExternalStore(subscribeNothing, readModifierLabel, () => "Ctrl")
 }
 
-function AgentAvatar({ agent, size }: { agent: DescribeAgent; size: "sm" | "md" }) {
+export function AgentAvatar({ agent, size }: { agent: DescribeAgent; size: "sm" | "md" }) {
   const dimension = size === "sm" ? 20 : 24
   return (
     <span

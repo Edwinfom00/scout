@@ -1,4 +1,9 @@
 import type {
+  CV_IMPORT_ERRORS,
+  CV_IMPORT_FAILURES,
+  CV_IMPORT_SECTIONS,
+  CV_IMPORT_STATUSES,
+  CV_SECTION_STATES,
   EDUCATION_PROPOSAL_FIELDS,
   EMPLOYMENT_TYPES,
   ENTRY_PROPOSAL_ERRORS,
@@ -6,6 +11,8 @@ import type {
   PROFILE_ENTRY_KINDS,
   FACT_ORIGINS,
   FACT_VERIFICATION_STATES,
+  LANGUAGE_LEVELS,
+  LINK_KINDS,
   PROFILE_ERRORS,
   PROFILE_ISSUES,
   SKILL_BASES,
@@ -60,11 +67,54 @@ export type SkillFact = {
   origin: FactOrigin
 }
 
+export type LinkKind = Member<typeof LINK_KINDS>
+
+export type LanguageLevel = Member<typeof LANGUAGE_LEVELS>
+
+export type ProjectFact = {
+  id: string
+  name: string
+  role: string | null
+  url: string | null
+  startMonth: string | null
+  endMonth: string | null
+  summary: string | null
+  skills: readonly string[]
+  origin: FactOrigin
+}
+
+export type LanguageFact = {
+  name: string
+  level: LanguageLevel | null
+  origin: FactOrigin
+}
+
+export type CertificationFact = {
+  id: string
+  name: string
+  issuer: string | null
+  issueMonth: string | null
+  expiryMonth: string | null
+  credentialUrl: string | null
+  origin: FactOrigin
+}
+
+export type LinkFact = {
+  kind: LinkKind
+  url: string
+  origin: FactOrigin
+}
+
 export type ProfileFacts = {
   headline: string | null
+  summary: string | null
   experiences: readonly ExperienceFact[]
   education: readonly EducationFact[]
   skills: readonly SkillFact[]
+  projects: readonly ProjectFact[]
+  languages: readonly LanguageFact[]
+  certifications: readonly CertificationFact[]
+  links: readonly LinkFact[]
 }
 
 export type ProfileSubject = {
@@ -99,6 +149,10 @@ export type ProfileChange = {
   experienceCount: number
   educationCount: number
   skillCount: number
+  projectCount: number
+  languageCount: number
+  certificationCount: number
+  linkCount: number
 }
 
 export type ProfileChangeSink = (change: ProfileChange) => void | Promise<void>
@@ -169,4 +223,79 @@ export type ProfileModel = {
   extractExperience: (description: string) => Promise<unknown>
   extractEducation: (description: string) => Promise<unknown>
   suggestSkills: (request: SkillSuggestionRequest) => Promise<unknown>
+}
+
+export type CvImportStatus = Member<typeof CV_IMPORT_STATUSES>
+
+export type CvImportSection = Member<typeof CV_IMPORT_SECTIONS>
+
+export type CvSectionState = Member<typeof CV_SECTION_STATES>
+
+export type CvImportFailure = Member<typeof CV_IMPORT_FAILURES>
+
+export type CvImportError = Member<typeof CV_IMPORT_ERRORS>
+
+export type CvSectionProgress = { state: CvSectionState; count: number }
+
+export type CvSectionsProgress = Record<CvImportSection, CvSectionProgress>
+
+export type CvExperienceItem = Omit<ExperienceProposal, "unknownFields">
+
+export type CvEducationItem = Omit<EducationProposal, "unknownFields">
+
+export type CvProjectItem = {
+  name: string
+  role: string
+  url: string
+  startMonth: string
+  endMonth: string
+  summary: string
+  skills: readonly string[]
+}
+
+export type CvLanguageItem = {
+  name: string
+  level: LanguageLevel | ""
+}
+
+export type CvCertificationItem = {
+  name: string
+  issuer: string
+  issueMonth: string
+  expiryMonth: string
+  credentialUrl: string
+}
+
+export type CvLinkItem = {
+  kind: LinkKind
+  url: string
+}
+
+export type CvImportProposal = {
+  headline: string
+  summary: string
+  experiences: readonly CvExperienceItem[]
+  education: readonly CvEducationItem[]
+  skills: readonly string[]
+  projects: readonly CvProjectItem[]
+  languages: readonly CvLanguageItem[]
+  certifications: readonly CvCertificationItem[]
+  links: readonly CvLinkItem[]
+}
+
+export type CvImportView = {
+  id: string
+  status: CvImportStatus
+  fileName: string
+  pageCount: number | null
+  sections: CvSectionsProgress
+  proposal: CvImportProposal | null
+  failure: CvImportFailure | null
+  startedAt: Date
+}
+
+export type CvImportStartResult = { ok: true; value: CvImportView } | { ok: false; error: CvImportError }
+
+export type CvModel = {
+  extract: (section: Exclude<CvImportSection, "links">, text: string) => Promise<unknown>
 }

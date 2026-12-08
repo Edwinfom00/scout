@@ -9,6 +9,9 @@ import type { PlaceSearchResult } from "@/modules/geography/@types"
 import { searchPlaces } from "@/modules/geography/server/queries"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 import type {
+  CvImportDismissResult,
+  CvImportReadStageResult,
+  CvImportStageResult,
   EntryAssistResult,
   SkillAssistResult,
   OnboardingError,
@@ -18,8 +21,14 @@ import type {
   ProfileStageResult,
 } from "@/modules/onboarding/@types"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
-import { PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/messages"
+import { CV_IMPORT_INFERENCE, PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/messages"
+import { CV_IMPORT_LIMITS } from "@/modules/professional-profile/constants/profile"
 import { confirmProfile } from "@/modules/professional-profile/server/actions"
+import {
+  dismissProfileCvImport,
+  getProfileCvImport,
+  startProfileCvImport,
+} from "@/modules/professional-profile/server/cv-import"
 import { logAssistFailure } from "@/modules/professional-profile/server/profile-events"
 import {
   proposeProfileEntryFromDescription,
@@ -92,10 +101,14 @@ export async function confirmProfessionalProfile(input: unknown): Promise<Profil
   return { ok: false, error: "store_unavailable" }
 }
 
-async function privateInferenceSubject(): Promise<{ userId: string } | { error: "unauthenticated" | "consent_required" }> {
+type PrivateInferenceRequest = typeof PROFILE_ASSIST_INFERENCE | typeof CV_IMPORT_INFERENCE
+
+async function privateInferenceSubject(
+  request: PrivateInferenceRequest = PROFILE_ASSIST_INFERENCE,
+): Promise<{ userId: string } | { error: "unauthenticated" | "consent_required" }> {
   const session = await getCurrentSession()
   if (!session) return { error: "unauthenticated" }
-  const inference = await getMyPrivateInferenceDecision(PROFILE_ASSIST_INFERENCE)
+  const inference = await getMyPrivateInferenceDecision(request)
   if (!inference.allowed) {
     return { error: inference.reason === "unauthenticated" ? "unauthenticated" : "consent_required" }
   }
@@ -127,4 +140,35 @@ export async function searchLocations(query: unknown): Promise<PlaceSearchResult
   const session = await getCurrentSession()
   if (!session) return { ok: false, error: "unauthenticated" }
   return searchPlaces(query)
+}
+
+export async function startCvImport(formData: FormData): Promise<CvImportStageResult> {
+  try {
+    const subject = await privateInferenceSubject(CV_IMPORT_INFERENCE)
+    if ("error" in subject) return { ok: false, error: subject.error }
+    const file = formData.get("file")
+    if (!(file instanceof File)) return { ok: false, error: "invalid_file" }
+    if (file.size > CV_IMPORT_LIMITS.maxBytes) return { ok: false, error: "file_too_large" }
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const result = await startProfileCvImport(subject.userId, { name: file.name, bytes })
+    if (!result.ok) return { ok: false, error: result.error }
+    return { ok: true, job: result.value }
+  } catch (error) {
+    logAssistFailure(error)
+    return { ok: false, error: "store_unavailable" }
+  }
+}
+
+export async function getCvImport(): Promise<CvImportReadStageResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  const result = await getProfileCvImport(session.user.id)
+  if (!result.ok) return { ok: false, error: result.error }
+  return { ok: true, job: result.value }
+}
+
+export async function dismissCvImport(): Promise<CvImportDismissResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  return dismissProfileCvImport(session.user.id)
 }

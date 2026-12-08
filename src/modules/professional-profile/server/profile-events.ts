@@ -26,3 +26,9 @@ export function logAssistFailure(error: unknown) {
     }),
   )
 }
+
+export function logCvImportEvent(event: { type: string }) {
+  const line = JSON.stringify({ ...event, at: new Date().toISOString() })
+  if (event.type.endsWith("failed")) console.error(line)
+  else console.info(line)
+}

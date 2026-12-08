@@ -5,15 +5,18 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useFieldArray, useForm, type FieldPath } from "react-hook-form"
 import { useRouter } from "@/i18n/navigation"
 import type { ProfileOverview, ProfileStageError } from "@/modules/onboarding/@types"
-import { toProfileInput } from "@/modules/onboarding/hooks/profile-entry-values"
+import { applyCvImport, type CvReviewItem } from "@/modules/onboarding/hooks/cv-import-merge"
+import { toProfileInput, withAllSections } from "@/modules/onboarding/hooks/profile-entry-values"
 import { draftFor, useProfileDraftStore } from "@/modules/onboarding/hooks/use-profile-draft-store"
 import { confirmProfessionalProfile } from "@/modules/onboarding/server/actions"
-import type { FactOrigin } from "@/modules/professional-profile/@types"
+import type { CvImportProposal, FactOrigin } from "@/modules/professional-profile/@types"
 import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
 import {
   professionalProfileSchema,
+  type CertificationInput,
   type EducationInput,
   type ExperienceInput,
+  type ProjectInput,
   type ProfessionalProfileInput,
   type ProfessionalProfileValues,
 } from "@/modules/professional-profile/validators/profile"
@@ -49,6 +52,10 @@ export function useConfirmProfile({ current, draftKey, onConfirmed }: UseConfirm
   const experiences = useFieldArray({ control: form.control, name: "experiences", keyName: "fieldKey" })
   const education = useFieldArray({ control: form.control, name: "education", keyName: "fieldKey" })
   const skills = useFieldArray({ control: form.control, name: "skills", keyName: "fieldKey" })
+  const projects = useFieldArray({ control: form.control, name: "projects", keyName: "fieldKey" })
+  const languages = useFieldArray({ control: form.control, name: "languages", keyName: "fieldKey" })
+  const certifications = useFieldArray({ control: form.control, name: "certifications", keyName: "fieldKey" })
+  const links = useFieldArray({ control: form.control, name: "links", keyName: "fieldKey" })
 
   useEffect(() => {
     let cancelled = false
@@ -58,7 +65,7 @@ export function useConfirmProfile({ current, draftKey, onConfirmed }: UseConfirm
       const draft = draftFor(stored, draftKey, baseVersion)
       if (stored !== null && draft === null) useProfileDraftStore.getState().clearDraft()
       if (draft !== null) {
-        form.reset(draft.values, { keepDefaultValues: true })
+        form.reset(withAllSections(draft.values), { keepDefaultValues: true })
         setRestoredAt(new Date(draft.savedAt))
       }
       setDraftReady(true)
@@ -109,6 +116,25 @@ export function useConfirmProfile({ current, draftKey, onConfirmed }: UseConfirm
     revalidateIfSubmitted()
   }
 
+  const saveProject = (values: ProjectInput, index: number | null) => {
+    if (index === null) projects.append(values, { shouldFocus: false })
+    else projects.update(index, values)
+    revalidateIfSubmitted()
+  }
+
+  const saveCertification = (values: CertificationInput, index: number | null) => {
+    if (index === null) certifications.append(values, { shouldFocus: false })
+    else certifications.update(index, values)
+    revalidateIfSubmitted()
+  }
+
+  const applyImport = (proposal: CvImportProposal, items: readonly CvReviewItem[], selected: ReadonlySet<string>) => {
+    const result = applyCvImport(withAllSections(form.getValues()), proposal, items, selected)
+    form.reset(result.values, { keepDefaultValues: true })
+    revalidateIfSubmitted()
+    return result.added
+  }
+
   const addSkill = useCallback(
     (name: string, origin: FactOrigin): "added" | "empty" | "duplicate" | "full" => {
       const trimmed = name.replace(/\s+/g, " ").trim().slice(0, PROFILE_LIMITS.skill)
@@ -153,11 +179,18 @@ export function useConfirmProfile({ current, draftKey, onConfirmed }: UseConfirm
     experiences,
     education,
     skills,
+    projects,
+    languages,
+    certifications,
+    links,
     onSubmit,
     isPending,
     formError,
     saveExperience,
     saveEducation,
+    saveProject,
+    saveCertification,
+    applyImport,
     addSkill,
     restoredAt,
     discardDraft,

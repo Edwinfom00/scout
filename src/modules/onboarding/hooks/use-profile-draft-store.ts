@@ -2,11 +2,13 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { ProfileEntryKind } from "@/modules/professional-profile/@types";
+import type { ProfileDialogKind } from "@/modules/onboarding/@types";
 import type {
+  CertificationInput,
   EducationInput,
   ExperienceInput,
   ProfessionalProfileInput,
+  ProjectInput,
 } from "@/modules/professional-profile/validators/profile";
 
 export const PROFILE_DRAFT_STORAGE_KEY = "scout.onboarding.profile-draft";
@@ -21,10 +23,12 @@ export type ProfileDraft = {
 export type EntryDraftValues = {
   experience: ExperienceInput;
   education: EducationInput;
+  project: ProjectInput;
+  certification: CertificationInput;
 };
 
 type EntryDrafts = {
-  [Kind in ProfileEntryKind]?: {
+  [Kind in ProfileDialogKind]?: {
     ownerKey: string;
     values: EntryDraftValues[Kind];
   };
@@ -35,12 +39,12 @@ type ProfileDraftState = {
   entryDrafts: EntryDrafts;
   saveDraft: (draft: ProfileDraft) => void;
   clearDraft: () => void;
-  saveEntryDraft: <Kind extends ProfileEntryKind>(
+  saveEntryDraft: <Kind extends ProfileDialogKind>(
     kind: Kind,
     ownerKey: string,
     values: EntryDraftValues[Kind],
   ) => void;
-  clearEntryDraft: (kind: ProfileEntryKind) => void;
+  clearEntryDraft: (kind: ProfileDialogKind) => void;
 };
 
 export const useProfileDraftStore = create<ProfileDraftState>()(
@@ -85,7 +89,7 @@ export function draftFor(
     : null;
 }
 
-export function entryDraftFor<Kind extends ProfileEntryKind>(
+export function entryDraftFor<Kind extends ProfileDialogKind>(
   kind: Kind,
   ownerKey: string,
 ) {

@@ -13,6 +13,19 @@ export const PROFILE_LIMITS = {
   skills: 50,
   earliestYear: 1950,
   educationYearsAhead: 8,
+  profileSummary: 2000,
+  url: 300,
+  links: 6,
+  projects: 15,
+  projectName: 120,
+  projectRole: 120,
+  projectSkills: 10,
+  languages: 12,
+  language: 60,
+  certifications: 20,
+  certificationName: 160,
+  issuer: 120,
+  certificationYearsAhead: 50,
 } as const
 
 export const EMPLOYMENT_TYPES = [
@@ -25,11 +38,27 @@ export const EMPLOYMENT_TYPES = [
   "volunteer",
 ] as const
 
-export const FACT_ORIGINS = ["manual", "ai_assisted"] as const
+export const FACT_ORIGINS = ["manual", "ai_assisted", "cv_import"] as const
 
 export const FACT_VERIFICATION_STATES = ["user_confirmed"] as const
 
-export const PROFILE_SECTIONS = ["headline", "experiences", "education", "skills"] as const
+export const PROFILE_SECTIONS = [
+  "headline",
+  "summary",
+  "experiences",
+  "education",
+  "skills",
+  "projects",
+  "languages",
+  "certifications",
+  "links",
+] as const
+
+export const OPTIONAL_PROFILE_SECTIONS = ["summary", "projects", "languages", "certifications", "links"] as const
+
+export const LINK_KINDS = ["linkedin", "github", "portfolio", "website"] as const
+
+export const LANGUAGE_LEVELS = ["native", "fluent", "professional", "conversational", "basic"] as const
 
 export const PROFILE_ISSUES = [
   "required",
@@ -46,6 +75,7 @@ export const PROFILE_ISSUES = [
   "duplicate_skill",
   "too_many_entries",
   "history_required",
+  "invalid_url",
 ] as const
 
 export const PROFILE_ERRORS = ["invalid_input", "unauthenticated", "profile_store_unavailable"] as const
@@ -73,6 +103,53 @@ export const EDUCATION_PROPOSAL_FIELDS = [
   "fieldOfStudy",
   "startYear",
   "endYear",
+] as const
+
+export const CV_IMPORT_LIMITS = {
+  maxBytes: 5 * 1024 * 1024,
+  maxPages: 10,
+  maxTextChars: 30_000,
+  minTextChars: 120,
+  fileName: 120,
+  concurrency: 3,
+  staleAfterMs: 5 * 60 * 1000,
+  retentionMs: 24 * 60 * 60 * 1000,
+} as const
+
+export const CV_IMPORT_STATUSES = ["reading", "extracting", "ready", "failed"] as const
+
+export const CV_IMPORT_ACTIVE_STATUSES = ["reading", "extracting"] as const
+
+export const CV_IMPORT_SECTIONS = [
+  "profile",
+  "experiences",
+  "education",
+  "skills",
+  "projects",
+  "languages",
+  "certifications",
+  "links",
+] as const
+
+export const CV_SECTION_STATES = ["pending", "done", "empty", "failed"] as const
+
+export const CV_IMPORT_FAILURES = [
+  "unreadable_pdf",
+  "no_text_layer",
+  "too_many_pages",
+  "extraction_failed",
+  "nothing_found",
+  "interrupted",
+] as const
+
+export const CV_IMPORT_ERRORS = [
+  "invalid_file",
+  "not_a_pdf",
+  "file_too_large",
+  "import_in_progress",
+  "rate_limited",
+  "assist_not_configured",
+  "store_unavailable",
 ] as const
 
 export const ENTRY_PROPOSAL_ERRORS = ["invalid_input", "assist_unavailable", "nothing_found"] as const

@@ -24,6 +24,7 @@ import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile
 import { ProfileEntryList, type ProfileEntryRow } from "@/modules/onboarding/ui/components/profile-entry-list"
 import { useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
 import { useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
+import { ProfileOptionalSections } from "@/modules/onboarding/ui/components/profile-optional-sections"
 import { SkillSearch } from "@/modules/onboarding/ui/components/skill-search"
 
 type ProfileFormProps = ConfirmProfile & {
@@ -32,6 +33,10 @@ type ProfileFormProps = ConfirmProfile & {
   onEditExperience: (index: number) => void
   onNewEducation: (describe: boolean) => void
   onEditEducation: (index: number) => void
+  onNewProject: () => void
+  onEditProject: (index: number) => void
+  onNewCertification: () => void
+  onEditCertification: (index: number) => void
 }
 
 export function ProfileForm({
@@ -39,6 +44,10 @@ export function ProfileForm({
   experiences,
   education,
   skills,
+  projects,
+  languages,
+  certifications,
+  links,
   addSkill,
   onSubmit,
   isPending,
@@ -48,6 +57,10 @@ export function ProfileForm({
   onEditExperience,
   onNewEducation,
   onEditEducation,
+  onNewProject,
+  onEditProject,
+  onNewCertification,
+  onEditCertification,
 }: ProfileFormProps) {
   const t = useTranslations("onboarding.profile")
   const issueMessage = useProfileIssueMessage()
@@ -64,7 +77,7 @@ export function ProfileForm({
       key: experiences.fields[index]?.fieldKey ?? role.id ?? String(index),
       title: role.title?.trim() || t("experience.untitled", { number: index + 1 }),
       meta: [role.organization?.trim(), period].filter(Boolean).join(" · "),
-      aiAssisted: role.origin === "ai_assisted",
+      origin: role.origin,
       invalid: Boolean(errors.experiences?.[index]),
     }
   })
@@ -75,7 +88,7 @@ export function ProfileForm({
     meta: [entry.institution?.trim(), [entry.startYear, entry.endYear].filter(Boolean).join(" – ")]
       .filter(Boolean)
       .join(" · "),
-    aiAssisted: entry.origin === "ai_assisted",
+    origin: entry.origin,
     invalid: Boolean(errors.education?.[index]),
   }))
 
@@ -172,6 +185,19 @@ export function ProfileForm({
           {assist !== "available" ? (
             <p className="-mt-6 text-xs text-pretty text-muted-foreground">{t(`describe.unavailable.${assist}`)}</p>
           ) : null}
+
+          <ProfileOptionalSections
+            form={form}
+            projects={projects}
+            languages={languages}
+            certifications={certifications}
+            links={links}
+            isPending={isPending}
+            onNewProject={onNewProject}
+            onEditProject={onEditProject}
+            onNewCertification={onNewCertification}
+            onEditCertification={onEditCertification}
+          />
         </FieldGroup>
 
         <div className="flex flex-col gap-3 border-t pt-8">

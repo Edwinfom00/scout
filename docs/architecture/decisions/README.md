@@ -32,6 +32,7 @@ Status: **Established process**.
 - [0027: Agent persona stage](0027-agent-persona-stage.md)
 - [0028: Professional profile stage](0028-professional-profile-stage.md)
 - [0029: Assistant AI center](0029-assistant-ai-center.md)
+- [0030: CV import and optional profile sections](0030-cv-import-and-optional-profile-sections.md)
 
 ## Proposed decisions
 
