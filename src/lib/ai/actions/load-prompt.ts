@@ -6,11 +6,13 @@ const ACTIONS_ROOT = join(process.cwd(), "src", "lib", "ai", "actions")
 
 const templates = new Map<string, string>()
 
+const cacheTemplates = process.env.NODE_ENV === "production"
+
 function readTemplate(folder: string) {
   const cached = templates.get(folder)
   if (cached !== undefined) return cached
   const template = readFileSync(join(ACTIONS_ROOT, folder, "prompt.md"), "utf8")
-  templates.set(folder, template)
+  if (cacheTemplates) templates.set(folder, template)
   return template
 }
 

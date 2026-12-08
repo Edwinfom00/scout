@@ -567,19 +567,18 @@
       "describe": {
         "trigger": "Décrire",
         "title": {
-          "experience": "Parlez de ce poste à {name}",
-          "education": "Parlez de cette formation à {name}"
+          "experience": "Décrivez ce poste à {name}",
+          "education": "Décrivez cette formation à {name}"
         },
         "placeholder": {
           "experience": "Par exemple : de mars 2021 à juin 2024, j'étais coordinateur logistique chez Acme Freight à Lyon. J'ai géré 12 transporteurs et réduit les retards de livraison de 30 %.",
           "education": "Par exemple : master en gestion de la chaîne logistique à l'Université de Lyon, de 2018 à 2020."
         },
-        "disclosure": "Envoyé à DeepSeek selon votre consentement IA. Non conservé.",
         "cancel": "Annuler",
         "generate": "Remplir",
         "pending": "Remplissage…",
-        "result": "{name} a rempli les détails à partir de votre description. Vérifiez-les avant d'enregistrer.",
-        "notFound": "Absent : {fields}.",
+        "result": "{name} a rempli ce que vous avez décrit. Vérifiez les champs avant d'enregistrer.",
+        "notFound": "Non mentionné : {fields}.",
         "dismiss": "Fermer",
         "fields": {
           "experience": {
@@ -603,10 +602,10 @@
           "invalid_input": "Écrivez entre {min} et {max} caractères.",
           "description_too_short": "Ajoutez des détails : au moins {min} caractères.",
           "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
-          "consent_required": "Le traitement par IA n'est pas autorisé pour votre compte. Remplissez les champs vous-même.",
-          "assist_not_configured": "L'aide de l'IA n'est pas disponible pour le moment. Remplissez les champs vous-même.",
-          "rate_limited": "Vous avez atteint la limite horaire d'aide par IA. Remplissez les champs vous-même ou réessayez plus tard.",
-          "assist_unavailable": "Le service d'IA n'a pas répondu. Réessayez dans un instant.",
+          "consent_required": "{name} ne peut pas encore remplir ces champs pour vous. Remplissez-les vous-même.",
+          "assist_not_configured": "{name} ne peut pas remplir ces champs pour le moment. Remplissez-les vous-même.",
+          "rate_limited": "{name} a beaucoup rempli cette heure-ci. Remplissez les champs vous-même ou réessayez plus tard.",
+          "assist_unavailable": "{name} n'a pas pu lire votre description. Réessayez dans un instant.",
           "nothing_found": "Rien d'exploitable n'a été trouvé dans votre description. Ajoutez l'intitulé et l'organisation, puis réessayez.",
           "generic": "Une erreur s'est produite. Réessayez."
         },
@@ -614,13 +613,12 @@
           "consent_required": "L'aide de l'IA nécessite d'autoriser le traitement par IA à l'étape 02. Vous pouvez tout remplir vous-même.",
           "not_configured": "L'aide de l'IA n'est pas encore disponible. Vous pouvez tout remplir vous-même."
         },
-        "subtitle": "Écrivez comme vous le diriez. Seul ce que vous écrivez est utilisé, rien n'est deviné.",
         "count": "{count} / {max}",
         "nothingFound": {
           "experience": "Rien d'exploitable n'a été trouvé. Indiquez au moins l'intitulé ou l'organisation, puis réessayez.",
           "education": "Rien d'exploitable n'a été trouvé. Indiquez au moins le diplôme ou l'établissement, puis réessayez."
         },
-        "hintsLabel": "Utile à préciser",
+        "hintsLabel": "Pensez à préciser :",
         "hints": {
           "experience": {
             "title": "Intitulé",
@@ -637,7 +635,7 @@
           }
         },
         "remaining": "{count, plural, one {encore # caractère} other {encore # caractères}}",
-        "reading": "Lecture de votre description…"
+        "reading": "{name} lit votre description…"
       },
       "location": {
         "label": "Lieu",

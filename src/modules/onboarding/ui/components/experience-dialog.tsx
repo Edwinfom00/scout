@@ -84,7 +84,7 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
         }}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-2 max-sm:px-4">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-2 scrollbar-none max-sm:px-4 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
           <EntryDescribePanel kind="experience" describe={describe} agent={agent} />
           <Input
             id={TITLE_ID}
@@ -114,8 +114,8 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
             aria-invalid={!!errors.summary}
             className={cn(
               BORDERLESS_INPUT_CLASS,
-              "mt-2 min-h-28 resize-none text-sm leading-6",
-              editor.isExpanded ? "flex-1" : "max-h-[36svh]",
+              "mt-2 min-h-28 resize-none overflow-hidden text-sm leading-6",
+              editor.isExpanded && "flex-1",
             )}
             {...form.register("summary")}
           />

@@ -18,7 +18,7 @@ When the agent runtime is built, it will define its own model binding (ADR 0012)
 
 | Part | Path | Role |
 |---|---|---|
-| Core | `src/lib/ai/assistant-ai.ts` | `defineAssistantAiAction` describes an action (name, instructions, output schema, prompt builder). `createAssistantAi({ model, maxOutputTokens, onCall })` returns `run(action, input)`, the only call to the AI SDK |
+| Core | `src/lib/ai/assistant-ai.ts` | `defineAssistantAiAction` describes an action (name, instructions, output schema, prompt builder). Instructions are a string or a function resolved on every call; prompts loaded from an action's `prompt.md` are cached only in production, so edits apply in development without a restart. `createAssistantAi({ model, maxOutputTokens, onCall })` returns `run(action, input)`, the only call to the AI SDK |
 | Center | `src/lib/ai/assistant-ai-center.ts` | `getAssistantAi()` builds the center once from the environment (DeepSeek through `@ai-sdk/deepseek`) and returns `null` when it is not configured |
 | Prompt safety | `src/lib/ai/untrusted-input.ts` | `wrapUntrusted(tag, value)` puts user text in a tag and strips closing tags so it cannot escape |
 | Actions | `src/modules/<module>/server/*-ai-actions.ts` | Each owning module defines its actions with `defineAssistantAiAction` and calls them with `ai.run` |

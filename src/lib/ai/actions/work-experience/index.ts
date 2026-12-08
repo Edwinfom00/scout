@@ -15,7 +15,7 @@ export function createWorkExperienceAction({ schema, employmentTypes }: WorkExpe
   return defineAssistantAiAction<string>({
     name: "work_experience",
     schema,
-    instructions: buildWorkExperienceInstructions(employmentTypes),
+    instructions: () => buildWorkExperienceInstructions(employmentTypes),
     prompt: buildWorkExperiencePrompt,
   })
 }

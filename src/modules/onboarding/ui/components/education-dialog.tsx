@@ -113,7 +113,7 @@ export function EducationDialog({ editor, describe, assist, agent }: EducationDi
         }}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-2 pb-4 max-sm:px-4">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-2 pb-4 max-sm:px-4 [&>*]:shrink-0">
           <EntryDescribePanel kind="education" describe={describe} agent={agent} />
           <Input
             id={TITLE_ID}

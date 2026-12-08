@@ -11,7 +11,7 @@ export function createEducationAction({ schema }: EducationActionOptions) {
   return defineAssistantAiAction<string>({
     name: "education",
     schema,
-    instructions: buildEducationInstructions(),
+    instructions: buildEducationInstructions,
     prompt: buildEducationPrompt,
   })
 }

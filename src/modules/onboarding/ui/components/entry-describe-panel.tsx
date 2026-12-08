@@ -1,11 +1,12 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import Image from "next/image"
-import { ShieldCheckIcon, SparklesIcon, XIcon } from "lucide-react"
+import { CheckIcon, SparklesIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { FormMessage } from "@/components/shared/form-message"
 import { Button } from "@/components/ui/button"
-import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import { Kbd } from "@/components/ui/kbd"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
@@ -24,21 +25,36 @@ const DESCRIBE_HINTS = {
   education: ["qualification", "institution", "fieldOfStudy", "years"],
 } as const satisfies Record<ProfileEntryKind, readonly string[]>
 
+const ESSENTIAL_HINT_COUNT = 2
+const COUNTER_VISIBLE_RATIO = 0.8
+
 type EntryDescribePanelProps = {
   kind: ProfileEntryKind
   describe: EntryDescribe
   agent: DescribeAgent
 }
 
+function subscribeNothing() {
+  return () => {}
+}
+
+function readModifierLabel() {
+  return /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl"
+}
+
+function useModifierLabel() {
+  return useSyncExternalStore(subscribeNothing, readModifierLabel, () => "Ctrl")
+}
+
 function AgentAvatar({ agent, size }: { agent: DescribeAgent; size: "sm" | "md" }) {
-  const dimension = size === "sm" ? 20 : 28
+  const dimension = size === "sm" ? 20 : 24
   return (
     <span
       style={agent.style}
       className={cn(
         PERSONA_ACCENT_CLASS,
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-background ring-2 ring-(--persona-accent)",
-        size === "sm" ? "size-5" : "size-7",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-background ring-1 ring-(--persona-accent)/60",
+        size === "sm" ? "size-5" : "size-6",
       )}
     >
       {agent.avatarImage ? (
@@ -52,22 +68,21 @@ function AgentAvatar({ agent, size }: { agent: DescribeAgent; size: "sm" | "md" 
 
 export function EntryDescribePanel({ kind, describe, agent }: EntryDescribePanelProps) {
   const t = useTranslations("onboarding.profile.describe")
+  const modifier = useModifierLabel()
   const fieldLabel = (field: string) => t(`fields.${kind}.${field}` as never)
   const panelId = `describe-${kind}`
 
   if (describe.isOpen) {
+    const { descriptionMin, descriptionMax } = describe.limits
     const count = describe.description.trim().length
-    const remaining = Math.max(0, describe.limits.descriptionMin - count)
+    const remaining = Math.max(0, descriptionMin - count)
     const ready = remaining === 0
-    const hints = DESCRIBE_HINTS[kind]
+    const showCounter = !ready || count >= descriptionMax * COUNTER_VISIBLE_RATIO
     const missingEssentials = describe.error === "nothing_found"
     const errorMessage = describe.error
       ? missingEssentials
         ? t(`nothingFound.${kind}`)
-        : t(`errors.${describe.error}`, {
-            min: describe.limits.descriptionMin,
-            max: describe.limits.descriptionMax,
-          })
+        : t(`errors.${describe.error}`, { min: descriptionMin, max: descriptionMax, name: agent.name })
       : null
 
     return (
@@ -77,48 +92,48 @@ export function EntryDescribePanel({ kind, describe, agent }: EntryDescribePanel
         style={agent.style}
         className={cn(
           PERSONA_ACCENT_CLASS,
-          "relative mb-4 overflow-hidden rounded-lg border border-(--persona-accent)/30 bg-linear-to-b from-(--persona-accent)/7 to-transparent shadow-xs transition-shadow focus-within:border-(--persona-accent)/60 focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--persona-accent)_15%,transparent)] animate-in fade-in-0 slide-in-from-top-1 duration-200",
+          "relative mb-4 overflow-hidden rounded-md border bg-muted/30 transition-colors focus-within:border-(--persona-accent)/50 animate-in fade-in-0 slide-in-from-top-1 duration-150",
         )}
       >
-        {describe.isPending ? (
-          <span
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-0.5 animate-pulse bg-linear-to-r from-transparent via-(--persona-accent) to-transparent"
-          />
-        ) : null}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-x-0 top-0 h-px bg-(--persona-accent)/50",
+            describe.isPending && "animate-pulse motion-reduce:animate-none",
+          )}
+        />
 
-        <div className="flex items-start gap-2.5 px-3.5 pt-3">
+        <div className="flex items-center gap-2 px-3 pt-2.5">
           <AgentAvatar agent={agent} size="md" />
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h3 id={`${panelId}-title`} className="text-[13px] leading-5 font-medium">
-              {t(`title.${kind}`, { name: agent.name })}
-            </h3>
-            <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
-          </div>
-          <button
+          <h3 id={`${panelId}-title`} className="min-w-0 flex-1 truncate text-[13px] font-medium">
+            {t(`title.${kind}`, { name: agent.name })}
+          </h3>
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
+            className="rounded-md text-muted-foreground"
             aria-label={t("cancel")}
             disabled={describe.isPending}
             onClick={describe.toggle}
-            className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
           >
-            <XIcon aria-hidden="true" className="size-3.5" />
-          </button>
+            <XIcon />
+          </Button>
         </div>
 
         <div className="relative">
           <Textarea
             id={`${panelId}-input`}
             autoFocus
-            rows={4}
+            rows={3}
             aria-labelledby={`${panelId}-title`}
-            aria-describedby={`${panelId}-hints ${panelId}-hint`}
+            aria-describedby={`${panelId}-hints`}
             aria-invalid={missingEssentials || describe.error === "description_too_short"}
             value={describe.description}
-            maxLength={describe.limits.descriptionMax}
+            maxLength={descriptionMax}
             placeholder={t(`placeholder.${kind}`)}
             disabled={describe.isPending}
-            className="field-sizing-content max-h-64 min-h-28 resize-none rounded-none border-none bg-transparent px-3.5 py-3 text-sm leading-6 shadow-none focus-visible:ring-0 aria-invalid:ring-0 disabled:opacity-40 dark:bg-transparent"
+            className="field-sizing-content max-h-56 min-h-20 resize-none rounded-none border-none bg-transparent px-3 py-2 text-sm leading-6 shadow-none placeholder:text-muted-foreground/70 focus-visible:ring-0 aria-invalid:ring-0 disabled:opacity-40 dark:bg-transparent"
             onChange={(event) => describe.setDescription(event.target.value)}
             onKeyDown={(event) => {
               if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return
@@ -129,63 +144,69 @@ export function EntryDescribePanel({ kind, describe, agent }: EntryDescribePanel
           {describe.isPending ? (
             <div
               role="status"
-              className="absolute inset-0 flex items-center justify-center gap-2 text-xs font-medium text-foreground animate-in fade-in-0 duration-200"
+              className="absolute inset-0 flex items-center justify-center animate-in fade-in-0 duration-150"
             >
-              <span className="flex items-center gap-2 rounded-full border border-(--persona-accent)/30 bg-background/90 px-3 py-1.5 shadow-xs backdrop-blur-sm">
+              <span className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-1 text-xs font-medium shadow-xs">
                 <Spinner className="size-3.5 text-(--persona-accent)" />
-                {t("reading")}
+                {t("reading", { name: agent.name })}
               </span>
             </div>
           ) : null}
         </div>
 
-        <div id={`${panelId}-hints`} className="flex flex-wrap items-center gap-1.5 px-3.5 pb-3">
-          <span className="mr-0.5 text-[11px] text-muted-foreground">{t("hintsLabel")}</span>
-          {hints.map((hint, index) => (
-            <span
-              key={hint}
-              className={cn(
-                "rounded-full border px-2 py-0.5 text-[11px] leading-4 transition-colors",
-                missingEssentials && index < 2
-                  ? "border-destructive/40 bg-destructive/5 text-destructive"
-                  : "border-(--persona-accent)/20 bg-background/70 text-muted-foreground",
-              )}
-            >
-              {t(`hints.${kind}.${hint}` as never)}
+        <p id={`${panelId}-hints`} className="px-3 pb-2.5 text-xs leading-5 text-muted-foreground">
+          <span>{t("hintsLabel")} </span>
+          {DESCRIBE_HINTS[kind].map((hint, index) => (
+            <span key={hint}>
+              {index > 0 ? <span aria-hidden="true"> · </span> : null}
+              <span
+                className={cn(
+                  missingEssentials && index < ESSENTIAL_HINT_COUNT && "font-medium text-destructive",
+                )}
+              >
+                {t(`hints.${kind}.${hint}` as never)}
+              </span>
             </span>
           ))}
-        </div>
+        </p>
 
         {errorMessage ? (
-          <div className="px-3.5 pb-3">
-            <FormMessage message={errorMessage} className="animate-in fade-in-0 slide-in-from-top-1 duration-200" />
+          <div className="px-3 pb-2.5">
+            <FormMessage message={errorMessage} className="animate-in fade-in-0 duration-150" />
           </div>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-(--persona-accent)/15 bg-background/60 px-3.5 py-2">
-          <p id={`${panelId}-hint`} className="mr-auto flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
-            <ShieldCheckIcon aria-hidden="true" className="size-3 shrink-0" />
-            <span className="text-pretty">{t("disclosure")}</span>
-          </p>
-          <span aria-live="polite" className="text-[11px] text-muted-foreground tabular-nums">
-            {ready
-              ? t("count", { count, max: describe.limits.descriptionMax })
-              : t("remaining", { count: remaining })}
+        <div className="flex items-center gap-2 border-t bg-background/60 py-1.5 pr-1.5 pl-3">
+          <span aria-live="polite" className="mr-auto text-xs text-muted-foreground tabular-nums">
+            {showCounter
+              ? ready
+                ? t("count", { count, max: descriptionMax })
+                : t("remaining", { count: remaining })
+              : null}
           </span>
           <Button
             type="button"
+            variant="ghost"
             size="sm"
-            className="h-7 rounded-md pr-1.5"
+            className="h-7 rounded-md text-muted-foreground"
+            disabled={describe.isPending}
+            onClick={describe.toggle}
+          >
+            {t("cancel")}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            className="h-7 gap-1.5 rounded-md"
             disabled={describe.isPending || !ready}
             aria-busy={describe.isPending}
             onClick={describe.generate}
           >
             {describe.isPending ? <Spinner data-icon="inline-start" /> : <SparklesIcon data-icon="inline-start" />}
             {describe.isPending ? t("pending") : t("generate")}
-            <KbdGroup className="ml-1 max-sm:hidden">
-              <Kbd className="h-4 min-w-4 bg-primary-foreground/15 px-1 text-[10px] text-primary-foreground">Ctrl</Kbd>
-              <Kbd className="h-4 min-w-4 bg-primary-foreground/15 px-1 text-[10px] text-primary-foreground">↵</Kbd>
-            </KbdGroup>
+            <Kbd className="hidden h-4 bg-primary-foreground/15 px-1 text-[10px] text-primary-foreground sm:inline-flex">
+              {modifier}↵
+            </Kbd>
           </Button>
         </div>
       </section>
@@ -200,10 +221,12 @@ export function EntryDescribePanel({ kind, describe, agent }: EntryDescribePanel
       style={agent.style}
       className={cn(
         PERSONA_ACCENT_CLASS,
-        "mb-4 flex items-start gap-2.5 rounded-lg border border-(--persona-accent)/25 bg-(--persona-accent)/5 px-3 py-2.5 text-xs animate-in fade-in-0 duration-200",
+        "mb-4 flex items-start gap-2.5 rounded-md border bg-muted/30 px-3 py-2 text-xs animate-in fade-in-0 duration-150",
       )}
     >
-      <AgentAvatar agent={agent} size="sm" />
+      <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-(--persona-accent)/15 text-(--persona-accent)">
+        <CheckIcon aria-hidden="true" className="size-3" />
+      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="font-medium">{t("result", { name: agent.name })}</p>
         {describe.unknownFields.length > 0 ? (
@@ -212,14 +235,16 @@ export function EntryDescribePanel({ kind, describe, agent }: EntryDescribePanel
           </p>
         ) : null}
       </div>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-xs"
+        className="-my-0.5 rounded-md text-muted-foreground"
         aria-label={t("dismiss")}
         onClick={describe.dismissResult}
-        className="flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
-        <XIcon aria-hidden="true" className="size-3" />
-      </button>
+        <XIcon />
+      </Button>
     </div>
   )
 }

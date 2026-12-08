@@ -574,12 +574,11 @@
           "experience": "For example: From March 2021 to June 2024 I was a logistics coordinator at Acme Freight in Lyon. I managed 12 carriers and cut late deliveries by 30%.",
           "education": "For example: MSc in Supply Chain Management at the University of Lyon, 2018 to 2020."
         },
-        "disclosure": "Sent to DeepSeek under your AI consent. Not stored.",
         "cancel": "Cancel",
         "generate": "Fill in",
         "pending": "Filling in…",
-        "result": "{name} filled in the details from your description. Review them before saving.",
-        "notFound": "Not found: {fields}.",
+        "result": "{name} filled in what you described. Check the fields before saving.",
+        "notFound": "Not mentioned: {fields}.",
         "dismiss": "Dismiss",
         "fields": {
           "experience": {
@@ -603,10 +602,10 @@
           "invalid_input": "Write between {min} and {max} characters.",
           "description_too_short": "Add more detail: at least {min} characters.",
           "unauthenticated": "Your session has expired. Sign in again to continue.",
-          "consent_required": "AI processing is not allowed for your account. Fill in the fields yourself.",
-          "assist_not_configured": "AI help is not available right now. Fill in the fields yourself.",
-          "rate_limited": "You have reached the hourly limit for AI help. Fill in the fields yourself or try again later.",
-          "assist_unavailable": "The AI service did not respond. Try again in a moment.",
+          "consent_required": "{name} can't fill this in for you yet. Fill in the fields yourself.",
+          "assist_not_configured": "{name} can't fill this in right now. Fill in the fields yourself.",
+          "rate_limited": "{name} has filled in a lot this hour. Fill in the fields yourself or try again later.",
+          "assist_unavailable": "{name} couldn't read your description. Try again in a moment.",
           "nothing_found": "Nothing usable was found in your description. Add the title and the organization, then try again.",
           "generic": "Something went wrong. Try again."
         },
@@ -614,13 +613,12 @@
           "consent_required": "AI help needs AI processing allowed in step 02. You can fill in everything yourself.",
           "not_configured": "AI help is not available yet. You can fill in everything yourself."
         },
-        "subtitle": "Write it as you would say it. Only what you write is used; nothing is guessed.",
         "count": "{count} / {max}",
         "nothingFound": {
           "experience": "Nothing usable was found. Mention at least the job title or the organization, then try again.",
           "education": "Nothing usable was found. Mention at least the qualification or the institution, then try again."
         },
-        "hintsLabel": "Helps to mention",
+        "hintsLabel": "Worth mentioning:",
         "hints": {
           "experience": {
             "title": "Job title",
@@ -637,7 +635,7 @@
           }
         },
         "remaining": "{count, plural, one {# more character} other {# more characters}}",
-        "reading": "Reading your description…"
+        "reading": "{name} is reading…"
       },
       "location": {
         "label": "Location",

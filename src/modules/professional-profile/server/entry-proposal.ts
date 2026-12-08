@@ -62,8 +62,19 @@ function groundedYear(rawSource: string, value: number | null, latestYear: numbe
   return rawSource.includes(String(value)) ? String(value) : ""
 }
 
+function wholeLinesWithin(text: string, max: number) {
+  if (text.length <= max) return text
+  const kept: string[] = []
+  for (const line of text.split("\n")) {
+    if ([...kept, line].join("\n").length > max) break
+    kept.push(line)
+  }
+  return kept.length > 0 ? kept.join("\n") : text.slice(0, max)
+}
+
 function groundedSummary(rawSource: string, value: string | null) {
-  const summary = (value ?? "").normalize("NFC").replace(/\r\n?/g, "\n").trim().slice(0, PROFILE_LIMITS.summary)
+  const normalized = (value ?? "").normalize("NFC").replace(/\r\n?/g, "\n").trim()
+  const summary = wholeLinesWithin(normalized, PROFILE_LIMITS.summary)
   const sourceNumbers = new Set(numbersIn(rawSource))
   return numbersIn(summary).every((number) => sourceNumbers.has(number)) ? summary : ""
 }

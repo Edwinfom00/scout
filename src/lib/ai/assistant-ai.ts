@@ -6,7 +6,7 @@ const REQUEST_TIMEOUT_MS = 30_000
 
 export type AssistantAiAction<Input> = {
   name: string
-  instructions: string
+  instructions: string | (() => string)
   schema: z.ZodType
   prompt: (input: Input) => string
 }
@@ -58,7 +58,7 @@ export function createAssistantAi({
       const { output, usage } = await generateText({
         model,
         output: Output.object({ schema: action.schema, name: action.name }),
-        system: action.instructions,
+        system: typeof action.instructions === "function" ? action.instructions() : action.instructions,
         prompt: action.prompt(input),
         temperature: 0,
         maxOutputTokens,
