@@ -615,7 +615,29 @@
           "not_configured": "AI help is not available yet. You can fill in everything yourself."
         },
         "subtitle": "Write it as you would say it. Only what you write is used; nothing is guessed.",
-        "count": "{count} / {max}"
+        "count": "{count} / {max}",
+        "nothingFound": {
+          "experience": "Nothing usable was found. Mention at least the job title or the organization, then try again.",
+          "education": "Nothing usable was found. Mention at least the qualification or the institution, then try again."
+        },
+        "hintsLabel": "Helps to mention",
+        "hints": {
+          "experience": {
+            "title": "Job title",
+            "organization": "Organization",
+            "dates": "Dates",
+            "place": "Place",
+            "work": "What you did"
+          },
+          "education": {
+            "qualification": "Qualification",
+            "institution": "Institution",
+            "fieldOfStudy": "Field of study",
+            "years": "Years"
+          }
+        },
+        "remaining": "{count, plural, one {# more character} other {# more characters}}",
+        "reading": "Reading your description…"
       },
       "location": {
         "label": "Location",

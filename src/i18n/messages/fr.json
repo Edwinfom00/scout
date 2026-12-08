@@ -615,7 +615,29 @@
           "not_configured": "L'aide de l'IA n'est pas encore disponible. Vous pouvez tout remplir vous-même."
         },
         "subtitle": "Écrivez comme vous le diriez. Seul ce que vous écrivez est utilisé, rien n'est deviné.",
-        "count": "{count} / {max}"
+        "count": "{count} / {max}",
+        "nothingFound": {
+          "experience": "Rien d'exploitable n'a été trouvé. Indiquez au moins l'intitulé ou l'organisation, puis réessayez.",
+          "education": "Rien d'exploitable n'a été trouvé. Indiquez au moins le diplôme ou l'établissement, puis réessayez."
+        },
+        "hintsLabel": "Utile à préciser",
+        "hints": {
+          "experience": {
+            "title": "Intitulé",
+            "organization": "Organisation",
+            "dates": "Dates",
+            "place": "Lieu",
+            "work": "Ce que vous avez fait"
+          },
+          "education": {
+            "qualification": "Diplôme",
+            "institution": "Établissement",
+            "fieldOfStudy": "Domaine d'études",
+            "years": "Années"
+          }
+        },
+        "remaining": "{count, plural, one {encore # caractère} other {encore # caractères}}",
+        "reading": "Lecture de votre description…"
       },
       "location": {
         "label": "Lieu",

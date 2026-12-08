@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   serverExternalPackages: ["all-the-cities"],
+  outputFileTracingIncludes: {
+    "/*": ["src/lib/ai/actions/**/*.md"],
+  },
   turbopack: {
     rules: {
       "*.css": {
