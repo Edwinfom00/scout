@@ -522,7 +522,8 @@
       "list": {
         "aiAssisted": "Filled with AI",
         "needsAttention": "Needs attention: open to fix",
-        "remove": "Remove {title}"
+        "remove": "Remove {title}",
+        "reorder": "Reorder {title}"
       },
       "dialog": {
         "breadcrumb": "Profile",

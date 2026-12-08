@@ -522,7 +522,8 @@
       "list": {
         "aiAssisted": "Rempli avec l'IA",
         "needsAttention": "À corriger : ouvrez l'entrée",
-        "remove": "Supprimer {title}"
+        "remove": "Supprimer {title}",
+        "reorder": "Réordonner {title}"
       },
       "dialog": {
         "breadcrumb": "Profil",

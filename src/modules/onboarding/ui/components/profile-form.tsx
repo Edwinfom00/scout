@@ -2,6 +2,8 @@
 
 import { BriefcaseBusinessIcon, GraduationCapIcon, PlusIcon, SparklesIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { DndProvider } from "react-dnd"
+import { HTML5Backend } from "react-dnd-html5-backend"
 import { useWatch } from "react-hook-form"
 import { FormMessage } from "@/components/shared/form-message"
 import { Button } from "@/components/ui/button"
@@ -107,67 +109,79 @@ export function ProfileForm({
   )
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-10">
-      <FormMessage message={formError ? t(`errors.${formError}`) : null} />
-      <FieldGroup className="gap-10">
-        <Field data-invalid={!!errors.headline}>
-          <FieldLabel htmlFor="profile-headline">{t("headline.label")}</FieldLabel>
-          <Input
-            id="profile-headline"
-            autoComplete="off"
-            maxLength={PROFILE_LIMITS.headline}
-            className="h-10 rounded-md"
-            aria-invalid={!!errors.headline}
-            aria-describedby="profile-headline-hint"
-            disabled={isPending}
-            {...form.register("headline")}
-          />
-          <FieldDescription id="profile-headline-hint">{t("headline.hint")}</FieldDescription>
-          <FieldError errors={[errors.headline && { message: issueMessage(errors.headline.message) }]} />
-        </Field>
+    <DndProvider backend={HTML5Backend}>
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-10">
+        <FormMessage message={formError ? t(`errors.${formError}`) : null} />
+        <FieldGroup className="gap-10">
+          <Field data-invalid={!!errors.headline}>
+            <FieldLabel htmlFor="profile-headline">{t("headline.label")}</FieldLabel>
+            <Input
+              id="profile-headline"
+              autoComplete="off"
+              maxLength={PROFILE_LIMITS.headline}
+              className="h-10 rounded-md"
+              aria-invalid={!!errors.headline}
+              aria-describedby="profile-headline-hint"
+              disabled={isPending}
+              {...form.register("headline")}
+            />
+            <FieldDescription id="profile-headline-hint">{t("headline.hint")}</FieldDescription>
+            <FieldError
+              errors={[
+                errors.headline && {
+                  message: issueMessage(errors.headline.message),
+                },
+              ]}
+            />
+          </Field>
 
-        <FieldSet data-invalid={!!historyIssue}>
-          <FieldLegend>{t("experience.legend")}</FieldLegend>
-          <FieldDescription>{t("experience.hint")}</FieldDescription>
-          <ProfileEntryList
-            rows={roleRows}
-            icon={<BriefcaseBusinessIcon aria-hidden="true" />}
-            emptyText={t("experience.empty")}
-            disabled={isPending}
-            onOpen={onEditExperience}
-            onRemove={(index) => experiences.remove(index)}
-          />
-          {addActions(onNewExperience, experiences.fields.length >= PROFILE_LIMITS.experiences, t("experience.add"))}
-          <FieldError errors={[historyIssue ? { message: issueMessage(historyIssue) } : undefined]} />
-        </FieldSet>
+          <FieldSet data-invalid={!!historyIssue}>
+            <FieldLegend>{t("experience.legend")}</FieldLegend>
+            <FieldDescription>{t("experience.hint")}</FieldDescription>
+            <ProfileEntryList
+              rows={roleRows}
+              dragType="profile-experience"
+              icon={<BriefcaseBusinessIcon aria-hidden="true" />}
+              emptyText={t("experience.empty")}
+              disabled={isPending}
+              onOpen={onEditExperience}
+              onRemove={(index) => experiences.remove(index)}
+              onMove={(from, to) => experiences.move(from, to)}
+            />
+            {addActions(onNewExperience, experiences.fields.length >= PROFILE_LIMITS.experiences, t("experience.add"))}
+            <FieldError errors={[historyIssue ? { message: issueMessage(historyIssue) } : undefined]} />
+          </FieldSet>
 
-        <FieldSet>
-          <FieldLegend>{t("education.legend")}</FieldLegend>
-          <FieldDescription>{t("education.hint")}</FieldDescription>
-          <ProfileEntryList
-            rows={educationRows}
-            icon={<GraduationCapIcon aria-hidden="true" />}
-            emptyText={t("education.empty")}
-            disabled={isPending}
-            onOpen={onEditEducation}
-            onRemove={(index) => education.remove(index)}
-          />
-          {addActions(onNewEducation, education.fields.length >= PROFILE_LIMITS.education, t("education.add"))}
-        </FieldSet>
+          <FieldSet>
+            <FieldLegend>{t("education.legend")}</FieldLegend>
+            <FieldDescription>{t("education.hint")}</FieldDescription>
+            <ProfileEntryList
+              rows={educationRows}
+              dragType="profile-education"
+              icon={<GraduationCapIcon aria-hidden="true" />}
+              emptyText={t("education.empty")}
+              disabled={isPending}
+              onOpen={onEditEducation}
+              onRemove={(index) => education.remove(index)}
+              onMove={(from, to) => education.move(from, to)}
+            />
+            {addActions(onNewEducation, education.fields.length >= PROFILE_LIMITS.education, t("education.add"))}
+          </FieldSet>
 
-        <SkillSearch form={form} skills={skills} addSkill={addSkill} assist={assist} disabled={isPending} />
-        {assist !== "available" ? (
-          <p className="-mt-6 text-xs text-pretty text-muted-foreground">{t(`describe.unavailable.${assist}`)}</p>
-        ) : null}
-      </FieldGroup>
+          <SkillSearch form={form} skills={skills} addSkill={addSkill} assist={assist} disabled={isPending} />
+          {assist !== "available" ? (
+            <p className="-mt-6 text-xs text-pretty text-muted-foreground">{t(`describe.unavailable.${assist}`)}</p>
+          ) : null}
+        </FieldGroup>
 
-      <div className="flex flex-col gap-3 border-t pt-8">
-        <p className="text-sm text-pretty text-muted-foreground">{t("boundaryNote")}</p>
-        <Button type="submit" className="h-10 w-full rounded-md" disabled={isPending} aria-busy={isPending}>
-          {isPending ? <Spinner data-icon="inline-start" /> : null}
-          {isPending ? t("pending") : t("submit")}
-        </Button>
-      </div>
-    </form>
+        <div className="flex flex-col gap-3 border-t pt-8">
+          <p className="text-sm text-pretty text-muted-foreground">{t("boundaryNote")}</p>
+          <Button type="submit" className="h-10 w-full rounded-md" disabled={isPending} aria-busy={isPending}>
+            {isPending ? <Spinner data-icon="inline-start" /> : null}
+            {isPending ? t("pending") : t("submit")}
+          </Button>
+        </div>
+      </form>
+    </DndProvider>
   )
 }
