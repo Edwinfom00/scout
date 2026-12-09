@@ -1,6 +1,6 @@
 # Roadmap and milestone tracker
 
-Status: **Established** for completed milestones and gate definitions. M1.1 to M1.10 and M2.1 to M2.6 were explicitly requested and are complete. The rest of M1 and M2, and milestones M3–M6, are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M2.6 on 2026-12-08.
+Status: **Established** for completed milestones and gate definitions. M1.1 to M1.11 and M2.1 to M2.6 were explicitly requested and are complete. The rest of M1 and M2, and milestones M3–M6, are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M1.11 on 2026-12-09.
 
 Gates are measurable: every item is a decision accepted in the [decision register](decision-register.md), an acceptance criterion with passing evidence, or a stated measurement. "Pass" for an acceptance criterion means automated tests or recorded evidence in the milestone's verification notes.
 
@@ -71,7 +71,10 @@ Scope: repository and tooling initialization; CI; Identity (account, tenant, per
 | M1.8 | Interface localization and theme: English and French with `next-intl` locale routing, translated auth copy, language and theme switchers in the auth header, field panel following the theme | Explicit request; DEC-027 interface localization Accepted ([ADR 0021](architecture/decisions/0021-interface-localization-and-theme.md)) | **Complete** 2026-12-07 |
 | M1.9 | Authentication code delivery: `resendOtpMailer` sends sign-in and password-reset codes through Resend with the `sign-in-code` and `password-reset-code` templates whenever the email variables are set | Explicit request ([ADR 0022](architecture/decisions/0022-resend-delivery-for-authentication-codes.md)) | **Complete** 2026-12-07 |
 | M1.10 | Container image and delivery: standalone Next.js `Dockerfile`, `/api/health` with the release identifier, and `CI` jobs `Image` (GHCR), `Migrate`, and `Deploy` (Dokploy webhook, then release check) | Explicit request; DEC-015 Accepted for hosting ([ADR 0024](architecture/decisions/0024-container-image-and-dokploy-delivery.md)) | **Complete** 2026-12-07 |
-| M1 remainder | Identity (tenant membership, persistent agent, recovery methods), tenant-scoped repositories, outbox and inbox, Trigger.dev adapter, policy, `ReadinessService`, kill switch, audit sink, SSE | DEC-015 to DEC-019 Accepted; explicit request | Not started |
+| M1.11 | Trigger.dev setup: project `scout`, pinned SDK, build, and CLI `4.9.4`, `trigger.config.ts`, the `DurableDispatcher` port with its Trigger.dev adapter, in-memory fake, and payload helpers in `src/lib/trigger/`, optional `TRIGGER_SECRET_KEY`. No task, outbox, or dispatch from any module | Explicit request ([ADR 0031](architecture/decisions/0031-trigger-dev-setup-and-dispatch-port.md)). DEC-016 stays Open | **Complete** 2026-12-09 |
+| M1 remainder | Identity (tenant membership, persistent agent, recovery methods), tenant-scoped repositories, outbox and inbox, Trigger.dev use through the dispatch port, policy, `ReadinessService`, kill switch, audit sink, SSE | DEC-015 to DEC-019 Accepted; explicit request | Not started |
+
+M1.11 verification (2026-12-09): `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` pass. A temporary task built into a local `trigger dev` worker in the `scout` project and was then deleted. No task is deployed.
 
 M1.1 verification (2026-12-07, Node.js 24.12.0, npm 11.6.2): `npm run lint`, `npm run typecheck`, and `npm run build` pass. Running Drizzle Kit without `DATABASE_URL`, or with a non-Postgres URL, fails with a named validation error. With a valid URL it reports no schema files, as expected. No database, provider account, or deployment was created.
 
@@ -173,6 +176,7 @@ A milestone's scope or gates change only through an explicit request, recorded h
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | M1.11 Trigger.dev setup requested and completed ([ADR 0031](architecture/decisions/0031-trigger-dev-setup-and-dispatch-port.md)). Task entrypoint location accepted; DEC-016 unchanged |
 | 2026-12-08 | M2.6 CV import and optional profile sections requested and completed ([ADR 0030](architecture/decisions/0030-cv-import-and-optional-profile-sections.md)). `@edwinfom/resume-intel` evaluated and not adopted; `pdfjs-dist` added. The source CV is discarded by request, so FR-003 file preservation waits for DEC-024 and DEC-025 |
 | 2026-12-08 | M2.5 skill suggestions refined on explicit request, adapted from job-pilot: profile-grounded suggestions with kind, basis, and reason; a "Suggested from your profile" panel; a keyboard combobox; a per-user result cache and separate search budget. Stored skill facts unchanged (name and origin); proficiency levels not added |
 | 2026-12-07 | M1 split: M1.1 project initialization requested and completed with DEC-010, DEC-013, DEC-014 (Zod), and ADR 0014 accepted. The remaining M1 entry decisions still gate the rest of M1 |

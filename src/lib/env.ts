@@ -20,6 +20,10 @@ const emailEnvSchema = z.object({
   EMAIL_DOMAIN: z.hostname().regex(/\./),
 })
 
+const triggerEnvSchema = z.object({
+  TRIGGER_SECRET_KEY: z.string().trim().regex(/^tr_(dev|stg|prod|preview)_\w+$/),
+})
+
 const DEVELOPMENT_RELEASE = "development"
 
 const releaseEnvSchema = z
@@ -89,6 +93,8 @@ export type EmailEnv = z.infer<typeof emailEnvSchema>
 
 export type ReleaseEnv = z.infer<typeof releaseEnvSchema>
 
+export type TriggerEnv = z.infer<typeof triggerEnvSchema>
+
 type EnvSource = Record<string, string | undefined>
 
 function parseEnv<Schema extends z.ZodType>(
@@ -135,4 +141,12 @@ export function parseProfileAssistEnv(source: EnvSource = process.env): ProfileA
 
 export function parseReleaseEnv(source: EnvSource = process.env): ReleaseEnv {
   return parseEnv(releaseEnvSchema, "release", source)
+}
+
+export function isTriggerEnvDeclared(source: EnvSource = process.env): boolean {
+  return Boolean(source.TRIGGER_SECRET_KEY?.trim())
+}
+
+export function parseTriggerEnv(source: EnvSource = process.env): TriggerEnv {
+  return parseEnv(triggerEnvSchema, "trigger", source)
 }

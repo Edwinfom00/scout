@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest"
 import {
   isEmailEnvDeclared,
+  isTriggerEnvDeclared,
   parseAuthEnv,
   parseConsentEnv,
   parseEmailEnv,
   parseReleaseEnv,
   parseServerEnv,
+  parseTriggerEnv,
 } from "@/lib/env"
 
 const validDatabaseUrl = "postgresql://user:password@host.neon.tech/scout?sslmode=require"
@@ -157,5 +159,29 @@ describe("parseReleaseEnv", () => {
 
   it("rejects values that are not a release identifier", () => {
     expect(() => parseReleaseEnv({ SCOUT_RELEASE: "main; rm -rf /" })).toThrow(/SCOUT_RELEASE/)
+  })
+})
+
+describe("parseTriggerEnv", () => {
+  it.each(["tr_dev_abc123", "tr_prod_abc123", "tr_stg_abc123", "tr_preview_abc123"])(
+    "accepts the secret key %s",
+    (key) => {
+      expect(parseTriggerEnv({ TRIGGER_SECRET_KEY: key })).toEqual({ TRIGGER_SECRET_KEY: key })
+    },
+  )
+
+  it("rejects a key that is not a Trigger.dev secret key", () => {
+    expect(() => parseTriggerEnv({ TRIGGER_SECRET_KEY: "pk_dev_abc123" })).toThrow(/TRIGGER_SECRET_KEY/)
+  })
+})
+
+describe("isTriggerEnvDeclared", () => {
+  it("is false when the secret key is unset or blank", () => {
+    expect(isTriggerEnvDeclared({})).toBe(false)
+    expect(isTriggerEnvDeclared({ TRIGGER_SECRET_KEY: " " })).toBe(false)
+  })
+
+  it("is true when the secret key is set", () => {
+    expect(isTriggerEnvDeclared({ TRIGGER_SECRET_KEY: "tr_dev_abc123" })).toBe(true)
   })
 })
