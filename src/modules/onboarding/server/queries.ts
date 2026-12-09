@@ -11,7 +11,7 @@ import {
   getMyConsentStatus,
   getMyPrivateInferenceDecision,
 } from "@/modules/consent/server/queries"
-import { getGeographyGate } from "@/modules/geography/server/queries"
+import { getGeographyGate, getGeographyStatus } from "@/modules/geography/server/queries"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 import type {
@@ -31,6 +31,7 @@ import { getMasterResumeGate, getMasterResumeOverview } from "@/modules/resume/s
 import { isResumeAssistConfigured } from "@/modules/resume/server/resume"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { ONBOARDING_ROUTES } from "@/modules/onboarding/constants/routes"
+import { toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import {
   deriveOnboardingProgress,
   toAiConsentState,
@@ -119,7 +120,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       getMasterResumeOverview(session.user.id),
       resumeAssistState(),
       getLocale(),
-      getGeographyGate(session.user.id),
+      getGeographyStatus(session.user.id),
     ])
   if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resume.ok || !geography.ok) {
     throw new OnboardingStateUnavailableError()
@@ -182,6 +183,10 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       master: resume.value,
       assist: resumeAssist,
       defaultLanguage: resumeLanguageOf(locale),
+    },
+    geography: {
+      view: toGeographyStageView(geography.value),
+      draftKey: session.user.id,
     },
   }
 }

@@ -40,6 +40,7 @@ Status: **Established process**.
 - [0035: Validated resume stage screen and independent Trigger.dev deploys](0035-validated-resume-stage-screen.md)
 - [0036: Public resume PDF storage](0036-public-resume-pdf-storage.md)
 - [0037: Geographic targeting stage backend](0037-geographic-targeting-stage-backend.md)
+- [0038: Geographic targeting stage screen and globe](0038-geographic-targeting-stage-screen.md)
 
 ## Proposed decisions
 

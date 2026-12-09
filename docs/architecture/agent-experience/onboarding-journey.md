@@ -103,7 +103,9 @@ Rules:
 
 **Blockers:** the tile source, geocoder, and any bundled country/region boundary dataset are **Open** (M0.8). Public OSM tile and Nominatim servers are not production dependencies. Until a tile source is accepted, the globe cannot ship; the list path is the fallback.
 
-**Implemented (backend, M2.10):** the saved target, server-side validation and place resolution, country, region, and city search on bundled GeoNames data, map points with radii, GeoJSON for MapLibre, and the stage-5 gate ([ADR 0037](../decisions/0037-geographic-targeting-stage-backend.md)). The list path and map points produce the same target. The screen and globe are not built.
+**Implemented (backend, M2.10):** the saved target, server-side validation and place resolution, country, region, and city search on bundled GeoNames data, map points with radii, GeoJSON for MapLibre, and the stage-5 gate ([ADR 0037](../decisions/0037-geographic-targeting-stage-backend.md)). The list path and map points produce the same target.
+
+**Implemented (screen, M2.11):** the globe renders bundled Natural Earth country shapes with no tile server, which leaves detailed tiles to DEC-026. It supports country selection, pins with radii, radar markers, and search, with a section menu and a full list and form equivalent. Reduced motion turns off rotation and animation ([ADR 0038](../decisions/0038-geographic-targeting-stage-screen.md)).
 
 ## 6. Stage 7: tool connections
 

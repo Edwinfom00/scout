@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Ensuite",
       "title": "Vous êtes à jour.",
-      "description": "Votre CV validé est approuvé. Les étapes suivantes ne sont pas encore disponibles ; vous pouvez vous arrêter ici pour le moment.",
+      "description": "Vos lieux et règles de travail sont enregistrés. Les étapes suivantes ne sont pas encore disponibles ; vous pouvez vous arrêter ici pour le moment.",
       "receipt": "Notice de confidentialité {version} confirmée",
       "receiptAt": "le {date}",
       "aiReceipt": {
@@ -260,7 +260,7 @@
       },
       "declinedNote": "Tant que le traitement par IA est refusé, Scout ne peut ni lire vos CV, ni classer des opportunités, ni rédiger pour vous.",
       "changeDecision": "Modifier la décision",
-      "comingSoon": "Le choix de vos lieux de travail est en cours de développement. Votre progression est enregistrée.",
+      "comingSoon": "La définition de vos objectifs de carrière est en cours de développement. Votre progression est enregistrée.",
       "personaReceipt": "{name} confirmé comme votre agent",
       "personaReceiptDefault": "{name} confirmé avec les réglages par défaut",
       "editPersona": "Modifier {name}",
@@ -268,7 +268,10 @@
       "profileCounts": "{roles, plural, one {# poste} other {# postes}}, {education, plural, one {# formation} other {# formations}}, {skills, plural, one {# compétence} other {# compétences}}",
       "editProfile": "Modifier le profil",
       "resumeReceipt": "CV principal version {version} approuvé",
-      "reviewResume": "Relire le CV"
+      "reviewResume": "Relire le CV",
+      "geographyReceipt": "Lieux de travail, version {version}, enregistrés",
+      "geographyCounts": "{includes, plural, one {# destination} other {# destinations}}, {excludes, plural, one {# lieu évité} other {# lieux évités}}, {remote, plural, one {# pays en télétravail} other {# pays en télétravail}}",
+      "editGeography": "Modifier les lieux"
     },
     "state": {
       "loading": "Chargement de votre configuration…",
@@ -1119,6 +1122,211 @@
           "contact_detail": "Les coordonnées n’ont pas leur place ici.",
           "inflated_claim": "Cela affirme plus que votre profil.",
           "unsupported_term": "Cela mentionne un élément que votre profil n’indique pas ici."
+        }
+      }
+    },
+    "geography": {
+      "title": "Où voulez-vous travailler ?",
+      "description": "Faites tourner le globe, recherchez des lieux et fixez vos règles. {name} ne cherche que des postes qui les respectent.",
+      "back": "Retour",
+      "savedVersion": "Version {version} enregistrée le {date}.",
+      "draftRestored": "Les modifications non enregistrées du {date} ont été restaurées sur cet appareil.",
+      "discardDraft": "Abandonner les modifications",
+      "equivalentPath": "Tout ce qui se fait sur le globe peut aussi se faire avec la recherche et les listes ci-dessous.",
+      "summary": "{includes, plural, =0 {Aucune destination} one {# destination} other {# destinations}}, {excludes, plural, =0 {aucun lieu évité} one {# lieu évité} other {# lieux évités}}, {remote, plural, =0 {aucun pays en télétravail} one {# pays en télétravail} other {# pays en télétravail}}.",
+      "save": "Enregistrer mes lieux de travail",
+      "saveChanges": "Enregistrer les modifications",
+      "saving": "Enregistrement…",
+      "globe": {
+        "title": "Globe interactif",
+        "label": "Globe interactif du monde",
+        "help": "Faites glisser pour tourner et faites défiler ou pincez pour zoomer. Sélectionnez un pays pour l’ajouter dans le mode actuel, ou passez à Épingler pour marquer une zone. La recherche et les listes ci-dessous offrent les mêmes choix.",
+        "loading": "Chargement du globe…",
+        "unavailableTitle": "Le globe n’a pas pu s’afficher",
+        "unavailableBody": "Votre navigateur n’a pas pu afficher la carte. Utilisez la recherche et les listes pour choisir vos lieux ; le résultat est le même.",
+        "pauseRotation": "Mettre la rotation en pause",
+        "resumeRotation": "Reprendre la rotation",
+        "zoomIn": "Zoomer",
+        "zoomOut": "Dézoomer",
+        "resetView": "Afficher tout le globe",
+        "markerIncluded": "Destination : {name}",
+        "markerExcluded": "Évité : {name}",
+        "twoFingers": "Utilisez deux doigts pour déplacer le globe",
+        "ctrlScroll": "Utilisez Ctrl + molette pour zoomer sur le globe",
+        "cmdScroll": "Utilisez ⌘ + molette pour zoomer sur le globe",
+        "pinnedArea": "Zone épinglée",
+        "markerRadius": "Rayon : {radius} km"
+      },
+      "modes": {
+        "label": "Effet d’une sélection",
+        "include": "Destinations",
+        "remote": "Télétravail",
+        "exclude": "Éviter"
+      },
+      "tools": {
+        "label": "Mode de sélection sur le globe",
+        "country": "Pays",
+        "pin": "Épingler"
+      },
+      "hints": {
+        "include_country": "Sélectionnez un pays pour l’ajouter comme destination. Sélectionnez-le à nouveau pour le retirer.",
+        "include_pin": "Sélectionnez un point pour ajouter une zone autour. Réglez le rayon dans la liste.",
+        "exclude_country": "Sélectionnez un pays où vous ne voulez jamais de poste.",
+        "exclude_pin": "Sélectionnez un point pour éviter la zone autour.",
+        "remote": "Sélectionnez les pays depuis lesquels vous pouvez légalement télétravailler."
+      },
+      "search": {
+        "label": {
+          "include": "Rechercher un pays, une région ou une ville à ajouter comme destination",
+          "remote": "Rechercher un pays depuis lequel télétravailler",
+          "exclude": "Rechercher un lieu à éviter"
+        },
+        "placeholder": {
+          "include": "Rechercher un pays, une région ou une ville",
+          "remote": "Rechercher un pays",
+          "exclude": "Rechercher un lieu à éviter"
+        },
+        "kinds": {
+          "country": "Pays",
+          "region": "Région",
+          "city": "Ville",
+          "point": "Zone épinglée"
+        },
+        "added": "déjà ajouté",
+        "empty": "Aucun lieu correspondant.",
+        "failed": "La recherche est indisponible pour le moment. Réessayez."
+      },
+      "locations": {
+        "includesTitle": "Destinations",
+        "excludesTitle": "Lieux à éviter",
+        "includesEmpty": "Ajoutez des pays, régions, villes ou zones épinglées depuis le globe ou la recherche.",
+        "excludesEmpty": "Passez le globe en mode Éviter pour exclure un lieu.",
+        "remoteOnly": "Vous n’avez choisi que le télétravail : les destinations ne sont pas utilisées. Vos lieux restent ici si vous réactivez le travail sur site ou hybride.",
+        "pinnedArea": "Zone épinglée",
+        "radius": "Rayon",
+        "radiusOptional": "Rayon (facultatif)",
+        "exactCity": "Ville seule",
+        "priority": "Priorité",
+        "arrangementsLabel": "Ici en",
+        "arrangements": "Modes de travail à {name}",
+        "show": "Afficher {name} sur le globe",
+        "remove": "Retirer {name}",
+        "clearAll": "Tout effacer",
+        "limit": "Jusqu’à {limit} lieux"
+      },
+      "priorities": {
+        "primary": "Principale",
+        "preferred": "Préférée",
+        "acceptable": "Acceptable"
+      },
+      "arrangements": {
+        "legend": "Comment voulez-vous travailler ?",
+        "onsite": "Sur site",
+        "hybrid": "Hybride",
+        "remote": "Télétravail"
+      },
+      "remote": {
+        "legend": "Pays depuis lesquels vous pouvez télétravailler",
+        "hint": "Scout ne considère jamais un poste en télétravail comme mondial. Ajoutez chaque pays depuis lequel vous pouvez légalement travailler."
+      },
+      "relocation": {
+        "legend": "Déménageriez-vous pour le bon poste ?",
+        "stances": {
+          "willing": "Oui, je déménagerais",
+          "discuss": "Ouvert à en discuter",
+          "unwilling": "Non, je ne déménagerai pas",
+          "unknown": "Je ne sais pas encore"
+        },
+        "countriesLegend": "Pays où vous iriez",
+        "countriesHint": "Laissez vide pour envisager tous les pays."
+      },
+      "authorization": {
+        "legend": "Où êtes-vous autorisé à travailler ?",
+        "hint": "C’est ce que vous déclarez. Scout ne le vérifie pas et ne le partage jamais sans votre accord.",
+        "add": "Ajouter un pays pour déclarer votre autorisation de travail",
+        "statuses": {
+          "authorized": "Autorisé à travailler",
+          "requires_sponsorship": "Parrainage de visa nécessaire",
+          "unknown": "Je ne sais pas"
+        }
+      },
+      "sponsorship": {
+        "legend": "Quand un poste ne précise pas s’il parraine des visas",
+        "hint": "S’applique là où vous avez besoin d’un parrainage ou n’êtes pas sûr.",
+        "options": {
+          "review": {
+            "title": "Me le montrer pour examen",
+            "body": "Scout garde le poste et signale le parrainage inconnu."
+          },
+          "exclude": {
+            "title": "L’écarter",
+            "body": "Scout ignore les postes qui ne confirment pas le parrainage."
+          }
+        }
+      },
+      "countries": {
+        "placeholder": "Rechercher un pays",
+        "add": "Ajouter un pays à {legend}",
+        "remove": "Retirer {name}"
+      },
+      "announce": {
+        "included": "{name} ajouté aux destinations.",
+        "excluded": "{name} ajouté aux lieux à éviter.",
+        "removed": "{name} retiré.",
+        "alreadyAdded": "{name} est déjà dans la liste.",
+        "limit": "Vous pouvez ajouter jusqu’à {limit} lieux ici.",
+        "remoteAdded": "{name} ajouté aux pays en télétravail.",
+        "remoteRemoved": "{name} retiré des pays en télétravail.",
+        "cleared": "Tous les lieux ont été retirés."
+      },
+      "errors": {
+        "invalid_input": "{count, plural, one {Un choix demande} other {# choix demandent}} votre attention avant l’enregistrement.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+        "stage_locked": "Terminez les étapes précédentes avant de choisir où vous voulez travailler.",
+        "store_unavailable": "Vos choix n’ont pas pu être enregistrés. Réessayez dans un instant.",
+        "place_data_unavailable": "Les données de lieux sont indisponibles. Réessayez dans un instant.",
+        "generic": "Une erreur est survenue. Réessayez."
+      },
+      "issues": {
+        "required": "Ce champ est obligatoire.",
+        "invalid_value": "Cette valeur n’est pas valide.",
+        "too_many": "Il y a trop d’entrées ici.",
+        "unknown_country": "Ce pays n’est pas reconnu.",
+        "place_not_found": "Ce lieu est introuvable. Retirez-le et recherchez-le à nouveau.",
+        "invalid_coordinates": "Ces coordonnées ne sont pas valides.",
+        "radius_required": "Une zone épinglée nécessite un rayon.",
+        "radius_not_allowed": "Les pays et les régions ne peuvent pas avoir de rayon.",
+        "radius_out_of_range": "Utilisez un rayon de 1 à 500 km.",
+        "arrangements_required": "Choisissez au moins un mode de travail.",
+        "arrangement_not_accepted": "Activez d’abord ce mode de travail ci-dessus.",
+        "location_required": "Ajoutez au moins un lieu pour le travail sur site ou hybride.",
+        "remote_countries_required": "Ajoutez les pays depuis lesquels vous pouvez travailler à distance.",
+        "remote_not_accepted": "Le télétravail n’est pas sélectionné.",
+        "relocation_countries_not_allowed": "Les pays ne s’appliquent que si vous êtes ouvert à un déménagement.",
+        "duplicate_location": "Ce lieu est déjà dans la liste.",
+        "duplicate_country": "Ce pays est déjà dans la liste.",
+        "conflicting_location": "Ce lieu est aussi une destination. Gardez-le dans une seule liste."
+      },
+      "sections": {
+        "label": "Sections géographiques",
+        "complete": "Terminé",
+        "needsAttention": "Demande votre attention",
+        "targets": {
+          "title": "Lieux ciblés",
+          "empty": "Pays, régions, villes",
+          "summary": "{includes, plural, one {# destination} other {# destinations}} · {excludes} évités"
+        },
+        "arrangement": {
+          "title": "Mode de travail",
+          "empty": "Télétravail, hybride ou sur site"
+        },
+        "mobility": {
+          "title": "Mobilité et déménagement"
+        },
+        "sponsorship": {
+          "title": "Parrainage de visa",
+          "empty": "Où vous pouvez travailler",
+          "summary": "{count, plural, one {# pays déclaré} other {# pays déclarés}}"
         }
       }
     }

@@ -2,21 +2,25 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { CircleCheckIcon, CircleSlashIcon, FileCheckIcon, IdCardIcon, LockIcon } from "lucide-react"
+import { CircleCheckIcon, CircleSlashIcon, EarthIcon, FileCheckIcon, IdCardIcon, LockIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
+import { GeographyStage } from "@/modules/onboarding/ui/components/geography-stage"
 import { PERSONA_ACCENT_CLASS, personaAccentStyle } from "@/modules/onboarding/ui/components/persona-accent"
 import { PersonaStage } from "@/modules/onboarding/ui/components/persona-stage"
 import { ProfileStage } from "@/modules/onboarding/ui/components/profile-stage"
 import { ResumeStage } from "@/modules/onboarding/ui/components/resume-stage"
 import { StageHeader } from "@/modules/onboarding/ui/components/stage-header"
 
-type NextStagePendingProps = Pick<OnboardingOverview, "acknowledgement" | "aiConsent" | "persona" | "profile" | "resume">
+type NextStagePendingProps = Pick<
+  OnboardingOverview,
+  "acknowledgement" | "aiConsent" | "persona" | "profile" | "resume" | "geography"
+>
 
-type EditedStage = "ai_consent" | "persona" | "professional_knowledge" | "validated_cv" | null
+type EditedStage = "ai_consent" | "persona" | "professional_knowledge" | "validated_cv" | "geography" | null
 
 type ReceiptProps = {
   icon: React.ReactNode
@@ -40,7 +44,14 @@ function Receipt({ icon, title, detail, children }: ReceiptProps) {
   )
 }
 
-export function NextStagePending({ acknowledgement, aiConsent, persona, profile, resume }: NextStagePendingProps) {
+export function NextStagePending({
+  acknowledgement,
+  aiConsent,
+  persona,
+  profile,
+  resume,
+  geography,
+}: NextStagePendingProps) {
   const t = useTranslations("onboarding")
   const format = useFormatter()
   const [editedStage, setEditedStage] = useState<EditedStage>(null)
@@ -53,6 +64,7 @@ export function NextStagePending({ acknowledgement, aiConsent, persona, profile,
   const approvedVersion = approval
     ? resume.master.versions.find((version) => version.id === approval.resumeVersionId)?.version
     : undefined
+  const geographicTarget = geography.view.current
 
   if (editedStage === "ai_consent") {
     return (
@@ -90,6 +102,10 @@ export function NextStagePending({ acknowledgement, aiConsent, persona, profile,
         onApproved={closeEditor}
       />
     )
+  }
+
+  if (editedStage === "geography") {
+    return <GeographyStage geography={geography} persona={persona} onCancel={closeEditor} onConfirmed={closeEditor} />
   }
 
   return (
@@ -198,11 +214,34 @@ export function NextStagePending({ acknowledgement, aiConsent, persona, profile,
             </Button>
           </Receipt>
         ) : null}
+        {geographicTarget ? (
+          <Receipt
+            icon={<EarthIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />}
+            title={t("next.geographyReceipt", { version: geographicTarget.version })}
+            detail={t("next.receiptAt", { date: formatDate(geographicTarget.confirmedAt) })}
+          >
+            <p className="text-sm text-muted-foreground">
+              {t("next.geographyCounts", {
+                includes: geographicTarget.target.includes.length,
+                excludes: geographicTarget.target.excludes.length,
+                remote: geographicTarget.target.remote?.eligibleCountries.length ?? 0,
+              })}
+            </p>
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto self-start p-0 text-sm"
+              onClick={() => setEditedStage("geography")}
+            >
+              {t("next.editGeography")}
+            </Button>
+          </Receipt>
+        ) : null}
         <div className="flex items-start gap-3 rounded-lg border border-dashed p-4">
           <LockIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium">
-              {t("shell.stepNumber", { number: "06" })} · {t("stages.geography")}
+              {t("shell.stepNumber", { number: "07" })} · {t("stages.career_objectives")}
             </p>
             <p className="text-sm text-muted-foreground">{t("next.comingSoon")}</p>
           </div>

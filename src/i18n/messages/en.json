@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Up next",
       "title": "You are up to date.",
-      "description": "Your validated CV is approved. The next steps are not available yet, so you can stop here for now.",
+      "description": "Your places and work rules are saved. The next steps are not available yet, so you can stop here for now.",
       "receipt": "Privacy notice {version} acknowledged",
       "receiptAt": "on {date}",
       "aiReceipt": {
@@ -260,7 +260,7 @@
       },
       "declinedNote": "While AI processing is declined, Scout cannot read CVs, rank opportunities, or draft for you.",
       "changeDecision": "Change decision",
-      "comingSoon": "Choosing where you want to work is being built. Your progress is saved.",
+      "comingSoon": "Setting your career objectives is being built. Your progress is saved.",
       "personaReceipt": "{name} confirmed as your agent",
       "personaReceiptDefault": "{name} confirmed with the default settings",
       "editPersona": "Edit {name}",
@@ -268,7 +268,10 @@
       "profileCounts": "{roles, plural, one {# role} other {# roles}}, {education, plural, one {# education entry} other {# education entries}}, {skills, plural, one {# skill} other {# skills}}",
       "editProfile": "Edit profile",
       "resumeReceipt": "Master resume version {version} approved",
-      "reviewResume": "Review resume"
+      "reviewResume": "Review resume",
+      "geographyReceipt": "Where you want to work, version {version}, saved",
+      "geographyCounts": "{includes, plural, one {# destination} other {# destinations}}, {excludes, plural, one {# place avoided} other {# places avoided}}, {remote, plural, one {# remote country} other {# remote countries}}",
+      "editGeography": "Edit places"
     },
     "state": {
       "loading": "Loading your setup…",
@@ -1119,6 +1122,211 @@
           "contact_detail": "Contact details do not belong here.",
           "inflated_claim": "This claims more than your profile says.",
           "unsupported_term": "This names something your profile does not mention here."
+        }
+      }
+    },
+    "geography": {
+      "title": "Where do you want to work?",
+      "description": "Spin the globe, search for places, and set your rules. {name} only looks for roles that fit them.",
+      "back": "Back",
+      "savedVersion": "Version {version} saved on {date}.",
+      "draftRestored": "Unsaved changes from {date} were restored on this device.",
+      "discardDraft": "Discard changes",
+      "equivalentPath": "Everything on the globe can also be done with the search and the lists below.",
+      "summary": "{includes, plural, =0 {No destinations} one {# destination} other {# destinations}}, {excludes, plural, =0 {no places avoided} one {# place avoided} other {# places avoided}}, {remote, plural, =0 {no remote countries} one {# remote country} other {# remote countries}}.",
+      "save": "Save where I want to work",
+      "saveChanges": "Save changes",
+      "saving": "Saving…",
+      "globe": {
+        "title": "Interactive globe",
+        "label": "Interactive globe of the world",
+        "help": "Drag to rotate and scroll or pinch to zoom. Select a country to add it in the current mode, or switch to Drop a pin to mark an area. The search field and the lists below offer the same choices.",
+        "loading": "Loading the globe…",
+        "unavailableTitle": "The globe could not be shown",
+        "unavailableBody": "Your browser could not display the map. Use the search and lists to choose your places; the result is the same.",
+        "pauseRotation": "Pause rotation",
+        "resumeRotation": "Resume rotation",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "resetView": "Show the whole globe",
+        "markerIncluded": "Destination: {name}",
+        "markerExcluded": "Avoided: {name}",
+        "twoFingers": "Use two fingers to move the globe",
+        "ctrlScroll": "Use Ctrl + scroll to zoom the globe",
+        "cmdScroll": "Use ⌘ + scroll to zoom the globe",
+        "pinnedArea": "Pinned area",
+        "markerRadius": "Radius: {radius} km"
+      },
+      "modes": {
+        "label": "What a selection does",
+        "include": "Destinations",
+        "remote": "Remote",
+        "exclude": "Avoid"
+      },
+      "tools": {
+        "label": "How to select on the globe",
+        "country": "Countries",
+        "pin": "Drop a pin"
+      },
+      "hints": {
+        "include_country": "Select a country to add it as a destination. Select it again to remove it.",
+        "include_pin": "Select any point to add an area around it. Set the radius in the list.",
+        "exclude_country": "Select a country you never want roles in.",
+        "exclude_pin": "Select a point to avoid the area around it.",
+        "remote": "Select the countries you can legally work from remotely."
+      },
+      "search": {
+        "label": {
+          "include": "Search a country, region, or city to add as a destination",
+          "remote": "Search a country to work remotely from",
+          "exclude": "Search a place to avoid"
+        },
+        "placeholder": {
+          "include": "Search a country, region, or city",
+          "remote": "Search a country",
+          "exclude": "Search a place to avoid"
+        },
+        "kinds": {
+          "country": "Country",
+          "region": "Region",
+          "city": "City",
+          "point": "Pinned area"
+        },
+        "added": "already added",
+        "empty": "No matching places.",
+        "failed": "Search is unavailable right now. Try again."
+      },
+      "locations": {
+        "includesTitle": "Destinations",
+        "excludesTitle": "Places to avoid",
+        "includesEmpty": "Add countries, regions, cities, or pinned areas from the globe or the search.",
+        "excludesEmpty": "Switch the globe to Avoid to exclude a place.",
+        "remoteOnly": "You only selected remote work, so destinations are not used. Your places stay here if you turn onsite or hybrid back on.",
+        "pinnedArea": "Pinned area",
+        "radius": "Radius",
+        "radiusOptional": "Radius (optional)",
+        "exactCity": "City only",
+        "priority": "Priority",
+        "arrangementsLabel": "Works here",
+        "arrangements": "Ways of working in {name}",
+        "show": "Show {name} on the globe",
+        "remove": "Remove {name}",
+        "clearAll": "Clear all",
+        "limit": "Up to {limit} places"
+      },
+      "priorities": {
+        "primary": "Primary",
+        "preferred": "Preferred",
+        "acceptable": "Acceptable"
+      },
+      "arrangements": {
+        "legend": "How do you want to work?",
+        "onsite": "Onsite",
+        "hybrid": "Hybrid",
+        "remote": "Remote"
+      },
+      "remote": {
+        "legend": "Countries you can work remotely from",
+        "hint": "Scout never treats remote roles as worldwide. Add every country you can legally work from."
+      },
+      "relocation": {
+        "legend": "Would you relocate for the right role?",
+        "stances": {
+          "willing": "Yes, I would relocate",
+          "discuss": "Open to discussing it",
+          "unwilling": "No, I won't relocate",
+          "unknown": "I am not sure yet"
+        },
+        "countriesLegend": "Countries you would move to",
+        "countriesHint": "Leave empty to consider any country."
+      },
+      "authorization": {
+        "legend": "Where are you allowed to work?",
+        "hint": "This is what you declare. Scout does not verify it and never shares it without your approval.",
+        "add": "Add a country to declare your work authorization",
+        "statuses": {
+          "authorized": "Authorized to work",
+          "requires_sponsorship": "Needs visa sponsorship",
+          "unknown": "Not sure"
+        }
+      },
+      "sponsorship": {
+        "legend": "When a role does not say whether it sponsors visas",
+        "hint": "Applies where you need sponsorship or are not sure.",
+        "options": {
+          "review": {
+            "title": "Show it to me for review",
+            "body": "Scout keeps the role and flags the unknown sponsorship."
+          },
+          "exclude": {
+            "title": "Leave it out",
+            "body": "Scout skips roles that do not confirm sponsorship."
+          }
+        }
+      },
+      "countries": {
+        "placeholder": "Search a country",
+        "add": "Add a country to {legend}",
+        "remove": "Remove {name}"
+      },
+      "announce": {
+        "included": "{name} added to destinations.",
+        "excluded": "{name} added to places to avoid.",
+        "removed": "{name} removed.",
+        "alreadyAdded": "{name} is already in the list.",
+        "limit": "You can add up to {limit} places here.",
+        "remoteAdded": "{name} added to remote countries.",
+        "remoteRemoved": "{name} removed from remote countries.",
+        "cleared": "All places removed."
+      },
+      "errors": {
+        "invalid_input": "{count, plural, one {One choice needs} other {# choices need}} your attention before saving.",
+        "unauthenticated": "Your session ended. Sign in again to continue.",
+        "stage_locked": "Finish the earlier steps before choosing where you want to work.",
+        "store_unavailable": "Your choices could not be saved right now. Try again in a moment.",
+        "place_data_unavailable": "Place data is unavailable right now. Try again in a moment.",
+        "generic": "Something went wrong. Try again."
+      },
+      "issues": {
+        "required": "This is required.",
+        "invalid_value": "This value is not valid.",
+        "too_many": "There are too many entries here.",
+        "unknown_country": "This country is not recognized.",
+        "place_not_found": "This place could not be found. Remove it and search again.",
+        "invalid_coordinates": "These coordinates are not valid.",
+        "radius_required": "A pinned area needs a radius.",
+        "radius_not_allowed": "Countries and regions cannot have a radius.",
+        "radius_out_of_range": "Use a radius from 1 to 500 km.",
+        "arrangements_required": "Choose at least one way of working.",
+        "arrangement_not_accepted": "Turn this way of working on above first.",
+        "location_required": "Add at least one place for onsite or hybrid work.",
+        "remote_countries_required": "Add the countries you can work remotely from.",
+        "remote_not_accepted": "Remote work is not selected.",
+        "relocation_countries_not_allowed": "Countries apply only when you are open to relocating.",
+        "duplicate_location": "This place is already in the list.",
+        "duplicate_country": "This country is already in the list.",
+        "conflicting_location": "This place is also a destination. Keep it in one list only."
+      },
+      "sections": {
+        "label": "Geography sections",
+        "complete": "Complete",
+        "needsAttention": "Needs your attention",
+        "targets": {
+          "title": "Target locations",
+          "empty": "Countries, regions, cities",
+          "summary": "{includes, plural, one {# destination} other {# destinations}} · {excludes} avoided"
+        },
+        "arrangement": {
+          "title": "Work arrangement",
+          "empty": "Remote, hybrid, or onsite"
+        },
+        "mobility": {
+          "title": "Mobility & relocation"
+        },
+        "sponsorship": {
+          "title": "Visa sponsorship",
+          "empty": "Where you can work",
+          "summary": "{count, plural, one {# country declared} other {# countries declared}}"
         }
       }
     }

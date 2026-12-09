@@ -146,7 +146,7 @@ describe("deriveOnboardingProgress", () => {
     expect(progress.currentStage).toBe("validated_cv")
   })
 
-  it("opens the validated CV stage and never marks a later stage complete or available", () => {
+  it("opens the validated CV stage and geography without making later stages complete or available", () => {
     const progress = deriveOnboardingProgress({
       ...FRESH,
       notice: "acknowledged",
@@ -155,7 +155,8 @@ describe("deriveOnboardingProgress", () => {
       profile: "confirmed",
     })
     expect(progress.stages[4]).toEqual({ key: "validated_cv", state: "not_started", available: true })
-    for (const stage of progress.stages.slice(5)) {
+    expect(progress.stages[5]).toEqual({ key: "geography", state: "not_started", available: true })
+    for (const stage of progress.stages.slice(6)) {
       expect(stage).toMatchObject({ state: "not_started", available: false })
     }
   })
@@ -176,7 +177,8 @@ describe("deriveOnboardingProgress", () => {
 
   it("completes the geography stage once a geographic target is confirmed and moves to career objectives", () => {
     const progress = deriveOnboardingProgress({ ...PROFILE_DONE, validatedCv: "approved", geography: "confirmed" })
-    expect(progress.stages[5]).toEqual({ key: "geography", state: "completed", available: false })
+    expect(progress.stages[5]).toEqual({ key: "geography", state: "completed", available: true })
+    expect(progress.stages[6]).toEqual({ key: "career_objectives", state: "not_started", available: false })
     expect(progress.currentStage).toBe("career_objectives")
   })
 

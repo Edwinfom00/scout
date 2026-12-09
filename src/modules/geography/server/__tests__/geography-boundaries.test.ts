@@ -56,7 +56,19 @@ describe("geography boundaries", () => {
     }
     const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"))
     const dependencies = Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })
-    expect(dependencies.filter((name) => /maplibre|mapbox|geocod|turf|postgis/i.test(name))).toEqual([])
+    expect(dependencies.filter((name) => /mapbox|geocod|turf|postgis/i.test(name))).toEqual([])
+    expect(dependencies.filter((name) => /maplibre/i.test(name))).toEqual(["maplibre-gl"])
+  })
+
+  it("renders MapLibre only in client onboarding components and never in geography", () => {
+    const importers = sourceFiles(join(ROOT, "src"))
+      .filter((file) => /from "maplibre-gl"|import\("maplibre-gl"\)/.test(readFileSync(file, "utf8")))
+      .map((file) => relative(ROOT, file).split(sep).join("/"))
+    expect(importers.length).toBeGreaterThan(0)
+    for (const file of importers) {
+      expect(file.startsWith("src/modules/onboarding/ui/components/")).toBe(true)
+      expect(readFileSync(join(ROOT, file), "utf8")).toMatch(/^"use client"/)
+    }
   })
 
   it("keeps persona out of geography", () => {
