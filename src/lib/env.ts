@@ -104,6 +104,23 @@ const profileAssistEnvSchema = z.object({
   ),
 })
 
+const MAX_RESUME_ASSIST_OUTPUT_TOKENS = 8192
+
+const MAX_RESUME_DOWNLOAD_URL_SECONDS = 3600
+
+const optionalInteger = (min: number, max: number) =>
+  z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.coerce.number().int().min(min).max(max).optional(),
+  )
+
+const resumeEnvSchema = z.object({
+  RESUME_ASSIST_MAX_OUTPUT_TOKENS: optionalInteger(256, MAX_RESUME_ASSIST_OUTPUT_TOKENS),
+  RESUME_DOWNLOAD_URL_SECONDS: optionalInteger(30, MAX_RESUME_DOWNLOAD_URL_SECONDS),
+})
+
+export type ResumeEnv = z.infer<typeof resumeEnvSchema>
+
 export type ProfileAssistEnv = z.infer<typeof profileAssistEnvSchema>
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>
@@ -162,6 +179,10 @@ export function isProfileAssistEnvDeclared(source: EnvSource = process.env): boo
 
 export function parseProfileAssistEnv(source: EnvSource = process.env): ProfileAssistEnv {
   return parseEnv(profileAssistEnvSchema, "profile assist", source)
+}
+
+export function parseResumeEnv(source: EnvSource = process.env): ResumeEnv {
+  return parseEnv(resumeEnvSchema, "resume", source)
 }
 
 export function parseReleaseEnv(source: EnvSource = process.env): ReleaseEnv {

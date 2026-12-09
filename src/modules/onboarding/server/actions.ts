@@ -19,6 +19,12 @@ import type {
   PersonaStageError,
   PersonaStageResult,
   ProfileStageResult,
+  ResumeApprovalStageResult,
+  ResumeDownloadStageResult,
+  ResumeGenerationStageResult,
+  ResumeOverviewStageResult,
+  ResumeRunAccessStageResult,
+  ResumeVersionStageResult,
 } from "@/modules/onboarding/@types"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { CV_IMPORT_INFERENCE, PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/messages"
@@ -34,6 +40,23 @@ import {
   proposeProfileEntryFromDescription,
   suggestProfileSkills,
 } from "@/modules/professional-profile/server/profile-assist"
+import { isStageUnlocked } from "@/modules/onboarding/server/onboarding-progress"
+import { getOnboardingProgress } from "@/modules/onboarding/server/queries"
+import type { ResumeSubject } from "@/modules/resume/@types"
+import { RESUME_ASSIST_INFERENCE } from "@/modules/resume/constants/resume"
+import { toResumeSubject } from "@/modules/resume/server/auth-contract"
+import {
+  getMasterResumeDownload,
+  getMasterResumeOverview,
+  getMasterResumeRunAccess,
+  getMasterResumeVersion,
+} from "@/modules/resume/server/queries"
+import {
+  approveMasterResume,
+  editMasterResume,
+  requestMasterResumeGeneration,
+  retryMasterResumeRender,
+} from "@/modules/resume/server/resume"
 import { acknowledgeNoticeSchema } from "@/modules/onboarding/validators/acknowledge-notice"
 import { aiConsentDecisionSchema } from "@/modules/onboarding/validators/ai-consent-decision"
 
@@ -171,4 +194,75 @@ export async function dismissCvImport(): Promise<CvImportDismissResult> {
   const session = await getCurrentSession()
   if (!session) return { ok: false, error: "unauthenticated" }
   return dismissProfileCvImport(session.user.id)
+}
+
+type ResumeStageGate = { subject: ResumeSubject } | { error: "unauthenticated" | "stage_locked" | "store_unavailable" }
+
+async function resumeStageSubject(): Promise<ResumeStageGate> {
+  const session = await getCurrentSession()
+  if (!session) return { error: "unauthenticated" }
+  const progress = await getOnboardingProgress(session.user.id)
+  if (progress === null) return { error: "store_unavailable" }
+  if (!isStageUnlocked(progress, "validated_cv")) return { error: "stage_locked" }
+  return { subject: toResumeSubject(session) }
+}
+
+function requestsAssistance(input: unknown) {
+  return typeof input === "object" && input !== null && (input as { assistance?: unknown }).assistance === "ai"
+}
+
+export async function generateMasterResume(input: unknown): Promise<ResumeGenerationStageResult> {
+  const gate = await resumeStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  if (requestsAssistance(input)) {
+    const inference = await getMyPrivateInferenceDecision(RESUME_ASSIST_INFERENCE)
+    if (!inference.allowed) {
+      return { ok: false, error: inference.reason === "unauthenticated" ? "unauthenticated" : "consent_required" }
+    }
+  }
+  return requestMasterResumeGeneration(gate.subject, input)
+}
+
+export async function editMasterResumeVersion(input: unknown): Promise<ResumeVersionStageResult> {
+  const gate = await resumeStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  return editMasterResume(gate.subject, input)
+}
+
+export async function retryMasterResumeRendering(input: unknown): Promise<ResumeVersionStageResult> {
+  const gate = await resumeStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  return retryMasterResumeRender(gate.subject, input)
+}
+
+export async function approveMasterResumeVersion(input: unknown): Promise<ResumeApprovalStageResult> {
+  const gate = await resumeStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  return approveMasterResume(gate.subject, input)
+}
+
+export async function getMasterResume(): Promise<ResumeOverviewStageResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  return getMasterResumeOverview(session.user.id)
+}
+
+export async function getMasterResumeVersionDetail(input: unknown): Promise<ResumeVersionStageResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  return getMasterResumeVersion(session.user.id, input)
+}
+
+export async function getMasterResumeDownloadLink(input: unknown): Promise<ResumeDownloadStageResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  return getMasterResumeDownload(session.user.id, input)
+}
+
+export async function getMasterResumeGenerationAccess(input: unknown): Promise<ResumeRunAccessStageResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  const result = await getMasterResumeRunAccess(session.user.id, input)
+  if (!result.ok) return result
+  return { ok: true, value: { runId: result.value.runId, accessToken: result.value.accessToken, expiresAt: result.value.expiresAt } }
 }

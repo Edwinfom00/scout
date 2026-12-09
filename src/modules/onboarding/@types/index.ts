@@ -8,6 +8,15 @@ import type {
   ProfileIssues,
   SkillSuggestion,
 } from "@/modules/professional-profile/@types"
+import type {
+  GenerationRequestOutcome,
+  MasterResumeOverview,
+  ResumeError,
+  ResumeGate,
+  ResumeGateState,
+  ResumeIssues,
+  ResumeVersionView,
+} from "@/modules/resume/@types"
 import type { ONBOARDING_STAGE_KEYS, ONBOARDING_STAGE_STATES } from "@/modules/onboarding/constants/journey"
 import type {
   PROFILE_DIALOG_KINDS,
@@ -51,6 +60,7 @@ export type OnboardingRecordStates = {
   aiConsent: AiConsentState
   persona: PersonaStageState
   profile: ProfileStageState
+  validatedCv: ResumeGateState
 }
 
 export type BaseNoticeBlock =
@@ -166,3 +176,22 @@ export type CvImportReadStageResult =
 export type CvImportDismissResult = { ok: true } | { ok: false; error: "unauthenticated" | "store_unavailable" }
 
 export type ProfileDialogKind = Member<typeof PROFILE_DIALOG_KINDS>
+
+export type ResumeStageError = ResumeError
+
+export type ResumeStageResult<T> =
+  | { ok: true; value: T }
+  | { ok: false; error: "invalid_input" | "unsupported_claims"; issues: ResumeIssues }
+  | { ok: false; error: Exclude<ResumeStageError, "invalid_input" | "unsupported_claims"> }
+
+export type ResumeGenerationStageResult = ResumeStageResult<GenerationRequestOutcome>
+
+export type ResumeVersionStageResult = ResumeStageResult<ResumeVersionView>
+
+export type ResumeApprovalStageResult = ResumeStageResult<ResumeGate>
+
+export type ResumeOverviewStageResult = ResumeStageResult<MasterResumeOverview>
+
+export type ResumeDownloadStageResult = ResumeStageResult<{ url: string; expiresAt: Date; fileHash: string }>
+
+export type ResumeRunAccessStageResult = ResumeStageResult<{ runId: string; accessToken: string; expiresAt: Date }>

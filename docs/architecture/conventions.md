@@ -86,9 +86,9 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | `src/components/ui/` | Generated shadcn/ui primitives ([ADR 0014](decisions/0014-ui-styling-and-component-foundation.md)) |
 | `src/components/`, `src/hooks/`, `src/lib/` | Genuinely shared UI, client hooks, and utilities |
 | `src/lib/ai/` | The [assistant AI center](assistant-ai.md): the only code that imports `ai` or `@ai-sdk/*`; feature modules define actions on it |
-| `src/lib/trigger/` | The durable dispatch port, its Trigger.dev adapter, the in-memory fake, and payload helpers; with `src/trigger/` and `trigger.config.ts`, the only code that imports `@trigger.dev/*` |
+| `src/lib/trigger/` | The durable dispatch port, the run access port (run-scoped realtime read tokens), their Trigger.dev adapters, the in-memory fakes, and payload helpers; with `src/trigger/` and `trigger.config.ts`, the only code that imports `@trigger.dev/*` |
 | `src/lib/uploadthing/` | The file storage port, its UploadThing adapter, the in-memory fake, the private upload route builder, the `/api/uploadthing` handler factory, and typed client components; with `src/app/api/uploadthing/` and module route files, the only code that imports `uploadthing` or `@uploadthing/*` |
-| `src/trigger/<module>/<task>.ts` | Thin Trigger.dev task entrypoints with ids `<module>.<task>`, delegating to the owning module |
+| `src/trigger/<module>/<task>.ts` | Thin Trigger.dev task entrypoints with ids `<module>.<task>`, delegating to the owning module (first tasks: `src/trigger/resume/`, [ADR 0033](decisions/0033-validated-resume-stage-backend.md)) |
 | `src/lib/env.ts`, `src/lib/server-env.ts` | Environment schema (Zod) and the server-only validated environment |
 | `src/db/` | Lazy database client (`getDb()`) and Drizzle table definitions in `*-schema.ts` files; Better Auth tables in `auth-schema.ts` |
 | `drizzle/` | Generated, reviewed SQL migrations |
@@ -114,7 +114,7 @@ Rules:
 - Tests never call real providers or production data; provider ports are replaced with in-process fakes.
 - No coverage percentage gate. Milestone exit gates name the acceptance criteria that must pass.
 
-Quality gates: every push and pull request to `main` runs the GitHub Actions `CI` workflow, whose `Verify` job runs `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` on Node.js 24. `Verify` is the required check. On `main`, `Image` pushes the container image, `Migrate` applies migrations, and `Deploy` calls the Dokploy webhook, all with secrets from the `production` environment ([ADR 0024](decisions/0024-container-image-and-dokploy-delivery.md)). Pull requests build the image without pushing and never touch production.
+Quality gates: every push and pull request to `main` runs the GitHub Actions `CI` workflow, whose `Verify` job runs `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` on Node.js 24. `Verify` is the required check. On `main`, `Image` pushes the container image, `Migrate` applies migrations, `Trigger` deploys the Trigger.dev tasks ([ADR 0033](decisions/0033-validated-resume-stage-backend.md)), and `Deploy` calls the Dokploy webhook, all with secrets from the `production` environment ([ADR 0024](decisions/0024-container-image-and-dokploy-delivery.md)). Pull requests build the image without pushing and never touch production.
 
 ## M0.3 intelligence refinements
 

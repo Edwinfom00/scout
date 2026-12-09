@@ -8,6 +8,7 @@ import {
   parseEmailEnv,
   parseProfileAssistEnv,
   parseReleaseEnv,
+  parseResumeEnv,
   parseServerEnv,
   parseTriggerEnv,
   parseUploadThingEnv,
@@ -16,6 +17,7 @@ import {
   type EmailEnv,
   type ProfileAssistEnv,
   type ReleaseEnv,
+  type ResumeEnv,
   type ServerEnv,
   type TriggerEnv,
   type UploadThingEnv,
@@ -29,6 +31,7 @@ let releaseEnv: ReleaseEnv | undefined
 let profileAssistEnv: ProfileAssistEnv | undefined
 let triggerEnv: TriggerEnv | undefined
 let uploadThingEnv: UploadThingEnv | undefined
+let resumeEnv: ResumeEnv | undefined
 
 export function getServerEnv(): ServerEnv {
   serverEnv ??= parseServerEnv()
@@ -71,4 +74,9 @@ export function getUploadThingEnv(): UploadThingEnv | null {
   if (!isUploadThingEnvDeclared()) return null
   uploadThingEnv ??= parseUploadThingEnv()
   return uploadThingEnv
+}
+
+export function getResumeEnv(): ResumeEnv {
+  resumeEnv ??= parseResumeEnv()
+  return resumeEnv
 }

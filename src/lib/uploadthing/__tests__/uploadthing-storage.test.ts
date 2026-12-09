@@ -10,6 +10,7 @@ function createApi() {
   return {
     generateSignedURL: vi.fn(),
     deleteFiles: vi.fn(),
+    uploadFiles: vi.fn(),
   }
 }
 
@@ -96,5 +97,42 @@ describe("createUploadThingStorage", () => {
 
     expect(outcome).toEqual({ ok: false, reason: "invalid_request" })
     expect(api.deleteFiles).not.toHaveBeenCalled()
+  })
+
+  it("uploads a private attachment and returns its key", async () => {
+    const api = createApi()
+    api.uploadFiles.mockResolvedValue({ data: { key: "key_pdf" }, error: null })
+    const bytes = new Uint8Array([0x25, 0x50, 0x44, 0x46])
+
+    const outcome = await createUploadThingStorage(env, api, fixedNow).uploadPrivateFile({
+      name: "resume-v1.pdf",
+      contentType: "application/pdf",
+      bytes,
+    })
+
+    expect(outcome).toEqual({ ok: true, fileKey: "key_pdf" })
+    const [file, options] = api.uploadFiles.mock.calls[0]
+    expect(file).toMatchObject({ name: "resume-v1.pdf", type: "application/pdf", size: 4 })
+    expect(options).toEqual({ acl: "private", contentDisposition: "attachment" })
+  })
+
+  it("classifies upload errors and refuses invalid uploads without calling the provider", async () => {
+    const api = createApi()
+    api.uploadFiles.mockResolvedValueOnce({ data: null, error: { code: "FORBIDDEN", message: "acl" } })
+    api.uploadFiles.mockResolvedValueOnce({ data: null, error: { code: "UPLOAD_FAILED", message: "down" } })
+    const storage = createUploadThingStorage(env, api, fixedNow)
+    const file = { name: "resume.pdf", contentType: "application/pdf", bytes: new Uint8Array([1]) }
+
+    await expect(storage.uploadPrivateFile(file)).resolves.toEqual({ ok: false, reason: "rejected" })
+    await expect(storage.uploadPrivateFile(file)).resolves.toEqual({ ok: false, reason: "unavailable" })
+    await expect(storage.uploadPrivateFile({ ...file, name: "../x.pdf" })).resolves.toEqual({
+      ok: false,
+      reason: "invalid_request",
+    })
+    await expect(storage.uploadPrivateFile({ ...file, bytes: new Uint8Array() })).resolves.toEqual({
+      ok: false,
+      reason: "invalid_request",
+    })
+    expect(api.uploadFiles).toHaveBeenCalledTimes(2)
   })
 })

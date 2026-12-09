@@ -101,7 +101,13 @@ export function createProfileService({
     return { ok: true, value: recorded }
   }
 
-  return { getStatus, confirm }
+  async function getVersion(userId: string, profileVersionId: string): Promise<ProfileResult<ProfileVersionRecord | null>> {
+    const versions = await loadVersions(userId)
+    if (versions === null) return { ok: false, error: "profile_store_unavailable" }
+    return { ok: true, value: versions.find((version) => version.id === profileVersionId) ?? null }
+  }
+
+  return { getStatus, getVersion, confirm }
 }
 
 export type ProfileService = ReturnType<typeof createProfileService>

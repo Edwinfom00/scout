@@ -6,7 +6,7 @@ const MODULES_ROOT = join(process.cwd(), "src", "modules")
 
 const PROFILE_ALLOWED_DEPENDENCIES = ["professional-profile", "identity"]
 
-const PROFILE_READERS = ["professional-profile", "onboarding"]
+const PROFILE_READERS = ["professional-profile", "onboarding", "resume"]
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -35,7 +35,14 @@ describe("professional profile boundaries", () => {
     expect(violations).toEqual([])
   })
 
-  it("is read only through onboarding", () => {
+  it("is read by the resume module only through its trusted reads", () => {
+    const resumeImports = sourceFiles(join(MODULES_ROOT, "resume")).flatMap((file) => [
+      ...readFileSync(file, "utf8").matchAll(/from\s+"@\/modules\/professional-profile\/([^"]+)"/g),
+    ])
+    expect(resumeImports.map((match) => match[1])).toEqual(["server/profile-reads"])
+  })
+
+  it("is read only through onboarding and the resume module", () => {
     const readers = sourceFiles(MODULES_ROOT)
       .filter((file) => importedModules(file).includes("professional-profile"))
       .map(moduleOf)

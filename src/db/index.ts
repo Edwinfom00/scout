@@ -5,11 +5,12 @@ import * as agentPersonaSchema from "@/db/agent-persona-schema"
 import * as authSchema from "@/db/auth-schema"
 import * as consentSchema from "@/db/consent-schema"
 import * as professionalProfileSchema from "@/db/professional-profile-schema"
+import * as resumeSchema from "@/db/resume-schema"
 import { getServerEnv } from "@/lib/server-env"
 
 function createDatabase() {
   return drizzle(neon(getServerEnv().DATABASE_URL), {
-    schema: { ...authSchema, ...consentSchema, ...agentPersonaSchema, ...professionalProfileSchema },
+    schema: { ...authSchema, ...consentSchema, ...agentPersonaSchema, ...professionalProfileSchema, ...resumeSchema },
   })
 }
 

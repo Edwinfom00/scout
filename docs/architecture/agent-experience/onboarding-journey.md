@@ -84,6 +84,8 @@ A generated CV is an immutable, content-hashed `CvVersion` with `origin: generat
 
 **Proposed:** a deterministic, inference-free rendering path, so a generated CV does not depend on the blocked private-inference capability. Storage of the rendered artifact still requires accepted private storage.
 
+**Implemented (backend, M2.7):** the generated-CV path, with optional AI wording and an inference-free path, as the master resume ([ADR 0033](../decisions/0033-validated-resume-stage-backend.md)). The uploaded-CV path is not built.
+
 ## 5. Stage 5: the globe
 
 **Confirmed (M0.10 brief):** stage 5 uses an interactive MapLibre globe.

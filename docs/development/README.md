@@ -45,6 +45,8 @@ Set `DATABASE_URL` in `.env` to a Neon connection string (`postgres://` or `post
 | `DEEPSEEK_API_KEY`, `PROFILE_ASSIST_MODEL`, `PROFILE_ASSIST_MAX_OUTPUT_TOKENS`, `PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR` | No; all four or none | `src/modules/professional-profile/server/experience-assist.ts` | Enable "Describe a role" in onboarding stage 3. Unset, the assist is off and manual entry remains. No default model or limit (DEC-034, DEC-035) ([ADR 0028](../architecture/decisions/0028-professional-profile-stage.md)) |
 | `TRIGGER_SECRET_KEY` | No | `src/lib/trigger/dispatcher.ts` | Secret key of the Trigger.dev `scout` project environment (`tr_dev_...` for development). Unset, dispatch fails closed with `unconfigured`. Tasks read their own variables from the Trigger.dev dashboard, not from `.env` ([ADR 0031](../architecture/decisions/0031-trigger-dev-setup-and-dispatch-port.md)) |
 | `UPLOADTHING_TOKEN` | No | `src/lib/uploadthing/storage.ts`, `src/lib/uploadthing/route-handler.ts` | Token from the UploadThing dashboard (API keys tab), a base64 value holding the API key, app id, and regions. Unset, `/api/uploadthing` answers `503` and storage fails closed with `unconfigured`. Upload routes request private files, which UploadThing allows only on paid plans (DEC-024) ([ADR 0032](../architecture/decisions/0032-uploadthing-setup-and-file-storage-port.md)) |
+| `RESUME_ASSIST_MAX_OUTPUT_TOKENS` | No; falls back to `PROFILE_ASSIST_MAX_OUTPUT_TOKENS` | `src/modules/resume/server/resume.ts` | Output-token limit (256 to 8,192) for the AI-assisted wording of a whole master resume. AI assistance also needs the four profile assist variables ([ADR 0033](../architecture/decisions/0033-validated-resume-stage-backend.md)) |
+| `RESUME_DOWNLOAD_URL_SECONDS` | No | Same | Lifetime (30 to 3,600 seconds) of a signed download URL for a rendered resume PDF. Unset, downloads are refused with `download_unavailable`, because DEC-024 sets no default lifetime ([ADR 0033](../architecture/decisions/0033-validated-resume-stage-backend.md)) |
 | `PROFILE_CV_IMPORT_MAX_OUTPUT_TOKENS` | No; falls back to `PROFILE_ASSIST_MAX_OUTPUT_TOKENS` | `src/modules/professional-profile/server/cv-import.ts` | Output-token limit (64 to 8,192) for each CV import section. A CV with many roles needs more than a single-role description ([ADR 0030](../architecture/decisions/0030-cv-import-and-optional-profile-sections.md)) |
 
 Add every new variable to the Zod schema in `src/lib/env.ts` and to `.env.example`. Server code reads validated values through `getServerEnv()` and `getAuthEnv()` in `src/lib/server-env.ts`, which is server-only. Both parse on first use, and `getDb()` and `getAuth()` create their clients on first use, so the application builds and CI runs without any of these variables. Auth variables are validated separately, so Drizzle Kit needs only `DATABASE_URL`.
@@ -53,7 +55,7 @@ The auth screens are `/sign-in`, `/sign-in/code`, `/sign-up`, and `/forgot-passw
 
 Email OTP codes need no variable yet. In `npm run dev` (`NODE_ENV=development`), sign-in and password-reset codes are printed to the server log as `auth.otp.development_delivery`; in any other mode no code is delivered until an email sender is wired in ([ADR 0017](../architecture/decisions/0017-email-otp-sign-in.md)).
 
-Apply the auth and consent tables with `npm run db:migrate` against the intended database; generating a migration (`npm run db:generate`) does not connect. Migration `0002` is a custom SQL migration (append-only triggers) and is not regenerated from the schema.
+Apply the auth and consent tables with `npm run db:migrate` against the intended database; generating a migration (`npm run db:generate`) does not connect. Migrations `0002` and `0012` (and the other `*_immutability` migrations) are custom SQL (append-only or immutability triggers) and are not regenerated from the schema.
 
 Registered legal document versions are never edited. To change agreement text, register a new version in `src/modules/consent/constants/legal-documents.ts`, pin its hash from `computeLegalDocumentHash`, and replace `docs/product/ai-delegation-agreement-draft.md` with the output of `renderLegalDocumentMarkdown`. `legal-documents.test.ts` fails until the hash and the review copy match.
 
@@ -76,8 +78,8 @@ Registered legal document versions are never edited. To change agreement text, r
 | Run the container with local variables | `docker run --rm -p 3000:3000 --env-file .env scout` |
 | Liveness and release | `curl http://localhost:3000/api/health` |
 | Preview email templates at `http://localhost:3003` | `npm run email:dev` |
-| Run Trigger.dev tasks locally (needs `npx trigger.dev login` once and a task under `src/trigger/`) | `npm run trigger:dev` |
-| Deploy Trigger.dev tasks (not run by CI) | `npm run trigger:deploy` |
+| Run Trigger.dev tasks locally (needs `npx trigger.dev login` once) | `npm run trigger:dev` |
+| Deploy Trigger.dev tasks by hand (CI runs it on `main`) | `npm run trigger:deploy -- --env prod` |
 
 `db:generate` reports "No schema files found" until the first table is defined. Schema changes ship as reviewed migrations in `drizzle/`; there is no `db:push` script.
 
@@ -102,7 +104,8 @@ Place tests in a `__tests__/` folder inside the folder of the code under test, f
 | `Verify` | Every run | `npm ci`, then the steps of `npm run check` |
 | `Image` | Every run, after `Verify` | Builds the `Dockerfile`. On `main` only, pushes `ghcr.io/edwinfom00/scout` as `latest` and `sha-<commit>` with SBOM, provenance, and an attestation |
 | `Migrate` | `main` only | `npm run db:migrate` against the `production` environment's `DATABASE_URL` |
-| `Deploy` | `main` only, after `Migrate` | Calls the Dokploy webhook, then waits until `PRODUCTION_URL/api/health` reports the commit SHA |
+| `Trigger` | `main` only, after `Migrate` | `npm run trigger:deploy -- --env prod --external-id <commit>` with the `production` environment's `TRIGGER_ACCESS_TOKEN`, so tasks run against the migrated schema ([ADR 0033](../architecture/decisions/0033-validated-resume-stage-backend.md)) |
+| `Deploy` | `main` only, after `Migrate` and `Trigger` | Calls the Dokploy webhook, then waits until `PRODUCTION_URL/api/health` reports the commit SHA. The web application never dispatches to a task that is not deployed yet |
 
 Pull requests need no secrets and never reach production.
 
@@ -114,8 +117,9 @@ Scout runs on Dokploy as a Docker-image application ([ADR 0024](../architecture/
 2. In the application's **Environment**, set every variable from the table above with production values. `BETTER_AUTH_URL` is the public HTTPS origin. Leave `SCOUT_RELEASE` and `CONSENT_DRAFT_ACCEPTANCE` unset.
 3. In **Domains**, add the public domain with container port `3000` and HTTPS.
 4. In **General**, turn on **Auto Deploy**. Copy the **Webhook URL** from the **Deployments** tab.
-5. In GitHub, under **Settings → Environments**, create `production` with secrets `DATABASE_URL` and `DOKPLOY_WEBHOOK_URL`, and variable `PRODUCTION_URL` (for example `https://scout.example.com`). Add required reviewers there to gate releases by hand.
-6. Push to `main`. Deployment history appears in Dokploy under the commit message.
+5. In GitHub, under **Settings → Environments**, create `production` with secrets `DATABASE_URL`, `DOKPLOY_WEBHOOK_URL`, and `TRIGGER_ACCESS_TOKEN`, and variable `PRODUCTION_URL` (for example `https://scout.example.com`). `TRIGGER_ACCESS_TOKEN` is the `prod` environment's secret key (`tr_prod_...`) of the Trigger.dev `scout` project, preferred over a personal access token so deploys are not tied to one account. Add required reviewers there to gate releases by hand.
+6. In the Trigger.dev dashboard, set the `prod` environment variables the tasks read: `DATABASE_URL`, `UPLOADTHING_TOKEN`, and, for AI-assisted resumes, the profile assist variables and `RESUME_ASSIST_MAX_OUTPUT_TOKENS`.
+7. Push to `main`. Deployment history appears in Dokploy under the commit message, and the task version in Trigger.dev under the commit SHA.
 
 Rollback: change the application's image to `ghcr.io/edwinfom00/scout:sha-<commit>` and press **Deploy**. Set it back to `latest` to resume continuous delivery. Migrations are not reversed.
 

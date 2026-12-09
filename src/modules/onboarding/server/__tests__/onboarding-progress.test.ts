@@ -3,6 +3,7 @@ import type { OnboardingRecordStates } from "@/modules/onboarding/@types"
 import { ONBOARDING_STAGE_KEYS } from "@/modules/onboarding/constants/journey"
 import {
   deriveOnboardingProgress,
+  isStageUnlocked,
   toAiConsentState,
   toBaseNoticeState,
 } from "@/modules/onboarding/server/onboarding-progress"
@@ -12,6 +13,7 @@ const FRESH: OnboardingRecordStates = {
   aiConsent: "not_decided",
   persona: "not_confirmed",
   profile: "not_confirmed",
+  validatedCv: "not_approved",
 }
 
 describe("toBaseNoticeState", () => {
@@ -98,6 +100,7 @@ describe("deriveOnboardingProgress", () => {
 
   it("completes the persona stage once a persona version is confirmed", () => {
     const progress = deriveOnboardingProgress({
+      ...FRESH,
       notice: "acknowledged",
       aiConsent: "granted",
       persona: "confirmed",
@@ -109,6 +112,7 @@ describe("deriveOnboardingProgress", () => {
 
   it("keeps earlier invalidated stages current even with a confirmed persona", () => {
     const progress = deriveOnboardingProgress({
+      ...FRESH,
       notice: "acknowledged",
       aiConsent: "redecision_required",
       persona: "confirmed",
@@ -120,6 +124,7 @@ describe("deriveOnboardingProgress", () => {
 
   it("offers the professional profile stage once the persona is confirmed", () => {
     const progress = deriveOnboardingProgress({
+      ...FRESH,
       notice: "acknowledged",
       aiConsent: "granted",
       persona: "confirmed",
@@ -130,6 +135,7 @@ describe("deriveOnboardingProgress", () => {
 
   it("completes the professional profile stage once a profile version is confirmed", () => {
     const progress = deriveOnboardingProgress({
+      ...FRESH,
       notice: "acknowledged",
       aiConsent: "declined",
       persona: "confirmed",
@@ -141,6 +147,7 @@ describe("deriveOnboardingProgress", () => {
 
   it("never marks a stage after the professional profile complete or available", () => {
     const progress = deriveOnboardingProgress({
+      ...FRESH,
       notice: "acknowledged",
       aiConsent: "granted",
       persona: "confirmed",
@@ -149,5 +156,60 @@ describe("deriveOnboardingProgress", () => {
     for (const stage of progress.stages.slice(4)) {
       expect(stage).toMatchObject({ state: "not_started", available: false })
     }
+  })
+
+  const PROFILE_DONE = {
+    ...FRESH,
+    notice: "acknowledged",
+    aiConsent: "granted",
+    persona: "confirmed",
+    profile: "confirmed",
+  } as const
+
+  it("completes the validated CV stage once a master resume is approved for the current profile", () => {
+    const progress = deriveOnboardingProgress({ ...PROFILE_DONE, validatedCv: "approved" })
+    expect(progress.stages[4]).toMatchObject({ key: "validated_cv", state: "completed" })
+    expect(progress.currentStage).toBe("geography")
+  })
+
+  it("invalidates the validated CV stage when the profile changed after approval", () => {
+    const progress = deriveOnboardingProgress({ ...PROFILE_DONE, validatedCv: "invalidated" })
+    expect(progress.stages[4]).toMatchObject({ key: "validated_cv", state: "invalidated" })
+    expect(progress.currentStage).toBe("validated_cv")
+  })
+})
+
+describe("isStageUnlocked", () => {
+  it("unlocks the validated CV stage only after every earlier stage is finished", () => {
+    expect(isStageUnlocked(deriveOnboardingProgress(FRESH), "validated_cv")).toBe(false)
+    expect(
+      isStageUnlocked(
+        deriveOnboardingProgress({ ...FRESH, notice: "acknowledged", aiConsent: "declined", persona: "confirmed" }),
+        "validated_cv",
+      ),
+    ).toBe(false)
+    expect(
+      isStageUnlocked(
+        deriveOnboardingProgress({
+          ...FRESH,
+          notice: "acknowledged",
+          aiConsent: "declined",
+          persona: "confirmed",
+          profile: "confirmed",
+        }),
+        "validated_cv",
+      ),
+    ).toBe(true)
+  })
+
+  it("locks the stage again when an earlier stage is invalidated", () => {
+    const progress = deriveOnboardingProgress({
+      ...FRESH,
+      notice: "reacknowledgement_required",
+      aiConsent: "granted",
+      persona: "confirmed",
+      profile: "confirmed",
+    })
+    expect(isStageUnlocked(progress, "validated_cv")).toBe(false)
   })
 })

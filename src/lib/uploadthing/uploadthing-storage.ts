@@ -1,14 +1,15 @@
-import { UTApi, UploadThingError } from "uploadthing/server"
+import { UTApi, UTFile, UploadThingError } from "uploadthing/server"
 import type { UploadThingEnv } from "@/lib/env"
 import {
   isValidDeleteRequest,
   isValidFileKey,
+  isValidPrivateUpload,
   isValidSignedUrlLifetime,
   type FileStorage,
   type FileStorageFailureReason,
 } from "@/lib/uploadthing/file-storage"
 
-type UploadThingApi = Pick<UTApi, "generateSignedURL" | "deleteFiles">
+type UploadThingApi = Pick<UTApi, "generateSignedURL" | "deleteFiles" | "uploadFiles">
 
 const RETRYABLE_ERROR_CODES = new Set<string>([
   "INTERNAL_SERVER_ERROR",
@@ -21,7 +22,11 @@ export function classifyUploadThingError(
   error: unknown,
 ): Extract<FileStorageFailureReason, "rejected" | "unavailable"> {
   if (!(error instanceof UploadThingError)) return "unavailable"
-  return RETRYABLE_ERROR_CODES.has(error.code) ? "unavailable" : "rejected"
+  return classifyUploadThingCode(error.code)
+}
+
+export function classifyUploadThingCode(code: string): Extract<FileStorageFailureReason, "rejected" | "unavailable"> {
+  return RETRYABLE_ERROR_CODES.has(code) ? "unavailable" : "rejected"
 }
 
 export function createUploadThingStorage(
@@ -51,6 +56,21 @@ export function createUploadThingStorage(
         const result = await api.deleteFiles([...fileKeys])
         if (!result.success) return { ok: false, reason: "rejected" }
         return { ok: true, deletedCount: result.deletedCount }
+      } catch (error) {
+        return { ok: false, reason: classifyUploadThingError(error) }
+      }
+    },
+
+    async uploadPrivateFile(file) {
+      if (!isValidPrivateUpload(file)) return { ok: false, reason: "invalid_request" }
+
+      try {
+        const result = await api.uploadFiles(new UTFile([new Uint8Array(file.bytes)], file.name, { type: file.contentType }), {
+          acl: "private",
+          contentDisposition: "attachment",
+        })
+        if (result.error !== null) return { ok: false, reason: classifyUploadThingCode(result.error.code) }
+        return { ok: true, fileKey: result.data.key }
       } catch (error) {
         return { ok: false, reason: classifyUploadThingError(error) }
       }

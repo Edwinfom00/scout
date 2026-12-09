@@ -30,7 +30,7 @@ DEC-016 (the Trigger.dev plan) is Open. The outbox, inbox, execution records, an
 
 - The outbox, inbox, execution records, scheduler, and realtime remain in the M1 remainder. Nothing dispatches yet.
 - `trigger dev` refuses to build until the first task exists under `src/trigger/`.
-- Tasks run on Trigger.dev, not in the Dokploy image. Their variables, such as `DATABASE_URL`, must be set in the Trigger.dev dashboard, and `trigger deploy` is not part of CI.
+- Tasks run on Trigger.dev, not in the Dokploy image. Their variables, such as `DATABASE_URL`, must be set in the Trigger.dev dashboard. `trigger deploy` was not part of CI; [ADR 0033](0033-validated-resume-stage-backend.md) added the `Trigger` job.
 - Moving the CV import ([ADR 0030](0030-cv-import-and-optional-profile-sections.md)) to a task still needs file storage the worker can reach.
 
 ## Alternatives considered

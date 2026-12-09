@@ -18,11 +18,13 @@ import type {
   BaseNoticeDocument,
   ProfileAssistState,
   OnboardingOverview,
+  OnboardingProgress,
 } from "@/modules/onboarding/@types"
 import { PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/messages"
 import type { ProfileStatus } from "@/modules/professional-profile/@types"
 import { isProfileAssistConfigured } from "@/modules/professional-profile/server/profile-assist"
 import { getMyProfileStatus } from "@/modules/professional-profile/server/queries"
+import { getMasterResumeGate } from "@/modules/resume/server/queries"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { ONBOARDING_ROUTES } from "@/modules/onboarding/constants/routes"
 import {
@@ -93,14 +95,15 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
     return redirect({ href: AUTH_ROUTES.signIn, locale: await getLocale() })
   }
 
-  const [statuses, aiStatus, personaStatus, profileStatus, assist] = await Promise.all([
+  const [statuses, aiStatus, personaStatus, profileStatus, assist, resumeGate] = await Promise.all([
     getMyConsentStatus(),
     getMyAiProcessingStatus(),
     getMyPersonaStatus(),
     getMyProfileStatus(),
     profileAssistState(),
+    getMasterResumeGate(session.user.id),
   ])
-  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok) {
+  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resumeGate.ok) {
     throw new OnboardingStateUnavailableError()
   }
 
@@ -122,6 +125,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       aiConsent: aiConsentState,
       persona: personaState,
       profile: profileStatus.value.state,
+      validatedCv: resumeGate.value.state,
     }),
     noticeState,
     acknowledgement:
@@ -156,6 +160,25 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       draftKey: session.user.id,
     },
   }
+}
+
+export async function getOnboardingProgress(userId: string): Promise<OnboardingProgress | null> {
+  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate] = await Promise.all([
+    getMyConsentStatus(),
+    getMyAiProcessingStatus(),
+    getMyPersonaStatus(),
+    getMyProfileStatus(),
+    getMasterResumeGate(userId),
+  ])
+  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resumeGate.ok) return null
+  const noticeStatus = statuses.value.find((status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND)
+  return deriveOnboardingProgress({
+    notice: toBaseNoticeState(noticeStatus?.state ?? "not_accepted"),
+    aiConsent: toAiConsentState(aiStatus.value.state),
+    persona: personaStatus.value.state,
+    profile: profileStatus.value.state,
+    validatedCv: resumeGate.value.state,
+  })
 }
 
 export async function redirectToStart(): Promise<never> {

@@ -1,0 +1,22 @@
+import "server-only"
+import { getResumeService } from "@/modules/resume/server/resume"
+
+export function getMasterResumeGate(userId: string) {
+  return getResumeService().getGate(userId)
+}
+
+export function getMasterResumeOverview(userId: string) {
+  return getResumeService().getOverview(userId)
+}
+
+export function getMasterResumeVersion(userId: string, input: unknown) {
+  return getResumeService().getVersion(userId, input)
+}
+
+export function getMasterResumeDownload(userId: string, input: unknown) {
+  return getResumeService().getDownload(userId, input)
+}
+
+export function getMasterResumeRunAccess(userId: string, input: unknown) {
+  return getResumeService().getRunAccess(userId, input)
+}

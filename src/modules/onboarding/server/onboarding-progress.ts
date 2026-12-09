@@ -1,5 +1,6 @@
 import "server-only"
 import type { AiProcessingConsentState, LegalConsentState } from "@/modules/consent/@types"
+import type { ResumeGateState } from "@/modules/resume/@types"
 import type {
   AiConsentState,
   BaseNoticeState,
@@ -54,6 +55,12 @@ const PROFILE_STAGE_STATES: Record<ProfileStageState, OnboardingStageState> = {
   not_confirmed: "not_started",
 }
 
+const VALIDATED_CV_STAGE_STATES: Record<ResumeGateState, OnboardingStageState> = {
+  approved: "completed",
+  invalidated: "invalidated",
+  not_approved: "not_started",
+}
+
 function isAvailable(key: OnboardingStageKey) {
   return (AVAILABLE_ONBOARDING_STAGES as readonly OnboardingStageKey[]).includes(key)
 }
@@ -63,6 +70,7 @@ function stageStateOf(key: OnboardingStageKey, records: OnboardingRecordStates):
   if (key === "ai_consent") return AI_CONSENT_STAGE_STATES[records.aiConsent]
   if (key === "persona") return PERSONA_STAGE_STATES[records.persona]
   if (key === "professional_knowledge") return PROFILE_STAGE_STATES[records.profile]
+  if (key === "validated_cv") return VALIDATED_CV_STAGE_STATES[records.validatedCv]
   return "not_started"
 }
 
@@ -80,4 +88,10 @@ export function deriveOnboardingProgress(records: OnboardingRecordStates): Onboa
     stages,
     currentStage: current?.key ?? null,
   }
+}
+
+export function isStageUnlocked(progress: OnboardingProgress, key: OnboardingStageKey): boolean {
+  const index = progress.stages.findIndex((stage) => stage.key === key)
+  if (index === -1) return false
+  return progress.stages.slice(0, index).every((stage) => FINISHED_STATES.includes(stage.state))
 }

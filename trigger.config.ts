@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url"
 import { esbuildPlugin } from "@trigger.dev/build/extensions"
+import { additionalFiles } from "@trigger.dev/build/extensions/core"
 import { defineConfig } from "@trigger.dev/sdk"
 
 const serverOnlyEmptyModule = fileURLToPath(
@@ -11,6 +12,7 @@ export default defineConfig({
   dirs: ["./src/trigger"],
   runtime: "node",
   logLevel: "info",
+  legacyDevProcessCwdBehaviour: false,
   maxDuration: 900,
   retries: {
     enabledInDev: false,
@@ -24,6 +26,7 @@ export default defineConfig({
   },
   build: {
     extensions: [
+      additionalFiles({ files: ["./src/lib/ai/actions/**/prompt.md"] }),
       esbuildPlugin({
         name: "scout-server-only",
         setup(build) {
