@@ -494,6 +494,39 @@ describe("preview", () => {
   })
 })
 
+describe("template preview", () => {
+  it("draws the first page of the confirmed profile in each template without a model call or a stored version", async () => {
+    const context = setupResume()
+    for (const templateKey of ["classic", "modern", "compact"] as const) {
+      const result = await context.service.getTemplatePreview(SUBJECT, { templateKey, language: "fr" })
+      if (!result.ok) throw new Error(result.error)
+      expect(result.value.svg.startsWith("<svg")).toBe(true)
+      expect(result.value.svg).toContain("Ada Lovelace")
+      expect(result.value.svg).toContain("Backend engineer")
+      expect(result.value.svg).not.toMatch(/<script|on\w+=/i)
+    }
+    expect(context.store.versions).toHaveLength(0)
+    expect(context.dispatcher.dispatched).toHaveLength(0)
+  })
+
+  it("requires a confirmed profile and a known template and language", async () => {
+    const context = setupResume()
+    expect(await context.service.getTemplatePreview(SUBJECT, { templateKey: "fancy", language: "fr" })).toMatchObject({
+      ok: false,
+      error: "invalid_input",
+    })
+    expect(await context.service.getTemplatePreview(SUBJECT, { templateKey: "classic", language: "de" })).toMatchObject({
+      ok: false,
+      error: "invalid_input",
+    })
+    context.setProfile(null)
+    expect(await context.service.getTemplatePreview(SUBJECT, { templateKey: "classic", language: "en" })).toEqual({
+      ok: false,
+      error: "profile_not_confirmed",
+    })
+  })
+})
+
 describe("overview", () => {
   it("lists every confirmed fact the editor may include, with fact wording", async () => {
     const context = setupResume()

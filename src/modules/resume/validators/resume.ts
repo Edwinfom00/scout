@@ -52,6 +52,11 @@ export const resumeApprovalSchema = z.strictObject({
   fileHash: sha256,
 })
 
+export const templatePreviewSchema = z.strictObject({
+  templateKey: z.enum(RESUME_TEMPLATE_KEYS),
+  language: z.enum(RESUME_LANGUAGES),
+})
+
 export const resumeVersionSelectorSchema = z.strictObject({
   resumeVersionId: uuid,
 })

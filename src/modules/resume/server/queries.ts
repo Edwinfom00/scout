@@ -1,4 +1,5 @@
 import "server-only"
+import type { ResumeSubject } from "@/modules/resume/@types"
 import { getResumeService } from "@/modules/resume/server/resume"
 
 export function getMasterResumeGate(userId: string) {
@@ -23,4 +24,8 @@ export function getMasterResumeRunAccess(userId: string, input: unknown) {
 
 export function getMasterResumePreview(userId: string, input: unknown) {
   return getResumeService().getPreview(userId, input)
+}
+
+export function getMasterResumeTemplatePreview(subject: ResumeSubject, input: unknown) {
+  return getResumeService().getTemplatePreview(subject, input)
 }

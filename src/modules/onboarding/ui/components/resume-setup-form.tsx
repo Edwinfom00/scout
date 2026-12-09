@@ -53,6 +53,7 @@ export function ResumeSetupForm({ resume, assist, agentName, variant }: ResumeSe
             value={templateKey}
             onChange={setTemplateKey}
             disabled={busy}
+            previewLanguage={language}
           />
         </div>
       ) : null}

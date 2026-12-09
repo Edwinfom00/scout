@@ -90,7 +90,7 @@ export function ResumeStage({ resume: stage, persona, profile, onCancel, onAppro
         <Button
           type="button"
           variant="link"
-          className="h-auto self-start p-0 text-sm"
+          className="h-auto max-w-full self-start p-0 text-left text-sm whitespace-normal"
           onClick={() => setEditingProfile(true)}
         >
           <IdCardIcon data-icon="inline-start" />

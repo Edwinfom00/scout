@@ -19,6 +19,7 @@ import type {
   ResumeResult,
   ResumeStage,
   ResumeSubject,
+  ResumeTemplatePreview,
   ResumeVersionRecord,
   ResumeVersionView,
   ResumeWordingModel,
@@ -43,6 +44,7 @@ import {
 } from "@/modules/resume/server/resume-content"
 import { applyResumeEdit } from "@/modules/resume/server/resume-edit"
 import { renderResumePdf } from "@/modules/resume/server/resume-pdf"
+import { renderResumeFirstPageSvg } from "@/modules/resume/server/resume-svg"
 import type { ResumeRepository } from "@/modules/resume/server/resume-repository"
 import { verifyResumeContent } from "@/modules/resume/server/resume-verification"
 import { applyWordingProposal, wordingRequestOf } from "@/modules/resume/server/resume-wording"
@@ -52,6 +54,7 @@ import {
   resumeEditSchema,
   resumeGenerationSelectorSchema,
   resumeVersionSelectorSchema,
+  templatePreviewSchema,
 } from "@/modules/resume/validators/resume"
 
 export type ResumeProfileSource = {
@@ -703,6 +706,27 @@ export function createResumeService({
     }
   }
 
+  async function getTemplatePreview(
+    subject: ResumeSubject,
+    input: unknown,
+  ): Promise<ResumeResult<ResumeTemplatePreview>> {
+    const parsed = templatePreviewSchema.safeParse(input)
+    if (!parsed.success) return { ok: false, error: "invalid_input", issues: { templateKey: "required" } }
+    try {
+      const profile = await profiles.current(subject.userId)
+      if (profile === null) return { ok: false, error: "profile_not_confirmed" }
+      const content = composeResumeContent({
+        kind,
+        profile,
+        holderName: subject.holderName,
+        request: { ...parsed.data, assistance: "none" },
+      })
+      return { ok: true, value: { svg: renderResumeFirstPageSvg(content) } }
+    } catch {
+      return { ok: false, error: "store_unavailable" }
+    }
+  }
+
   async function getVersion(userId: string, input: unknown): Promise<ResumeResult<ResumeVersionView>> {
     const parsed = resumeVersionSelectorSchema.safeParse(input)
     if (!parsed.success) return { ok: false, error: "invalid_input", issues: { resumeVersionId: "required" } }
@@ -765,6 +789,7 @@ export function createResumeService({
     getOverview,
     getVersion,
     getPreview,
+    getTemplatePreview,
     getDownload,
     getRunAccess,
   }

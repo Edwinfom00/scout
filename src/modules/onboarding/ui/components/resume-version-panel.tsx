@@ -202,7 +202,6 @@ export function ResumeVersionPanel({ resume, version, onEdit, onApproved }: Resu
           value={version.template.key}
           onChange={resume.changeTemplate}
           disabled={!editable || resume.isSwitchingTemplate}
-          compact
         />
         <p className="text-xs text-pretty text-muted-foreground">{t("actions.templateHint")}</p>
       </div>

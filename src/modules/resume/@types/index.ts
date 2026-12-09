@@ -369,6 +369,10 @@ export type MasterResumeOverview = {
   versions: readonly { id: string; version: number; origin: ResumeOrigin; createdAt: Date; approved: boolean }[]
 }
 
+export type ResumeTemplatePreview = {
+  svg: string
+}
+
 export type ResumePreview = {
   bytes: Uint8Array
   fileHash: string

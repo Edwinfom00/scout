@@ -93,6 +93,8 @@ export const RESUME_TASK_IDS = {
 
 export const RESUME_PDF_CONTENT_TYPE = "application/pdf"
 
+export const RESUME_SVG_CONTENT_TYPE = "image/svg+xml; charset=utf-8"
+
 export const RESUME_ASSIST_INFERENCE = {
   purpose: "document_drafting",
   providerKey: "deepseek",
@@ -101,4 +103,6 @@ export const RESUME_ASSIST_INFERENCE = {
 
 export const RESUME_ROUTES = {
   preview: (resumeVersionId: string) => `/api/resume/versions/${encodeURIComponent(resumeVersionId)}/preview`,
+  templatePreview: (templateKey: string, language: string) =>
+    `/api/resume/templates/${encodeURIComponent(templateKey)}/preview?language=${encodeURIComponent(language)}`,
 } as const

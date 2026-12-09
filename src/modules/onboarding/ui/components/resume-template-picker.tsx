@@ -1,9 +1,13 @@
 "use client"
 
+import { useState } from "react"
+import Image from "next/image"
 import { useTranslations } from "next-intl"
+import { Skeleton } from "@/components/ui/skeleton"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { cn } from "@/lib/utils"
-import type { ResumeTemplateKey } from "@/modules/resume/@types"
+import type { ResumeLanguage, ResumeTemplateKey } from "@/modules/resume/@types"
+import { RESUME_ROUTES } from "@/modules/resume/constants/resume"
 import { RESUME_TEMPLATE_KEYS } from "@/modules/resume/constants/templates"
 
 type ResumeTemplatePickerProps = {
@@ -12,34 +16,38 @@ type ResumeTemplatePickerProps = {
   onChange: (value: ResumeTemplateKey) => void
   disabled?: boolean
   labelledBy: string
-  compact?: boolean
+  previewLanguage?: ResumeLanguage
 }
 
-function TemplateSketch({ template }: { template: ResumeTemplateKey }) {
-  const centered = template !== "modern"
-  const tight = template === "compact"
-  const accent = template === "modern" ? "bg-sky-700/70 dark:bg-sky-400/70" : "bg-slate-700/70 dark:bg-slate-300/70"
+type PreviewState = "loading" | "ready" | "failed"
+
+function TemplatePreview({ template, language }: { template: ResumeTemplateKey; language: ResumeLanguage }) {
+  const src = RESUME_ROUTES.templatePreview(template, language)
+  const [state, setState] = useState<{ src: string; status: PreviewState }>({ src, status: "loading" })
+  const status = state.src === src ? state.status : "loading"
+
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "flex aspect-[1/1.3] w-full flex-col rounded-sm border bg-white p-2 shadow-xs dark:bg-neutral-900",
-        tight ? "gap-1" : "gap-1.5",
-      )}
+      className="relative block aspect-[210/297] w-full overflow-hidden rounded-sm border bg-white shadow-xs"
     >
-      <span className={cn("flex flex-col gap-0.5", centered ? "items-center" : "items-start")}>
-        <span className={cn("h-1.5 w-1/2 rounded-full", accent)} />
-        <span className="h-0.5 w-1/3 rounded-full bg-muted-foreground/40" />
-      </span>
-      {[0, 1, 2].map((block) => (
-        <span key={block} className="flex flex-col gap-0.5">
-          <span className={cn("h-0.5 w-1/4 rounded-full", accent)} />
-          {template !== "modern" ? <span className="h-px w-full bg-muted-foreground/30" /> : null}
-          <span className="h-0.5 w-full rounded-full bg-muted-foreground/25" />
-          <span className="h-0.5 w-5/6 rounded-full bg-muted-foreground/25" />
-          {tight ? null : <span className="h-0.5 w-2/3 rounded-full bg-muted-foreground/25" />}
-        </span>
-      ))}
+      {status === "loading" ? <Skeleton className="absolute inset-2 rounded-sm bg-neutral-200" /> : null}
+      {status === "failed" ? null : (
+        <Image
+          key={src}
+          src={src}
+          alt=""
+          fill
+          unoptimized
+          draggable={false}
+          onLoad={() => setState({ src, status: "ready" })}
+          onError={() => setState({ src, status: "failed" })}
+          className={cn(
+            "absolute inset-0 size-full object-contain object-top transition-opacity duration-200",
+            status === "ready" ? "opacity-100" : "opacity-0",
+          )}
+        />
+      )}
     </span>
   )
 }
@@ -50,9 +58,10 @@ export function ResumeTemplatePicker({
   onChange,
   disabled,
   labelledBy,
-  compact = false,
+  previewLanguage,
 }: ResumeTemplatePickerProps) {
   const t = useTranslations("onboarding.resume.templates")
+  const withPreview = previewLanguage !== undefined
 
   return (
     <RadioGroup
@@ -60,7 +69,11 @@ export function ResumeTemplatePicker({
       onValueChange={(next) => onChange(next as ResumeTemplateKey)}
       disabled={disabled}
       aria-labelledby={labelledBy}
-      className="grid grid-cols-3 gap-2"
+      className={cn(
+        "grid grid-cols-3 gap-2",
+        withPreview &&
+          "max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1",
+      )}
     >
       {RESUME_TEMPLATE_KEYS.map((template) => {
         const id = `${idPrefix}-${template}`
@@ -70,16 +83,17 @@ export function ResumeTemplatePicker({
             key={template}
             htmlFor={id}
             className={cn(
-              "group flex cursor-pointer flex-col gap-2 rounded-md border p-2 transition-colors has-disabled:cursor-not-allowed has-disabled:opacity-60",
-              checked ? "border-(--persona-accent) bg-(--persona-accent)/[0.04]" : "hover:bg-muted/40",
+              "group flex min-w-0 cursor-pointer flex-col gap-2 rounded-md border p-2 transition-colors has-disabled:cursor-not-allowed has-disabled:opacity-60",
+              withPreview && "max-sm:w-[70%] max-sm:shrink-0 max-sm:snap-start",
+              checked ? "border-(--persona-accent) bg-(--persona-accent)/4" : "hover:bg-muted/40",
             )}
           >
-            {compact ? null : <TemplateSketch template={template} />}
+            {withPreview ? <TemplatePreview template={template} language={previewLanguage} /> : null}
             <span className="flex items-center gap-2">
               <RadioGroupItem id={id} value={template} />
               <span className="min-w-0 truncate text-sm font-medium">{t(`${template}.name`)}</span>
             </span>
-            {compact ? null : <span className="text-xs text-pretty text-muted-foreground">{t(`${template}.hint`)}</span>}
+            {withPreview ? <span className="text-xs text-pretty text-muted-foreground">{t(`${template}.hint`)}</span> : null}
           </label>
         )
       })}
