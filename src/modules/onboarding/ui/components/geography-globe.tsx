@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import {
   COUNTRY_SHAPES_ATTRIBUTION,
   COUNTRY_SHAPES_ROUTE,
+  COUNTRY_SHAPES_VERSION,
   PLACE_DATA_ATTRIBUTION,
 } from "@/modules/geography/constants/places";
 import type {
@@ -95,7 +96,12 @@ type CountryLabel = { code: string; longitude: number; latitude: number; rank: n
 
 function countryLabelsOf(shapes: CountryShapes): CountryLabel[] {
   return shapes.features
-    .filter((feature) => feature.properties.code !== "")
+    .filter(
+      ({ properties }) =>
+        properties.code !== "" &&
+        Number.isFinite(properties.labelLongitude) &&
+        Number.isFinite(properties.labelLatitude),
+    )
     .map(({ properties }) => ({
       code: properties.code,
       longitude: properties.labelLongitude,
@@ -435,7 +441,7 @@ export function GeographyGlobe({
             .href,
         );
         markerClassRef.current = maplibre.Marker;
-        const response = await fetch(COUNTRY_SHAPES_ROUTE);
+        const response = await fetch(`${COUNTRY_SHAPES_ROUTE}?v=${COUNTRY_SHAPES_VERSION}`);
         if (!response.ok) throw new Error("country_shapes_unavailable");
         const shapes = (await response.json()) as CountryShapes;
         if (cancelled) return;
