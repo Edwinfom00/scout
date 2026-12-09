@@ -38,6 +38,7 @@ Status: **Established process**.
 - [0033: Validated resume stage backend (master resume engine)](0033-validated-resume-stage-backend.md)
 - [0034: Resume design and PDF layout engine](0034-resume-design-and-pdf-layout-engine.md)
 - [0035: Validated resume stage screen and independent Trigger.dev deploys](0035-validated-resume-stage-screen.md)
+- [0036: Public resume PDF storage](0036-public-resume-pdf-storage.md)
 
 ## Proposed decisions
 

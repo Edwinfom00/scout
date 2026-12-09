@@ -288,7 +288,7 @@ export function setupResume(options: SetupOptions = {}) {
     dispatcher,
     storage:
       options.storageConfigured === false
-        ? { ...storage, uploadPrivateFile: async () => ({ ok: false, reason: "unconfigured" }) }
+        ? { ...storage, uploadFile: async () => ({ ok: false, reason: "unconfigured" }) }
         : storage,
     runAccess,
     downloadUrlSeconds: options.downloadUrlSeconds === undefined ? 300 : options.downloadUrlSeconds,

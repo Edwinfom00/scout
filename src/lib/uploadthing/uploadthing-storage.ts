@@ -3,7 +3,7 @@ import type { UploadThingEnv } from "@/lib/env"
 import {
   isValidDeleteRequest,
   isValidFileKey,
-  isValidPrivateUpload,
+  isValidUpload,
   isValidSignedUrlLifetime,
   type FileStorage,
   type FileStorageFailureReason,
@@ -27,6 +27,10 @@ export function classifyUploadThingError(
 
 export function classifyUploadThingCode(code: string): Extract<FileStorageFailureReason, "rejected" | "unavailable"> {
   return RETRYABLE_ERROR_CODES.has(code) ? "unavailable" : "rejected"
+}
+
+export function classifyUploadResultCode(code: string): Extract<FileStorageFailureReason, "rejected" | "unavailable"> {
+  return code === "UPLOAD_FAILED" ? "rejected" : classifyUploadThingCode(code)
 }
 
 export function createUploadThingStorage(
@@ -61,15 +65,14 @@ export function createUploadThingStorage(
       }
     },
 
-    async uploadPrivateFile(file) {
-      if (!isValidPrivateUpload(file)) return { ok: false, reason: "invalid_request" }
+    async uploadFile(file) {
+      if (!isValidUpload(file)) return { ok: false, reason: "invalid_request" }
 
       try {
         const result = await api.uploadFiles(new UTFile([new Uint8Array(file.bytes)], file.name, { type: file.contentType }), {
-          acl: "private",
           contentDisposition: "attachment",
         })
-        if (result.error !== null) return { ok: false, reason: classifyUploadThingCode(result.error.code) }
+        if (result.error !== null) return { ok: false, reason: classifyUploadResultCode(result.error.code) }
         return { ok: true, fileKey: result.data.key }
       } catch (error) {
         return { ok: false, reason: classifyUploadThingError(error) }

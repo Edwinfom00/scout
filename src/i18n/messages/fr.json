@@ -1034,7 +1034,7 @@
         "failures": {
           "dispatch_failed": "L’enregistrement du PDF n’a pas pu démarrer.",
           "storage_unconfigured": "Le stockage de fichiers n’est pas configuré sur ce serveur ; le PDF ne peut pas encore être enregistré ni approuvé.",
-          "storage_failed": "Le PDF n’a pas pu être enregistré.",
+          "storage_failed": "Le stockage de fichiers a refusé le PDF, qui n’a donc pas pu être enregistré. Enregistrez à nouveau.",
           "render_failed": "Le PDF n’a pas pu être produit.",
           "interrupted": "L’enregistrement du PDF s’est arrêté avant la fin."
         }

@@ -46,7 +46,7 @@ describe("unconfiguredFileStorage", () => {
       reason: "unconfigured",
     })
     await expect(
-      unconfiguredFileStorage.uploadPrivateFile({ name: "a.pdf", contentType: "application/pdf", bytes: new Uint8Array([1]) }),
+      unconfiguredFileStorage.uploadFile({ name: "a.pdf", contentType: "application/pdf", bytes: new Uint8Array([1]) }),
     ).resolves.toEqual({ ok: false, reason: "unconfigured" })
   })
 })
@@ -54,7 +54,7 @@ describe("unconfiguredFileStorage", () => {
 describe("createInMemoryFileStorage", () => {
   it("stores private uploads as signable files", async () => {
     const storage = createInMemoryFileStorage(fixedNow)
-    const outcome = await storage.uploadPrivateFile({
+    const outcome = await storage.uploadFile({
       name: "resume.pdf",
       contentType: "application/pdf",
       bytes: new Uint8Array([1, 2]),

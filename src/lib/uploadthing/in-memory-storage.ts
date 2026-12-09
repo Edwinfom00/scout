@@ -1,7 +1,7 @@
 import {
   isValidDeleteRequest,
   isValidFileKey,
-  isValidPrivateUpload,
+  isValidUpload,
   isValidSignedUrlLifetime,
   type FileStorage,
   type FileStorageFailureReason,
@@ -76,8 +76,8 @@ export function createInMemoryFileStorage(now: () => Date = () => new Date()): I
       return { ok: true, deletedCount }
     },
 
-    async uploadPrivateFile(file) {
-      if (!isValidPrivateUpload(file)) return { ok: false, reason: "invalid_request" }
+    async uploadFile(file) {
+      if (!isValidUpload(file)) return { ok: false, reason: "invalid_request" }
       const failure = takeFailure()
       if (failure) return { ok: false, reason: failure }
 

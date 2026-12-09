@@ -416,7 +416,7 @@ export function createResumeService({
     }
 
     report("storing")
-    const upload = await storage.uploadPrivateFile({
+    const upload = await storage.uploadFile({
       name: `resume-v${version.version}-${version.contentHash.slice(0, 12)}.pdf`,
       contentType: RESUME_PDF_CONTENT_TYPE,
       bytes: rendered.bytes,

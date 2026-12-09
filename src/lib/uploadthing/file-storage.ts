@@ -14,7 +14,7 @@ export type UploadFileOutcome =
   | { ok: true; fileKey: string }
   | { ok: false; reason: FileStorageFailureReason }
 
-export type PrivateFileUpload = {
+export type FileUpload = {
   name: string
   contentType: string
   bytes: Uint8Array
@@ -23,7 +23,7 @@ export type PrivateFileUpload = {
 export type FileStorage = {
   createSignedUrl(fileKey: string, lifetimeSeconds: number): Promise<SignedUrlOutcome>
   deleteFiles(fileKeys: readonly string[]): Promise<DeleteFilesOutcome>
-  uploadPrivateFile(file: PrivateFileUpload): Promise<UploadFileOutcome>
+  uploadFile(file: FileUpload): Promise<UploadFileOutcome>
 }
 
 export const FILE_KEY_PATTERN = /^[\w.-]{1,256}$/
@@ -56,7 +56,7 @@ export function isValidDeleteRequest(fileKeys: readonly string[]): boolean {
   return fileKeys.length > 0 && fileKeys.length <= MAX_DELETE_KEYS && fileKeys.every(isValidFileKey)
 }
 
-export function isValidPrivateUpload(file: PrivateFileUpload): boolean {
+export function isValidUpload(file: FileUpload): boolean {
   return (
     UPLOAD_NAME_PATTERN.test(file.name) &&
     UPLOAD_CONTENT_TYPE_PATTERN.test(file.contentType) &&
@@ -68,5 +68,5 @@ export function isValidPrivateUpload(file: PrivateFileUpload): boolean {
 export const unconfiguredFileStorage: FileStorage = {
   createSignedUrl: async () => ({ ok: false, reason: "unconfigured" }),
   deleteFiles: async () => ({ ok: false, reason: "unconfigured" }),
-  uploadPrivateFile: async () => ({ ok: false, reason: "unconfigured" }),
+  uploadFile: async () => ({ ok: false, reason: "unconfigured" }),
 }

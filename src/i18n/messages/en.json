@@ -1034,7 +1034,7 @@
         "failures": {
           "dispatch_failed": "Saving the PDF could not start.",
           "storage_unconfigured": "File storage is not configured on this server, so the PDF cannot be saved or approved yet.",
-          "storage_failed": "The PDF could not be saved.",
+          "storage_failed": "File storage refused the PDF, so it could not be saved. Save again.",
           "render_failed": "The PDF could not be produced.",
           "interrupted": "Saving the PDF stopped before finishing."
         }

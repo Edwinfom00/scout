@@ -104,7 +104,7 @@ describe("createUploadThingStorage", () => {
     api.uploadFiles.mockResolvedValue({ data: { key: "key_pdf" }, error: null })
     const bytes = new Uint8Array([0x25, 0x50, 0x44, 0x46])
 
-    const outcome = await createUploadThingStorage(env, api, fixedNow).uploadPrivateFile({
+    const outcome = await createUploadThingStorage(env, api, fixedNow).uploadFile({
       name: "resume-v1.pdf",
       contentType: "application/pdf",
       bytes,
@@ -113,26 +113,30 @@ describe("createUploadThingStorage", () => {
     expect(outcome).toEqual({ ok: true, fileKey: "key_pdf" })
     const [file, options] = api.uploadFiles.mock.calls[0]
     expect(file).toMatchObject({ name: "resume-v1.pdf", type: "application/pdf", size: 4 })
-    expect(options).toEqual({ acl: "private", contentDisposition: "attachment" })
+    expect(options).toEqual({ contentDisposition: "attachment" })
   })
 
   it("classifies upload errors and refuses invalid uploads without calling the provider", async () => {
     const api = createApi()
     api.uploadFiles.mockResolvedValueOnce({ data: null, error: { code: "FORBIDDEN", message: "acl" } })
-    api.uploadFiles.mockResolvedValueOnce({ data: null, error: { code: "UPLOAD_FAILED", message: "down" } })
+    api.uploadFiles.mockResolvedValueOnce({ data: null, error: { code: "UPLOAD_FAILED", message: "refused" } })
+    api.uploadFiles.mockResolvedValueOnce({ data: null, error: { code: "INTERNAL_SERVER_ERROR", message: "down" } })
+    api.uploadFiles.mockRejectedValueOnce(new TypeError("fetch failed"))
     const storage = createUploadThingStorage(env, api, fixedNow)
     const file = { name: "resume.pdf", contentType: "application/pdf", bytes: new Uint8Array([1]) }
 
-    await expect(storage.uploadPrivateFile(file)).resolves.toEqual({ ok: false, reason: "rejected" })
-    await expect(storage.uploadPrivateFile(file)).resolves.toEqual({ ok: false, reason: "unavailable" })
-    await expect(storage.uploadPrivateFile({ ...file, name: "../x.pdf" })).resolves.toEqual({
+    await expect(storage.uploadFile(file)).resolves.toEqual({ ok: false, reason: "rejected" })
+    await expect(storage.uploadFile(file)).resolves.toEqual({ ok: false, reason: "rejected" })
+    await expect(storage.uploadFile(file)).resolves.toEqual({ ok: false, reason: "unavailable" })
+    await expect(storage.uploadFile(file)).resolves.toEqual({ ok: false, reason: "unavailable" })
+    await expect(storage.uploadFile({ ...file, name: "../x.pdf" })).resolves.toEqual({
       ok: false,
       reason: "invalid_request",
     })
-    await expect(storage.uploadPrivateFile({ ...file, bytes: new Uint8Array() })).resolves.toEqual({
+    await expect(storage.uploadFile({ ...file, bytes: new Uint8Array() })).resolves.toEqual({
       ok: false,
       reason: "invalid_request",
     })
-    expect(api.uploadFiles).toHaveBeenCalledTimes(2)
+    expect(api.uploadFiles).toHaveBeenCalledTimes(4)
   })
 })
