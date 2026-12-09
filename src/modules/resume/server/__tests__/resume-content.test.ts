@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { ResumeContent } from "@/modules/resume/@types"
+import { RESUME_LIMITS } from "@/modules/resume/constants/resume"
 import {
   composeResumeContent,
   computeGenerationFingerprint,
@@ -33,6 +34,24 @@ describe("composeResumeContent", () => {
     expect(content.skills.map((skill) => skill.ref)).toEqual(["skill:kafka", "skill:typescript", "skill:kubernetes"])
     expect(content.template).toEqual({ key: "classic", version: 2 })
     expect(verifyResumeContent(content, PROFILE_FACTS)).toEqual({})
+  })
+
+  it("keeps at most the bullet limit so a long experience still verifies", () => {
+    const summary = ["Led the platform team.", ...Array.from({ length: 8 }, (_, index) => `- Shipped release ${index + 1}.`)].join("\n")
+    const facts = {
+      ...PROFILE_FACTS,
+      experiences: PROFILE_FACTS.experiences.map((fact, index) => (index === 0 ? { ...fact, summary } : fact)),
+    }
+    const content = composeResumeContent({
+      kind: "master",
+      profile: { ...PROFILE, facts },
+      request: REQUEST,
+      holderName: "Ada Lovelace",
+    })
+    expect(content.experiences[0].bullets.map((bullet) => bullet.text)).toEqual(
+      Array.from({ length: RESUME_LIMITS.bullets }, (_, index) => `Shipped release ${index + 1}.`),
+    )
+    expect(verifyResumeContent(content, facts)).toEqual({})
   })
 
   it("splits bullet lines from prose", () => {

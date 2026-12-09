@@ -109,7 +109,7 @@ function composeExperience(fact: ResumeProfileFacts["experiences"][number]): Res
     endMonth: fact.endMonth,
     current: fact.current,
     description: description === null ? null : factText(description, ref),
-    bullets: bullets.map((bullet) => factText(bullet, ref)),
+    bullets: bullets.slice(0, RESUME_LIMITS.bullets).map((bullet) => factText(bullet, ref)),
   }
 }
 
