@@ -34,6 +34,7 @@ Status: **Established process**.
 - [0029: Assistant AI center](0029-assistant-ai-center.md)
 - [0030: CV import and optional profile sections](0030-cv-import-and-optional-profile-sections.md)
 - [0031: Trigger.dev setup and durable dispatch port](0031-trigger-dev-setup-and-dispatch-port.md)
+- [0032: UploadThing setup and file storage port](0032-uploadthing-setup-and-file-storage-port.md)
 
 ## Proposed decisions
 

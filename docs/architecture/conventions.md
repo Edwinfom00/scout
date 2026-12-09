@@ -77,7 +77,7 @@ Status: **Established**.
 
 ## Physical layout
 
-Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for domain services, ports, and adapters are **Open** until the first module that needs them. Trigger.dev locations are set by [ADR 0031](decisions/0031-trigger-dev-setup-and-dispatch-port.md).
+Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for domain services, ports, and adapters are **Open** until the first module that needs them. Trigger.dev locations are set by [ADR 0031](decisions/0031-trigger-dev-setup-and-dispatch-port.md) and UploadThing locations by [ADR 0032](decisions/0032-uploadthing-setup-and-file-storage-port.md).
 
 | Path | Holds |
 |---|---|
@@ -87,6 +87,7 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | `src/components/`, `src/hooks/`, `src/lib/` | Genuinely shared UI, client hooks, and utilities |
 | `src/lib/ai/` | The [assistant AI center](assistant-ai.md): the only code that imports `ai` or `@ai-sdk/*`; feature modules define actions on it |
 | `src/lib/trigger/` | The durable dispatch port, its Trigger.dev adapter, the in-memory fake, and payload helpers; with `src/trigger/` and `trigger.config.ts`, the only code that imports `@trigger.dev/*` |
+| `src/lib/uploadthing/` | The file storage port, its UploadThing adapter, the in-memory fake, the private upload route builder, the `/api/uploadthing` handler factory, and typed client components; with `src/app/api/uploadthing/` and module route files, the only code that imports `uploadthing` or `@uploadthing/*` |
 | `src/trigger/<module>/<task>.ts` | Thin Trigger.dev task entrypoints with ids `<module>.<task>`, delegating to the owning module |
 | `src/lib/env.ts`, `src/lib/server-env.ts` | Environment schema (Zod) and the server-only validated environment |
 | `src/db/` | Lazy database client (`getDb()`) and Drizzle table definitions in `*-schema.ts` files; Better Auth tables in `auth-schema.ts` |

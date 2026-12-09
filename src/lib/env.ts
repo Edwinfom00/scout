@@ -24,6 +24,29 @@ const triggerEnvSchema = z.object({
   TRIGGER_SECRET_KEY: z.string().trim().regex(/^tr_(dev|stg|prod|preview)_\w+$/),
 })
 
+const uploadThingTokenPayloadSchema = z.object({
+  apiKey: z.string().regex(/^sk_\w+$/),
+  appId: z.string().trim().min(1),
+  regions: z.array(z.string().trim().min(1)).min(1),
+})
+
+function decodeUploadThingToken(token: string): unknown {
+  try {
+    return JSON.parse(atob(token))
+  } catch {
+    return null
+  }
+}
+
+const uploadThingEnvSchema = z.object({
+  UPLOADTHING_TOKEN: z
+    .string()
+    .trim()
+    .refine((token) => uploadThingTokenPayloadSchema.safeParse(decodeUploadThingToken(token)).success, {
+      message: "Expected the base64 token from the UploadThing dashboard (API keys tab)",
+    }),
+})
+
 const DEVELOPMENT_RELEASE = "development"
 
 const releaseEnvSchema = z
@@ -95,6 +118,8 @@ export type ReleaseEnv = z.infer<typeof releaseEnvSchema>
 
 export type TriggerEnv = z.infer<typeof triggerEnvSchema>
 
+export type UploadThingEnv = z.infer<typeof uploadThingEnvSchema>
+
 type EnvSource = Record<string, string | undefined>
 
 function parseEnv<Schema extends z.ZodType>(
@@ -149,4 +174,12 @@ export function isTriggerEnvDeclared(source: EnvSource = process.env): boolean {
 
 export function parseTriggerEnv(source: EnvSource = process.env): TriggerEnv {
   return parseEnv(triggerEnvSchema, "trigger", source)
+}
+
+export function isUploadThingEnvDeclared(source: EnvSource = process.env): boolean {
+  return Boolean(source.UPLOADTHING_TOKEN?.trim())
+}
+
+export function parseUploadThingEnv(source: EnvSource = process.env): UploadThingEnv {
+  return parseEnv(uploadThingEnvSchema, "uploadthing", source)
 }

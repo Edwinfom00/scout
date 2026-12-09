@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest"
 import {
   isEmailEnvDeclared,
   isTriggerEnvDeclared,
+  isUploadThingEnvDeclared,
   parseAuthEnv,
   parseConsentEnv,
   parseEmailEnv,
   parseReleaseEnv,
   parseServerEnv,
   parseTriggerEnv,
+  parseUploadThingEnv,
 } from "@/lib/env"
 
 const validDatabaseUrl = "postgresql://user:password@host.neon.tech/scout?sslmode=require"
@@ -183,5 +185,43 @@ describe("isTriggerEnvDeclared", () => {
 
   it("is true when the secret key is set", () => {
     expect(isTriggerEnvDeclared({ TRIGGER_SECRET_KEY: "tr_dev_abc123" })).toBe(true)
+  })
+})
+
+function encodeUploadThingToken(payload: unknown): string {
+  return btoa(JSON.stringify(payload))
+}
+
+const validUploadThingToken = encodeUploadThingToken({
+  apiKey: "sk_live_abc123",
+  appId: "app123",
+  regions: ["sea1"],
+})
+
+describe("parseUploadThingEnv", () => {
+  it("accepts a dashboard token", () => {
+    expect(parseUploadThingEnv({ UPLOADTHING_TOKEN: validUploadThingToken })).toEqual({
+      UPLOADTHING_TOKEN: validUploadThingToken,
+    })
+  })
+
+  it.each([
+    ["a raw secret key", "sk_live_abc123"],
+    ["a token without regions", encodeUploadThingToken({ apiKey: "sk_live_abc123", appId: "app123", regions: [] })],
+    ["a token with a non-secret key", encodeUploadThingToken({ apiKey: "pk_abc", appId: "app123", regions: ["sea1"] })],
+    ["a token without an app id", encodeUploadThingToken({ apiKey: "sk_live_abc123", regions: ["sea1"] })],
+  ])("rejects %s", (_, token) => {
+    expect(() => parseUploadThingEnv({ UPLOADTHING_TOKEN: token })).toThrow(/UPLOADTHING_TOKEN/)
+  })
+})
+
+describe("isUploadThingEnvDeclared", () => {
+  it("is false when the token is unset or blank", () => {
+    expect(isUploadThingEnvDeclared({})).toBe(false)
+    expect(isUploadThingEnvDeclared({ UPLOADTHING_TOKEN: " " })).toBe(false)
+  })
+
+  it("is true when the token is set", () => {
+    expect(isUploadThingEnvDeclared({ UPLOADTHING_TOKEN: validUploadThingToken })).toBe(true)
   })
 })

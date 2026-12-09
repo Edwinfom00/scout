@@ -5,9 +5,12 @@ import { redirect } from "@/i18n/navigation"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { getAuth } from "@/modules/identity/server/auth"
 
-export async function getCurrentSession() {
-  const requestHeaders = await headers()
+export function getSessionForHeaders(requestHeaders: Headers) {
   return getAuth().api.getSession({ headers: requestHeaders })
+}
+
+export async function getCurrentSession() {
+  return getSessionForHeaders(await headers())
 }
 
 export async function redirectIfAuthenticated() {
