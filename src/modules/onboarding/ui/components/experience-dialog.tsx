@@ -51,7 +51,7 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
   }
 
   const pillErrors = (["startMonth", "endMonth", "employmentType", "location"] as const).flatMap((field) =>
-    errors[field]?.message ? [{ message: issueMessage(errors[field]?.message) }] : [],
+    errors[field]?.message ? [{ message: issueMessage(errors[field]?.message, `experience.${field}`) }] : [],
   )
 
   return (
@@ -96,7 +96,7 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
             className={cn(BORDERLESS_INPUT_CLASS, "h-10 text-lg font-semibold md:text-lg")}
             {...form.register("title")}
           />
-          <FieldError errors={[errors.title && { message: issueMessage(errors.title.message) }]} />
+          <FieldError errors={[errors.title && { message: issueMessage(errors.title.message, "experience.title") }]} />
           <Input
             autoComplete="organization"
             placeholder={t("experience.fields.organizationPlaceholder")}
@@ -106,7 +106,7 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
             className={cn(BORDERLESS_INPUT_CLASS, "h-8 text-[15px] text-foreground/85")}
             {...form.register("organization")}
           />
-          <FieldError errors={[errors.organization && { message: issueMessage(errors.organization.message) }]} />
+          <FieldError errors={[errors.organization && { message: issueMessage(errors.organization.message, "experience.organization") }]} />
           <Textarea
             aria-label={t("experience.fields.summary")}
             placeholder={t("experience.fields.summaryPlaceholder")}
@@ -122,6 +122,10 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
           <p className="pb-2 text-right text-[11px] text-muted-foreground tabular-nums">
             {(values.summary ?? "").length} / {PROFILE_LIMITS.summary}
           </p>
+          <FieldError
+            className="pb-2"
+            errors={[errors.summary && { message: issueMessage(errors.summary.message, "experience.summary") }]}
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 px-5 pt-2 pb-3 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:[&>*]:shrink-0">

@@ -48,7 +48,8 @@ export function SkillSearch({ form, skills, addSkill, assist, disabled }: SkillS
   })
 
   const errors = form.formState.errors.skills
-  const firstIssue = Array.isArray(errors) ? errors.find(Boolean)?.name?.message : errors?.message
+  const itemIssue = Array.isArray(errors) ? errors.find(Boolean)?.name?.message : undefined
+  const firstIssue = itemIssue ?? errors?.message ?? errors?.root?.message
   const full = skills.fields.length >= PROFILE_LIMITS.skills
 
   const items: SkillListItem[] = [
@@ -158,6 +159,7 @@ export function SkillSearch({ form, skills, addSkill, assist, disabled }: SkillS
           ))}
           <input
             ref={inputRef}
+            id="profile-skills-input"
             role="combobox"
             aria-label={t("inputLabel")}
             aria-describedby="profile-skills-hint profile-skills-status"
@@ -221,7 +223,7 @@ export function SkillSearch({ form, skills, addSkill, assist, disabled }: SkillS
           {t("count", { count: skills.fields.length, max: PROFILE_LIMITS.skills })}
         </span>
       </p>
-      <FieldError errors={[firstIssue ? { message: issueMessage(firstIssue) } : undefined]} />
+      <FieldError errors={[firstIssue ? { message: issueMessage(firstIssue, itemIssue ? "skill.name" : "sections.skills") } : undefined]} />
     </FieldSet>
   )
 }

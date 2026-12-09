@@ -30,6 +30,7 @@ import { EducationDialog } from "@/modules/onboarding/ui/components/education-di
 import { ExperienceDialog } from "@/modules/onboarding/ui/components/experience-dialog"
 import { ProjectDialog } from "@/modules/onboarding/ui/components/project-dialog"
 import { ProfileForm } from "@/modules/onboarding/ui/components/profile-form"
+import { entryIssuesOf } from "@/modules/onboarding/ui/components/profile-issue"
 import { StageHeader } from "@/modules/onboarding/ui/components/stage-header"
 import { personaAccentStyle } from "@/modules/onboarding/ui/components/persona-accent"
 
@@ -50,6 +51,8 @@ export function ProfileStage({ profile, persona, onCancel, onConfirmed }: Profil
     avatarImage: persona.current?.avatarImage ?? "",
     style: personaAccentStyle(persona.catalog, persona.current?.accentColorKey),
   }
+  const issuesAt = (section: "experiences" | "education" | "projects" | "certifications", index: number) =>
+    profileForm.form.getFieldState(`${section}.${index}`).error
   const eyebrow = `${t("shell.stepNumber", { number: "04" })} · ${t("stages.professional_knowledge")}`
 
   const experienceEditor = useEntryEditor({
@@ -154,7 +157,11 @@ export function ProfileStage({ profile, persona, onCancel, onConfirmed }: Profil
         }}
         onEditExperience={(index) => {
           experienceDescribe.reset()
-          experienceEditor.openEdit(index, profileForm.form.getValues(`experiences.${index}`))
+          experienceEditor.openEdit(
+            index,
+            profileForm.form.getValues(`experiences.${index}`),
+            entryIssuesOf("experience", issuesAt("experiences", index)),
+          )
         }}
         onNewEducation={(describe) => {
           educationEditor.openNew()
@@ -163,15 +170,26 @@ export function ProfileStage({ profile, persona, onCancel, onConfirmed }: Profil
         }}
         onEditEducation={(index) => {
           educationDescribe.reset()
-          educationEditor.openEdit(index, profileForm.form.getValues(`education.${index}`))
+          educationEditor.openEdit(
+            index,
+            profileForm.form.getValues(`education.${index}`),
+            entryIssuesOf("education", issuesAt("education", index)),
+          )
         }}
         onNewProject={projectEditor.openNew}
-        onEditProject={(index) => projectEditor.openEdit(index, profileForm.form.getValues(`projects.${index}`) ?? blankProject())}
+        onEditProject={(index) =>
+          projectEditor.openEdit(
+            index,
+            profileForm.form.getValues(`projects.${index}`) ?? blankProject(),
+            entryIssuesOf("project", issuesAt("projects", index)),
+          )
+        }
         onNewCertification={certificationEditor.openNew}
         onEditCertification={(index) =>
           certificationEditor.openEdit(
             index,
             profileForm.form.getValues(`certifications.${index}`) ?? blankCertification(),
+            entryIssuesOf("certification", issuesAt("certifications", index)),
           )
         }
       />

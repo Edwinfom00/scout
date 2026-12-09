@@ -57,7 +57,7 @@ export function EducationDialog({ editor, describe, assist, agent }: EducationDi
   }
 
   const pillErrors = (["fieldOfStudy", "startYear", "endYear"] as const).flatMap((field) =>
-    errors[field]?.message ? [{ message: issueMessage(errors[field]?.message) }] : [],
+    errors[field]?.message ? [{ message: issueMessage(errors[field]?.message, `education.${field}`) }] : [],
   )
 
   const yearLabel = (field: "startYear" | "endYear", year: string) =>
@@ -125,7 +125,7 @@ export function EducationDialog({ editor, describe, assist, agent }: EducationDi
             className={cn(BORDERLESS_INPUT_CLASS, "h-10 text-lg font-semibold md:text-lg")}
             {...form.register("qualification")}
           />
-          <FieldError errors={[errors.qualification && { message: issueMessage(errors.qualification.message) }]} />
+          <FieldError errors={[errors.qualification && { message: issueMessage(errors.qualification.message, "education.qualification") }]} />
           <Input
             autoComplete="organization"
             placeholder={t("education.fields.institutionPlaceholder")}
@@ -135,7 +135,7 @@ export function EducationDialog({ editor, describe, assist, agent }: EducationDi
             className={cn(BORDERLESS_INPUT_CLASS, "h-8 text-[15px] text-foreground/85")}
             {...form.register("institution")}
           />
-          <FieldError errors={[errors.institution && { message: issueMessage(errors.institution.message) }]} />
+          <FieldError errors={[errors.institution && { message: issueMessage(errors.institution.message, "education.institution") }]} />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 px-5 pt-2 pb-3 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:[&>*]:shrink-0">

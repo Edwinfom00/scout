@@ -420,21 +420,80 @@
         "hint": "Optional. One line that sums up your work, such as “Operations lead in logistics”."
       },
       "issues": {
-        "required": "This field is required.",
-        "text_too_long": "This is too long.",
-        "invalid_month": "Choose a month and a year.",
-        "invalid_year": "Enter a four-digit year.",
-        "unknown_employment_type": "Choose an employment type from the list.",
-        "end_required": "Add an end date, or mark the role as current.",
-        "end_before_start": "The end is before the start.",
-        "date_in_future": "This date is in the future.",
-        "date_too_early": "This date is too far in the past.",
-        "date_too_late": "This date is too far in the future.",
-        "duplicate_entry": "This entry is already in your profile.",
-        "duplicate_skill": "This skill is already in your list.",
-        "too_many_entries": "There are too many entries in this section.",
-        "history_required": "Add at least one role or one education entry.",
-        "invalid_url": "Enter a web address, such as https://example.com."
+        "required": "Add {field}.",
+        "text_too_long": "Shorten {field} to {max} characters or fewer.",
+        "invalid_month": "Choose a month and a year for {field}.",
+        "invalid_year": "Enter {field} as a four-digit year, such as 2019.",
+        "unknown_employment_type": "Choose an employment type from the list, or pick “Not specified”.",
+        "end_required": "Add an end date, or choose “I still work here” in the end date menu.",
+        "end_before_start": "Move {field} to the start date or later, or change the start date.",
+        "date_in_future": "Move {field} to {unit, select, year {this year} other {this month}} or earlier.",
+        "date_too_early": "Move {field} to {earliest} or later.",
+        "date_too_late": "Move {field} to {latest} or earlier.",
+        "duplicate_entry": "Another entry has the same details. Remove one of the two, or change this one.",
+        "duplicate_skill": "This skill is listed twice. Remove one of the two.",
+        "too_many_entries": "Keep {max} or fewer in {field}. Remove the ones that matter least.",
+        "history_required": "Add at least one role or one education entry to continue.",
+        "invalid_url": "Enter a full web address for {field}, such as https://example.com."
+      },
+      "issueFields": {
+        "default": "this field",
+        "headline": "the headline",
+        "summary": "the “About you” text",
+        "sections": {
+          "experiences": "your work experience",
+          "education": "your education",
+          "skills": "your skills",
+          "projects": "your projects",
+          "languages": "your languages",
+          "certifications": "your certifications",
+          "links": "your links"
+        },
+        "experience": {
+          "title": "the job title",
+          "organization": "the organization",
+          "location": "the location",
+          "employmentType": "the employment type",
+          "startMonth": "the start date",
+          "endMonth": "the end date",
+          "summary": "the description"
+        },
+        "education": {
+          "qualification": "the qualification",
+          "institution": "the institution",
+          "fieldOfStudy": "the field of study",
+          "startYear": "the start year",
+          "endYear": "the end year"
+        },
+        "project": {
+          "name": "the project name",
+          "role": "your role",
+          "url": "the project link",
+          "startMonth": "the start date",
+          "endMonth": "the end date",
+          "summary": "the description",
+          "skills": "the skills used"
+        },
+        "certification": {
+          "name": "the certification name",
+          "issuer": "the issuer",
+          "issueMonth": "the issue date",
+          "expiryMonth": "the expiry date",
+          "credentialUrl": "the credential link"
+        },
+        "skill": {
+          "name": "the skill"
+        },
+        "language": {
+          "name": "the language name"
+        },
+        "link": {
+          "url": "the link"
+        }
+      },
+      "issueSummary": {
+        "title": "{count, plural, one {# thing to fix before you continue} other {# things to fix before you continue}}",
+        "hint": "Select an item to go straight to it."
       },
       "errors": {
         "invalid_input": "Some details need attention. Check the highlighted fields.",
@@ -542,7 +601,6 @@
       },
       "list": {
         "aiAssisted": "Filled with AI",
-        "needsAttention": "Needs attention: open to fix",
         "remove": "Remove {title}",
         "reorder": "Reorder {title}",
         "fromCv": "Imported from your CV"

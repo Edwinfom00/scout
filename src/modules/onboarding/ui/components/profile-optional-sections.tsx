@@ -19,7 +19,7 @@ import { linkKindOf, normalizeProfileUrl } from "@/modules/professional-profile/
 import { LinkKindIcon } from "@/modules/onboarding/ui/components/link-kind-icon"
 import { ProfileEntryList, type ProfileEntryRow } from "@/modules/onboarding/ui/components/profile-entry-list"
 import { useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
-import { useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
+import { useEntryIssueMessage, useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
 
 type OptionalSection = (typeof OPTIONAL_PROFILE_SECTIONS)[number]
 
@@ -53,6 +53,7 @@ export function ProfileOptionalSections({
 }: ProfileOptionalSectionsProps) {
   const t = useTranslations("onboarding.profile")
   const issueMessage = useProfileIssueMessage()
+  const entryIssue = useEntryIssueMessage()
   const monthLabel = useMonthLabel()
   const [opened, setOpened] = useState<ReadonlySet<OptionalSection>>(new Set())
   const errors = form.formState.errors
@@ -94,7 +95,7 @@ export function ProfileOptionalSections({
     return `${from} – ${monthLabel(end ?? "") || "…"}`
   }
 
-  const projectRows: ProfileEntryRow[] =projectValues.map((project, index) => ({
+  const projectRows: ProfileEntryRow[] = projectValues.map((project, index) => ({
     key: projects.fields[index]?.fieldKey ?? project.id ?? String(index),
     title: project.name?.trim() || t("projects.untitled", { number: index + 1 }),
     meta: [
@@ -105,7 +106,7 @@ export function ProfileOptionalSections({
       .filter(Boolean)
       .join(" · "),
     origin: project.origin,
-    invalid: Boolean(errors.projects?.[index]),
+    issue: entryIssue("project", errors.projects?.[index]),
   }))
 
   const certificationRows: ProfileEntryRow[] = certificationValues.map((certification, index) => ({
@@ -121,7 +122,7 @@ export function ProfileOptionalSections({
       .filter(Boolean)
       .join(" · "),
     origin: certification.origin,
-    invalid: Boolean(errors.certifications?.[index]),
+    issue: entryIssue("certification", errors.certifications?.[index]),
   }))
 
   const sectionHeader = (section: OptionalSection) => (
@@ -164,7 +165,7 @@ export function ProfileOptionalSections({
             <p className="-mt-1 text-right text-[11px] text-muted-foreground tabular-nums">
               {summary.length} / {PROFILE_LIMITS.profileSummary}
             </p>
-            <FieldError errors={[errors.summary && { message: issueMessage(errors.summary.message) }]} />
+            <FieldError errors={[errors.summary && { message: issueMessage(errors.summary.message, "summary") }]} />
           </FieldSet>
         )
       case "projects":
@@ -266,7 +267,7 @@ export function ProfileOptionalSections({
                       </div>
                       <FieldError
                         className="pl-5.5"
-                        errors={[fieldErrors?.name && { message: issueMessage(fieldErrors.name.message) }]}
+                        errors={[fieldErrors?.name && { message: issueMessage(fieldErrors.name.message, "language.name") }]}
                       />
                     </li>
                   )
@@ -329,7 +330,7 @@ export function ProfileOptionalSections({
                       </div>
                       <FieldError
                         className="pl-5.5"
-                        errors={[fieldErrors?.url && { message: issueMessage(fieldErrors.url.message) }]}
+                        errors={[fieldErrors?.url && { message: issueMessage(fieldErrors.url.message, "link.url") }]}
                       />
                     </li>
                   )

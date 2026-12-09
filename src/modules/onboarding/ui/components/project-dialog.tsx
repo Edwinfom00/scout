@@ -17,7 +17,7 @@ import type { ProfessionalProfileValues, ProjectInput } from "@/modules/professi
 import { EntryDialogFooter } from "@/modules/onboarding/ui/components/entry-dialog-footer"
 import { ProfileEntryDialog } from "@/modules/onboarding/ui/components/profile-entry-dialog"
 import { BORDERLESS_INPUT_CLASS, useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
-import { useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
+import { issueCodeOf, useProfileIssueMessage, type IssueTarget } from "@/modules/onboarding/ui/components/profile-issue"
 import { TagInput } from "@/modules/onboarding/ui/components/tag-input"
 
 type ProjectEditor = ReturnType<typeof useEntryEditor<"project", ProfessionalProfileValues["projects"][number]>>
@@ -40,9 +40,12 @@ export function ProjectDialog({ editor, assist }: ProjectDialogProps) {
   const set = <Field extends keyof ProjectInput>(field: Field, value: ProjectInput[Field]) =>
     form.setValue(field as never, value as never, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })
 
-  const pillErrors = (["startMonth", "endMonth", "url", "skills"] as const).flatMap((field) =>
-    errors[field]?.message ? [{ message: issueMessage(errors[field]?.message) }] : [],
-  )
+  const targetOf = (field: "startMonth" | "endMonth" | "url" | "skills"): IssueTarget =>
+    field === "skills" && Array.isArray(errors.skills) ? "skill.name" : `project.${field}`
+  const pillErrors = (["startMonth", "endMonth", "url", "skills"] as const).flatMap((field) => {
+    const code = issueCodeOf(errors[field])
+    return code ? [{ message: issueMessage(code, targetOf(field)) }] : []
+  })
 
   const monthPill = (field: "startMonth" | "endMonth", icon: React.ReactNode, emptyLabel: string) => (
     <MonthPicker
@@ -117,7 +120,7 @@ export function ProjectDialog({ editor, assist }: ProjectDialogProps) {
             className={cn(BORDERLESS_INPUT_CLASS, "h-10 text-lg font-semibold md:text-lg")}
             {...form.register("name")}
           />
-          <FieldError errors={[errors.name && { message: issueMessage(errors.name.message) }]} />
+          <FieldError errors={[errors.name && { message: issueMessage(errors.name.message, "project.name") }]} />
           <Input
             autoComplete="off"
             placeholder={t("projects.fields.rolePlaceholder")}
@@ -127,7 +130,7 @@ export function ProjectDialog({ editor, assist }: ProjectDialogProps) {
             className={cn(BORDERLESS_INPUT_CLASS, "h-8 text-[15px] text-foreground/85")}
             {...form.register("role")}
           />
-          <FieldError errors={[errors.role && { message: issueMessage(errors.role.message) }]} />
+          <FieldError errors={[errors.role && { message: issueMessage(errors.role.message, "project.role") }]} />
           <Textarea
             aria-label={t("projects.fields.summary")}
             placeholder={t("projects.fields.summaryPlaceholder")}
@@ -140,6 +143,7 @@ export function ProjectDialog({ editor, assist }: ProjectDialogProps) {
             )}
             {...form.register("summary")}
           />
+          <FieldError errors={[errors.summary && { message: issueMessage(errors.summary.message, "project.summary") }]} />
           <div className="flex flex-col gap-1.5 pt-2">
             <TagInput
               value={values.skills ?? []}

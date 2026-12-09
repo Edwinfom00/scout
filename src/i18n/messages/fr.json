@@ -420,21 +420,80 @@
         "hint": "Facultatif. Une ligne qui résume votre travail, par exemple « Responsable des opérations logistiques »."
       },
       "issues": {
-        "required": "Ce champ est obligatoire.",
-        "text_too_long": "Ce texte est trop long.",
-        "invalid_month": "Choisissez un mois et une année.",
-        "invalid_year": "Saisissez une année à quatre chiffres.",
-        "unknown_employment_type": "Choisissez un type de contrat dans la liste.",
-        "end_required": "Ajoutez une date de fin ou indiquez que le poste est en cours.",
-        "end_before_start": "La fin est antérieure au début.",
-        "date_in_future": "Cette date est dans le futur.",
-        "date_too_early": "Cette date est trop ancienne.",
-        "date_too_late": "Cette date est trop lointaine.",
-        "duplicate_entry": "Cette entrée figure déjà dans votre profil.",
-        "duplicate_skill": "Cette compétence figure déjà dans votre liste.",
-        "too_many_entries": "Cette section contient trop d'entrées.",
-        "history_required": "Ajoutez au moins un poste ou une formation.",
-        "invalid_url": "Saisissez une adresse web, par exemple https://exemple.fr."
+        "required": "Ajoutez {field}.",
+        "text_too_long": "Raccourcissez {field} à {max} caractères maximum.",
+        "invalid_month": "Choisissez un mois et une année pour {field}.",
+        "invalid_year": "Saisissez {field} sur quatre chiffres, par exemple 2019.",
+        "unknown_employment_type": "Choisissez un type de contrat dans la liste, ou « Non précisé ».",
+        "end_required": "Ajoutez une date de fin, ou choisissez « J'occupe toujours ce poste » dans le menu de la date de fin.",
+        "end_before_start": "Placez {field} à la date de début ou après, ou modifiez la date de début.",
+        "date_in_future": "Ramenez {field} à {unit, select, year {cette année} other {ce mois-ci}} ou avant.",
+        "date_too_early": "Placez {field} en {earliest} ou après.",
+        "date_too_late": "Placez {field} en {latest} ou avant.",
+        "duplicate_entry": "Une autre entrée contient les mêmes informations. Supprimez l'une des deux ou modifiez celle-ci.",
+        "duplicate_skill": "Cette compétence figure deux fois. Supprimez l'une des deux.",
+        "too_many_entries": "Gardez au maximum {max} éléments dans {field}. Retirez ceux qui comptent le moins.",
+        "history_required": "Ajoutez au moins un poste ou une formation pour continuer.",
+        "invalid_url": "Saisissez une adresse web complète pour {field}, par exemple https://exemple.fr."
+      },
+      "issueFields": {
+        "default": "ce champ",
+        "headline": "le titre de profil",
+        "summary": "le texte « À propos de vous »",
+        "sections": {
+          "experiences": "votre expérience professionnelle",
+          "education": "votre formation",
+          "skills": "vos compétences",
+          "projects": "vos projets",
+          "languages": "vos langues",
+          "certifications": "vos certifications",
+          "links": "vos liens"
+        },
+        "experience": {
+          "title": "l'intitulé du poste",
+          "organization": "l'organisation",
+          "location": "le lieu",
+          "employmentType": "le type de contrat",
+          "startMonth": "la date de début",
+          "endMonth": "la date de fin",
+          "summary": "la description"
+        },
+        "education": {
+          "qualification": "le diplôme",
+          "institution": "l'établissement",
+          "fieldOfStudy": "le domaine d'études",
+          "startYear": "l'année de début",
+          "endYear": "l'année de fin"
+        },
+        "project": {
+          "name": "le nom du projet",
+          "role": "votre rôle",
+          "url": "le lien du projet",
+          "startMonth": "la date de début",
+          "endMonth": "la date de fin",
+          "summary": "la description",
+          "skills": "les compétences utilisées"
+        },
+        "certification": {
+          "name": "le nom de la certification",
+          "issuer": "l'organisme",
+          "issueMonth": "la date d'obtention",
+          "expiryMonth": "la date d'expiration",
+          "credentialUrl": "le lien de vérification"
+        },
+        "skill": {
+          "name": "la compétence"
+        },
+        "language": {
+          "name": "le nom de la langue"
+        },
+        "link": {
+          "url": "le lien"
+        }
+      },
+      "issueSummary": {
+        "title": "{count, plural, one {# point à corriger avant de continuer} other {# points à corriger avant de continuer}}",
+        "hint": "Sélectionnez un élément pour y accéder directement."
       },
       "errors": {
         "invalid_input": "Certains éléments sont à corriger. Vérifiez les champs signalés.",
@@ -542,7 +601,6 @@
       },
       "list": {
         "aiAssisted": "Rempli avec l'IA",
-        "needsAttention": "À corriger : ouvrez l'entrée",
         "remove": "Supprimer {title}",
         "reorder": "Réordonner {title}",
         "fromCv": "Importé de votre CV"

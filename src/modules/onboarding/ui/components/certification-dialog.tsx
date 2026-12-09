@@ -43,7 +43,7 @@ export function CertificationDialog({ editor, assist }: CertificationDialogProps
     form.setValue(field as never, value as never, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })
 
   const pillErrors = (["issueMonth", "expiryMonth", "credentialUrl"] as const).flatMap((field) =>
-    errors[field]?.message ? [{ message: issueMessage(errors[field]?.message) }] : [],
+    errors[field]?.message ? [{ message: issueMessage(errors[field]?.message, `certification.${field}`) }] : [],
   )
 
   const monthPill = (
@@ -119,7 +119,7 @@ export function CertificationDialog({ editor, assist }: CertificationDialogProps
             className={cn(BORDERLESS_INPUT_CLASS, "h-10 text-lg font-semibold md:text-lg")}
             {...form.register("name")}
           />
-          <FieldError errors={[errors.name && { message: issueMessage(errors.name.message) }]} />
+          <FieldError errors={[errors.name && { message: issueMessage(errors.name.message, "certification.name") }]} />
           <Input
             autoComplete="organization"
             placeholder={t("certifications.fields.issuerPlaceholder")}
@@ -129,7 +129,7 @@ export function CertificationDialog({ editor, assist }: CertificationDialogProps
             className={cn(BORDERLESS_INPUT_CLASS, "h-8 text-[15px] text-foreground/85")}
             {...form.register("issuer")}
           />
-          <FieldError errors={[errors.issuer && { message: issueMessage(errors.issuer.message) }]} />
+          <FieldError errors={[errors.issuer && { message: issueMessage(errors.issuer.message, "certification.issuer") }]} />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 px-5 pt-2 pb-3 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:[&>*]:shrink-0">

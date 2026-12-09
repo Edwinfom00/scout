@@ -13,7 +13,7 @@ export type ProfileEntryRow = {
   title: string
   meta: string
   origin: FactOrigin | undefined
-  invalid: boolean
+  issue: string | null
 }
 
 type ProfileEntryListProps = {
@@ -133,10 +133,10 @@ function ProfileEntryItem({
         <span
           className={cn(
             "flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground [&_svg]:size-3.5",
-            row.invalid && "bg-destructive/10 text-destructive",
+            row.issue && "bg-destructive/10 text-destructive",
           )}
         >
-          {row.invalid ? <CircleAlertIcon aria-hidden="true" /> : icon}
+          {row.issue ? <CircleAlertIcon aria-hidden="true" /> : icon}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1.5">
@@ -147,9 +147,11 @@ function ProfileEntryItem({
               <FileTextIcon aria-label={t("fromCv")} className="size-3 shrink-0 text-brand" />
             ) : null}
           </span>
-          <span className={cn("truncate text-xs text-muted-foreground", row.invalid && "text-destructive")}>
-            {row.invalid ? t("needsAttention") : row.meta}
-          </span>
+          {row.issue ? (
+            <span className="line-clamp-2 text-xs text-pretty text-destructive">{row.issue}</span>
+          ) : (
+            <span className="truncate text-xs text-muted-foreground">{row.meta}</span>
+          )}
         </span>
       </button>
       <button

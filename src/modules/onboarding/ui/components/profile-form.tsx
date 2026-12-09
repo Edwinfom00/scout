@@ -23,7 +23,8 @@ import type { ConfirmProfile } from "@/modules/onboarding/hooks/use-confirm-prof
 import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
 import { ProfileEntryList, type ProfileEntryRow } from "@/modules/onboarding/ui/components/profile-entry-list"
 import { useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
-import { useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
+import { useEntryIssueMessage, useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
+import { ProfileIssueSummary } from "@/modules/onboarding/ui/components/profile-issue-summary"
 import { ProfileOptionalSections } from "@/modules/onboarding/ui/components/profile-optional-sections"
 import { SkillSearch } from "@/modules/onboarding/ui/components/skill-search"
 
@@ -64,6 +65,7 @@ export function ProfileForm({
 }: ProfileFormProps) {
   const t = useTranslations("onboarding.profile")
   const issueMessage = useProfileIssueMessage()
+  const entryIssue = useEntryIssueMessage()
   const monthLabel = useMonthLabel()
   const errors = form.formState.errors
   const historyIssue = errors.experiences?.message ?? errors.experiences?.root?.message
@@ -83,7 +85,7 @@ export function ProfileForm({
       title: role.title?.trim() || t("experience.untitled", { number: index + 1 }),
       meta: [role.organization?.trim(), period].filter(Boolean).join(" · "),
       origin: role.origin,
-      invalid: Boolean(errors.experiences?.[index]),
+      issue: entryIssue("experience", errors.experiences?.[index]),
     }
   })
 
@@ -94,7 +96,7 @@ export function ProfileForm({
       .filter(Boolean)
       .join(" · "),
     origin: entry.origin,
-    invalid: Boolean(errors.education?.[index]),
+    issue: entryIssue("education", errors.education?.[index]),
   }))
 
   const addActions = (onNew: (describe: boolean) => void, full: boolean, addLabel: string) => (
@@ -147,7 +149,7 @@ export function ProfileForm({
             <FieldError
               errors={[
                 errors.headline && {
-                  message: issueMessage(errors.headline.message),
+                  message: issueMessage(errors.headline.message, "headline"),
                 },
               ]}
             />
@@ -167,7 +169,7 @@ export function ProfileForm({
               onMove={(from, to) => experiences.move(from, to)}
             />
             {addActions(onNewExperience, experiences.fields.length >= PROFILE_LIMITS.experiences, t("experience.add"))}
-            <FieldError errors={[historyIssue ? { message: issueMessage(historyIssue) } : undefined]} />
+            <FieldError errors={[historyIssue ? { message: issueMessage(historyIssue, "sections.experiences") } : undefined]} />
           </FieldSet>
 
           <FieldSet className="min-w-0">
@@ -206,6 +208,14 @@ export function ProfileForm({
         </FieldGroup>
 
         <div className="flex flex-col gap-3 border-t pt-8">
+          <ProfileIssueSummary
+            form={form}
+            onNewExperience={onNewExperience}
+            onEditExperience={onEditExperience}
+            onEditEducation={onEditEducation}
+            onEditProject={onEditProject}
+            onEditCertification={onEditCertification}
+          />
           <p className="text-sm text-pretty text-muted-foreground">{t("boundaryNote")}</p>
           <Button type="submit" className="h-10 w-full rounded-md" disabled={isPending} aria-busy={isPending}>
             {isPending ? <Spinner data-icon="inline-start" /> : null}

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useForm, type DefaultValues, type Resolver } from "react-hook-form"
+import { useForm, type DefaultValues, type FieldPath, type Resolver } from "react-hook-form"
 import {
   entryDraftFor,
   useProfileDraftStore,
@@ -10,6 +10,8 @@ import {
 import type { ProfileDialogKind } from "@/modules/onboarding/@types"
 
 type EditorTarget = { index: number | null } | null
+
+type KnownIssue = { field: string; code: string }
 
 type UseEntryEditorOptions<Kind extends ProfileDialogKind, TOutput> = {
   kind: Kind
@@ -47,9 +49,21 @@ export function useEntryEditor<Kind extends ProfileDialogKind, TOutput>({
     setTarget({ index: null })
   }
 
-  const openEdit = (index: number, values: EntryDraftValues[Kind]) => {
+  const revealIssues = async (issues: readonly KnownIssue[]) => {
+    await form.handleSubmit(
+      () => undefined,
+      () => undefined,
+    )()
+    for (const { field, code } of issues) {
+      const path = field as FieldPath<EntryDraftValues[Kind]>
+      if (!form.getFieldState(path).error) form.setError(path, { type: "server", message: code })
+    }
+  }
+
+  const openEdit = (index: number, values: EntryDraftValues[Kind], issues: readonly KnownIssue[] = []) => {
     load(values, values)
     setTarget({ index })
+    if (issues.length > 0) void revealIssues(issues)
   }
 
   const close = () => {

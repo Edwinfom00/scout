@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useFieldArray, useForm, type FieldPath } from "react-hook-form"
 import { useRouter } from "@/i18n/navigation"
 import type { ProfileOverview, ProfileStageError } from "@/modules/onboarding/@types"
+import { PROFILE_ISSUE_SUMMARY_ID } from "@/modules/onboarding/constants/messages"
 import { applyCvImport, type CvReviewItem } from "@/modules/onboarding/hooks/cv-import-merge"
 import { toProfileInput, withAllSections } from "@/modules/onboarding/hooks/profile-entry-values"
 import { draftFor, useProfileDraftStore } from "@/modules/onboarding/hooks/use-profile-draft-store"
@@ -29,6 +30,14 @@ type UseConfirmProfileOptions = Pick<ProfileOverview, "current" | "draftKey"> & 
 
 const AUTOSAVE_DELAY_MS = 400
 
+function revealIssueSummary() {
+  requestAnimationFrame(() => {
+    const summary = document.getElementById(PROFILE_ISSUE_SUMMARY_ID)
+    summary?.scrollIntoView({ block: "center", behavior: "smooth" })
+    summary?.focus({ preventScroll: true })
+  })
+}
+
 function foldSkill(name: string) {
   return name.normalize("NFKD").replace(/\p{M}/gu, "").trim().toLocaleLowerCase()
 }
@@ -47,6 +56,7 @@ export function useConfirmProfile({ current, draftKey, onConfirmed }: UseConfirm
     resolver: zodResolver(professionalProfileSchema),
     defaultValues: toProfileInput(current?.facts ?? null),
     mode: "onTouched",
+    shouldFocusError: false,
   })
 
   const experiences = useFieldArray({ control: form.control, name: "experiences", keyName: "fieldKey" })
@@ -165,6 +175,7 @@ export function useConfirmProfile({ current, draftKey, onConfirmed }: UseConfirm
           for (const [path, issue] of issues) {
             form.setError(path as FieldPath<ProfessionalProfileInput>, { type: "server", message: issue })
           }
+          if (issues.length > 0) revealIssueSummary()
           return
         }
         setFormError(result.error)
@@ -172,7 +183,7 @@ export function useConfirmProfile({ current, draftKey, onConfirmed }: UseConfirm
         setFormError("generic")
       }
     })
-  })
+  }, revealIssueSummary)
 
   return {
     form,
