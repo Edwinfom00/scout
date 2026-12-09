@@ -158,11 +158,12 @@ export function useConfirmProfile({ current, draftKey, onConfirmed }: UseConfirm
     [form, skills],
   )
 
-  const onSubmit = form.handleSubmit((values) => {
+  const onSubmit = form.handleSubmit(() => {
     setFormError(null)
+    const input = withAllSections(form.getValues())
     startTransition(async () => {
       try {
-        const result = await confirmProfessionalProfile(values)
+        const result = await confirmProfessionalProfile(input)
         if (result.ok) {
           clearDraft()
           onConfirmed?.()
