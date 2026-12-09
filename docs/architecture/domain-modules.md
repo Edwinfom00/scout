@@ -16,7 +16,7 @@ Each module owns its domain vocabulary, invariants, public commands and queries,
 | PAR | Professional Profile | Structured history, skills, evidence links, validation state | File artifact references, audit port |
 | PAR | CVs and Files | Artifact metadata, extraction, CV versions, validation issues. CV versions are implemented as `src/modules/resume/` ([ADR 0033](decisions/0033-validated-resume-stage-backend.md), rendering in [ADR 0034](decisions/0034-resume-design-and-pdf-layout-engine.md)) | Upload and extraction ports, profile commands and trusted profile reads, AI consent query for assisted wording |
 | PAR | Targeting | Roles, seniority, employment, compensation, exclusions | Audit port |
-| PAR | Geography | Place references, radii, polygons, remote and relocation rules | Geocoding/map-data port, audit port |
+| PAR | Geography | Place references, radii, polygons, remote and relocation rules, declared work authorization, geographic fit and prefilter contracts ([ADR 0037](decisions/0037-geographic-targeting-stage-backend.md)) | Identity, `PlaceDirectory` place-data port, audit port |
 | PAR | Connections | Connection metadata, OAuth lifecycle, granted scopes and capability sets, credential references, provider subscriptions and cursors, per-connection rate buckets, health, connector webhook inbox, revocation | Connected-tool port, Provider Registry query, consent commands, audit port |
 | PAR | Templates | Versioned content, variables, preview rules, eligibility | Profile query, delegation query |
 | GDE | Discovery | Source plan, retrieval, fallback decision, refresh requests | Source and fallback ports, opportunity-index commands |

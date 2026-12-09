@@ -15,6 +15,14 @@ export const PERSONA_STAGE_ERRORS = ["invalid_input", "unauthenticated", "store_
 
 export const PROFILE_STAGE_ERRORS = ["invalid_input", "unauthenticated", "store_unavailable"] as const
 
+export const GEOGRAPHY_STAGE_ERRORS = [
+  "invalid_input",
+  "unauthenticated",
+  "stage_locked",
+  "store_unavailable",
+  "place_data_unavailable",
+] as const
+
 export const PROFILE_ASSIST_ERRORS = [
   "invalid_input",
   "unauthenticated",

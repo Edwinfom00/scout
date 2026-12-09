@@ -14,6 +14,7 @@ const FRESH: OnboardingRecordStates = {
   persona: "not_confirmed",
   profile: "not_confirmed",
   validatedCv: "not_approved",
+  geography: "not_confirmed",
 }
 
 describe("toBaseNoticeState", () => {
@@ -173,6 +174,18 @@ describe("deriveOnboardingProgress", () => {
     expect(progress.currentStage).toBe("geography")
   })
 
+  it("completes the geography stage once a geographic target is confirmed and moves to career objectives", () => {
+    const progress = deriveOnboardingProgress({ ...PROFILE_DONE, validatedCv: "approved", geography: "confirmed" })
+    expect(progress.stages[5]).toEqual({ key: "geography", state: "completed", available: false })
+    expect(progress.currentStage).toBe("career_objectives")
+  })
+
+  it("keeps an invalidated validated CV current even with a confirmed geographic target", () => {
+    const progress = deriveOnboardingProgress({ ...PROFILE_DONE, validatedCv: "invalidated", geography: "confirmed" })
+    expect(progress.stages[5].state).toBe("completed")
+    expect(progress.currentStage).toBe("validated_cv")
+  })
+
   it("invalidates the validated CV stage when the profile changed after approval", () => {
     const progress = deriveOnboardingProgress({ ...PROFILE_DONE, validatedCv: "invalidated" })
     expect(progress.stages[4]).toMatchObject({ key: "validated_cv", state: "invalidated" })
@@ -181,6 +194,20 @@ describe("deriveOnboardingProgress", () => {
 })
 
 describe("isStageUnlocked", () => {
+  it("unlocks the geography stage only once the validated CV is approved", () => {
+    const profileDone = {
+      ...FRESH,
+      notice: "acknowledged",
+      aiConsent: "granted",
+      persona: "confirmed",
+      profile: "confirmed",
+    } as const
+    expect(isStageUnlocked(deriveOnboardingProgress(FRESH), "geography")).toBe(false)
+    expect(isStageUnlocked(deriveOnboardingProgress(profileDone), "geography")).toBe(false)
+    expect(isStageUnlocked(deriveOnboardingProgress({ ...profileDone, validatedCv: "invalidated" }), "geography")).toBe(false)
+    expect(isStageUnlocked(deriveOnboardingProgress({ ...profileDone, validatedCv: "approved" }), "geography")).toBe(true)
+  })
+
   it("unlocks the validated CV stage only after every earlier stage is finished", () => {
     expect(isStageUnlocked(deriveOnboardingProgress(FRESH), "validated_cv")).toBe(false)
     expect(

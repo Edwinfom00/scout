@@ -59,6 +59,15 @@ OpportunityLocation.v1 {
 
 `remote` is not equivalent to worldwide eligibility. Missing countries, sponsorship statements, time zones, or location remain unknown. User-declared authorization and source-published requirements are separate evidence and cannot be inferred from nationality, residence, or map selection. Scout reports stated requirements; it does not give legal advice.
 
+### Implemented contract (M2.10)
+
+**Established** by [ADR 0037](../decisions/0037-geographic-targeting-stage-backend.md); it refines `GeographicTarget.v1` without changing its ownership rules.
+
+- Target content (`schemaVersion` 1) is stored per user in `geographic_target_version`: `workArrangements`; `includes[]` (`place`, `radiusKm`, `priority`, `arrangements`); `excludes[]` (`place`, `radiusKm`); `remote.eligibleCountries`; `relocation` (`stance`, `countries`); `workAuthorizations[]` (`countryCode`, `status`, `evidence: user_declared`); `unknownSponsorship` (`review` or `exclude`). `remotePreference` is replaced by the arrangement set and per-place arrangements; `maxCommuteKm` by per-place radii.
+- Place identifiers are `country:<ISO>`, `region:<ISO>.<GeoNames admin1>`, `city:<GeoNames id>`, and `point:<lat>,<lon>`, resolved by the `PlaceDirectory` port in `src/modules/geography/`. Each record pins the `place_data_version` it was validated against. Opportunity places must be resolved through the same port before matching.
+- Discovery and Matching use `toGeographicPrefilter` (bounding-box and code prefilters) and `evaluateLocationFit` (rule version `geography-fit.1`) from the Geography module, and read targets through `server/geography-reads.ts`. `OpportunityLocation` input is `workplaceMode`, `physicalPlaces[]` (`placeId`, `countryCode`, `regionCode`, `latitude`, `longitude`), `remoteEligibleCountries[]`, and `sponsorship` (`offered`, `not_offered`, `unknown`).
+- Polygons are not supported yet; radius areas are.
+
 ## Deterministic-first matching funnel
 
 ```mermaid

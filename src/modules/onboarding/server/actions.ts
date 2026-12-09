@@ -5,14 +5,18 @@ import { confirmPersona } from "@/modules/agent-persona/server/actions"
 import type { ConsentError } from "@/modules/consent/@types"
 import { acceptLegalDocument, recordAiProcessingDecision } from "@/modules/consent/server/actions"
 import { getLegalDocumentForReview, getMyPrivateInferenceDecision } from "@/modules/consent/server/queries"
-import type { PlaceSearchResult } from "@/modules/geography/@types"
-import { searchPlaces } from "@/modules/geography/server/queries"
+import type { GeographySubject, PlaceSearchResult } from "@/modules/geography/@types"
+import { toGeographySubject } from "@/modules/geography/server/auth-contract"
+import { confirmGeographicTargetForSubject } from "@/modules/geography/server/geography-commands"
+import { getGeographyStatus, searchGeographicPlaces, searchPlaces } from "@/modules/geography/server/queries"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 import type {
   CvImportDismissResult,
   CvImportReadStageResult,
   CvImportStageResult,
   EntryAssistResult,
+  GeographyPlaceSearchStageResult,
+  GeographyStageResult,
   SkillAssistResult,
   OnboardingError,
   OnboardingResult,
@@ -40,6 +44,7 @@ import {
   proposeProfileEntryFromDescription,
   suggestProfileSkills,
 } from "@/modules/professional-profile/server/profile-assist"
+import { GEOGRAPHY_TO_STAGE_ERRORS, toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import { isStageUnlocked } from "@/modules/onboarding/server/onboarding-progress"
 import { getOnboardingProgress } from "@/modules/onboarding/server/queries"
 import type { ResumeSubject } from "@/modules/resume/@types"
@@ -265,4 +270,43 @@ export async function getMasterResumeGenerationAccess(input: unknown): Promise<R
   const result = await getMasterResumeRunAccess(session.user.id, input)
   if (!result.ok) return result
   return { ok: true, value: { runId: result.value.runId, accessToken: result.value.accessToken, expiresAt: result.value.expiresAt } }
+}
+
+type GeographyStageGate = { subject: GeographySubject } | { error: "unauthenticated" | "stage_locked" | "store_unavailable" }
+
+async function geographyStageSubject(): Promise<GeographyStageGate> {
+  const session = await getCurrentSession()
+  if (!session) return { error: "unauthenticated" }
+  const progress = await getOnboardingProgress(session.user.id)
+  if (progress === null) return { error: "store_unavailable" }
+  if (!isStageUnlocked(progress, "geography")) return { error: "stage_locked" }
+  return { subject: toGeographySubject(session) }
+}
+
+export async function getGeographyStage(): Promise<GeographyStageResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  const status = await getGeographyStatus(session.user.id)
+  if (!status.ok) {
+    if (status.error === "invalid_input") return { ok: false, error: "invalid_input", issues: status.issues }
+    return { ok: false, error: GEOGRAPHY_TO_STAGE_ERRORS[status.error] }
+  }
+  return { ok: true, value: toGeographyStageView(status.value) }
+}
+
+export async function searchGeographyPlaces(input: unknown): Promise<GeographyPlaceSearchStageResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  return searchGeographicPlaces(input)
+}
+
+export async function confirmGeographyStage(input: unknown): Promise<GeographyStageResult> {
+  const gate = await geographyStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  const result = await confirmGeographicTargetForSubject(gate.subject, input)
+  if (!result.ok) {
+    if (result.error === "invalid_input") return { ok: false, error: "invalid_input", issues: result.issues }
+    return { ok: false, error: GEOGRAPHY_TO_STAGE_ERRORS[result.error] }
+  }
+  return { ok: true, value: toGeographyStageView({ state: "confirmed", current: result.value }) }
 }

@@ -4,6 +4,7 @@ import type { ResumeGateState } from "@/modules/resume/@types"
 import type {
   AiConsentState,
   BaseNoticeState,
+  GeographyStageState,
   OnboardingProgress,
   OnboardingRecordStates,
   OnboardingStage,
@@ -61,6 +62,11 @@ const VALIDATED_CV_STAGE_STATES: Record<ResumeGateState, OnboardingStageState> =
   not_approved: "not_started",
 }
 
+const GEOGRAPHY_STAGE_STATES: Record<GeographyStageState, OnboardingStageState> = {
+  confirmed: "completed",
+  not_confirmed: "not_started",
+}
+
 function isAvailable(key: OnboardingStageKey) {
   return (AVAILABLE_ONBOARDING_STAGES as readonly OnboardingStageKey[]).includes(key)
 }
@@ -71,6 +77,7 @@ function stageStateOf(key: OnboardingStageKey, records: OnboardingRecordStates):
   if (key === "persona") return PERSONA_STAGE_STATES[records.persona]
   if (key === "professional_knowledge") return PROFILE_STAGE_STATES[records.profile]
   if (key === "validated_cv") return VALIDATED_CV_STAGE_STATES[records.validatedCv]
+  if (key === "geography") return GEOGRAPHY_STAGE_STATES[records.geography]
   return "not_started"
 }
 

@@ -103,6 +103,8 @@ Rules:
 
 **Blockers:** the tile source, geocoder, and any bundled country/region boundary dataset are **Open** (M0.8). Public OSM tile and Nominatim servers are not production dependencies. Until a tile source is accepted, the globe cannot ship; the list path is the fallback.
 
+**Implemented (backend, M2.10):** the saved target, server-side validation and place resolution, country, region, and city search on bundled GeoNames data, map points with radii, GeoJSON for MapLibre, and the stage-5 gate ([ADR 0037](../decisions/0037-geographic-targeting-stage-backend.md)). The list path and map points produce the same target. The screen and globe are not built.
+
 ## 6. Stage 7: tool connections
 
 Unchanged from M0.8: optional, per-capability scopes, read and act consent separate, connection is not authority. Only capabilities currently enabled are offered (send-only email is **Proposed**). The stage shows what each connection enables and what it does not, and records skip or defer decisions.

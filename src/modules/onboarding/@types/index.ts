@@ -1,6 +1,12 @@
 import type { PersonaCatalog, PersonaCreator, PersonaIssues } from "@/modules/agent-persona/@types"
 import type { AiProcessingDecision } from "@/modules/consent/@types"
 import type {
+  GeographicFeatureCollection,
+  GeographicTargetContent,
+  GeographyIssues,
+  PlaceCandidate,
+} from "@/modules/geography/@types"
+import type {
   CvImportError,
   CvImportView,
   EntryProposal,
@@ -26,6 +32,7 @@ import type {
   ONBOARDING_ERRORS,
   PERSONA_STAGE_ERRORS,
   PROFILE_STAGE_ERRORS,
+  GEOGRAPHY_STAGE_ERRORS,
 } from "@/modules/onboarding/constants/messages"
 
 type Member<T extends readonly unknown[]> = T[number]
@@ -56,12 +63,15 @@ export type PersonaStageState = "confirmed" | "not_confirmed"
 
 export type ProfileStageState = "confirmed" | "not_confirmed"
 
+export type GeographyStageState = "confirmed" | "not_confirmed"
+
 export type OnboardingRecordStates = {
   notice: BaseNoticeState
   aiConsent: AiConsentState
   persona: PersonaStageState
   profile: ProfileStageState
   validatedCv: ResumeGateState
+  geography: GeographyStageState
 }
 
 export type BaseNoticeBlock =
@@ -203,3 +213,30 @@ export type ResumeOverviewStageResult = ResumeStageResult<MasterResumeOverview>
 export type ResumeDownloadStageResult = ResumeStageResult<{ url: string; expiresAt: Date; fileHash: string }>
 
 export type ResumeRunAccessStageResult = ResumeStageResult<{ runId: string; accessToken: string; expiresAt: Date }>
+
+export type GeographyStageError = Member<typeof GEOGRAPHY_STAGE_ERRORS>
+
+export type GeographyStageFailure =
+  | { ok: false; error: "invalid_input"; issues: GeographyIssues }
+  | { ok: false; error: Exclude<GeographyStageError, "invalid_input"> }
+
+export type ConfirmedGeographyView = {
+  targetVersionId: string
+  version: number
+  target: GeographicTargetContent
+  placeDataVersion: string
+  contentHash: string
+  confirmedAt: Date
+}
+
+export type GeographyStageView = {
+  state: GeographyStageState
+  current: ConfirmedGeographyView | null
+  features: GeographicFeatureCollection | null
+}
+
+export type GeographyStageResult = { ok: true; value: GeographyStageView } | GeographyStageFailure
+
+export type GeographyPlaceSearchStageResult =
+  | { ok: true; value: readonly PlaceCandidate[] }
+  | { ok: false; error: "invalid_input" | "unauthenticated" | "place_data_unavailable" }

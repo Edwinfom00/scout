@@ -1,0 +1,47 @@
+# 0037: Geographic targeting stage backend
+
+Status: **Accepted**
+Date: 2026-12-09
+
+## Context
+
+Stage 5 of the [onboarding journey](../agent-experience/onboarding-journey.md#5-stage-5-the-globe), "Where you want to work", is complete when a geographic target with remote rules and exclusions is saved (BR-002, AC-004, AC-074). [Geography and matching](../discovery/geography-and-matching.md) assigns targets, places, radii, remote and relocation rules, and declared work authorization to PAR Geography, and requires server-side validation of map input, place identifiers from a place-data port, a documented deterministic distance, and bounding-box prefilters. The tile source, an external geocoder, and boundary data are Open (DEC-026); a spatial extension is Open (DEC-049); geographic coverage targets are Open (DEC-029). Public OSM tile and Nominatim servers are not production dependencies (INT-053).
+
+The user requested the stage 5 backend on 2026-12-09: multiple targets; country, region, and city selection; coordinates and radii; priorities; exclusions; remote eligibility; work arrangements; relocation; visa sponsorship preferences; MapLibre-compatible contracts; provider-independent geocoding favoring open data, local caching, and no external API cost; Drizzle persistence, Zod validation, authenticated server operations, the onboarding gate, and reusable filtering contracts for Discovery and Matching. No map UI, paid provider, or discovery implementation.
+
+## Decision
+
+| Concern | Choice |
+|---|---|
+| Module | `src/modules/geography/` gains its first record. It depends only on Identity; only Onboarding reads it until Discovery and Matching exist. A test fails otherwise |
+| Target content (`schemaVersion` 1) | `workArrangements` (non-empty set of `onsite`, `hybrid`, `remote`); up to 20 `includes`, each a place with optional `radiusKm`, a `priority` (`primary`, `preferred`, `acceptable`), and the physical arrangements it allows; up to 20 `excludes` (place and optional radius); `remote.eligibleCountries` (required and non-empty exactly when remote is accepted); `relocation` (`willing`, `discuss`, `unwilling`, `unknown`, with optional countries only for the first two, empty meaning anywhere); `workAuthorizations` per country (`authorized`, `requires_sponsorship`, `unknown`, evidence `user_declared`); `unknownSponsorship` (`review` or `exclude`). It refines `GeographicTarget.v1`: `remotePreference` becomes the arrangement set plus per-place arrangements, and `maxCommuteKm` is replaced by per-place radii |
+| Places | Kinds `country` (`country:FR`), `region` (`region:FR.84`, GeoNames first-level code), `city` (`city:<GeoNames id>`), and `point` (`point:<lat>,<lon>`, coordinates rounded to 4 decimals). The client sends only an identifier or a map point. The server resolves names, codes, and coordinates; client names and coordinates for catalog places are rejected. A point is located at the nearest city within 100 km to record its country and region; otherwise they stay unknown. A point needs a radius; a country or region cannot have one; radius 1 to 500 km |
+| Validation | Zod schema plus server resolution, with stable issue codes per field path: `arrangements_required`, `arrangement_not_accepted`, `location_required`, `remote_countries_required`, `remote_not_accepted`, `relocation_countries_not_allowed`, `place_not_found`, `invalid_coordinates`, `radius_required`, `radius_not_allowed`, `radius_out_of_range`, `unknown_country`, `duplicate_location`, `duplicate_country`, `conflicting_location`, `too_many`, `invalid_value`, `required`. Unknown fields are refused. Limits are provisional constants pending DEC-045 |
+| Place data port | `PlaceDirectory` (`search`, `resolve`, `locate`, `isCountry`, `version`). The only adapter is local: the bundled `all-the-cities` GeoNames cities (already a dependency) and `src/modules/geography/data/place-reference.json` (250 ISO countries and 3,865 first-level regions from GeoNames `countryInfo.txt` and `admin1CodesASCII.txt`, CC BY 4.0, retrieved 2026-12-09, built by `scripts/geography/build-place-reference.mjs`). Country names are searched in English and French with `Intl.DisplayNames`. Region and country map anchors are their most populous city. No network call, account, or cost |
+| Caching | `withPlaceDirectoryCache` wraps any adapter: in-process LRU of 2,000 entries for 24 hours keyed by the folded query, kinds, country, and locale, without user or tenant attribution; one request in flight per key; failures are not cached. A persistent shared cache is deferred to the first remote adapter |
+| Record | Table `geographic_target_version` (migrations `0013`, `0014`): per-user `version`, `schema_version`, `target` JSON, `place_data_version`, SHA-256 `content_hash` over the canonical target and place-data version, session, time. Updates are refused by trigger. Deletes cascade from `user` while retention is Open (DEC-033). Confirming identical content records nothing |
+| Operations | Server action `confirmGeographicTarget` and query `getMyGeographyStatus` require a session. Onboarding adds `getGeographyStage` (target and GeoJSON), `searchGeographyPlaces` (session required), and `confirmGeographyStage`, which also requires every earlier stage to be finished (`stage_locked`). Failures return `place_data_unavailable` or `store_unavailable`; nothing is saved on either |
+| Onboarding gate | A confirmed target completes stage 5 in progress derivation; `getGeographyGate` gives the target version and hash for readiness. The stage stays unavailable in the interface until its screen exists |
+| Events | `geography.target_confirmed` is logged with counts and arrangements only, never places, until the outbox exists |
+| MapLibre contract | `toGeographicFeatureCollection` returns GeoJSON (`[longitude, latitude]`): a center point per place with coordinates and a 64-vertex geodesic radius polygon per radius, with role, priority, arrangements, and place properties. Display geometry is derived and never authority |
+| Filtering contracts | `toGeographicPrefilter(target)` gives countries, regions, exact cities, radius areas with bounding boxes (split at the antimeridian, full longitude near poles), remote countries, relocation countries, and excluded countries for a candidate query. `evaluateLocationFit(target, OpportunityLocation)` returns `eligible`, `review`, or `excluded` with reason, review-condition, concern, and exclusion codes, matched location ids, best priority, and distance, under rule version `geography-fit.1`. Exclusions apply before inclusions; remote needs an explicit shared country (never worldwide); an unknown place, mode, or remote eligibility is a review condition; undeclared authorization is a concern; sponsorship follows `unknownSponsorship`. Distance is haversine on the mean Earth radius (6,371.0088 km); no spatial extension |
+
+## Consequences
+
+- Stage 5 can be completed in production without a tile source or external geocoder: the list path (country, region, and city search) and map points both produce the same saved target, so AC-074's non-map equivalent exists on the server. The globe still needs DEC-026.
+- Region coverage is GeoNames first-level divisions; about 0.6% of bundled cities have no matching region and resolve with `regionCode` null. Coverage targets stay Open (DEC-029).
+- Discovery and Matching can consume `geography-reads`, `target-prefilter`, and `target-fit` without reimplementing geography. Opportunity places must be resolved through the same place directory so identifiers and region codes compare.
+- Updating the bundled data changes `PLACE_DATA_VERSION`; existing targets keep the version they were validated against.
+- When tenants exist, target rows need `tenant_id`.
+
+## Alternatives considered
+
+- **Nominatim or a commercial geocoder.** Rejected for this slice: public servers are excluded (INT-053), and a contracted provider needs DEC-026 and a budget.
+- **PostGIS.** Rejected until DEC-049: bounding boxes and haversine distance are enough for prefiltering and matching at this scale.
+- **Polygons drawn on the map.** Deferred: not requested, and they need vertex limits, self-intersection checks, and point-in-polygon matching. Radius areas cover the requested targeting.
+- **Normalized tables per location.** Deferred: targets are read whole; Matching reads the versioned record.
+- **Treat unknown sponsorship as excluded by default.** Rejected: M0.4 surfaces unknown eligibility as review; the user may choose `exclude`.
+
+## Verification
+
+`geography-service.test.ts` covers server resolution, normalization, version creation, no-op confirmation, new versions, the gate, user isolation, each blocking code, unknown fields, store, place-data, and sink failures. `local-place-directory.test.ts` covers country, region, and city search in English and French, filters, resolution, malformed identifiers, point location across the antimeridian, and request validation. `place-directory-cache.test.ts` covers reuse, expiry, eviction, shared in-flight requests, and uncached failures. `target-fit.test.ts`, `target-projections.test.ts`, and `geodesy.test.ts` cover the fit rules, GeoJSON, prefilters, distance, and bounding boxes. `place-data.test.ts` checks the bundled data. `geography-boundaries.test.ts` covers dependencies, server markers, authentication and stage gating, no public geocoder or paid map dependency, and persona exclusion. `onboarding-progress.test.ts` covers stage 5. Migrations `0013` and `0014` were generated and not applied.

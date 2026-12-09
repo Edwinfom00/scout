@@ -82,7 +82,7 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | Path | Holds |
 |---|---|
 | `src/app/` | Routing only: pages, layouts, and route handlers that delegate to modules |
-| `src/modules/<module>/` | One folder per [domain module](domain-modules.md), containing only the needed folders among `@types/`, `constants/`, `hooks/`, `server/`, `ui/`, and `validators/`; `server/queries.ts` for reads and `server/actions.ts` for mutations |
+| `src/modules/<module>/` | One folder per [domain module](domain-modules.md), containing only the needed folders among `@types/`, `constants/`, `data/`, `hooks/`, `server/`, `ui/`, and `validators/`; `server/queries.ts` for reads and `server/actions.ts` for mutations; `data/` holds bundled reference data read only on the server, with its source and license inside the file ([ADR 0037](decisions/0037-geographic-targeting-stage-backend.md)) |
 | `src/components/ui/` | Generated shadcn/ui primitives ([ADR 0014](decisions/0014-ui-styling-and-component-foundation.md)) |
 | `src/components/`, `src/hooks/`, `src/lib/` | Genuinely shared UI, client hooks, and utilities |
 | `src/lib/ai/` | The [assistant AI center](assistant-ai.md): the only code that imports `ai` or `@ai-sdk/*`; feature modules define actions on it |
@@ -92,6 +92,7 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | `src/lib/env.ts`, `src/lib/server-env.ts` | Environment schema (Zod) and the server-only validated environment |
 | `src/db/` | Lazy database client (`getDb()`) and Drizzle table definitions in `*-schema.ts` files; Better Auth tables in `auth-schema.ts` |
 | `drizzle/` | Generated, reviewed SQL migrations |
+| `scripts/<module>/` | Reproducible build scripts for bundled module data, run by hand (first: `scripts/geography/build-place-reference.mjs`) |
 
 Browser-only adapters live in a module's `client/` folder (for example `src/modules/identity/client/auth-client.ts`). Form and button rules are in [Forms and buttons](forms-and-buttons.md).
 

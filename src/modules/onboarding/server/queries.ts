@@ -11,6 +11,7 @@ import {
   getMyConsentStatus,
   getMyPrivateInferenceDecision,
 } from "@/modules/consent/server/queries"
+import { getGeographyGate } from "@/modules/geography/server/queries"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 import type {
@@ -108,17 +109,19 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
     return redirect({ href: AUTH_ROUTES.signIn, locale: await getLocale() })
   }
 
-  const [statuses, aiStatus, personaStatus, profileStatus, assist, resume, resumeAssist, locale] = await Promise.all([
-    getMyConsentStatus(),
-    getMyAiProcessingStatus(),
-    getMyPersonaStatus(),
-    getMyProfileStatus(),
-    profileAssistState(),
-    getMasterResumeOverview(session.user.id),
-    resumeAssistState(),
-    getLocale(),
-  ])
-  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resume.ok) {
+  const [statuses, aiStatus, personaStatus, profileStatus, assist, resume, resumeAssist, locale, geography] =
+    await Promise.all([
+      getMyConsentStatus(),
+      getMyAiProcessingStatus(),
+      getMyPersonaStatus(),
+      getMyProfileStatus(),
+      profileAssistState(),
+      getMasterResumeOverview(session.user.id),
+      resumeAssistState(),
+      getLocale(),
+      getGeographyGate(session.user.id),
+    ])
+  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resume.ok || !geography.ok) {
     throw new OnboardingStateUnavailableError()
   }
 
@@ -141,6 +144,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       persona: personaState,
       profile: profileStatus.value.state,
       validatedCv: resume.value.gate.state,
+      geography: geography.value.state,
     }),
     noticeState,
     acknowledgement:
@@ -183,14 +187,17 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
 }
 
 export async function getOnboardingProgress(userId: string): Promise<OnboardingProgress | null> {
-  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate] = await Promise.all([
+  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geographyGate] = await Promise.all([
     getMyConsentStatus(),
     getMyAiProcessingStatus(),
     getMyPersonaStatus(),
     getMyProfileStatus(),
     getMasterResumeGate(userId),
+    getGeographyGate(userId),
   ])
-  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resumeGate.ok) return null
+  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resumeGate.ok || !geographyGate.ok) {
+    return null
+  }
   const noticeStatus = statuses.value.find((status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND)
   return deriveOnboardingProgress({
     notice: toBaseNoticeState(noticeStatus?.state ?? "not_accepted"),
@@ -198,6 +205,7 @@ export async function getOnboardingProgress(userId: string): Promise<OnboardingP
     persona: personaStatus.value.state,
     profile: profileStatus.value.state,
     validatedCv: resumeGate.value.state,
+    geography: geographyGate.value.state,
   })
 }
 
