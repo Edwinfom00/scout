@@ -31,7 +31,7 @@ import {
 import { useGeographicTarget } from "@/modules/onboarding/hooks/use-geographic-target"
 import { useReducedMotion } from "@/modules/onboarding/hooks/use-reduced-motion"
 import { useCountryName } from "@/modules/onboarding/ui/components/geography-format"
-import { GeographyGlobe, type GlobeFocus } from "@/modules/onboarding/ui/components/geography-globe"
+import { GeographyGlobe, type GlobeCity, type GlobeFocus } from "@/modules/onboarding/ui/components/geography-globe"
 import { GeographyLocationList } from "@/modules/onboarding/ui/components/geography-location-list"
 import {
   RelocationSection,
@@ -171,6 +171,22 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
       return
     }
     addPlace(mode, { placeId, kind: "country", name: countryName(code), countryCode: code, latitude: null, longitude: null })
+  }
+
+  const pickCity = (city: GlobeCity) => {
+    if (mode === "remote") {
+      toggleRemoteCountry(city.countryCode)
+      return
+    }
+    const existing = (mode === "include" ? values.includes : values.excludes).find(
+      (location) => location.place.placeId === city.placeId,
+    )
+    if (existing) {
+      update((previous) => removeLocation(previous, mode, existing.id))
+      setAnnouncement(tg("announce.removed", { name: existing.place.name }))
+      return
+    }
+    addPlace(mode, { kind: "city", ...city })
   }
 
   const pickPoint = (latitude: number, longitude: number) => {
@@ -336,6 +352,7 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
             reducedMotion={reducedMotion}
             selectedLocationId={selectedLocationId}
             onCountryPick={pickCountry}
+            onCityPick={pickCity}
             onPointPick={pickPoint}
             onMarkerSelect={selectFromGlobe}
             countryName={countryName}

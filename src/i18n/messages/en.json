@@ -1169,9 +1169,9 @@
         "pin": "Drop a pin"
       },
       "hints": {
-        "include_country": "Select a country to add it as a destination. Select it again to remove it.",
+        "include_country": "Select a country, or zoom in and select a city, to add it as a destination. Select it again to remove it.",
         "include_pin": "Select any point to add an area around it. Set the radius in the list.",
-        "exclude_country": "Select a country you never want roles in.",
+        "exclude_country": "Select a country or a city you never want roles in.",
         "exclude_pin": "Select a point to avoid the area around it.",
         "remote": "Select the countries you can legally work from remotely."
       },

@@ -1169,9 +1169,9 @@
         "pin": "Épingler"
       },
       "hints": {
-        "include_country": "Sélectionnez un pays pour l’ajouter comme destination. Sélectionnez-le à nouveau pour le retirer.",
+        "include_country": "Sélectionnez un pays, ou zoomez et sélectionnez une ville, pour l’ajouter comme destination. Sélectionnez-le à nouveau pour le retirer.",
         "include_pin": "Sélectionnez un point pour ajouter une zone autour. Réglez le rayon dans la liste.",
-        "exclude_country": "Sélectionnez un pays où vous ne voulez jamais de poste.",
+        "exclude_country": "Sélectionnez un pays ou une ville où vous ne voulez jamais de poste.",
         "exclude_pin": "Sélectionnez un point pour éviter la zone autour.",
         "remote": "Sélectionnez les pays depuis lesquels vous pouvez légalement télétravailler."
       },

@@ -21,6 +21,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import {
   COUNTRY_SHAPES_ATTRIBUTION,
+  CITY_POINTS_ROUTE,
   COUNTRY_SHAPES_ROUTE,
   COUNTRY_SHAPES_VERSION,
   PLACE_DATA_ATTRIBUTION,
@@ -63,6 +64,7 @@ type GeographyGlobeProps = {
   reducedMotion: boolean;
   selectedLocationId: string | null;
   onCountryPick: (code: string) => void;
+  onCityPick: (city: GlobeCity) => void;
   onPointPick: (latitude: number, longitude: number) => void;
   onMarkerSelect: (role: LocationRole, locationId: string) => void;
   countryName: (code: string) => string;
@@ -91,6 +93,44 @@ type CountryShapes = {
     properties: { code: string; labelLongitude: number; labelLatitude: number; labelRank: number };
   }[];
 };
+
+export type GlobeCity = {
+  placeId: string;
+  name: string;
+  countryCode: string;
+  latitude: number;
+  longitude: number;
+};
+
+type CityPoints = {
+  type: "FeatureCollection";
+  features: {
+    properties: { placeId: string; name: string; countryCode: string; tier: number; population: number };
+    geometry: { type: "Point"; coordinates: [number, number] };
+  }[];
+};
+
+const CITY_LAYER_IDS = ([1, 2, 3] as const).map((tier) => `${GLOBE_LAYER_IDS.cities}-${tier}`);
+
+const EMPTY_CITIES: CityPoints = { type: "FeatureCollection", features: [] };
+
+async function loadCityPoints(): Promise<CityPoints> {
+  try {
+    const response = await fetch(`${CITY_POINTS_ROUTE}?v=${COUNTRY_SHAPES_VERSION}`);
+    return response.ok ? ((await response.json()) as CityPoints) : EMPTY_CITIES;
+  } catch {
+    return EMPTY_CITIES;
+  }
+}
+
+function cityLabelElement(name: string) {
+  const element = document.createElement("span");
+  element.setAttribute("aria-hidden", "true");
+  element.className =
+    "pointer-events-none pl-2 text-[11px] font-medium whitespace-nowrap text-white/85 select-none [text-shadow:0_1px_3px_rgba(0,0,0,0.95)]";
+  element.textContent = name;
+  return element;
+}
 
 type CountryLabel = { code: string; longitude: number; latitude: number; rank: number };
 
@@ -132,7 +172,7 @@ function labelElement(name: string, rank: number) {
   return element;
 }
 
-function globeStyle(countries: CountryShapes): StyleSpecification {
+function globeStyle(countries: CountryShapes, cities: CityPoints): StyleSpecification {
   return {
     version: 8,
     projection: { type: "globe" },
@@ -164,6 +204,7 @@ function globeStyle(countries: CountryShapes): StyleSpecification {
       },
       [GLOBE_SOURCE_IDS.graticule]: { type: "geojson", data: graticuleOf() },
       [GLOBE_SOURCE_IDS.areas]: { type: "geojson", data: EMPTY_COLLECTION },
+      [GLOBE_SOURCE_IDS.cities]: { type: "geojson", data: cities as unknown as GeoJSON.FeatureCollection },
     },
     layers: [
       {
@@ -255,6 +296,20 @@ function globeStyle(countries: CountryShapes): StyleSpecification {
           "line-opacity": 0.9,
         },
       },
+      ...([1, 2, 3] as const).map((tier) => ({
+        id: `${GLOBE_LAYER_IDS.cities}-${tier}`,
+        type: "circle" as const,
+        source: GLOBE_SOURCE_IDS.cities,
+        minzoom: GLOBE_VIEW.cityZoom[tier],
+        filter: ["==", ["get", "tier"], tier] as ["==", ["get", string], number],
+        paint: {
+          "circle-color": GLOBE_COLORS.city,
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 2, 4 - tier * 0.6, 8, 6 - tier] as unknown as number,
+          "circle-opacity": 0.9,
+          "circle-stroke-color": GLOBE_COLORS.ocean,
+          "circle-stroke-width": 1,
+        },
+      })),
     ],
   };
 }
@@ -359,6 +414,7 @@ export function GeographyGlobe({
   reducedMotion,
   selectedLocationId,
   onCountryPick,
+  onCityPick,
   onPointPick,
   onMarkerSelect,
   countryName,
@@ -370,6 +426,7 @@ export function GeographyGlobe({
   const markerClassRef = useRef<typeof Marker | null>(null);
   const markersRef = useRef(new Map<string, Marker>());
   const labelsRef = useRef(new Map<string, Marker>());
+  const cityLabelsRef = useRef(new Map<string, Marker>());
   const rolesRef = useRef(new Map<string, string>());
   const hoverRef = useRef<string | null>(null);
   const interactingRef = useRef(false);
@@ -380,6 +437,7 @@ export function GeographyGlobe({
   const latest = useRef({
     tool,
     onCountryPick,
+    onCityPick,
     onPointPick,
     onMarkerSelect,
     spinActive,
@@ -391,6 +449,7 @@ export function GeographyGlobe({
     latest.current = {
       tool,
       onCountryPick,
+      onCityPick,
       onPointPick,
       onMarkerSelect,
       spinActive,
@@ -441,7 +500,10 @@ export function GeographyGlobe({
             .href,
         );
         markerClassRef.current = maplibre.Marker;
-        const response = await fetch(`${COUNTRY_SHAPES_ROUTE}?v=${COUNTRY_SHAPES_VERSION}`);
+        const [response, cities] = await Promise.all([
+          fetch(`${COUNTRY_SHAPES_ROUTE}?v=${COUNTRY_SHAPES_VERSION}`),
+          loadCityPoints(),
+        ]);
         if (!response.ok) throw new Error("country_shapes_unavailable");
         const shapes = (await response.json()) as CountryShapes;
         if (cancelled) return;
@@ -449,7 +511,7 @@ export function GeographyGlobe({
         const coarse = window.matchMedia("(pointer: coarse)").matches;
         map = new maplibre.Map({
           container,
-          style: globeStyle(shapes),
+          style: globeStyle(shapes, cities),
           center: GLOBE_VIEW.center,
           zoom: GLOBE_VIEW.zoom,
           minZoom: GLOBE_VIEW.minZoom,
@@ -504,6 +566,43 @@ export function GeographyGlobe({
             }
           }
         };
+        const updateCityLabels = () => {
+          if (!map) return;
+          const zoom = map.getZoom();
+          const width = map.getContainer().clientWidth;
+          const height = map.getContainer().clientHeight;
+          const wanted = new Set<string>();
+          for (const city of cities.features) {
+            if (wanted.size >= GLOBE_VIEW.cityLabelLimit) break;
+            const tier = city.properties.tier as 1 | 2 | 3;
+            if (zoom < (GLOBE_VIEW.cityZoom[tier] ?? GLOBE_VIEW.cityZoom[3])) continue;
+            if (!isOnScreen(map.project(city.geometry.coordinates), width, height)) continue;
+            wanted.add(city.properties.placeId);
+            if (cityLabelsRef.current.has(city.properties.placeId)) continue;
+            cityLabelsRef.current.set(
+              city.properties.placeId,
+              new maplibre.Marker({
+                element: cityLabelElement(city.properties.name),
+                anchor: "left",
+                opacityWhenCovered: 0,
+              })
+                .setLngLat(city.geometry.coordinates)
+                .addTo(map),
+            );
+          }
+          for (const [placeId, marker] of cityLabelsRef.current) {
+            if (wanted.has(placeId)) continue;
+            marker.remove();
+            cityLabelsRef.current.delete(placeId);
+          }
+        };
+        map.on("load", updateCityLabels);
+        map.on("moveend", updateCityLabels);
+        for (const layer of CITY_LAYER_IDS) {
+          map.on("mousemove", layer, () => {
+            if (map && latest.current.tool !== "pin") map.getCanvas().style.cursor = "pointer";
+          });
+        }
         map.on("load", updateLabels);
         map.on("moveend", updateLabels);
         map.on("mousedown", pause);
@@ -554,6 +653,24 @@ export function GeographyGlobe({
             );
             return;
           }
+          const [city] = map.queryRenderedFeatures(
+            [
+              [event.point.x - 6, event.point.y - 6],
+              [event.point.x + 6, event.point.y + 6],
+            ],
+            { layers: CITY_LAYER_IDS.filter((layer) => map?.getLayer(layer)) },
+          );
+          if (city && city.geometry.type === "Point") {
+            const [longitude, latitude] = city.geometry.coordinates;
+            latest.current.onCityPick({
+              placeId: String(city.properties.placeId),
+              name: String(city.properties.name),
+              countryCode: String(city.properties.countryCode),
+              latitude,
+              longitude,
+            });
+            return;
+          }
           const [feature] = map.queryRenderedFeatures(event.point, {
             layers: [GLOBE_LAYER_IDS.countriesFill],
           });
@@ -569,6 +686,7 @@ export function GeographyGlobe({
     const markers = markersRef.current;
     const roles = rolesRef.current;
     const labels = labelsRef.current;
+    const cityLabels = cityLabelsRef.current;
 
     return () => {
       cancelled = true;
@@ -577,6 +695,8 @@ export function GeographyGlobe({
       markers.clear();
       labels.forEach((label) => label.remove());
       labels.clear();
+      cityLabels.forEach((label) => label.remove());
+      cityLabels.clear();
       roles.clear();
       map?.remove();
       mapRef.current = null;

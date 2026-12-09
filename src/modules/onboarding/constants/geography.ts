@@ -27,6 +27,8 @@ export const GLOBE_VIEW = {
   spinMaxZoom: 3,
   spinResumeDelayMs: 4000,
   labelZoom: { 1: 2.1, 2: 3, 3: 4.2 },
+  cityZoom: { 1: 2.8, 2: 3.8, 3: 5 },
+  cityLabelLimit: 70,
   graticuleStepDegrees: 20,
   circleSteps: 72,
 } as const
@@ -37,6 +39,7 @@ export const GLOBE_COLORS = {
   landHover: "#2b3f4b",
   border: "#38505f",
   graticule: "#123049",
+  city: "#e2e8f0",
   include: "#5b8bff",
   includeFill: "#24489c",
   remote: "#2dd4bf",
@@ -54,12 +57,14 @@ export const GLOBE_LAYER_IDS = {
   graticule: "graticule",
   areasFill: "areas-fill",
   areasLine: "areas-line",
+  cities: "cities",
 } as const
 
 export const GLOBE_SOURCE_IDS = {
   countries: "countries",
   graticule: "graticule",
   areas: "areas",
+  cities: "cities",
 } as const
 
 export const GEOGRAPHY_SECTIONS = ["targets", "arrangement", "mobility", "sponsorship"] as const
