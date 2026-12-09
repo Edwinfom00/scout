@@ -62,7 +62,11 @@ const SPACE_LIKE = /[  -​  　]/gu
 
 const FALLBACK_CODE = 0x3f
 
-export type PdfFont = "regular" | "bold"
+export type PdfFont = "regular" | "bold" | "italic"
+
+export const PDF_FONT_ASCENT = 0.718
+
+export const PDF_FONT_DESCENT = 0.207
 
 function codeOfCharacter(character: string): number | null {
   const point = character.codePointAt(0) ?? 0

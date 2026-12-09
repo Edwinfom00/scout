@@ -1,3 +1,5 @@
+import type { ResumeTemplateDesign } from "@/modules/resume/@types"
+
 export const RESUME_SECTIONS = [
   "summary",
   "experiences",
@@ -13,68 +15,97 @@ export const RESUME_TEMPLATE_KEYS = ["classic", "modern", "compact"] as const
 
 export const DEFAULT_RESUME_TEMPLATE_KEY = "classic" as const
 
+const CLASSIC_DESIGN = {
+  page: { marginTop: 36, marginBottom: 36, marginLeft: 45, marginRight: 45 },
+  lineHeight: 1.1566,
+  firstLineAscent: 0.88,
+  colors: { text: [0.102, 0.102, 0.102], muted: [0.333, 0.333, 0.333], accent: [0.122, 0.22, 0.392] },
+  type: { name: 20.04, headline: 11.04, contact: 9, heading: 12, title: 11.04, minorTitle: 10.56, body: 9.96 },
+  spacing: {
+    headline: 2.71,
+    contact: 6.39,
+    section: 13.5,
+    afterHeading: 12.3,
+    subtitle: 1.08,
+    meta: 0.12,
+    role: 0.96,
+    firstItem: 3.96,
+    projectFirstItem: 2.04,
+    item: 1.98,
+    group: 2.46,
+    entry: 7.87,
+    minorEntry: 6.63,
+  },
+  heading: { uppercase: true, rule: { offset: 6.48, width: 0.72, overshoot: 1.44 } },
+  bullet: { markerOffset: 6, textIndent: 15.96 },
+  dates: { style: "numeric", rightInset: 54.08, gap: 12 },
+  contactSeparator: " | ",
+  links: "header",
+} as const satisfies ResumeTemplateDesign
+
+const MODERN_DESIGN = {
+  ...CLASSIC_DESIGN,
+  page: { marginTop: 42, marginBottom: 40, marginLeft: 50, marginRight: 50 },
+  lineHeight: 1.2,
+  colors: { text: [0.1, 0.1, 0.1], muted: [0.38, 0.38, 0.38], accent: [0.11, 0.33, 0.73] },
+  type: { name: 24, headline: 11.5, contact: 9, heading: 12, title: 11, minorTitle: 10.5, body: 10 },
+  spacing: { ...CLASSIC_DESIGN.spacing, headline: 3.5, contact: 6.5, section: 15.5, afterHeading: 13, entry: 9, minorEntry: 7 },
+  heading: { uppercase: false, rule: { offset: 6, width: 0.6, overshoot: 0 } },
+  dates: { style: "short_month", rightInset: 0, gap: 12 },
+} as const satisfies ResumeTemplateDesign
+
+const COMPACT_DESIGN = {
+  ...CLASSIC_DESIGN,
+  page: { marginTop: 34, marginBottom: 34, marginLeft: 42, marginRight: 42 },
+  lineHeight: 1.15,
+  type: { name: 20, headline: 10.5, contact: 8.75, heading: 11, title: 10.5, minorTitle: 10, body: 9.5 },
+  spacing: {
+    ...CLASSIC_DESIGN.spacing,
+    headline: 2.5,
+    contact: 5,
+    section: 11,
+    afterHeading: 10.5,
+    firstItem: 3,
+    projectFirstItem: 2,
+    item: 1.5,
+    group: 2,
+    entry: 6.5,
+    minorEntry: 5,
+  },
+  heading: { uppercase: true, rule: { offset: 5.5, width: 0.6, overshoot: 1 } },
+  dates: { style: "numeric", rightInset: 0, gap: 10 },
+} as const satisfies ResumeTemplateDesign
+
 export const RESUME_TEMPLATES = {
   classic: {
-    version: 1,
-    sections: ["summary", "experiences", "education", "projects", "certifications", "skills", "languages", "links"],
-    accent: [0.15, 0.15, 0.15],
-    nameSize: 22,
-    headingSize: 11,
-    bodySize: 10,
-    lineGap: 1.35,
-    sectionGap: 14,
-    uppercaseHeadings: true,
-    headingRule: true,
-    skillsInline: true,
+    version: 2,
+    sections: ["summary", "experiences", "projects", "education", "certifications", "skills", "languages", "links"],
+    design: CLASSIC_DESIGN,
   },
   modern: {
     version: 1,
     sections: ["summary", "skills", "experiences", "projects", "education", "certifications", "languages", "links"],
-    accent: [0.11, 0.33, 0.73],
-    nameSize: 24,
-    headingSize: 12,
-    bodySize: 10,
-    lineGap: 1.4,
-    sectionGap: 16,
-    uppercaseHeadings: false,
-    headingRule: true,
-    skillsInline: true,
+    design: MODERN_DESIGN,
   },
   compact: {
     version: 1,
     sections: ["summary", "experiences", "education", "skills", "projects", "certifications", "languages", "links"],
-    accent: [0.2, 0.2, 0.2],
-    nameSize: 18,
-    headingSize: 10,
-    bodySize: 9,
-    lineGap: 1.25,
-    sectionGap: 10,
-    uppercaseHeadings: true,
-    headingRule: false,
-    skillsInline: true,
+    design: COMPACT_DESIGN,
   },
 } as const satisfies Record<
   (typeof RESUME_TEMPLATE_KEYS)[number],
   {
     version: number
     sections: readonly (typeof RESUME_SECTIONS)[number][]
-    accent: readonly [number, number, number]
-    nameSize: number
-    headingSize: number
-    bodySize: number
-    lineGap: number
-    sectionGap: number
-    uppercaseHeadings: boolean
-    headingRule: boolean
-    skillsInline: boolean
+    design: ResumeTemplateDesign
   }
 >
 
 export const RESUME_LABELS = {
   en: {
     sections: {
-      summary: "Profile",
-      experiences: "Experience",
+      summary: "Professional Profile",
+      experiences: "Work Experience",
       projects: "Projects",
       education: "Education",
       certifications: "Certifications",
@@ -109,10 +140,12 @@ export const RESUME_LABELS = {
     issued: "Issued",
     expires: "Expires",
     role: "Role",
+    technologies: "Technologies",
+    credential: "Credential",
   },
   fr: {
     sections: {
-      summary: "Profil",
+      summary: "Profil professionnel",
       experiences: "Expérience professionnelle",
       projects: "Projets",
       education: "Formation",
@@ -148,6 +181,8 @@ export const RESUME_LABELS = {
     issued: "Obtenue",
     expires: "Expire",
     role: "Rôle",
+    technologies: "Technologies",
+    credential: "Justificatif",
   },
 } as const
 

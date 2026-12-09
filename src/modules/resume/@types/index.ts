@@ -46,6 +46,44 @@ export type ResumeTemplateKey = Member<typeof RESUME_TEMPLATE_KEYS>
 
 export type ResumeTemplateRef = { key: ResumeTemplateKey; version: number }
 
+export type ResumeRgb = readonly [number, number, number]
+
+export type ResumeTemplateDesign = {
+  page: { marginTop: number; marginBottom: number; marginLeft: number; marginRight: number }
+  lineHeight: number
+  firstLineAscent: number
+  colors: { text: ResumeRgb; muted: ResumeRgb; accent: ResumeRgb }
+  type: {
+    name: number
+    headline: number
+    contact: number
+    heading: number
+    title: number
+    minorTitle: number
+    body: number
+  }
+  spacing: {
+    headline: number
+    contact: number
+    section: number
+    afterHeading: number
+    subtitle: number
+    meta: number
+    role: number
+    firstItem: number
+    projectFirstItem: number
+    item: number
+    group: number
+    entry: number
+    minorEntry: number
+  }
+  heading: { uppercase: boolean; rule: { offset: number; width: number; overshoot: number } | null }
+  bullet: { markerOffset: number; textIndent: number }
+  dates: { style: "numeric" | "short_month"; rightInset: number; gap: number }
+  contactSeparator: string
+  links: "header" | "section"
+}
+
 export type ResumeFactRef = string
 
 export type ResumeText = {

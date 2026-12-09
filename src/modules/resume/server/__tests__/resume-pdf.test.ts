@@ -2,8 +2,16 @@ import { describe, expect, it } from "vitest"
 import type { ResumeContent } from "@/modules/resume/@types"
 import { encodeWinAnsi, isWinAnsiEncodable, measureText } from "@/modules/resume/server/pdf-fonts"
 import { composeResumeContent } from "@/modules/resume/server/resume-content"
-import { fieldOfStudyLabel, formatMonth, renderResumePdf, wrapText } from "@/modules/resume/server/resume-pdf"
-import { PROFILE } from "@/modules/resume/server/__tests__/fixtures"
+import { wrapText } from "@/modules/resume/server/pdf-layout"
+import {
+  fieldOfStudyLabel,
+  formatMonth,
+  formatNumericMonth,
+  linkLabel,
+  renderResumePdf,
+} from "@/modules/resume/server/resume-pdf"
+import { verifyResumeContent } from "@/modules/resume/server/resume-verification"
+import { PROFILE, PROFILE_FACTS } from "@/modules/resume/server/__tests__/fixtures"
 import { RESUME_LABELS } from "@/modules/resume/constants/templates"
 
 const CREATED_AT = new Date("2026-12-09T10:00:00.000Z")
@@ -26,14 +34,20 @@ async function extractText(bytes: Uint8Array) {
   const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: false })
   const document = await task.promise
   const pages: string[] = []
+  const items: { page: number; text: string; x: number; y: number; width: number }[] = []
+  const links: string[] = []
   for (let index = 1; index <= document.numPages; index += 1) {
     const page = await document.getPage(index)
     const text = await page.getTextContent()
     pages.push(text.items.map((item) => ("str" in item ? item.str : "")).join(" "))
+    for (const item of text.items) {
+      if ("str" in item) items.push({ page: index, text: item.str, x: item.transform[4], y: item.transform[5], width: item.width })
+    }
+    for (const annotation of await page.getAnnotations()) links.push((annotation as { url?: string }).url ?? "")
   }
-  const title = ((await document.getMetadata()).info as { Title?: string }).Title
+  const info = (await document.getMetadata()).info as { Title?: string; Author?: string; Subject?: string }
   await task.destroy()
-  return { pages, title }
+  return { pages, items, links, title: info.Title, author: info.Author, subject: info.Subject }
 }
 
 function content(language: "en" | "fr", templateKey: "classic" | "modern" | "compact" = "classic"): ResumeContent {
@@ -115,5 +129,57 @@ describe("renderResumePdf", () => {
     expect(rendered.pageCount).toBeGreaterThan(1)
     const { pages } = await extractText(rendered.bytes)
     expect(pages).toHaveLength(rendered.pageCount)
+  })
+})
+
+describe("resume design", () => {
+  it("formats numeric months and readable link labels", () => {
+    expect(formatNumericMonth("2025-11")).toBe("11/2025")
+    expect(formatNumericMonth(null)).toBeNull()
+    expect(linkLabel("https://www.edwinfom.dev/")).toBe("www.edwinfom.dev")
+    expect(linkLabel("mailto:ada@example.com")).toBe("ada@example.com")
+  })
+
+  it("keeps the classic reading order: header, profile, experience, projects, education", async () => {
+    const { pages } = await extractText(renderResumePdf(content("en"), CREATED_AT).bytes)
+    const text = pages.join(" ")
+    const order = ["Ada Lovelace", "Backend engineer", "PROFESSIONAL PROFILE", "WORK EXPERIENCE", "PROJECTS", "EDUCATION", "CERTIFICATIONS", "SKILLS", "LANGUAGES"]
+    const positions = order.map((label) => text.indexOf(label))
+    expect(positions.every((position) => position >= 0)).toBe(true)
+    expect([...positions].sort((first, second) => first - second)).toEqual(positions)
+  })
+
+  it("places dates on the classic right tab and keeps titles clear of them", async () => {
+    const { items } = await extractText(renderResumePdf(content("en"), CREATED_AT).bytes)
+    const date = items.find((item) => item.text === "03/2019 – 06/2022")
+    const title = items.find((item) => item.text === "Backend Engineer")
+    expect(date).toBeDefined()
+    expect(date!.x + date!.width).toBeCloseTo(595.28 - 45 - 54.08, 0)
+    expect(title!.y).toBeCloseTo(date!.y, 2)
+    expect(title!.x + title!.width).toBeLessThan(date!.x)
+  })
+
+  it("writes clickable links, the document language, and the holder as author", async () => {
+    const rendered = renderResumePdf(content("fr"), CREATED_AT)
+    const { links, author, subject, items } = await extractText(rendered.bytes)
+    expect(links).toEqual(expect.arrayContaining(["https://github.com/ada", "https://example.com/ledger"]))
+    expect(items.some((item) => item.text.includes("github.com/ada"))).toBe(true)
+    expect(author).toBe("Ada Lovelace")
+    expect(subject).toBe("Backend engineer")
+    expect(Buffer.from(rendered.bytes).toString("latin1")).toContain("/Lang (fr)")
+  })
+
+  it("renders every template in English and French as selectable text", async () => {
+    for (const key of ["classic", "modern", "compact"] as const) {
+      for (const language of ["en", "fr"] as const) {
+        const { pages } = await extractText(renderResumePdf(content(language, key), CREATED_AT).bytes)
+        expect(pages.join(" ")).toContain("Migrated the order pipeline to Kafka.")
+      }
+    }
+  })
+
+  it("rejects content pinned to a retired template version", () => {
+    const retired: ResumeContent = { ...content("en"), template: { key: "classic", version: 1 } }
+    expect(verifyResumeContent(retired, PROFILE_FACTS)).toMatchObject({ template: "unknown_fact" })
   })
 })

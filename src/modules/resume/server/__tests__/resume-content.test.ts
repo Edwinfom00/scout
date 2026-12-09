@@ -31,7 +31,7 @@ describe("composeResumeContent", () => {
       "Cut processing time by 40%.",
     ])
     expect(content.skills.map((skill) => skill.ref)).toEqual(["skill:kafka", "skill:typescript", "skill:kubernetes"])
-    expect(content.template).toEqual({ key: "classic", version: 1 })
+    expect(content.template).toEqual({ key: "classic", version: 2 })
     expect(verifyResumeContent(content, PROFILE_FACTS)).toEqual({})
   })
 

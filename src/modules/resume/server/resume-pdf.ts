@@ -1,21 +1,28 @@
 import "server-only"
 import enMessages from "@/i18n/messages/en.json"
 import frMessages from "@/i18n/messages/fr.json"
-import type { ResumeContent, ResumeLanguage, ResumeSection } from "@/modules/resume/@types"
+import type { ResumeContent, ResumeLanguage, ResumeSection, ResumeTemplateDesign } from "@/modules/resume/@types"
 import { RESUME_LABELS, RESUME_TEMPLATES } from "@/modules/resume/constants/templates"
-import { A4, createPdfDocument, type PdfColor, type PdfPage } from "@/modules/resume/server/pdf-document"
+import { A4 } from "@/modules/resume/server/pdf-document"
 import { measureText, type PdfFont } from "@/modules/resume/server/pdf-fonts"
+import {
+  flowLines,
+  renderLayout,
+  type LayoutFrame,
+  type LayoutLine,
+  type TextRun,
+  type TextStyle,
+} from "@/modules/resume/server/pdf-layout"
 
-const MARGIN = 50
-const CONTENT_WIDTH = A4.width - MARGIN * 2
-const TEXT_COLOR: PdfColor = [0.1, 0.1, 0.1]
-const MUTED_COLOR: PdfColor = [0.38, 0.38, 0.38]
-const BULLET_INDENT = 12
 const SEPARATOR = " · "
-
-type Template = (typeof RESUME_TEMPLATES)[keyof typeof RESUME_TEMPLATES]
+const RANGE_SEPARATOR = " – "
+const BULLET_MARKER = "•"
 
 type Labels = (typeof RESUME_LABELS)[ResumeLanguage]
+
+type Design = ResumeTemplateDesign
+
+type Tone = "text" | "muted" | "accent"
 
 const FIELD_OF_STUDY_LABELS: Record<ResumeLanguage, Record<string, string>> = {
   en: enMessages.onboarding.profile.fieldOfStudy.options,
@@ -29,32 +36,6 @@ export function fieldOfStudyLabel(value: string | null, language: ResumeLanguage
 
 export type RenderedResume = { bytes: Uint8Array; pageCount: number }
 
-export function wrapText(text: string, font: PdfFont, size: number, width: number): string[] {
-  const lines: string[] = []
-  for (const paragraph of text.split(/\r?\n/u)) {
-    let line = ""
-    for (const word of paragraph.split(/\s+/u).filter((part) => part !== "")) {
-      const candidate = line === "" ? word : `${line} ${word}`
-      if (measureText(candidate, font, size) <= width) {
-        line = candidate
-        continue
-      }
-      if (line !== "") lines.push(line)
-      line = ""
-      let rest = word
-      while (measureText(rest, font, size) > width) {
-        let cut = rest.length - 1
-        while (cut > 1 && measureText(rest.slice(0, cut), font, size) > width) cut -= 1
-        lines.push(rest.slice(0, cut))
-        rest = rest.slice(cut)
-      }
-      line = rest
-    }
-    if (line !== "") lines.push(line)
-  }
-  return lines
-}
-
 export function formatMonth(month: string | null, labels: Labels) {
   if (month === null) return null
   const [year, value] = month.split("-")
@@ -62,186 +43,320 @@ export function formatMonth(month: string | null, labels: Labels) {
   return labels.months[index] === undefined ? year : `${labels.months[index]} ${year}`
 }
 
+export function formatNumericMonth(month: string | null) {
+  if (month === null) return null
+  const [year, value] = month.split("-")
+  return value === undefined ? year : `${value.padStart(2, "0")}/${year}`
+}
+
+function formatDate(month: string | null, design: Design, labels: Labels) {
+  return design.dates.style === "numeric" ? formatNumericMonth(month) : formatMonth(month, labels)
+}
+
 function formatRange(start: string | null, end: string | null, labels: Labels, current = false) {
   if (start === null && end === null) return null
   if (start === null) return end
-  return `${start} – ${current ? labels.present : (end ?? labels.present)}`
+  return `${start}${RANGE_SEPARATOR}${current ? labels.present : (end ?? labels.present)}`
 }
 
-function joinPresent(parts: readonly (string | null | undefined)[]) {
-  return parts.filter((part): part is string => typeof part === "string" && part.trim() !== "").join(SEPARATOR)
+function formatYears(start: number | null, end: number | null) {
+  const years = [start, end].filter((year): year is number => year !== null)
+  return years.length === 0 ? null : years.join(RANGE_SEPARATOR)
 }
 
-function createLayout(template: Template, title: string) {
-  const document = createPdfDocument()
-  let page: PdfPage = document.addPage()
-  let y = A4.height - MARGIN
-  const lineHeight = (size: number) => size * template.lineGap
+export function linkLabel(url: string) {
+  return url
+    .trim()
+    .replace(/^mailto:/iu, "")
+    .replace(/^https?:\/\//iu, "")
+    .replace(/\/+$/u, "")
+}
 
-  function ensure(height: number) {
-    if (y - height >= MARGIN) return
-    page = document.addPage()
-    y = A4.height - MARGIN
+function present(value: string | null | undefined): value is string {
+  return typeof value === "string" && value.trim() !== ""
+}
+
+function createComposer(design: Design, language: ResumeLanguage) {
+  const left = design.page.marginLeft
+  const right = A4.width - design.page.marginRight
+  const width = right - left
+  const lines: LayoutLine[] = []
+
+  function style(font: PdfFont, size: number, tone: Tone, link: string | null = null): TextStyle {
+    return { font, size, color: design.colors[tone], link }
   }
 
-  function paragraph(text: string, options: { font?: PdfFont; size?: number; color?: PdfColor; indent?: number } = {}) {
-    const font = options.font ?? "regular"
-    const size = options.size ?? template.bodySize
-    const indent = options.indent ?? 0
-    for (const line of wrapText(text, font, size, CONTENT_WIDTH - indent)) {
-      ensure(lineHeight(size))
-      y -= lineHeight(size)
-      document.drawText(page, MARGIN + indent, y + size * 0.25, line, font, size, options.color ?? TEXT_COLOR)
-    }
+  function run(text: string, font: PdfFont, size: number, tone: Tone, link: string | null = null): TextRun {
+    return { text, style: style(font, size, tone, link) }
   }
 
-  function bullet(text: string) {
-    const size = template.bodySize
-    const lines = wrapText(text, "regular", size, CONTENT_WIDTH - BULLET_INDENT)
-    lines.forEach((line, index) => {
-      ensure(lineHeight(size))
-      y -= lineHeight(size)
-      if (index === 0) document.drawText(page, MARGIN + 2, y + size * 0.25, "•", "regular", size, template.accent)
-      document.drawText(page, MARGIN + BULLET_INDENT, y + size * 0.25, line, "regular", size, TEXT_COLOR)
+  function flow(runs: readonly TextRun[], gapBefore: number, keep: "together" | "paragraph" = "together", indent = 0) {
+    if (runs.every((entry) => entry.text.trim() === "")) return []
+    return flowLines(runs, { x: left + indent, width: width - indent, gapBefore, keep })
+  }
+
+  function keepAll(block: LayoutLine[]) {
+    block.forEach((line) => {
+      line.keepWithNext = true
     })
+    return block
   }
 
-  function row(left: string, right: string | null, font: PdfFont = "bold") {
-    const size = template.bodySize + 0.5
-    const rightWidth = right === null ? 0 : measureText(right, "regular", template.bodySize) + 12
-    const lines = wrapText(left, font, size, CONTENT_WIDTH - rightWidth)
-    lines.forEach((line, index) => {
-      ensure(lineHeight(size))
-      y -= lineHeight(size)
-      document.drawText(page, MARGIN, y + size * 0.25, line, font, size, TEXT_COLOR)
-      if (index === 0 && right !== null) {
-        const width = measureText(right, "regular", template.bodySize)
-        document.drawText(page, MARGIN + CONTENT_WIDTH - width, y + size * 0.25, right, "regular", template.bodySize, MUTED_COLOR)
-      }
-    })
+  function push(block: readonly LayoutLine[]) {
+    lines.push(...block)
   }
 
-  function heading(text: string) {
-    const size = template.headingSize
-    ensure(template.sectionGap + lineHeight(size) * 3)
-    y -= template.sectionGap
-    y -= lineHeight(size)
-    document.drawText(page, MARGIN, y + size * 0.25, template.uppercaseHeadings ? text.toUpperCase() : text, "bold", size, template.accent)
-    if (template.headingRule) {
-      y -= 3
-      document.drawLine(page, [MARGIN, y], [MARGIN + CONTENT_WIDTH, y], 0.6, template.accent)
+  function heading(title: string) {
+    const text = design.heading.uppercase ? title.toLocaleUpperCase(language) : title
+    const [line] = flow([run(text, "bold", design.type.heading, "accent")], design.spacing.section)
+    const rule = design.heading.rule
+    if (rule !== null) {
+      line.items = [
+        ...line.items,
+        {
+          kind: "rule",
+          x1: left - rule.overshoot,
+          x2: right + rule.overshoot,
+          offset: rule.offset,
+          width: rule.width,
+          color: design.colors.accent,
+        },
+      ]
     }
-    y -= 2
+    line.keepWithNext = true
+    push([line])
   }
 
-  function gap(points: number) {
-    y -= points
-  }
-
-  function header(name: string | null, headline: string | null) {
-    if (name !== null) {
-      y -= template.nameSize
-      document.drawText(page, MARGIN, y, name, "bold", template.nameSize, template.accent)
-      y -= template.nameSize * 0.3
+  function titleRow(runs: readonly TextRun[], date: string | null, gapBefore: number) {
+    const dateStyle = style("regular", design.type.body, "muted")
+    const dateRight = right - design.dates.rightInset
+    const dateWidth = date === null ? 0 : measureText(date, dateStyle.font, dateStyle.size)
+    const titleWidth = date === null ? width : dateRight - dateWidth - design.dates.gap - left
+    const block = flowLines(runs, { x: left, width: titleWidth, gapBefore, keep: "together" })
+    if (date !== null && block.length > 0) {
+      block[0].items = [...block[0].items, { kind: "text", x: dateRight - dateWidth, text: date, style: dateStyle }]
     }
-    if (headline !== null) paragraph(headline, { size: template.bodySize + 2, color: MUTED_COLOR })
+    return keepAll(block)
   }
 
-  return {
-    paragraph,
-    bullet,
-    row,
-    heading,
-    gap,
-    header,
-    finish: (createdAt: Date): RenderedResume => ({
-      bytes: document.toBytes({ title, createdAt }),
-      pageCount: document.pageCount(),
-    }),
+  function bullet(runs: readonly TextRun[], gapBefore: number) {
+    const block = flow(runs, gapBefore, "together", design.bullet.textIndent)
+    if (block.length === 0) return block
+    block[0].items = [
+      { kind: "text", x: left + design.bullet.markerOffset, text: BULLET_MARKER, style: style("regular", design.type.body, "text") },
+      ...block[0].items,
+    ]
+    return block
   }
+
+  function entry(header: readonly LayoutLine[][], items: readonly LayoutLine[][]) {
+    const head = header.flat()
+    keepAll(head)
+    const body = items.filter((item) => item.length > 0)
+    if (body.length === 0 && head.length > 0) head[head.length - 1].keepWithNext = false
+    push(head)
+    body.forEach(push)
+  }
+
+  return { left, width, run, flow, keepAll, push, heading, titleRow, bullet, entry, lines }
 }
 
-type Layout = ReturnType<typeof createLayout>
+type Composer = ReturnType<typeof createComposer>
 
-function hasSection(content: ResumeContent, section: ResumeSection) {
+function hasSection(content: ResumeContent, section: ResumeSection, design: Design) {
   if (section === "summary") return content.summary !== null
+  if (section === "links" && design.links === "header") return false
   return content[section].length > 0
 }
 
-function renderSection(layout: Layout, content: ResumeContent, section: ResumeSection, labels: Labels, template: Template) {
-  layout.heading(labels.sections[section])
-  if (section === "summary" && content.summary !== null) layout.paragraph(content.summary.text)
-
-  if (section === "experiences") {
-    content.experiences.forEach((item, index) => {
-      if (index > 0) layout.gap(6)
-      layout.row(item.title, formatRange(formatMonth(item.startMonth, labels), formatMonth(item.endMonth, labels), labels, item.current))
-      const employment = item.employmentType === null ? null : labels.employmentTypes[item.employmentType as keyof Labels["employmentTypes"]]
-      layout.paragraph(joinPresent([item.organization, item.location, employment]), { color: MUTED_COLOR })
-      if (item.description !== null) layout.paragraph(item.description.text)
-      item.bullets.forEach((bullet) => layout.bullet(bullet.text))
-    })
+function composeHeader(composer: Composer, content: ResumeContent, design: Design) {
+  const { run, flow, keepAll, push } = composer
+  const block: LayoutLine[] = []
+  if (content.holderName !== null) block.push(...flow([run(content.holderName, "bold", design.type.name, "accent")], 0))
+  if (content.headline !== null) {
+    block.push(...flow([run(content.headline.text, "regular", design.type.headline, "muted")], design.spacing.headline))
   }
-
-  if (section === "projects") {
-    content.projects.forEach((item, index) => {
-      if (index > 0) layout.gap(6)
-      layout.row(joinPresent([item.name, item.role]), formatRange(formatMonth(item.startMonth, labels), formatMonth(item.endMonth, labels), labels))
-      if (item.url !== null) layout.paragraph(item.url, { color: MUTED_COLOR })
-      if (item.description !== null) layout.paragraph(item.description.text)
-      if (item.skills.length > 0) layout.paragraph(item.skills.join(SEPARATOR), { color: MUTED_COLOR })
-    })
+  if (design.links === "header" && content.links.length > 0) {
+    const runs = content.links.flatMap((link, index) => [
+      ...(index > 0 ? [run(design.contactSeparator, "regular", design.type.contact, "muted")] : []),
+      run(linkLabel(link.url), "regular", design.type.contact, "accent", link.url),
+    ])
+    block.push(...flow(runs, design.spacing.contact))
   }
+  keepAll(block)
+  if (block.length > 0) block[block.length - 1].keepWithNext = false
+  push(block)
+}
 
-  if (section === "education") {
-    content.education.forEach((item, index) => {
-      if (index > 0) layout.gap(4)
-      const years = [item.startYear, item.endYear].filter((year) => year !== null).join(" – ")
-      layout.row(item.qualification, years === "" ? null : years)
-      layout.paragraph(joinPresent([item.institution, fieldOfStudyLabel(item.fieldOfStudy, content.language)]), {
-        color: MUTED_COLOR,
-      })
-    })
+function composeExperiences(composer: Composer, content: ResumeContent, design: Design, labels: Labels) {
+  const { run, flow, titleRow, bullet, entry } = composer
+  const { type, spacing } = design
+  content.experiences.forEach((item, index) => {
+    const range = formatRange(formatDate(item.startMonth, design, labels), formatDate(item.endMonth, design, labels), labels, item.current)
+    const employment =
+      item.employmentType === null ? null : labels.employmentTypes[item.employmentType as keyof Labels["employmentTypes"]] ?? null
+    const subtitle = [
+      run(item.organization, "italic", type.body, "accent"),
+      ...[item.location, employment].filter(present).map((part) => run(`${SEPARATOR}${part}`, "italic", type.body, "muted")),
+    ]
+    const items: LayoutLine[][] = []
+    if (item.description !== null) {
+      items.push(flow([run(item.description.text, "regular", type.body, "text")], spacing.firstItem, "paragraph", design.bullet.textIndent))
+    }
+    item.bullets.forEach((text) =>
+      items.push(bullet([run(text.text, "regular", type.body, "text")], items.length === 0 ? spacing.firstItem : spacing.item)),
+    )
+    entry(
+      [titleRow([run(item.title, "bold", type.title, "text")], range, index === 0 ? spacing.afterHeading : spacing.entry), flow(subtitle, spacing.subtitle)],
+      items,
+    )
+  })
+}
+
+function composeProjects(composer: Composer, content: ResumeContent, design: Design, labels: Labels) {
+  const { run, flow, titleRow, bullet, entry } = composer
+  const { type, spacing } = design
+  content.projects.forEach((item, index) => {
+    const range = formatRange(formatDate(item.startMonth, design, labels), formatDate(item.endMonth, design, labels), labels)
+    const meta = [
+      ...(range === null ? [] : [run(range, "regular", type.body, "muted")]),
+      ...(item.url === null
+        ? []
+        : [
+            ...(range === null ? [] : [run(SEPARATOR, "regular", type.body, "muted")]),
+            run(linkLabel(item.url), "regular", type.body, "accent", item.url),
+          ]),
+    ]
+    const header = [
+      titleRow([run(item.name, "bold", type.title, "text")], null, index === 0 ? spacing.afterHeading : spacing.entry),
+      flow(meta, spacing.meta),
+      item.role === null ? [] : flow([run(`${labels.role}: ${item.role}`, "italic", type.body, "accent")], spacing.role),
+    ]
+    const items: LayoutLine[][] = []
+    if (item.description !== null) items.push(bullet([run(item.description.text, "regular", type.body, "text")], spacing.projectFirstItem))
+    if (item.skills.length > 0) {
+      items.push(
+        bullet(
+          [run(`${labels.technologies}: ${item.skills.join(", ")}`, "regular", type.body, "text")],
+          items.length === 0 ? spacing.projectFirstItem : spacing.item,
+        ),
+      )
+    }
+    entry(header, items)
+  })
+}
+
+function composeEducation(composer: Composer, content: ResumeContent, design: Design) {
+  const { run, flow, titleRow, entry } = composer
+  const { type, spacing } = design
+  content.education.forEach((item, index) => {
+    const field = fieldOfStudyLabel(item.fieldOfStudy, content.language)
+    const title = present(field) ? `${item.qualification}${RANGE_SEPARATOR}${field}` : item.qualification
+    entry(
+      [
+        titleRow([run(title, "bold", type.minorTitle, "text")], formatYears(item.startYear, item.endYear), index === 0 ? spacing.afterHeading : spacing.minorEntry),
+        flow([run(item.institution, "italic", type.body, "accent")], spacing.subtitle),
+      ],
+      [],
+    )
+  })
+}
+
+function composeCertifications(composer: Composer, content: ResumeContent, design: Design, labels: Labels) {
+  const { run, flow, titleRow, entry } = composer
+  const { type, spacing } = design
+  content.certifications.forEach((item, index) => {
+    const expiry = item.expiryMonth === null ? null : `${labels.expires} ${formatDate(item.expiryMonth, design, labels)}`
+    const details = [
+      ...(item.issuer === null ? [] : [run(item.issuer, "italic", type.body, "accent")]),
+      ...(expiry === null ? [] : [run(`${item.issuer === null ? "" : SEPARATOR}${expiry}`, "italic", type.body, "muted")]),
+      ...(item.credentialUrl === null
+        ? []
+        : [
+            ...(item.issuer === null && expiry === null ? [] : [run(SEPARATOR, "italic", type.body, "muted")]),
+            run(linkLabel(item.credentialUrl), "italic", type.body, "accent", item.credentialUrl),
+          ]),
+    ]
+    entry(
+      [
+        titleRow([run(item.name, "bold", type.minorTitle, "text")], formatDate(item.issueMonth, design, labels), index === 0 ? spacing.afterHeading : spacing.minorEntry),
+        flow(details, spacing.subtitle),
+      ],
+      [],
+    )
+  })
+}
+
+function composeLabeledLines(composer: Composer, design: Design, entries: readonly { label: string; value: string | null; link?: string }[]) {
+  const { run, flow, push } = composer
+  const { type, spacing } = design
+  entries.forEach((item, index) => {
+    const runs =
+      item.value === null
+        ? [run(item.label, "bold", type.body, "text")]
+        : [run(`${item.label}:`, "bold", type.body, "text"), run(` ${item.value}`, "regular", type.body, item.link === undefined ? "text" : "accent", item.link ?? null)]
+    push(flow(runs, index === 0 ? spacing.afterHeading : spacing.group))
+  })
+}
+
+function composeSection(composer: Composer, content: ResumeContent, section: ResumeSection, design: Design, labels: Labels) {
+  const { run, flow, push } = composer
+  composer.heading(labels.sections[section])
+  if (section === "summary" && content.summary !== null) {
+    push(flow([run(content.summary.text, "regular", design.type.body, "text")], design.spacing.afterHeading, "paragraph"))
   }
-
-  if (section === "certifications") {
-    content.certifications.forEach((item) => {
-      layout.row(item.name, formatMonth(item.issueMonth, labels))
-      const expiry = item.expiryMonth === null ? null : `${labels.expires} ${formatMonth(item.expiryMonth, labels)}`
-      const details = joinPresent([item.issuer, expiry, item.credentialUrl])
-      if (details !== "") layout.paragraph(details, { color: MUTED_COLOR })
-    })
-  }
-
+  if (section === "experiences") composeExperiences(composer, content, design, labels)
+  if (section === "projects") composeProjects(composer, content, design, labels)
+  if (section === "education") composeEducation(composer, content, design)
+  if (section === "certifications") composeCertifications(composer, content, design, labels)
   if (section === "skills") {
-    if (template.skillsInline) layout.paragraph(content.skills.map((item) => item.name).join(SEPARATOR))
-    else content.skills.forEach((item) => layout.bullet(item.name))
+    push(flow([run(content.skills.map((item) => item.name).join(", "), "regular", design.type.body, "text")], design.spacing.afterHeading, "paragraph"))
   }
-
   if (section === "languages") {
-    layout.paragraph(
-      content.languages
-        .map((item) =>
-          item.level === null ? item.name : `${item.name} (${labels.languageLevels[item.level as keyof Labels["languageLevels"]] ?? item.level})`,
-        )
-        .join(SEPARATOR),
+    composeLabeledLines(
+      composer,
+      design,
+      content.languages.map((item) => ({
+        label: item.name,
+        value: item.level === null ? null : (labels.languageLevels[item.level as keyof Labels["languageLevels"]] ?? item.level),
+      })),
     )
   }
-
   if (section === "links") {
-    content.links.forEach((item) =>
-      layout.paragraph(`${labels.linkKinds[item.kind as keyof Labels["linkKinds"]] ?? item.kind}: ${item.url}`),
+    composeLabeledLines(
+      composer,
+      design,
+      content.links.map((item) => ({
+        label: labels.linkKinds[item.kind as keyof Labels["linkKinds"]] ?? item.kind,
+        value: linkLabel(item.url),
+        link: item.url,
+      })),
     )
+  }
+}
+
+export function composeResumeLayout(content: ResumeContent): { frame: LayoutFrame; lines: readonly LayoutLine[] } {
+  const template = RESUME_TEMPLATES[content.template.key]
+  const design: Design = template.design
+  const labels = RESUME_LABELS[content.language]
+  const composer = createComposer(design, content.language)
+  composeHeader(composer, content, design)
+  for (const section of template.sections) {
+    if (hasSection(content, section, design)) composeSection(composer, content, section, design, labels)
+  }
+  return {
+    frame: { width: A4.width, height: A4.height, ...design.page, lineHeight: design.lineHeight, firstLineAscent: design.firstLineAscent },
+    lines: composer.lines,
   }
 }
 
 export function renderResumePdf(content: ResumeContent, createdAt: Date): RenderedResume {
-  const template = RESUME_TEMPLATES[content.template.key]
-  const labels = RESUME_LABELS[content.language]
-  const layout = createLayout(template, content.holderName ?? content.headline?.text ?? "Resume")
-  layout.header(content.holderName, content.headline?.text ?? null)
-  for (const section of template.sections) {
-    if (hasSection(content, section)) renderSection(layout, content, section, labels, template)
-  }
-  return layout.finish(createdAt)
+  const { frame, lines } = composeResumeLayout(content)
+  return renderLayout(lines, frame, {
+    title: content.holderName ?? content.headline?.text ?? "Resume",
+    author: content.holderName,
+    subject: content.headline?.text ?? null,
+    language: content.language,
+    createdAt,
+  })
 }

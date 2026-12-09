@@ -82,7 +82,7 @@ export const RESUME_LIMITS = {
 
 export const RESUME_GENERATOR_VERSION = "1"
 
-export const RESUME_RENDERER_VERSION = "1"
+export const RESUME_RENDERER_VERSION = "2"
 
 export const RESUME_TASK_IDS = {
   generate: "resume.generate",
