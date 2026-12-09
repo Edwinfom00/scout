@@ -145,7 +145,7 @@ describe("deriveOnboardingProgress", () => {
     expect(progress.currentStage).toBe("validated_cv")
   })
 
-  it("never marks a stage after the professional profile complete or available", () => {
+  it("opens the validated CV stage and never marks a later stage complete or available", () => {
     const progress = deriveOnboardingProgress({
       ...FRESH,
       notice: "acknowledged",
@@ -153,7 +153,8 @@ describe("deriveOnboardingProgress", () => {
       persona: "confirmed",
       profile: "confirmed",
     })
-    for (const stage of progress.stages.slice(4)) {
+    expect(progress.stages[4]).toEqual({ key: "validated_cv", state: "not_started", available: true })
+    for (const stage of progress.stages.slice(5)) {
       expect(stage).toMatchObject({ state: "not_started", available: false })
     }
   })

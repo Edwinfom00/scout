@@ -297,6 +297,18 @@ describe("editVersion", () => {
     expect(context.store.versions).toHaveLength(1)
   })
 
+  it("edits an earlier version of the current profile as the next version", async () => {
+    const context = setupResume()
+    const { version } = await generateReady(context)
+    const second = await context.service.editVersion(SUBJECT, { ...editFrom(version), links: [] })
+    if (!second.ok) throw new Error("edit failed")
+
+    const result = await context.service.editVersion(SUBJECT, { ...editFrom(version), skills: [] })
+
+    expect(result).toMatchObject({ ok: true, value: { version: 3, origin: "edited" } })
+    expect(context.store.versions.at(-1)).toMatchObject({ version: 3, parentVersionId: version.id })
+  })
+
   it("rejects stale bases and edits after a profile change", async () => {
     const context = setupResume()
     const { version } = await generateReady(context)
@@ -434,6 +446,71 @@ describe("tenant isolation", () => {
       value: { latest: null, generation: null, versions: [] },
     })
     expect(context.store.approvals).toHaveLength(0)
+  })
+})
+
+describe("preview", () => {
+  it("serves the same bytes that were stored and approved", async () => {
+    const context = setupResume()
+    const { version } = await generateReady(context)
+    const result = await context.service.getPreview(USER_ID, { resumeVersionId: version.id })
+
+    expect(result).toMatchObject({ ok: true, value: { fileHash: context.store.renders[0].fileHash, fileName: "resume-v1.pdf" } })
+    expect(result.ok && new TextDecoder().decode(result.value.bytes.slice(0, 5))).toBe("%PDF-")
+  })
+
+  it("previews a version whose PDF is not stored yet", async () => {
+    const context = setupResume({ storageConfigured: false })
+    const started = await context.service.requestGeneration(SUBJECT, REQUEST)
+    if (!started.ok || started.value.kind !== "started") throw new Error("generation did not start")
+    await context.service.runGeneration(started.value.generation.id)
+    const version = context.store.versions[0]
+
+    expect(await context.service.getPreview(USER_ID, { resumeVersionId: version.id })).toMatchObject({ ok: true })
+  })
+
+  it("refuses a preview that differs from the stored file", async () => {
+    const context = setupResume()
+    const { version } = await generateReady(context)
+    context.store.renders[0].fileHash = "0".repeat(64)
+
+    expect(await context.service.getPreview(USER_ID, { resumeVersionId: version.id })).toEqual({
+      ok: false,
+      error: "hash_mismatch",
+    })
+  })
+
+  it("never previews another user's version", async () => {
+    const context = setupResume()
+    const { version } = await generateReady(context)
+    expect(await context.service.getPreview(OTHER_USER_ID, { resumeVersionId: version.id })).toEqual({
+      ok: false,
+      error: "not_found",
+    })
+    expect(await context.service.getPreview(USER_ID, { resumeVersionId: "nope" })).toMatchObject({
+      ok: false,
+      error: "invalid_input",
+    })
+  })
+})
+
+describe("overview", () => {
+  it("lists every confirmed fact the editor may include, with fact wording", async () => {
+    const context = setupResume()
+    const { version } = await generateReady(context)
+    await context.service.editVersion(SUBJECT, { ...editFrom(version), skills: [], summary: null })
+    const overview = await context.service.getOverview(USER_ID)
+    if (!overview.ok) throw new Error("no overview")
+
+    expect(overview.value.latest?.content.skills).toEqual([])
+    expect(overview.value.factContent?.skills.length).toBe(PROFILE.facts.skills.length)
+    expect(overview.value.factContent?.summary).toMatchObject({ origin: "fact" })
+  })
+
+  it("has no fact catalog without a confirmed profile", async () => {
+    const context = setupResume()
+    context.setProfile(null)
+    expect(await context.service.getOverview(USER_ID)).toMatchObject({ ok: true, value: { factContent: null } })
   })
 })
 

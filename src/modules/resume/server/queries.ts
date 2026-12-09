@@ -20,3 +20,7 @@ export function getMasterResumeDownload(userId: string, input: unknown) {
 export function getMasterResumeRunAccess(userId: string, input: unknown) {
   return getResumeService().getRunAccess(userId, input)
 }
+
+export function getMasterResumePreview(userId: string, input: unknown) {
+  return getResumeService().getPreview(userId, input)
+}

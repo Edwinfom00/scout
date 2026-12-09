@@ -37,6 +37,7 @@ Status: **Established process**.
 - [0032: UploadThing setup and file storage port](0032-uploadthing-setup-and-file-storage-port.md)
 - [0033: Validated resume stage backend (master resume engine)](0033-validated-resume-stage-backend.md)
 - [0034: Resume design and PDF layout engine](0034-resume-design-and-pdf-layout-engine.md)
+- [0035: Validated resume stage screen and independent Trigger.dev deploys](0035-validated-resume-stage-screen.md)
 
 ## Proposed decisions
 

@@ -138,6 +138,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
+    concurrency:
+      group: trigger-deploy-production
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
@@ -160,7 +163,7 @@ jobs:
 
   deploy:
     name: Deploy
-    needs: [image, migrate, trigger]
+    needs: [image, migrate]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

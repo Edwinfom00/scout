@@ -104,8 +104,8 @@ Place tests in a `__tests__/` folder inside the folder of the code under test, f
 | `Verify` | Every run | `npm ci`, then the steps of `npm run check` |
 | `Image` | Every run, after `Verify` | Builds the `Dockerfile`. On `main` only, pushes `ghcr.io/edwinfom00/scout` as `latest` and `sha-<commit>` with SBOM, provenance, and an attestation |
 | `Migrate` | `main` only | `npm run db:migrate` against the `production` environment's `DATABASE_URL` |
-| `Trigger` | `main` only, after `Migrate` | `npm run trigger:deploy -- --env prod --external-id <commit>` with the `production` environment's `TRIGGER_ACCESS_TOKEN`, so tasks run against the migrated schema ([ADR 0033](../architecture/decisions/0033-validated-resume-stage-backend.md)) |
-| `Deploy` | `main` only, after `Migrate` and `Trigger` | Calls the Dokploy webhook, then waits until `PRODUCTION_URL/api/health` reports the commit SHA. The web application never dispatches to a task that is not deployed yet |
+| `Trigger` | `main` only, after `Migrate` | `npm run trigger:deploy -- --env prod --external-id <commit>` with the `production` environment's `TRIGGER_ACCESS_TOKEN`, so tasks run against the migrated schema ([ADR 0033](../architecture/decisions/0033-validated-resume-stage-backend.md)). Runs independently of `Deploy` in its own non-cancelling concurrency group |
+| `Deploy` | `main` only, after `Migrate` | Calls the Dokploy webhook, then waits until `PRODUCTION_URL/api/health` reports the commit SHA. It does not wait for `Trigger`: a Trigger.dev deploy failure never blocks or changes the web deployment, and the web release dispatches to the last deployed task version until `Trigger` succeeds ([ADR 0035](../architecture/decisions/0035-validated-resume-stage-screen.md)) |
 
 Pull requests need no secrets and never reach production.
 

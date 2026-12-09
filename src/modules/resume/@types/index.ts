@@ -364,8 +364,16 @@ export type ResumeGate = {
 export type MasterResumeOverview = {
   gate: ResumeGate
   latest: ResumeVersionView | null
+  factContent: ResumeContent | null
   generation: ResumeGenerationView | null
   versions: readonly { id: string; version: number; origin: ResumeOrigin; createdAt: Date; approved: boolean }[]
+}
+
+export type ResumePreview = {
+  bytes: Uint8Array
+  fileHash: string
+  pageCount: number
+  fileName: string
 }
 
 export type GenerationRequestOutcome =

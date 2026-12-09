@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Up next",
       "title": "You are up to date.",
-      "description": "Next, you will prepare a validated CV. That step is not available yet, so you can stop here for now.",
+      "description": "Your validated CV is approved. The next steps are not available yet, so you can stop here for now.",
       "receipt": "Privacy notice {version} acknowledged",
       "receiptAt": "on {date}",
       "aiReceipt": {
@@ -260,13 +260,15 @@
       },
       "declinedNote": "While AI processing is declined, Scout cannot read CVs, rank opportunities, or draft for you.",
       "changeDecision": "Change decision",
-      "comingSoon": "Preparing your validated CV is being built. Your progress is saved.",
+      "comingSoon": "Choosing where you want to work is being built. Your progress is saved.",
       "personaReceipt": "{name} confirmed as your agent",
       "personaReceiptDefault": "{name} confirmed with the default settings",
       "editPersona": "Edit {name}",
       "profileReceipt": "Professional profile version {version} confirmed",
       "profileCounts": "{roles, plural, one {# role} other {# roles}}, {education, plural, one {# education entry} other {# education entries}}, {skills, plural, one {# skill} other {# skills}}",
-      "editProfile": "Edit profile"
+      "editProfile": "Edit profile",
+      "resumeReceipt": "Master resume version {version} approved",
+      "reviewResume": "Review resume"
     },
     "state": {
       "loading": "Loading your setup…",
@@ -935,6 +937,188 @@
           "unauthenticated": "Your session has expired. Sign in again to continue.",
           "consent_required": "Importing a CV needs AI processing allowed in step 02.",
           "generic": "Something went wrong. Try again."
+        }
+      }
+    },
+    "resume": {
+      "back": "Back",
+      "title": "Prepare your master resume",
+      "reviewTitle": "Review your master resume",
+      "description": "{name} builds it only from the profile you confirmed. Every line traces back to one of your facts, and nothing counts until you approve the exact file.",
+      "editProfile": "Something missing or wrong? Edit your profile",
+      "invalidated": {
+        "title": "Your profile changed after your approval.",
+        "body": "Generate a version from the updated profile, review it, and approve it again."
+      },
+      "errors": {
+        "invalid_input": "Something in that request was not valid. Reload the page and try again.",
+        "unauthenticated": "Your session ended. Sign in again to continue.",
+        "stage_locked": "Finish the earlier steps before preparing your resume.",
+        "profile_not_confirmed": "Confirm your professional profile first.",
+        "profile_changed": "Your profile changed. Generate a new version from the current profile.",
+        "consent_required": "Wording help needs AI processing consent. Generate without it, or change your AI decision.",
+        "assist_not_configured": "Wording help is not available on this server. Generate without it.",
+        "generation_unavailable": "Resume generation is not available right now. Try again in a moment.",
+        "generation_in_progress": "Another version is still being prepared. Wait for it to finish.",
+        "rate_limited": "You reached the hourly limit for AI-assisted versions. Generate without wording help or try later.",
+        "not_found": "That version no longer exists. Reload the page.",
+        "version_conflict": "This version changed while you were editing. Reopen the editor and try again.",
+        "unsupported_claims": "Some wording is not supported by your profile. Fix the highlighted fields.",
+        "render_not_ready": "The PDF is not saved yet. Wait a moment and try again.",
+        "hash_mismatch": "The file changed since you reviewed it. Review the current preview and approve again.",
+        "download_unavailable": "Downloads are not available on this server yet. Use the preview instead.",
+        "store_unavailable": "We could not reach your resume records. Try again in a moment.",
+        "generic": "Something went wrong. Try again."
+      },
+      "setup": {
+        "title": "Create your first version",
+        "description": "Pick a design and a language. You can switch the design later without losing your edits.",
+        "template": "Design",
+        "language": "Language",
+        "assistance": "Polish wording with {name}",
+        "assistanceHint": "{name} rewrites descriptions in the chosen language. Each proposal is checked against your facts; anything that does not pass keeps your own words.",
+        "assistanceUnavailable": {
+          "consent_required": "Wording help needs AI processing consent. Your resume can still use your own words.",
+          "not_configured": "Wording help is not available on this server. Your resume uses your own words."
+        },
+        "generate": "Generate resume",
+        "regenerate": "Generate new version",
+        "starting": "Starting…",
+        "regenerateHint": "A version identical to an existing one is reused instead of being generated again.",
+        "againTitle": "Another language or wording"
+      },
+      "templates": {
+        "classic": {
+          "name": "Classic",
+          "hint": "Centered header, ruled sections."
+        },
+        "modern": {
+          "name": "Modern",
+          "hint": "Left-aligned, skills first."
+        },
+        "compact": {
+          "name": "Compact",
+          "hint": "Denser, fits more on a page."
+        }
+      },
+      "languages": {
+        "en": "English",
+        "fr": "French"
+      },
+      "progress": {
+        "title": "{name} is preparing your resume",
+        "label": "Resume progress",
+        "stages": {
+          "composing": "Collecting your confirmed facts",
+          "assisting": "Polishing the wording",
+          "verifying": "Checking every claim against your profile",
+          "rendering": "Typesetting and saving the PDF"
+        },
+        "hint": "This usually takes a few seconds. You can stay on this page."
+      },
+      "failedTitle": "The resume could not be prepared",
+      "generationFailures": {
+        "dispatch_failed": "The generation could not start. Try again.",
+        "profile_changed": "Your profile changed during generation. Try again with the current profile.",
+        "consent_required": "AI processing consent is no longer in place, so wording help was not used.",
+        "assist_unavailable": "Wording help was not available. Try again without it.",
+        "verification_failed": "The result did not pass the fact check, so it was discarded. Try again.",
+        "render_failed": "The PDF could not be produced. Try again.",
+        "interrupted": "The generation stopped before finishing. Try again."
+      },
+      "retry": "Try again",
+      "retryWithoutAssist": "Generate without wording help",
+      "render": {
+        "pending": "Saving a private copy of the PDF…",
+        "retry": "Save again",
+        "failures": {
+          "dispatch_failed": "Saving the PDF could not start.",
+          "storage_unconfigured": "File storage is not configured on this server, so the PDF cannot be saved or approved yet.",
+          "storage_failed": "The PDF could not be saved.",
+          "render_failed": "The PDF could not be produced.",
+          "interrupted": "Saving the PDF stopped before finishing."
+        }
+      },
+      "preview": {
+        "title": "Resume version {version}",
+        "loading": "Loading preview…",
+        "caption": "Preview of version {version}, exactly as it will be approved",
+        "open": "Open in a new tab"
+      },
+      "version": {
+        "label": "Version {version}",
+        "origins": {
+          "generated": "Generated",
+          "edited": "Edited"
+        },
+        "assisted": "AI wording",
+        "pages": "{count, plural, one {# page} other {# pages}}",
+        "profile": "From profile version {version}",
+        "rejected": "{count, plural, one {# wording proposal} other {# wording proposals}} did not pass the fact check and kept your own words."
+      },
+      "actions": {
+        "template": "Design",
+        "templateHint": "Switching the design creates a new version with the same content.",
+        "edit": "Edit content",
+        "download": "Download PDF"
+      },
+      "approval": {
+        "title": "Approve this version",
+        "check": "I reviewed this PDF and everything in it is accurate.",
+        "approve": "Approve version {version}",
+        "approving": "Approving…",
+        "approvedTitle": "Version {version} approved",
+        "approvedAt": "on {date}",
+        "outdated": "This version was built from an earlier profile. Generate a new version to approve it.",
+        "notReady": "You can approve once the PDF is saved.",
+        "hint": "Approval records this exact file. Any edit creates a new version that you approve separately."
+      },
+      "history": {
+        "title": "Versions",
+        "version": "v{version}",
+        "origins": {
+          "generated": "generated",
+          "edited": "edited"
+        },
+        "approved": "Approved"
+      },
+      "editor": {
+        "title": "Edit version {version}",
+        "description": "Reword, reorder, or leave out items. New facts belong in your profile. Saving creates a new version.",
+        "sections": {
+          "headline": "Headline",
+          "summary": "Summary",
+          "experiences": "Experience",
+          "projects": "Projects",
+          "education": "Education",
+          "certifications": "Certifications",
+          "skills": "Skills",
+          "languages": "Languages",
+          "links": "Links"
+        },
+        "include": "Include {item}",
+        "excluded": "Left out of this version.",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "descriptionLabel": "Description",
+        "bullets": "Bullet points",
+        "bullet": "Bullet point {number}",
+        "removeBullet": "Remove bullet point {number}",
+        "addBullet": "Add bullet point",
+        "cancel": "Cancel",
+        "save": "Save as new version",
+        "saving": "Saving…",
+        "issues": {
+          "required": "Write something or leave this out.",
+          "too_long": "This is too long.",
+          "too_many_bullets": "Keep six bullet points or fewer.",
+          "unknown_fact": "This does not match your profile.",
+          "duplicate": "This item appears twice.",
+          "empty": "This is empty.",
+          "unsupported_number": "This adds a number your profile does not contain.",
+          "contact_detail": "Contact details do not belong here.",
+          "inflated_claim": "This claims more than your profile says.",
+          "unsupported_term": "This names something your profile does not mention here."
         }
       }
     }

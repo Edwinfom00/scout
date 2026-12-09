@@ -24,7 +24,10 @@ import { PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/message
 import type { ProfileStatus } from "@/modules/professional-profile/@types"
 import { isProfileAssistConfigured } from "@/modules/professional-profile/server/profile-assist"
 import { getMyProfileStatus } from "@/modules/professional-profile/server/queries"
-import { getMasterResumeGate } from "@/modules/resume/server/queries"
+import type { ResumeLanguage } from "@/modules/resume/@types"
+import { RESUME_ASSIST_INFERENCE, RESUME_LANGUAGES } from "@/modules/resume/constants/resume"
+import { getMasterResumeGate, getMasterResumeOverview } from "@/modules/resume/server/queries"
+import { isResumeAssistConfigured } from "@/modules/resume/server/resume"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { ONBOARDING_ROUTES } from "@/modules/onboarding/constants/routes"
 import {
@@ -89,21 +92,33 @@ async function profileAssistState(): Promise<ProfileAssistState> {
   return inference.allowed ? "available" : "consent_required"
 }
 
+async function resumeAssistState(): Promise<ProfileAssistState> {
+  if (!isResumeAssistConfigured()) return "not_configured"
+  const inference = await getMyPrivateInferenceDecision(RESUME_ASSIST_INFERENCE)
+  return inference.allowed ? "available" : "consent_required"
+}
+
+function resumeLanguageOf(locale: string): ResumeLanguage {
+  return (RESUME_LANGUAGES as readonly string[]).includes(locale) ? (locale as ResumeLanguage) : "en"
+}
+
 export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   const session = await getCurrentSession()
   if (!session) {
     return redirect({ href: AUTH_ROUTES.signIn, locale: await getLocale() })
   }
 
-  const [statuses, aiStatus, personaStatus, profileStatus, assist, resumeGate] = await Promise.all([
+  const [statuses, aiStatus, personaStatus, profileStatus, assist, resume, resumeAssist, locale] = await Promise.all([
     getMyConsentStatus(),
     getMyAiProcessingStatus(),
     getMyPersonaStatus(),
     getMyProfileStatus(),
     profileAssistState(),
-    getMasterResumeGate(session.user.id),
+    getMasterResumeOverview(session.user.id),
+    resumeAssistState(),
+    getLocale(),
   ])
-  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resumeGate.ok) {
+  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resume.ok) {
     throw new OnboardingStateUnavailableError()
   }
 
@@ -125,7 +140,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       aiConsent: aiConsentState,
       persona: personaState,
       profile: profileStatus.value.state,
-      validatedCv: resumeGate.value.state,
+      validatedCv: resume.value.gate.state,
     }),
     noticeState,
     acknowledgement:
@@ -158,6 +173,11 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       current: toConfirmedProfile(profileStatus.value),
       assist,
       draftKey: session.user.id,
+    },
+    resume: {
+      master: resume.value,
+      assist: resumeAssist,
+      defaultLanguage: resumeLanguageOf(locale),
     },
   }
 }

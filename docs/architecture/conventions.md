@@ -114,7 +114,7 @@ Rules:
 - Tests never call real providers or production data; provider ports are replaced with in-process fakes.
 - No coverage percentage gate. Milestone exit gates name the acceptance criteria that must pass.
 
-Quality gates: every push and pull request to `main` runs the GitHub Actions `CI` workflow, whose `Verify` job runs `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` on Node.js 24. `Verify` is the required check. On `main`, `Image` pushes the container image, `Migrate` applies migrations, `Trigger` deploys the Trigger.dev tasks ([ADR 0033](decisions/0033-validated-resume-stage-backend.md)), and `Deploy` calls the Dokploy webhook, all with secrets from the `production` environment ([ADR 0024](decisions/0024-container-image-and-dokploy-delivery.md)). Pull requests build the image without pushing and never touch production.
+Quality gates: every push and pull request to `main` runs the GitHub Actions `CI` workflow, whose `Verify` job runs `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` on Node.js 24. `Verify` is the required check. On `main`, `Image` pushes the container image, `Migrate` applies migrations, `Trigger` deploys the Trigger.dev tasks ([ADR 0033](decisions/0033-validated-resume-stage-backend.md)), and `Deploy` calls the Dokploy webhook without waiting for `Trigger` ([ADR 0035](decisions/0035-validated-resume-stage-screen.md)), all with secrets from the `production` environment ([ADR 0024](decisions/0024-container-image-and-dokploy-delivery.md)). Pull requests build the image without pushing and never touch production.
 
 ## M0.3 intelligence refinements
 

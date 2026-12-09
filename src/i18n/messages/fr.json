@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Ensuite",
       "title": "Vous êtes à jour.",
-      "description": "Vous allez ensuite préparer un CV validé. Cette étape n'est pas encore disponible, vous pouvez donc vous arrêter ici pour le moment.",
+      "description": "Votre CV validé est approuvé. Les étapes suivantes ne sont pas encore disponibles ; vous pouvez vous arrêter ici pour le moment.",
       "receipt": "Notice de confidentialité {version} confirmée",
       "receiptAt": "le {date}",
       "aiReceipt": {
@@ -260,13 +260,15 @@
       },
       "declinedNote": "Tant que le traitement par IA est refusé, Scout ne peut ni lire vos CV, ni classer des opportunités, ni rédiger pour vous.",
       "changeDecision": "Modifier la décision",
-      "comingSoon": "La préparation de votre CV validé est en cours de construction. Votre progression est enregistrée.",
+      "comingSoon": "Le choix de vos lieux de travail est en cours de développement. Votre progression est enregistrée.",
       "personaReceipt": "{name} confirmé comme votre agent",
       "personaReceiptDefault": "{name} confirmé avec les réglages par défaut",
       "editPersona": "Modifier {name}",
       "profileReceipt": "Profil professionnel version {version} confirmé",
       "profileCounts": "{roles, plural, one {# poste} other {# postes}}, {education, plural, one {# formation} other {# formations}}, {skills, plural, one {# compétence} other {# compétences}}",
-      "editProfile": "Modifier le profil"
+      "editProfile": "Modifier le profil",
+      "resumeReceipt": "CV principal version {version} approuvé",
+      "reviewResume": "Relire le CV"
     },
     "state": {
       "loading": "Chargement de votre configuration…",
@@ -935,6 +937,188 @@
           "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
           "consent_required": "L'import d'un CV nécessite d'autoriser le traitement par IA à l'étape 02.",
           "generic": "Une erreur est survenue. Réessayez."
+        }
+      }
+    },
+    "resume": {
+      "back": "Retour",
+      "title": "Préparez votre CV principal",
+      "reviewTitle": "Relisez votre CV principal",
+      "description": "{name} le construit uniquement à partir du profil que vous avez confirmé. Chaque ligne renvoie à l’un de vos faits, et rien ne compte avant que vous approuviez le fichier exact.",
+      "editProfile": "Un élément manque ou est faux ? Modifiez votre profil",
+      "invalidated": {
+        "title": "Votre profil a changé après votre approbation.",
+        "body": "Générez une version à partir du profil mis à jour, relisez-la et approuvez-la de nouveau."
+      },
+      "errors": {
+        "invalid_input": "Un élément de la demande n’est pas valide. Rechargez la page et réessayez.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+        "stage_locked": "Terminez les étapes précédentes avant de préparer votre CV.",
+        "profile_not_confirmed": "Confirmez d’abord votre profil professionnel.",
+        "profile_changed": "Votre profil a changé. Générez une nouvelle version à partir du profil actuel.",
+        "consent_required": "L’aide à la rédaction nécessite votre consentement au traitement par IA. Générez sans, ou modifiez votre décision.",
+        "assist_not_configured": "L’aide à la rédaction n’est pas disponible sur ce serveur. Générez sans elle.",
+        "generation_unavailable": "La génération de CV n’est pas disponible pour le moment. Réessayez dans un instant.",
+        "generation_in_progress": "Une autre version est en cours de préparation. Attendez qu’elle se termine.",
+        "rate_limited": "Vous avez atteint la limite horaire de versions assistées par IA. Générez sans aide ou réessayez plus tard.",
+        "not_found": "Cette version n’existe plus. Rechargez la page.",
+        "version_conflict": "Cette version a changé pendant votre modification. Rouvrez l’éditeur et réessayez.",
+        "unsupported_claims": "Certaines formulations ne sont pas étayées par votre profil. Corrigez les champs signalés.",
+        "render_not_ready": "Le PDF n’est pas encore enregistré. Patientez un instant et réessayez.",
+        "hash_mismatch": "Le fichier a changé depuis votre relecture. Relisez l’aperçu actuel et approuvez de nouveau.",
+        "download_unavailable": "Le téléchargement n’est pas encore disponible sur ce serveur. Utilisez l’aperçu.",
+        "store_unavailable": "Impossible d’accéder à vos CV. Réessayez dans un instant.",
+        "generic": "Une erreur est survenue. Réessayez."
+      },
+      "setup": {
+        "title": "Créez votre première version",
+        "description": "Choisissez une mise en page et une langue. Vous pourrez changer de mise en page sans perdre vos modifications.",
+        "template": "Mise en page",
+        "language": "Langue",
+        "assistance": "Améliorer la formulation avec {name}",
+        "assistanceHint": "{name} reformule les descriptions dans la langue choisie. Chaque proposition est vérifiée par rapport à vos faits ; sinon, vos propres mots sont conservés.",
+        "assistanceUnavailable": {
+          "consent_required": "L’aide à la rédaction nécessite votre consentement au traitement par IA. Votre CV peut utiliser vos propres mots.",
+          "not_configured": "L’aide à la rédaction n’est pas disponible sur ce serveur. Votre CV utilise vos propres mots."
+        },
+        "generate": "Générer le CV",
+        "regenerate": "Générer une nouvelle version",
+        "starting": "Démarrage…",
+        "regenerateHint": "Une version identique à une version existante est réutilisée au lieu d’être générée à nouveau.",
+        "againTitle": "Autre langue ou formulation"
+      },
+      "templates": {
+        "classic": {
+          "name": "Classique",
+          "hint": "En-tête centré, sections soulignées."
+        },
+        "modern": {
+          "name": "Moderne",
+          "hint": "Aligné à gauche, compétences en premier."
+        },
+        "compact": {
+          "name": "Compact",
+          "hint": "Plus dense, plus de contenu par page."
+        }
+      },
+      "languages": {
+        "en": "Anglais",
+        "fr": "Français"
+      },
+      "progress": {
+        "title": "{name} prépare votre CV",
+        "label": "Progression du CV",
+        "stages": {
+          "composing": "Rassemblement de vos faits confirmés",
+          "assisting": "Amélioration de la formulation",
+          "verifying": "Vérification de chaque affirmation",
+          "rendering": "Mise en page et enregistrement du PDF"
+        },
+        "hint": "Cela prend généralement quelques secondes. Vous pouvez rester sur cette page."
+      },
+      "failedTitle": "Le CV n’a pas pu être préparé",
+      "generationFailures": {
+        "dispatch_failed": "La génération n’a pas pu démarrer. Réessayez.",
+        "profile_changed": "Votre profil a changé pendant la génération. Réessayez avec le profil actuel.",
+        "consent_required": "Le consentement au traitement par IA n’est plus en place ; l’aide à la rédaction n’a pas été utilisée.",
+        "assist_unavailable": "L’aide à la rédaction n’était pas disponible. Réessayez sans elle.",
+        "verification_failed": "Le résultat n’a pas passé la vérification des faits et a été écarté. Réessayez.",
+        "render_failed": "Le PDF n’a pas pu être produit. Réessayez.",
+        "interrupted": "La génération s’est arrêtée avant la fin. Réessayez."
+      },
+      "retry": "Réessayer",
+      "retryWithoutAssist": "Générer sans aide à la rédaction",
+      "render": {
+        "pending": "Enregistrement d’une copie privée du PDF…",
+        "retry": "Enregistrer de nouveau",
+        "failures": {
+          "dispatch_failed": "L’enregistrement du PDF n’a pas pu démarrer.",
+          "storage_unconfigured": "Le stockage de fichiers n’est pas configuré sur ce serveur ; le PDF ne peut pas encore être enregistré ni approuvé.",
+          "storage_failed": "Le PDF n’a pas pu être enregistré.",
+          "render_failed": "Le PDF n’a pas pu être produit.",
+          "interrupted": "L’enregistrement du PDF s’est arrêté avant la fin."
+        }
+      },
+      "preview": {
+        "title": "CV, version {version}",
+        "loading": "Chargement de l’aperçu…",
+        "caption": "Aperçu de la version {version}, tel qu’il sera approuvé",
+        "open": "Ouvrir dans un nouvel onglet"
+      },
+      "version": {
+        "label": "Version {version}",
+        "origins": {
+          "generated": "Générée",
+          "edited": "Modifiée"
+        },
+        "assisted": "Formulation IA",
+        "pages": "{count, plural, one {# page} other {# pages}}",
+        "profile": "Issue du profil version {version}",
+        "rejected": "{count, plural, one {# proposition de formulation n’a pas passé} other {# propositions de formulation n’ont pas passé}} la vérification et vos propres mots ont été conservés."
+      },
+      "actions": {
+        "template": "Mise en page",
+        "templateHint": "Changer de mise en page crée une nouvelle version au même contenu.",
+        "edit": "Modifier le contenu",
+        "download": "Télécharger le PDF"
+      },
+      "approval": {
+        "title": "Approuver cette version",
+        "check": "J’ai relu ce PDF et tout son contenu est exact.",
+        "approve": "Approuver la version {version}",
+        "approving": "Approbation…",
+        "approvedTitle": "Version {version} approuvée",
+        "approvedAt": "le {date}",
+        "outdated": "Cette version provient d’un profil antérieur. Générez une nouvelle version pour l’approuver.",
+        "notReady": "Vous pourrez approuver une fois le PDF enregistré.",
+        "hint": "L’approbation porte sur ce fichier exact. Toute modification crée une nouvelle version à approuver séparément."
+      },
+      "history": {
+        "title": "Versions",
+        "version": "v{version}",
+        "origins": {
+          "generated": "générée",
+          "edited": "modifiée"
+        },
+        "approved": "Approuvée"
+      },
+      "editor": {
+        "title": "Modifier la version {version}",
+        "description": "Reformulez, réordonnez ou retirez des éléments. Les nouveaux faits se saisissent dans votre profil. L’enregistrement crée une nouvelle version.",
+        "sections": {
+          "headline": "Titre",
+          "summary": "Résumé",
+          "experiences": "Expérience",
+          "projects": "Projets",
+          "education": "Formation",
+          "certifications": "Certifications",
+          "skills": "Compétences",
+          "languages": "Langues",
+          "links": "Liens"
+        },
+        "include": "Inclure {item}",
+        "excluded": "Retiré de cette version.",
+        "moveUp": "Monter",
+        "moveDown": "Descendre",
+        "descriptionLabel": "Description",
+        "bullets": "Puces",
+        "bullet": "Puce {number}",
+        "removeBullet": "Supprimer la puce {number}",
+        "addBullet": "Ajouter une puce",
+        "cancel": "Annuler",
+        "save": "Enregistrer comme nouvelle version",
+        "saving": "Enregistrement…",
+        "issues": {
+          "required": "Écrivez quelque chose ou retirez cet élément.",
+          "too_long": "C’est trop long.",
+          "too_many_bullets": "Gardez six puces au maximum.",
+          "unknown_fact": "Cela ne correspond pas à votre profil.",
+          "duplicate": "Cet élément apparaît deux fois.",
+          "empty": "C’est vide.",
+          "unsupported_number": "Cela ajoute un chiffre absent de votre profil.",
+          "contact_detail": "Les coordonnées n’ont pas leur place ici.",
+          "inflated_claim": "Cela affirme plus que votre profil.",
+          "unsupported_term": "Cela mentionne un élément que votre profil n’indique pas ici."
         }
       }
     }

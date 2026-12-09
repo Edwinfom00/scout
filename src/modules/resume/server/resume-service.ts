@@ -12,6 +12,7 @@ import type {
   ResumeGenerationRecord,
   ResumeGenerationView,
   ResumeKind,
+  ResumePreview,
   ResumeProfileSnapshot,
   ResumeRenderFailure,
   ResumeRenderRecord,
@@ -23,6 +24,7 @@ import type {
   ResumeWordingModel,
 } from "@/modules/resume/@types"
 import {
+  DEFAULT_RESUME_LANGUAGE,
   MASTER_RESUME_KIND,
   RESUME_GENERATION_ACTIVE_STATUSES,
   RESUME_LIMITS,
@@ -30,6 +32,7 @@ import {
   RESUME_RENDER_ACTIVE_STATUSES,
   RESUME_TASK_IDS,
 } from "@/modules/resume/constants/resume"
+import { DEFAULT_RESUME_TEMPLATE_KEY } from "@/modules/resume/constants/templates"
 import {
   composeResumeContent,
   computeGenerationFingerprint,
@@ -508,9 +511,7 @@ export function createResumeService({
       const versions = await repository.listVersions(subject.userId, kind)
       const base = versions.find((candidate) => candidate.id === edit.baseVersionId)
       if (base === undefined) return { ok: false, error: "not_found" }
-      if (versions.at(-1)?.id !== base.id || base.contentHash !== edit.baseContentHash) {
-        return { ok: false, error: "version_conflict" }
-      }
+      if (base.contentHash !== edit.baseContentHash) return { ok: false, error: "version_conflict" }
 
       const profile = await profiles.current(subject.userId)
       if (profile === null) return { ok: false, error: "profile_not_confirmed" }
@@ -527,7 +528,7 @@ export function createResumeService({
       const recorded = await repository.insertVersion({
         userId: subject.userId,
         kind,
-        version: base.version + 1,
+        version: (versions.at(-1)?.version ?? base.version) + 1,
         parentVersionId: base.id,
         origin: "edited",
         assistance: base.assistance,
@@ -647,6 +648,7 @@ export function createResumeService({
         value: {
           gate: await gateFor(userId, profile?.id ?? null, approvals),
           latest: latest === undefined ? null : await toVersionView(latest, profile?.id ?? null, approvals),
+          factContent: profile === null ? null : factContentOf(profile, latest),
           generation: generation === null ? null : toGenerationView(generation),
           versions: versions.map((version) => ({
             id: version.id,
@@ -655,6 +657,45 @@ export function createResumeService({
             createdAt: version.createdAt,
             approved: approvedIds.has(version.id),
           })),
+        },
+      }
+    } catch {
+      return { ok: false, error: "store_unavailable" }
+    }
+  }
+
+  function factContentOf(profile: ResumeProfileSnapshot, latest: ResumeVersionRecord | undefined) {
+    return composeResumeContent({
+      kind,
+      profile,
+      holderName: latest?.content.holderName ?? null,
+      request: {
+        templateKey: latest?.templateKey ?? DEFAULT_RESUME_TEMPLATE_KEY,
+        language: latest?.language ?? DEFAULT_RESUME_LANGUAGE,
+        assistance: "none",
+      },
+    })
+  }
+
+  async function getPreview(userId: string, input: unknown): Promise<ResumeResult<ResumePreview>> {
+    const parsed = resumeVersionSelectorSchema.safeParse(input)
+    if (!parsed.success) return { ok: false, error: "invalid_input", issues: { resumeVersionId: "required" } }
+    try {
+      const version = await repository.findVersion(userId, parsed.data.resumeVersionId)
+      if (version === null) return { ok: false, error: "not_found" }
+      const rendered = renderResumePdf(version.content, version.createdAt)
+      const fileHash = sha256Hex(rendered.bytes)
+      const render = await repository.findRenderForVersion(userId, version.id)
+      if (render?.status === "ready" && render.fileHash !== null && render.fileHash !== fileHash) {
+        return { ok: false, error: "hash_mismatch" }
+      }
+      return {
+        ok: true,
+        value: {
+          bytes: rendered.bytes,
+          fileHash,
+          pageCount: rendered.pageCount,
+          fileName: `resume-v${version.version}.pdf`,
         },
       }
     } catch {
@@ -723,6 +764,7 @@ export function createResumeService({
     getGate,
     getOverview,
     getVersion,
+    getPreview,
     getDownload,
     getRunAccess,
   }

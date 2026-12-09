@@ -41,6 +41,10 @@ export const CV_IMPORT_INFERENCE = {
 
 export const CV_IMPORT_POLL_INTERVAL_MS = 1500
 
+export const RESUME_POLL_INTERVAL_MS = 1500
+
+export const RESUME_APPROVAL_CHECK_ID = "resume-approval-check"
+
 export const PROFILE_ISSUE_SUMMARY_ID = "profile-issue-summary"
 
 export const PROFILE_DIALOG_KINDS = ["experience", "education", "project", "certification"] as const

@@ -5,6 +5,7 @@ import { NextStagePending } from "@/modules/onboarding/ui/components/next-stage-
 import { OnboardingFrame } from "@/modules/onboarding/ui/components/onboarding-frame"
 import { PersonaStage } from "@/modules/onboarding/ui/components/persona-stage"
 import { ProfileStage } from "@/modules/onboarding/ui/components/profile-stage"
+import { ResumeStage } from "@/modules/onboarding/ui/components/resume-stage"
 import { WelcomeStage } from "@/modules/onboarding/ui/components/welcome-stage"
 
 function CurrentStage({ overview }: { overview: OnboardingOverview }) {
@@ -23,6 +24,8 @@ function CurrentStage({ overview }: { overview: OnboardingOverview }) {
       return <PersonaStage current={overview.persona.current} catalog={overview.persona.catalog} />
     case "professional_knowledge":
       return <ProfileStage profile={overview.profile} persona={overview.persona} />
+    case "validated_cv":
+      return <ResumeStage resume={overview.resume} persona={overview.persona} profile={overview.profile} />
     default:
       return (
         <NextStagePending
@@ -30,6 +33,7 @@ function CurrentStage({ overview }: { overview: OnboardingOverview }) {
           aiConsent={overview.aiConsent}
           persona={overview.persona}
           profile={overview.profile}
+          resume={overview.resume}
         />
       )
   }

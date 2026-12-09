@@ -15,6 +15,7 @@ import type {
   ResumeGate,
   ResumeGateState,
   ResumeIssues,
+  ResumeLanguage,
   ResumeVersionView,
 } from "@/modules/resume/@types"
 import type { ONBOARDING_STAGE_KEYS, ONBOARDING_STAGE_STATES } from "@/modules/onboarding/constants/journey"
@@ -130,6 +131,12 @@ export type ProfileOverview = {
   draftKey: string
 }
 
+export type ResumeStageOverview = {
+  master: MasterResumeOverview
+  assist: ProfileAssistState
+  defaultLanguage: ResumeLanguage
+}
+
 export type OnboardingOverview = {
   firstName: string | null
   progress: OnboardingProgress
@@ -139,6 +146,7 @@ export type OnboardingOverview = {
   aiConsent: AiConsentOverview
   persona: PersonaOverview
   profile: ProfileOverview
+  resume: ResumeStageOverview
 }
 
 export type OnboardingResult = { ok: true } | { ok: false; error: OnboardingError }

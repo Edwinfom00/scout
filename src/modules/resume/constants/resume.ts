@@ -4,6 +4,8 @@ export const MASTER_RESUME_KIND = "master" as const
 
 export const RESUME_LANGUAGES = ["en", "fr"] as const
 
+export const DEFAULT_RESUME_LANGUAGE = "en" as const
+
 export const RESUME_ASSISTANCE_MODES = ["none", "ai"] as const
 
 export const RESUME_ORIGINS = ["generated", "edited"] as const
@@ -95,4 +97,8 @@ export const RESUME_ASSIST_INFERENCE = {
   purpose: "document_drafting",
   providerKey: "deepseek",
   dataClasses: ["profile_facts"],
+} as const
+
+export const RESUME_ROUTES = {
+  preview: (resumeVersionId: string) => `/api/resume/versions/${encodeURIComponent(resumeVersionId)}/preview`,
 } as const
