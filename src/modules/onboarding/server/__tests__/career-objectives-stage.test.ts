@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { GeographicTargetContent } from "@/modules/geography/@types"
 import type { CurrencyRecord } from "@/modules/targeting/@types"
 import {
+  flagCountryOf,
   toCareerObjectivesSuggestions,
   toCurrencyChoices,
 } from "@/modules/onboarding/server/career-objectives-stage"
@@ -34,7 +35,11 @@ describe("toCurrencyChoices", () => {
   it("suggests the currencies of the target countries by priority, from the stored list", () => {
     expect(toCurrencyChoices({ ok: true, value: CURRENCIES }, TARGET)).toEqual({
       state: "available",
-      options: CURRENCIES.map(({ code, name }) => ({ code, name })),
+      options: [
+        { code: "CHF", name: "Swiss Franc", flag: "CH" },
+        { code: "EUR", name: "Euro", flag: "EU" },
+        { code: "XAF", name: "CFA Franc BEAC", flag: "CM" },
+      ],
       suggested: ["XAF", "EUR", "CHF"],
     })
   })
@@ -72,5 +77,14 @@ describe("toCareerObjectivesSuggestions", () => {
       organizations: ["Acme"],
     })
     expect(toCareerObjectivesSuggestions(null)).toEqual({ titles: [], skills: [], organizations: [] })
+  })
+})
+
+describe("flagCountryOf", () => {
+  it("uses the union flag, the code prefix, then the first country", () => {
+    expect(flagCountryOf({ code: "EUR", countryCodes: ["DE", "FR"] })).toBe("EU")
+    expect(flagCountryOf({ code: "USD", countryCodes: ["EC", "US"] })).toBe("US")
+    expect(flagCountryOf({ code: "XAF", countryCodes: ["CF", "CM"] })).toBe("CF")
+    expect(flagCountryOf({ code: "XXX", countryCodes: [] })).toBeNull()
   })
 })

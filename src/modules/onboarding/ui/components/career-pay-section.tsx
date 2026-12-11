@@ -13,6 +13,7 @@ import {
   CurrencyPicker,
   currencySymbol,
 } from "@/components/shared/currency-picker";
+import { CountryFlagIcon } from "@/components/shared/country-flag-icon";
 import { PropertyPicker } from "@/components/shared/property-picker";
 import { PROPERTY_PILL_CLASS } from "@/components/shared/property-pill";
 import { Button } from "@/components/ui/button";
@@ -213,13 +214,17 @@ export function CareerPaySection({
                   {issueText(serverIssue)}
                 </span>
               ) : (
-                <span className="truncate text-xs text-muted-foreground">
-                  {[
-                    compensation.currency,
-                    t(`pay.unpublishedShort.${compensation.unpublished}`),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
+                <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                  {compensation.currency ? (
+                    <>
+                      <CountryFlagIcon
+                        country={currencies.options.find((option) => option.code === compensation.currency)?.flag ?? null}
+                      />
+                      <span className="font-mono text-[11px]">{compensation.currency}</span>
+                      <span aria-hidden="true">·</span>
+                    </>
+                  ) : null}
+                  <span className="truncate">{t(`pay.unpublishedShort.${compensation.unpublished}`)}</span>
                 </span>
               )}
             </span>

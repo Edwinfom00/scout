@@ -286,6 +286,7 @@ export type CareerObjectivesSuggestions = {
 export type CurrencyOption = {
   code: string
   name: string
+  flag: string | null
 }
 
 export type CurrencyChoices = {
