@@ -13,8 +13,11 @@ import { getCurrentSession } from "@/modules/identity/server/queries"
 import type { TargetingSubject } from "@/modules/targeting/@types"
 import { toTargetingSubject } from "@/modules/targeting/server/auth-contract"
 import { confirmCareerObjectivesForSubject } from "@/modules/targeting/server/targeting-commands"
+import { suggestCareerObjectives } from "@/modules/targeting/server/objectives-assist"
+import { getMyProfileStatus } from "@/modules/professional-profile/server/queries"
 import type {
   CareerObjectivesStageResult,
+  ObjectivesAssistStageResult,
   CvImportDismissResult,
   CvImportReadStageResult,
   CvImportStageResult,
@@ -51,6 +54,7 @@ import {
 import {
   TARGETING_TO_STAGE_ERRORS,
   toCareerObjectivesStageView,
+  toObjectivesAssistRequest,
 } from "@/modules/onboarding/server/career-objectives-stage"
 import { GEOGRAPHY_TO_STAGE_ERRORS, toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import { isStageUnlocked } from "@/modules/onboarding/server/onboarding-progress"
@@ -341,4 +345,19 @@ export async function confirmCareerObjectivesStage(input: unknown): Promise<Care
     return { ok: false, error: TARGETING_TO_STAGE_ERRORS[result.error] }
   }
   return { ok: true, value: toCareerObjectivesStageView({ state: "confirmed", current: result.value }) }
+}
+
+export async function suggestCareerObjectivesStage(input: unknown): Promise<ObjectivesAssistStageResult> {
+  try {
+    const subject = await privateInferenceSubject()
+    if ("error" in subject) return { ok: false, error: subject.error }
+    const profile = await getMyProfileStatus()
+    if (!profile.ok || profile.value.state !== "confirmed") return { ok: false, error: "nothing_found" }
+    const request = toObjectivesAssistRequest(profile.value.current.facts, input)
+    if (request === null) return { ok: false, error: "invalid_input" }
+    return await suggestCareerObjectives(subject.userId, request)
+  } catch (error) {
+    logAssistFailure(error)
+    return { ok: false, error: "assist_unavailable" }
+  }
 }

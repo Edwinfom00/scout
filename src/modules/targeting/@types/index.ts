@@ -6,6 +6,7 @@ import type {
   CAREER_FIT_REASONS,
   CAREER_OBJECTIVES_ERRORS,
   CAREER_OBJECTIVES_ISSUES,
+  OBJECTIVES_ASSIST_ERRORS,
   PAY_PERIODS,
   ROLE_PRIORITIES,
   SENIORITY_LEVELS,
@@ -160,4 +161,36 @@ export type CareerFit = {
   exclusions: readonly CareerFitExclusion[]
   matchedRoleIds: readonly string[]
   priority: RolePriority | null
+}
+
+export type ObjectivesAssistError = Member<typeof OBJECTIVES_ASSIST_ERRORS>
+
+export type ObjectivesAssistRequest = {
+  headline: string
+  roles: readonly { title: string; summary: string; current: boolean }[]
+  skills: readonly string[]
+  education: readonly string[]
+  language: string
+  exclude: { titles: readonly string[]; industries: readonly string[]; skills: readonly string[] }
+}
+
+export type SuggestedRoleTarget = {
+  title: string
+  alternativeTitles: readonly string[]
+  seniority: readonly SeniorityLevel[]
+  reason: string | null
+}
+
+export type ObjectivesSuggestion = {
+  roles: readonly SuggestedRoleTarget[]
+  industries: readonly string[]
+  skills: readonly string[]
+}
+
+export type ObjectivesSuggestionResult =
+  | { ok: true; value: ObjectivesSuggestion }
+  | { ok: false; error: ObjectivesAssistError }
+
+export type ObjectivesModel = {
+  suggest(request: ObjectivesAssistRequest): Promise<unknown>
 }

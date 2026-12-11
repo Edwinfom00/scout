@@ -1,27 +1,38 @@
 "use client"
 
-import { CheckIcon, PlusIcon } from "lucide-react"
+import { CheckIcon, PlusIcon, SparklesIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { PROPERTY_PILL_CLASS } from "@/components/shared/property-pill"
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { cn } from "@/lib/utils"
 import type { CareerObjectivesIssue } from "@/modules/targeting/@types"
 import { CAREER_OBJECTIVES_LIMITS } from "@/modules/targeting/constants/objectives"
 import { TagInput } from "@/modules/onboarding/ui/components/tag-input"
 
-export const CHOICE_CHIP_CLASS =
-  "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium text-muted-foreground transition-[color,background-color,border-color] duration-150 outline-none hover:border-foreground/25 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-pressed:border-brand/60 aria-pressed:bg-brand/10 aria-pressed:text-foreground [&_svg]:size-3.5"
+export const CHOICE_PILL_CLASS = cn(
+  PROPERTY_PILL_CLASS,
+  "aria-pressed:border-brand/60 aria-pressed:bg-brand/10 aria-pressed:text-foreground",
+)
 
 type ChoiceChipProps = {
   pressed: boolean
   disabled?: boolean
+  icon?: React.ReactNode
   onClick: () => void
   children: React.ReactNode
 }
 
-export function ChoiceChip({ pressed, disabled, onClick, children }: ChoiceChipProps) {
+export function ChoiceChip({ pressed, disabled, icon, onClick, children }: ChoiceChipProps) {
   return (
-    <button type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick} className={CHOICE_CHIP_CLASS}>
-      {pressed ? <CheckIcon aria-hidden="true" className="text-brand" /> : null}
-      {children}
+    <button
+      type="button"
+      aria-pressed={pressed}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(CHOICE_PILL_CLASS, "h-8 px-3", !pressed && "text-muted-foreground")}
+    >
+      {pressed ? <CheckIcon aria-hidden="true" className="text-brand" /> : icon}
+      <span>{children}</span>
     </button>
   )
 }
@@ -30,15 +41,28 @@ type SuggestionChipsProps = {
   label: string
   suggestions: readonly string[]
   disabled?: boolean
+  source?: "profile" | "ai"
+  renderIcon?: (value: string) => React.ReactNode
   addLabel: (value: string) => string
   onPick: (value: string) => void
 }
 
-export function SuggestionChips({ label, suggestions, disabled, addLabel, onPick }: SuggestionChipsProps) {
+export function SuggestionChips({
+  label,
+  suggestions,
+  disabled,
+  source = "profile",
+  renderIcon,
+  addLabel,
+  onPick,
+}: SuggestionChipsProps) {
   if (suggestions.length === 0) return null
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        {source === "ai" ? <SparklesIcon aria-hidden="true" className="size-3.5 text-brand" /> : null}
+        {label}
+      </p>
       <ul className="flex flex-wrap gap-1.5">
         {suggestions.map((suggestion) => (
           <li key={suggestion} className="animate-in fade-in-0 duration-200">
@@ -47,10 +71,15 @@ export function SuggestionChips({ label, suggestions, disabled, addLabel, onPick
               disabled={disabled}
               aria-label={addLabel(suggestion)}
               onClick={() => onPick(suggestion)}
-              className="inline-flex h-7 max-w-64 items-center gap-1 rounded-full border border-dashed px-2.5 text-xs text-foreground/80 transition-colors outline-none hover:border-solid hover:border-brand/50 hover:bg-brand/5 focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50 [&_svg]:size-3 [&_svg]:shrink-0"
+              className={cn(
+                PROPERTY_PILL_CLASS,
+                "border-dashed bg-transparent hover:border-solid hover:border-brand/50 hover:bg-brand/5",
+                source === "ai" && "border-brand/30",
+              )}
             >
               <PlusIcon aria-hidden="true" className="text-brand" />
-              <span className="truncate">{suggestion}</span>
+              {renderIcon?.(suggestion)}
+              <span>{suggestion}</span>
             </button>
           </li>
         ))}
@@ -59,38 +88,9 @@ export function SuggestionChips({ label, suggestions, disabled, addLabel, onPick
   )
 }
 
-type ObjectiveSectionProps = {
-  id: string
-  title: string
-  description: string
-  optional?: boolean
-  children: React.ReactNode
-}
-
-export function ObjectiveSection({ id, title, description, optional, children }: ObjectiveSectionProps) {
+export function useIssueText() {
   const t = useTranslations("onboarding.careerObjectives")
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-24 flex-col gap-5 border-t pt-8 first:border-t-0 first:pt-0">
-      <div className="flex flex-col gap-1">
-        <h2 id={`${id}-title`} className="flex items-baseline gap-2 text-lg font-semibold tracking-[-0.01em]">
-          {title}
-          {optional ? <span className="text-xs font-normal text-muted-foreground">{t("optional")}</span> : null}
-        </h2>
-        <p className="max-w-prose text-sm text-pretty text-muted-foreground">{description}</p>
-      </div>
-      {children}
-    </section>
-  )
-}
-
-export function IssueText({ id, issue, max }: { id: string; issue: CareerObjectivesIssue | null; max?: number }) {
-  const t = useTranslations("onboarding.careerObjectives")
-  if (issue === null) return null
-  return (
-    <p id={id} className="text-xs text-destructive">
-      {t(`issues.${issue}`, { max: max ?? 0 })}
-    </p>
-  )
+  return (issue: CareerObjectivesIssue | null, max = 0) => (issue ? t(`issues.${issue}`, { max }) : undefined)
 }
 
 type TermFieldProps = {
@@ -102,6 +102,8 @@ type TermFieldProps = {
   max: number
   maxLength?: number
   issue: CareerObjectivesIssue | null
+  renderIcon?: (tag: string) => React.ReactNode
+  children?: React.ReactNode
   onChange: (value: string[]) => void
 }
 
@@ -114,16 +116,17 @@ export function TermField({
   max,
   maxLength = CAREER_OBJECTIVES_LIMITS.term,
   issue,
+  renderIcon,
+  children,
   onChange,
 }: TermFieldProps) {
   const t = useTranslations("onboarding.careerObjectives")
+  const issueText = useIssueText()
   return (
-    <div className="flex flex-col gap-2">
+    <Field data-invalid={issue !== null}>
       <div className="flex items-baseline justify-between gap-3">
-        <p id={`${id}-label`} className="text-sm font-medium">
-          {label}
-        </p>
-        <span className={cn("text-xs tabular-nums text-muted-foreground", value.length >= max && "text-foreground")}>
+        <FieldLabel htmlFor={`${id}-input`}>{label}</FieldLabel>
+        <span className="text-xs tabular-nums text-muted-foreground">
           {value.length}/{max}
         </span>
       </div>
@@ -136,9 +139,12 @@ export function TermField({
         label={label}
         removeLabel={(tag) => t("removeTerm", { term: tag })}
         invalid={issue !== null}
+        renderIcon={renderIcon}
+        inputId={`${id}-input`}
       />
-      <p className="text-xs text-pretty text-muted-foreground">{hint}</p>
-      <IssueText id={`${id}-issue`} issue={issue} max={max} />
-    </div>
+      <FieldDescription>{hint}</FieldDescription>
+      {children}
+      <FieldError errors={[issue ? { message: issueText(issue, max) } : undefined]} />
+    </Field>
   )
 }

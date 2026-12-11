@@ -1332,31 +1332,47 @@
       "back": "Back",
       "optional": "Optional",
       "removeTerm": "Remove {term}",
-      "draftRestored": "Unsaved changes from {date} were restored on this device.",
-      "discardDraft": "Discard changes",
+      "draftRestored": "Restored the draft saved on this device on {date}.",
+      "discardDraft": "Discard draft",
       "save": "Save my objectives",
       "saveChanges": "Save changes",
       "saving": "Saving…",
       "savedVersion": "Version {version} saved on {date}.",
       "roles": {
         "title": "Roles you want",
-        "description": "Add each job title you would apply for. Other titles catch listings that use different words for the same job.",
+        "description": "Add each job you would apply for. Drag to order them; open one to set its levels and other titles.",
         "fromProfile": "From your profile",
-        "addSuggestion": "Add {title} as a role",
+        "addSuggestion": "Review {title} as a role",
         "titleLabel": "Job title",
-        "titlePlaceholder": "Product designer",
+        "titlePlaceholder": "Job title",
         "untitled": "Role {number}",
-        "remove": "Remove {title}",
         "seniorityLegend": "Levels you would accept",
         "alternativesLabel": "Also matches",
         "alternativesPlaceholder": "Other titles, separated by commas",
-        "alternativesAria": "Other titles for {title}",
         "priorityLegend": "Priority",
         "priorityAria": "Priority of {title}",
-        "empty": "No roles yet. Add the first job title you want, or pick one from your profile.",
-        "addFirst": "Add a role",
-        "add": "Add another role",
-        "limit": "Up to {max} roles"
+        "empty": "No roles yet. Add the first job you want, or review a suggestion below.",
+        "add": "Add a role",
+        "limit": "Up to {max} roles",
+        "noSeniority": "No level chosen",
+        "alsoMatches": "{count, plural, one {# other title} other {# other titles}}",
+        "alternativesHint": "Listings that use one of these titles count as this role.",
+        "priorityHint": {
+          "primary": "Searched first and ranked highest.",
+          "preferred": "Searched and ranked after primary roles.",
+          "acceptable": "Shown when nothing better is available."
+        },
+        "dialog": {
+          "breadcrumb": "Objectives",
+          "newTitle": "New role",
+          "editTitle": "Edit role",
+          "description": "Add or edit a role you want the agent to look for.",
+          "createMore": "Add another role",
+          "add": "Add role",
+          "save": "Save",
+          "cancel": "Cancel",
+          "noMatch": "No match"
+        }
       },
       "seniority": {
         "entry": "Entry level",
@@ -1391,19 +1407,11 @@
         "title": "Pay",
         "description": "Set the least you would accept. Roles that publish less are left out; roles close to it are flagged.",
         "toggle": "Set a minimum pay",
-        "toggleHint": "Leave this off to consider roles at any pay.",
         "currenciesUnavailable": "The currency list is unavailable right now, so pay cannot be set. You can save without it.",
-        "currencyLabel": "Currency",
         "currencyPlaceholder": "Choose a currency",
         "suggestedCurrencies": "Used where you want to work",
         "allCurrencies": "All currencies",
         "periodLegend": "Paid per",
-        "periods": {
-          "year": "Year",
-          "month": "Month",
-          "day": "Day",
-          "hour": "Hour"
-        },
         "per": {
           "year": "per year",
           "month": "per month",
@@ -1425,7 +1433,24 @@
             "title": "Leave it out",
             "body": "Scout skips roles that do not publish pay."
           }
-        }
+        },
+        "currencySearch": "Search a currency or a code",
+        "currencyEmpty": "No matching currency",
+        "previewMinimum": "At least {minimum} {period}.",
+        "previewRange": "From {minimum}, aiming for {target} {period}.",
+        "empty": "No minimum pay. Roles at any pay are considered.",
+        "incomplete": "Pay to complete",
+        "remove": "Remove the minimum pay",
+        "unpublishedShort": {
+          "review": "Unpublished pay shown for review",
+          "exclude": "Unpublished pay left out"
+        },
+        "dialog": {
+          "newTitle": "Minimum pay",
+          "editTitle": "Edit minimum pay",
+          "add": "Set pay"
+        },
+        "currencyLabel": "Currency"
       },
       "focus": {
         "title": "Focus",
@@ -1437,43 +1462,8 @@
         "skillsHint": "The skills you most want your next role to rely on.",
         "skillsPlaceholder": "Add a skill",
         "fromProfile": "From your profile",
-        "addSkill": "Add {skill} to skills to use"
-      },
-      "exclusions": {
-        "title": "Deal-breakers",
-        "description": "Anything here removes a role, whatever else matches.",
-        "keywordsLabel": "Words in the job title",
-        "keywordsHint": "A role whose title contains one of these words is left out, for example \"sales\" or \"on-call\".",
-        "keywordsPlaceholder": "Add a word",
-        "organizationsLabel": "Organizations",
-        "organizationsHint": "Employers you do not want to work for, including your current one.",
-        "organizationsPlaceholder": "Add an organization",
-        "industriesLabel": "Industries",
-        "industriesHint": "Industries you will not work in.",
-        "industriesPlaceholder": "Add an industry"
-      },
-      "brief": {
-        "title": "{name}'s search brief",
-        "subtitle": "Updates as you type",
-        "roles": "Looks for",
-        "rolesEmpty": "No roles yet",
-        "alsoMatches": "(or {titles})",
-        "noSeniority": "No level chosen",
-        "contract": "Hired as",
-        "contractEmpty": "No contract type chosen",
-        "pay": "Pay",
-        "payOpen": "Any pay",
-        "payIncomplete": "Add a currency and a minimum",
-        "payRange": "{minimum} minimum, aiming for {target} {period}",
-        "payMinimum": "At least {minimum} {period}",
-        "unpublished": {
-          "review": "Roles without published pay are shown for review",
-          "exclude": "Roles without published pay are left out"
-        },
-        "focus": "Prefers",
-        "focusEmpty": "No preference",
-        "never": "Never",
-        "neverEmpty": "No deal-breakers"
+        "addSkill": "Add {skill} to skills to use",
+        "addIndustry": "Add {industry} to industries"
       },
       "issues": {
         "required": "Fill this in.",
@@ -1496,6 +1486,60 @@
         "store_unavailable": "Your objectives could not be saved right now. Try again in a moment.",
         "currency_data_unavailable": "The currency list is unavailable right now. Try again, or save without pay.",
         "generic": "Something went wrong. Try again."
+      },
+      "editTitle": "Edit your career objectives",
+      "autosave": "Your objectives are saved on this device as you type, until you confirm them.",
+      "summary": "{roles, plural, =0 {No roles yet} one {# role} other {# roles}}, {contracts, plural, =0 {no contract type} one {# contract type} other {# contract types}}, {exclusions, plural, =0 {no deal-breakers} one {# deal-breaker} other {# deal-breakers}}.",
+      "boundaryNote": "{name} uses these objectives to search and rank roles. Nothing is sent to employers.",
+      "assist": {
+        "trigger": "Suggest from my profile",
+        "again": "Suggest again",
+        "pending": "Reading your profile…",
+        "title": "Suggested from your profile",
+        "review": "Review",
+        "dismiss": "Dismiss {title}",
+        "alsoMatches": "also {titles}",
+        "industries": "Suggested industries",
+        "skills": "Suggested skills to use",
+        "unavailable": {
+          "consent_required": "Suggestions need AI processing consent. You can still add roles yourself.",
+          "not_configured": "Suggestions are not available on this server. You can still add roles yourself."
+        },
+        "errors": {
+          "invalid_input": "Your profile could not be read for suggestions.",
+          "unauthenticated": "Your session ended. Sign in again to continue.",
+          "consent_required": "Suggestions need AI processing consent.",
+          "assist_not_configured": "Suggestions are not available on this server.",
+          "rate_limited": "Too many suggestion requests. Try again later.",
+          "assist_unavailable": "Suggestions are unavailable right now. Try again in a moment.",
+          "nothing_found": "Your profile does not give enough to suggest new roles yet."
+        }
+      },
+      "exclusions": {
+        "title": "Deal-breakers",
+        "description": "Anything here removes a role, whatever else matches.",
+        "kindLabel": "What to exclude",
+        "kinds": {
+          "keywords": "Title word",
+          "organizations": "Organization",
+          "industries": "Industry"
+        },
+        "placeholders": {
+          "keywords": "A word in the job title, such as sales",
+          "organizations": "An employer you do not want to work for",
+          "industries": "An industry you will not work in"
+        },
+        "hints": {
+          "keywords": "A role whose title contains one of these words is left out.",
+          "organizations": "Roles at these employers are left out.",
+          "industries": "Roles in these industries are left out."
+        },
+        "add": "Add",
+        "full": "Up to {max} here",
+        "currentEmployer": "Your current employer:",
+        "addOrganization": "Exclude {name}",
+        "listLabel": "Deal-breakers",
+        "empty": "No deal-breakers yet."
       }
     }
   }

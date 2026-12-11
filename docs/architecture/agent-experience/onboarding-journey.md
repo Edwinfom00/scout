@@ -109,7 +109,7 @@ Rules:
 
 ## 5a. Stage 6: career objectives
 
-**Implemented (M2.12):** role targets with levels, other titles, and priority; accepted contract types; optional pay with a floor, a target, and a rule for unpublished pay, in a currency from the ISO 4217 table synced into the database and never converted; preferred industries and skills; deal-breaker title keywords, organizations, and industries; the stage-6 gate; and the `career-fit.1` contract for Matching ([ADR 0039](../decisions/0039-career-objectives-stage.md)). Work arrangements stay in the geographic target. Suggestions come from confirmed profile facts only, without inference.
+**Implemented (M2.12):** role targets with levels, other titles, and priority; accepted contract types; optional pay with a floor, a target, and a rule for unpublished pay, in a currency from the ISO 4217 table synced into the database and never converted; preferred industries and skills; deal-breaker title keywords, organizations, and industries; the stage-6 gate; and the `career-fit.1` contract for Matching ([ADR 0039](../decisions/0039-career-objectives-stage.md)). Work arrangements stay in the geographic target. Suggestions come from confirmed profile facts, and optionally from a grounded AI suggestion behind the AI processing consent.
 
 ## 6. Stage 7: tool connections
 

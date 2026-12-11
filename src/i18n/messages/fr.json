@@ -1332,31 +1332,47 @@
       "back": "Retour",
       "optional": "Facultatif",
       "removeTerm": "Retirer {term}",
-      "draftRestored": "Les modifications non enregistrées du {date} ont été restaurées sur cet appareil.",
-      "discardDraft": "Annuler les modifications",
+      "draftRestored": "Brouillon enregistré sur cet appareil le {date} restauré.",
+      "discardDraft": "Supprimer le brouillon",
       "save": "Enregistrer mes objectifs",
       "saveChanges": "Enregistrer les modifications",
       "saving": "Enregistrement…",
       "savedVersion": "Version {version} enregistrée le {date}.",
       "roles": {
         "title": "Postes visés",
-        "description": "Ajoutez chaque intitulé de poste auquel vous postuleriez. Les autres intitulés repèrent les offres qui nomment le même poste autrement.",
+        "description": "Ajoutez chaque poste auquel vous postuleriez. Faites-les glisser pour les ordonner ; ouvrez-en un pour choisir ses niveaux et autres intitulés.",
         "fromProfile": "Depuis votre profil",
-        "addSuggestion": "Ajouter {title} comme poste",
+        "addSuggestion": "Examiner {title} comme poste",
         "titleLabel": "Intitulé du poste",
-        "titlePlaceholder": "Designer produit",
+        "titlePlaceholder": "Intitulé du poste",
         "untitled": "Poste {number}",
-        "remove": "Retirer {title}",
         "seniorityLegend": "Niveaux acceptés",
         "alternativesLabel": "Correspond aussi à",
         "alternativesPlaceholder": "Autres intitulés, séparés par des virgules",
-        "alternativesAria": "Autres intitulés pour {title}",
         "priorityLegend": "Priorité",
         "priorityAria": "Priorité de {title}",
-        "empty": "Aucun poste pour l’instant. Ajoutez le premier intitulé visé ou choisissez-en un depuis votre profil.",
-        "addFirst": "Ajouter un poste",
-        "add": "Ajouter un autre poste",
-        "limit": "Jusqu’à {max} postes"
+        "empty": "Aucun poste pour l’instant. Ajoutez le premier poste visé ou examinez une suggestion ci-dessous.",
+        "add": "Ajouter un poste",
+        "limit": "Jusqu’à {max} postes",
+        "noSeniority": "Aucun niveau choisi",
+        "alsoMatches": "{count, plural, one {# autre intitulé} other {# autres intitulés}}",
+        "alternativesHint": "Les offres qui utilisent l’un de ces intitulés comptent comme ce poste.",
+        "priorityHint": {
+          "primary": "Cherché en premier et classé le plus haut.",
+          "preferred": "Cherché et classé après les postes principaux.",
+          "acceptable": "Montré quand rien de mieux n’est disponible."
+        },
+        "dialog": {
+          "breadcrumb": "Objectifs",
+          "newTitle": "Nouveau poste",
+          "editTitle": "Modifier le poste",
+          "description": "Ajoutez ou modifiez un poste que l’agent doit chercher.",
+          "createMore": "Ajouter un autre poste",
+          "add": "Ajouter le poste",
+          "save": "Enregistrer",
+          "cancel": "Annuler",
+          "noMatch": "Aucun résultat"
+        }
       },
       "seniority": {
         "entry": "Débutant",
@@ -1391,19 +1407,11 @@
         "title": "Rémunération",
         "description": "Indiquez le minimum que vous accepteriez. Les postes qui affichent moins sont écartés ; ceux qui en sont proches sont signalés.",
         "toggle": "Fixer une rémunération minimale",
-        "toggleHint": "Laissez désactivé pour considérer les postes quelle que soit la rémunération.",
         "currenciesUnavailable": "La liste des devises est indisponible pour le moment : la rémunération ne peut pas être fixée. Vous pouvez enregistrer sans elle.",
-        "currencyLabel": "Devise",
         "currencyPlaceholder": "Choisir une devise",
         "suggestedCurrencies": "Utilisées là où vous voulez travailler",
         "allCurrencies": "Toutes les devises",
         "periodLegend": "Payé par",
-        "periods": {
-          "year": "An",
-          "month": "Mois",
-          "day": "Jour",
-          "hour": "Heure"
-        },
         "per": {
           "year": "par an",
           "month": "par mois",
@@ -1425,7 +1433,24 @@
             "title": "L’écarter",
             "body": "Scout ignore les offres sans rémunération affichée."
           }
-        }
+        },
+        "currencySearch": "Rechercher une devise ou un code",
+        "currencyEmpty": "Aucune devise correspondante",
+        "previewMinimum": "Au moins {minimum} {period}.",
+        "previewRange": "À partir de {minimum}, objectif {target} {period}.",
+        "empty": "Aucune rémunération minimale. Les offres sont considérées quelle que soit la rémunération.",
+        "incomplete": "Rémunération à compléter",
+        "remove": "Retirer la rémunération minimale",
+        "unpublishedShort": {
+          "review": "Rémunération absente : montrée pour examen",
+          "exclude": "Rémunération absente : écartée"
+        },
+        "dialog": {
+          "newTitle": "Rémunération minimale",
+          "editTitle": "Modifier la rémunération",
+          "add": "Fixer la rémunération"
+        },
+        "currencyLabel": "Devise"
       },
       "focus": {
         "title": "Centres d’intérêt",
@@ -1437,43 +1462,8 @@
         "skillsHint": "Les compétences sur lesquelles votre prochain poste doit le plus s’appuyer.",
         "skillsPlaceholder": "Ajouter une compétence",
         "fromProfile": "Depuis votre profil",
-        "addSkill": "Ajouter {skill} aux compétences à mobiliser"
-      },
-      "exclusions": {
-        "title": "Critères rédhibitoires",
-        "description": "Tout ce qui figure ici écarte une offre, quoi qu’elle propose par ailleurs.",
-        "keywordsLabel": "Mots dans l’intitulé",
-        "keywordsHint": "Une offre dont l’intitulé contient l’un de ces mots est écartée, par exemple « commercial » ou « astreinte ».",
-        "keywordsPlaceholder": "Ajouter un mot",
-        "organizationsLabel": "Organisations",
-        "organizationsHint": "Les employeurs pour lesquels vous ne voulez pas travailler, y compris l’actuel.",
-        "organizationsPlaceholder": "Ajouter une organisation",
-        "industriesLabel": "Secteurs",
-        "industriesHint": "Les secteurs dans lesquels vous ne travaillerez pas.",
-        "industriesPlaceholder": "Ajouter un secteur"
-      },
-      "brief": {
-        "title": "Cahier de recherche de {name}",
-        "subtitle": "Se met à jour pendant la saisie",
-        "roles": "Cherche",
-        "rolesEmpty": "Aucun poste pour l’instant",
-        "alsoMatches": "(ou {titles})",
-        "noSeniority": "Aucun niveau choisi",
-        "contract": "Embauche",
-        "contractEmpty": "Aucun type de contrat choisi",
-        "pay": "Rémunération",
-        "payOpen": "Toute rémunération",
-        "payIncomplete": "Ajoutez une devise et un minimum",
-        "payRange": "{minimum} minimum, objectif {target} {period}",
-        "payMinimum": "Au moins {minimum} {period}",
-        "unpublished": {
-          "review": "Les offres sans rémunération affichée sont montrées pour examen",
-          "exclude": "Les offres sans rémunération affichée sont écartées"
-        },
-        "focus": "Préfère",
-        "focusEmpty": "Aucune préférence",
-        "never": "Jamais",
-        "neverEmpty": "Aucun critère rédhibitoire"
+        "addSkill": "Ajouter {skill} aux compétences à mobiliser",
+        "addIndustry": "Ajouter {industry} aux secteurs"
       },
       "issues": {
         "required": "Renseignez ce champ.",
@@ -1496,6 +1486,60 @@
         "store_unavailable": "Vos objectifs n’ont pas pu être enregistrés. Réessayez dans un instant.",
         "currency_data_unavailable": "La liste des devises est indisponible. Réessayez ou enregistrez sans rémunération.",
         "generic": "Une erreur est survenue. Réessayez."
+      },
+      "editTitle": "Modifier vos objectifs de carrière",
+      "autosave": "Vos objectifs sont enregistrés sur cet appareil pendant la saisie, jusqu’à leur confirmation.",
+      "summary": "{roles, plural, =0 {Aucun poste} one {# poste} other {# postes}}, {contracts, plural, =0 {aucun type de contrat} one {# type de contrat} other {# types de contrat}}, {exclusions, plural, =0 {aucun critère rédhibitoire} one {# critère rédhibitoire} other {# critères rédhibitoires}}.",
+      "boundaryNote": "{name} utilise ces objectifs pour chercher et classer les offres. Rien n’est envoyé aux employeurs.",
+      "assist": {
+        "trigger": "Suggérer depuis mon profil",
+        "again": "Suggérer à nouveau",
+        "pending": "Lecture de votre profil…",
+        "title": "Suggéré depuis votre profil",
+        "review": "Examiner",
+        "dismiss": "Ignorer {title}",
+        "alsoMatches": "aussi {titles}",
+        "industries": "Secteurs suggérés",
+        "skills": "Compétences suggérées",
+        "unavailable": {
+          "consent_required": "Les suggestions nécessitent le consentement au traitement par IA. Vous pouvez toujours ajouter des postes vous-même.",
+          "not_configured": "Les suggestions ne sont pas disponibles sur ce serveur. Vous pouvez toujours ajouter des postes vous-même."
+        },
+        "errors": {
+          "invalid_input": "Votre profil n’a pas pu être lu pour les suggestions.",
+          "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+          "consent_required": "Les suggestions nécessitent le consentement au traitement par IA.",
+          "assist_not_configured": "Les suggestions ne sont pas disponibles sur ce serveur.",
+          "rate_limited": "Trop de demandes de suggestions. Réessayez plus tard.",
+          "assist_unavailable": "Les suggestions sont indisponibles pour le moment. Réessayez dans un instant.",
+          "nothing_found": "Votre profil ne permet pas encore de suggérer de nouveaux postes."
+        }
+      },
+      "exclusions": {
+        "title": "Critères rédhibitoires",
+        "description": "Tout ce qui figure ici écarte une offre, quoi qu’elle propose par ailleurs.",
+        "kindLabel": "Que faut-il exclure",
+        "kinds": {
+          "keywords": "Mot de l’intitulé",
+          "organizations": "Organisation",
+          "industries": "Secteur"
+        },
+        "placeholders": {
+          "keywords": "Un mot de l’intitulé, par exemple commercial",
+          "organizations": "Un employeur pour lequel vous ne voulez pas travailler",
+          "industries": "Un secteur dans lequel vous ne travaillerez pas"
+        },
+        "hints": {
+          "keywords": "Une offre dont l’intitulé contient l’un de ces mots est écartée.",
+          "organizations": "Les offres de ces employeurs sont écartées.",
+          "industries": "Les offres de ces secteurs sont écartées."
+        },
+        "add": "Ajouter",
+        "full": "Jusqu’à {max} ici",
+        "currentEmployer": "Votre employeur actuel :",
+        "addOrganization": "Exclure {name}",
+        "listLabel": "Critères rédhibitoires",
+        "empty": "Aucun critère rédhibitoire pour l’instant."
       }
     }
   }

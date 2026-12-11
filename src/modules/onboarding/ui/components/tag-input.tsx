@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { XIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { foldText } from "@/modules/professional-profile/validators/skill-text"
 
 type TagInputProps = {
@@ -13,9 +14,24 @@ type TagInputProps = {
   label: string
   removeLabel: (tag: string) => string
   invalid?: boolean
+  renderIcon?: (tag: string) => React.ReactNode
+  tagClassName?: string
+  inputId?: string
 }
 
-export function TagInput({ value, onChange, max, maxLength, placeholder, label, removeLabel, invalid }: TagInputProps) {
+export function TagInput({
+  value,
+  onChange,
+  max,
+  maxLength,
+  placeholder,
+  label,
+  removeLabel,
+  invalid,
+  renderIcon,
+  tagClassName,
+  inputId,
+}: TagInputProps) {
   const [draft, setDraft] = useState("")
   const full = value.length >= max
 
@@ -42,8 +58,13 @@ export function TagInput({ value, onChange, max, maxLength, placeholder, label, 
       {value.map((tag) => (
         <span
           key={tag}
-          className="inline-flex h-6 max-w-48 items-center gap-1 rounded-full bg-muted pr-1 pl-2.5 text-xs font-medium animate-in fade-in-0 zoom-in-95 duration-150"
+          className={cn(
+            "inline-flex h-6 max-w-56 items-center gap-1 rounded-full bg-muted pr-1 pl-2.5 text-xs font-medium animate-in fade-in-0 zoom-in-95 duration-150 [&_svg:not([data-remove])]:size-3.5 [&_svg:not([data-remove])]:shrink-0",
+            renderIcon && "pl-2",
+            tagClassName,
+          )}
         >
+          {renderIcon?.(tag)}
           <span className="truncate">{tag}</span>
           <button
             type="button"
@@ -51,12 +72,13 @@ export function TagInput({ value, onChange, max, maxLength, placeholder, label, 
             onClick={() => onChange(value.filter((existing) => existing !== tag))}
             className="flex size-4 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
-            <XIcon aria-hidden="true" className="size-3" />
+            <XIcon data-remove="" aria-hidden="true" className="size-3" />
           </button>
         </span>
       ))}
       {full ? null : (
         <input
+          id={inputId}
           value={draft}
           aria-label={label}
           placeholder={value.length === 0 ? placeholder : undefined}

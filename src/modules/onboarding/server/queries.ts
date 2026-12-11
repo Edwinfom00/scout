@@ -213,6 +213,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       view: toCareerObjectivesStageView(objectives.value),
       suggestions: toCareerObjectivesSuggestions(toConfirmedProfile(profileStatus.value)?.facts ?? null),
       currencies: toCurrencyChoices(currencies, geography.value.current?.target ?? null),
+      assist,
       draftKey: session.user.id,
     },
   }

@@ -112,3 +112,22 @@ export const CAREER_FIT_EXCLUSIONS = [
   "compensation_below_minimum",
   "compensation_unpublished",
 ] as const
+
+export const OBJECTIVES_ASSIST_LIMITS = {
+  roles: 4,
+  industries: 6,
+  skills: 8,
+  reason: 140,
+  profileRoles: 12,
+  profileSkills: 50,
+  summary: 600,
+  headline: 160,
+} as const
+
+export const OBJECTIVES_ASSIST_ERRORS = [
+  "invalid_input",
+  "assist_not_configured",
+  "rate_limited",
+  "assist_unavailable",
+  "nothing_found",
+] as const

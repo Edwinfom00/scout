@@ -9,6 +9,7 @@ import type {
 import type {
   CareerObjectivesContent,
   CareerObjectivesIssues,
+  ObjectivesSuggestion,
 } from "@/modules/targeting/@types"
 import type {
   CvImportError,
@@ -279,6 +280,7 @@ export type CareerObjectivesStageView = {
 export type CareerObjectivesSuggestions = {
   titles: readonly string[]
   skills: readonly string[]
+  organizations: readonly string[]
 }
 
 export type CurrencyOption = {
@@ -296,6 +298,7 @@ export type CareerObjectivesStageOverview = {
   view: CareerObjectivesStageView
   suggestions: CareerObjectivesSuggestions
   currencies: CurrencyChoices
+  assist: ProfileAssistState
   draftKey: string
 }
 
@@ -303,3 +306,5 @@ export type CareerObjectivesStageResult =
   | { ok: true; value: CareerObjectivesStageView }
   | { ok: false; error: "invalid_input"; issues: CareerObjectivesIssues }
   | { ok: false; error: Exclude<CareerObjectivesStageError, "invalid_input"> }
+
+export type ObjectivesAssistStageResult = { ok: true; value: ObjectivesSuggestion } | { ok: false; error: ProfileAssistError }

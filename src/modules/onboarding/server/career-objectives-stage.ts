@@ -8,6 +8,8 @@ import type {
 } from "@/modules/targeting/@types"
 import { CAREER_OBJECTIVES_LIMITS } from "@/modules/targeting/constants/objectives"
 import { cleanTerm, uniqueTerms } from "@/modules/targeting/validators/term-text"
+import { z } from "zod"
+import { OBJECTIVES_ASSIST_LIMITS } from "@/modules/targeting/constants/objectives"
 import type {
   CareerObjectivesStageError,
   CareerObjectivesStageView,
@@ -48,7 +50,7 @@ function suggestionTerms(values: readonly string[], maxLength: number, limit: nu
 }
 
 export function toCareerObjectivesSuggestions(facts: ProfileFacts | null): CareerObjectivesSuggestions {
-  if (facts === null) return { titles: [], skills: [] }
+  if (facts === null) return { titles: [], skills: [], organizations: [] }
   const roles = [...facts.experiences].sort((a, b) => Number(b.current) - Number(a.current) || b.startMonth.localeCompare(a.startMonth))
   return {
     titles: suggestionTerms(
@@ -61,6 +63,7 @@ export function toCareerObjectivesSuggestions(facts: ProfileFacts | null): Caree
       CAREER_OBJECTIVES_LIMITS.term,
       SUGGESTED_SKILLS,
     ),
+    organizations: currentEmployers(facts),
   }
 }
 
@@ -86,4 +89,62 @@ export function toCurrencyChoices(list: CurrencyListResult, target: GeographicTa
     options: list.value.map((record) => ({ code: record.code, name: record.name })),
     suggested: [...new Set(suggested)],
   }
+}
+
+const assistInputSchema = z
+  .object({
+    language: z.enum(["en", "fr"]),
+    exclude: z
+      .object({
+        titles: z.array(z.string()).max(200),
+        industries: z.array(z.string()).max(60),
+        skills: z.array(z.string()).max(60),
+      })
+      .strict(),
+  })
+  .strict()
+
+export function toObjectivesAssistRequest(facts: ProfileFacts, input: unknown) {
+  const parsed = assistInputSchema.safeParse(input)
+  if (!parsed.success) return null
+  const roles = [...facts.experiences]
+    .sort((a, b) => Number(b.current) - Number(a.current) || b.startMonth.localeCompare(a.startMonth))
+    .slice(0, OBJECTIVES_ASSIST_LIMITS.profileRoles)
+  return {
+    headline: (facts.headline ?? "").slice(0, OBJECTIVES_ASSIST_LIMITS.headline),
+    roles: roles.map((role) => ({
+      title: role.title.slice(0, CAREER_OBJECTIVES_LIMITS.roleTitle),
+      summary: (role.summary ?? "").slice(0, OBJECTIVES_ASSIST_LIMITS.summary),
+      current: role.current,
+    })),
+    skills: suggestionTerms(
+      facts.skills.map((skill) => skill.name),
+      CAREER_OBJECTIVES_LIMITS.term,
+      OBJECTIVES_ASSIST_LIMITS.profileSkills,
+    ),
+    education: facts.education
+      .map((entry) => [entry.qualification, entry.fieldOfStudy].filter(Boolean).join(", "))
+      .filter((value) => value.length > 0)
+      .map((value) => value.slice(0, OBJECTIVES_ASSIST_LIMITS.headline))
+      .slice(0, OBJECTIVES_ASSIST_LIMITS.profileRoles),
+    language: parsed.data.language,
+    exclude: {
+      titles: parsed.data.exclude.titles.slice(0, CAREER_OBJECTIVES_LIMITS.roles * 9),
+      industries: parsed.data.exclude.industries.slice(
+        0,
+        CAREER_OBJECTIVES_LIMITS.industries + CAREER_OBJECTIVES_LIMITS.excludedIndustries,
+      ),
+      skills: parsed.data.exclude.skills.slice(0, CAREER_OBJECTIVES_LIMITS.skills),
+    },
+  }
+}
+
+export function currentEmployers(facts: ProfileFacts | null) {
+  if (facts === null) return []
+  return uniqueTerms(
+    facts.experiences
+      .filter((role) => role.current)
+      .map((role) => cleanTerm(role.organization))
+      .filter((name) => name.length > 0 && name.length <= CAREER_OBJECTIVES_LIMITS.organization),
+  )
 }

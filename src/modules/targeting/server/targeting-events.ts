@@ -26,3 +26,13 @@ export function logCurrencyDataFailure(error: unknown) {
     }),
   )
 }
+
+export function logObjectivesAssistFailure(error: unknown) {
+  console.error(
+    JSON.stringify({
+      type: "targeting.assist.failed",
+      error: error instanceof Error ? error.name : "unknown",
+      at: new Date().toISOString(),
+    }),
+  )
+}

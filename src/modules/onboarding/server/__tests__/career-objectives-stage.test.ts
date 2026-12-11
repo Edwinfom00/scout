@@ -55,9 +55,9 @@ describe("toCareerObjectivesSuggestions", () => {
       headline: null,
       summary: null,
       experiences: [
-        { title: "UX Designer", current: false, startMonth: "2019-01" },
-        { title: "Lead Designer", current: true, startMonth: "2023-01" },
-        { title: "ux designer", current: false, startMonth: "2017-01" },
+        { title: "UX Designer", organization: "Old Co", current: false, startMonth: "2019-01" },
+        { title: "Lead Designer", organization: "Acme", current: true, startMonth: "2023-01" },
+        { title: "ux designer", organization: "Older Co", current: false, startMonth: "2017-01" },
       ],
       education: [],
       skills: [{ name: "Figma" }, { name: "figma" }, { name: "Research" }],
@@ -69,7 +69,8 @@ describe("toCareerObjectivesSuggestions", () => {
     expect(toCareerObjectivesSuggestions(facts as never)).toEqual({
       titles: ["Lead Designer", "UX Designer"],
       skills: ["Figma", "Research"],
+      organizations: ["Acme"],
     })
-    expect(toCareerObjectivesSuggestions(null)).toEqual({ titles: [], skills: [] })
+    expect(toCareerObjectivesSuggestions(null)).toEqual({ titles: [], skills: [], organizations: [] })
   })
 })

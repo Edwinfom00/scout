@@ -58,9 +58,11 @@ describe("targeting boundaries", () => {
     expect(gate).toMatch(/isStageUnlocked\(progress, "career_objectives"\)/)
   })
 
-  it("calls no network, model, or exchange-rate service", () => {
+  it("calls no network or exchange-rate service and reaches a model only through the assistant AI center", () => {
     for (const file of sourceFiles(TARGETING_ROOT)) {
-      expect(readFileSync(file, "utf8")).not.toMatch(/fetch\(|@\/lib\/ai|from "ai"|exchange|forex/i)
+      const source = readFileSync(file, "utf8")
+      expect(source).not.toMatch(/fetch\(|from "ai"|@ai-sdk|exchange|forex/i)
+      if (/@\/lib\/ai/.test(source)) expect(relative(TARGETING_ROOT, file).split(sep).join("/")).toBe("server/objectives-assist.ts")
     }
   })
 

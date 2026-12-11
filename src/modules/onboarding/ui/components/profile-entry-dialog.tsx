@@ -31,6 +31,7 @@ type ProfileEntryDialogProps = {
   onSaveDraft: () => void
   onDiscard: () => void
   busy: boolean
+  breadcrumb?: string
   children: React.ReactNode
 }
 
@@ -48,6 +49,7 @@ export function ProfileEntryDialog({
   onSaveDraft,
   onDiscard,
   busy,
+  breadcrumb,
   children,
 }: ProfileEntryDialogProps) {
   const t = useTranslations("onboarding.profile.dialog")
@@ -62,7 +64,7 @@ export function ProfileEntryDialog({
 
   const titleContent = (
     <>
-      <span className="text-muted-foreground">{t("breadcrumb")}</span>
+      <span className="text-muted-foreground">{breadcrumb ?? t("breadcrumb")}</span>
       <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="truncate">{title}</span>
     </>
