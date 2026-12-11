@@ -23,6 +23,14 @@ export const GEOGRAPHY_STAGE_ERRORS = [
   "place_data_unavailable",
 ] as const
 
+export const CAREER_OBJECTIVES_STAGE_ERRORS = [
+  "invalid_input",
+  "unauthenticated",
+  "stage_locked",
+  "store_unavailable",
+  "currency_data_unavailable",
+] as const
+
 export const PROFILE_ASSIST_ERRORS = [
   "invalid_input",
   "unauthenticated",

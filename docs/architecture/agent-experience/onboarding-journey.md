@@ -107,6 +107,10 @@ Rules:
 
 **Implemented (screen, M2.11):** the globe renders bundled Natural Earth country shapes with no tile server, which leaves detailed tiles to DEC-026. It supports country selection, pins with radii, radar markers, and search, with a section menu and a full list and form equivalent. Reduced motion turns off rotation and animation ([ADR 0038](../decisions/0038-geographic-targeting-stage-screen.md)).
 
+## 5a. Stage 6: career objectives
+
+**Implemented (M2.12):** role targets with levels, other titles, and priority; accepted contract types; optional pay with a floor, a target, and a rule for unpublished pay, in a currency from the ISO 4217 table synced into the database and never converted; preferred industries and skills; deal-breaker title keywords, organizations, and industries; the stage-6 gate; and the `career-fit.1` contract for Matching ([ADR 0039](../decisions/0039-career-objectives-stage.md)). Work arrangements stay in the geographic target. Suggestions come from confirmed profile facts only, without inference.
+
 ## 6. Stage 7: tool connections
 
 Unchanged from M0.8: optional, per-capability scopes, read and act consent separate, connection is not authority. Only capabilities currently enabled are offered (send-only email is **Proposed**). The stage shows what each connection enables and what it does not, and records skip or defer decisions.

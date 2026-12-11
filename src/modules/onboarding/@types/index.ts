@@ -7,6 +7,10 @@ import type {
   PlaceCandidate,
 } from "@/modules/geography/@types"
 import type {
+  CareerObjectivesContent,
+  CareerObjectivesIssues,
+} from "@/modules/targeting/@types"
+import type {
   CvImportError,
   CvImportView,
   EntryProposal,
@@ -34,6 +38,7 @@ import type {
   PERSONA_STAGE_ERRORS,
   PROFILE_STAGE_ERRORS,
   GEOGRAPHY_STAGE_ERRORS,
+  CAREER_OBJECTIVES_STAGE_ERRORS,
 } from "@/modules/onboarding/constants/messages"
 
 type Member<T extends readonly unknown[]> = T[number]
@@ -66,6 +71,8 @@ export type ProfileStageState = "confirmed" | "not_confirmed"
 
 export type GeographyStageState = "confirmed" | "not_confirmed"
 
+export type CareerObjectivesStageState = "confirmed" | "not_confirmed"
+
 export type OnboardingRecordStates = {
   notice: BaseNoticeState
   aiConsent: AiConsentState
@@ -73,6 +80,7 @@ export type OnboardingRecordStates = {
   profile: ProfileStageState
   validatedCv: ResumeGateState
   geography: GeographyStageState
+  careerObjectives: CareerObjectivesStageState
 }
 
 export type BaseNoticeBlock =
@@ -164,6 +172,7 @@ export type OnboardingOverview = {
   profile: ProfileOverview
   resume: ResumeStageOverview
   geography: GeographyStageOverview
+  careerObjectives: CareerObjectivesStageOverview
 }
 
 export type OnboardingResult = { ok: true } | { ok: false; error: OnboardingError }
@@ -251,3 +260,46 @@ export type GeographyPlaceSearchStageResult =
 export type GeographyMapMode = Member<typeof GEOGRAPHY_MAP_MODES>
 
 export type GeographySection = Member<typeof GEOGRAPHY_SECTIONS>
+
+export type CareerObjectivesStageError = Member<typeof CAREER_OBJECTIVES_STAGE_ERRORS>
+
+export type ConfirmedCareerObjectivesView = {
+  objectivesVersionId: string
+  version: number
+  objectives: CareerObjectivesContent
+  contentHash: string
+  confirmedAt: Date
+}
+
+export type CareerObjectivesStageView = {
+  state: CareerObjectivesStageState
+  current: ConfirmedCareerObjectivesView | null
+}
+
+export type CareerObjectivesSuggestions = {
+  titles: readonly string[]
+  skills: readonly string[]
+}
+
+export type CurrencyOption = {
+  code: string
+  name: string
+}
+
+export type CurrencyChoices = {
+  state: "available" | "unavailable"
+  options: readonly CurrencyOption[]
+  suggested: readonly string[]
+}
+
+export type CareerObjectivesStageOverview = {
+  view: CareerObjectivesStageView
+  suggestions: CareerObjectivesSuggestions
+  currencies: CurrencyChoices
+  draftKey: string
+}
+
+export type CareerObjectivesStageResult =
+  | { ok: true; value: CareerObjectivesStageView }
+  | { ok: false; error: "invalid_input"; issues: CareerObjectivesIssues }
+  | { ok: false; error: Exclude<CareerObjectivesStageError, "invalid_input"> }

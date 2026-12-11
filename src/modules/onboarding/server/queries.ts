@@ -12,6 +12,11 @@ import {
   getMyPrivateInferenceDecision,
 } from "@/modules/consent/server/queries"
 import { getGeographyGate, getGeographyStatus } from "@/modules/geography/server/queries"
+import {
+  getCareerObjectivesGate,
+  getCareerObjectivesStatus,
+  listCurrencies,
+} from "@/modules/targeting/server/queries"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 import type {
@@ -31,6 +36,11 @@ import { getMasterResumeGate, getMasterResumeOverview } from "@/modules/resume/s
 import { isResumeAssistConfigured } from "@/modules/resume/server/resume"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { ONBOARDING_ROUTES } from "@/modules/onboarding/constants/routes"
+import {
+  toCareerObjectivesStageView,
+  toCareerObjectivesSuggestions,
+  toCurrencyChoices,
+} from "@/modules/onboarding/server/career-objectives-stage"
 import { toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import {
   deriveOnboardingProgress,
@@ -110,7 +120,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
     return redirect({ href: AUTH_ROUTES.signIn, locale: await getLocale() })
   }
 
-  const [statuses, aiStatus, personaStatus, profileStatus, assist, resume, resumeAssist, locale, geography] =
+  const [statuses, aiStatus, personaStatus, profileStatus, assist, resume, resumeAssist, locale, geography, objectives, currencies] =
     await Promise.all([
       getMyConsentStatus(),
       getMyAiProcessingStatus(),
@@ -121,8 +131,18 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       resumeAssistState(),
       getLocale(),
       getGeographyStatus(session.user.id),
+      getCareerObjectivesStatus(session.user.id),
+      listCurrencies(),
     ])
-  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resume.ok || !geography.ok) {
+  if (
+    !statuses.ok ||
+    !aiStatus.ok ||
+    !personaStatus.ok ||
+    !profileStatus.ok ||
+    !resume.ok ||
+    !geography.ok ||
+    !objectives.ok
+  ) {
     throw new OnboardingStateUnavailableError()
   }
 
@@ -146,6 +166,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       profile: profileStatus.value.state,
       validatedCv: resume.value.gate.state,
       geography: geography.value.state,
+      careerObjectives: objectives.value.state,
     }),
     noticeState,
     acknowledgement:
@@ -188,19 +209,34 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       view: toGeographyStageView(geography.value),
       draftKey: session.user.id,
     },
+    careerObjectives: {
+      view: toCareerObjectivesStageView(objectives.value),
+      suggestions: toCareerObjectivesSuggestions(toConfirmedProfile(profileStatus.value)?.facts ?? null),
+      currencies: toCurrencyChoices(currencies, geography.value.current?.target ?? null),
+      draftKey: session.user.id,
+    },
   }
 }
 
 export async function getOnboardingProgress(userId: string): Promise<OnboardingProgress | null> {
-  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geographyGate] = await Promise.all([
+  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geographyGate, objectivesGate] = await Promise.all([
     getMyConsentStatus(),
     getMyAiProcessingStatus(),
     getMyPersonaStatus(),
     getMyProfileStatus(),
     getMasterResumeGate(userId),
     getGeographyGate(userId),
+    getCareerObjectivesGate(userId),
   ])
-  if (!statuses.ok || !aiStatus.ok || !personaStatus.ok || !profileStatus.ok || !resumeGate.ok || !geographyGate.ok) {
+  if (
+    !statuses.ok ||
+    !aiStatus.ok ||
+    !personaStatus.ok ||
+    !profileStatus.ok ||
+    !resumeGate.ok ||
+    !geographyGate.ok ||
+    !objectivesGate.ok
+  ) {
     return null
   }
   const noticeStatus = statuses.value.find((status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND)
@@ -211,6 +247,7 @@ export async function getOnboardingProgress(userId: string): Promise<OnboardingP
     profile: profileStatus.value.state,
     validatedCv: resumeGate.value.state,
     geography: geographyGate.value.state,
+    careerObjectives: objectivesGate.value.state,
   })
 }
 

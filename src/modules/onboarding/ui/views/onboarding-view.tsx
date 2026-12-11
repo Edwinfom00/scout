@@ -1,6 +1,7 @@
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { getOnboardingOverview } from "@/modules/onboarding/server/queries"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
+import { CareerObjectivesStage } from "@/modules/onboarding/ui/components/career-objectives-stage"
 import { GeographyStage } from "@/modules/onboarding/ui/components/geography-stage"
 import { NextStagePending } from "@/modules/onboarding/ui/components/next-stage-pending"
 import { OnboardingFrame } from "@/modules/onboarding/ui/components/onboarding-frame"
@@ -29,6 +30,8 @@ function CurrentStage({ overview }: { overview: OnboardingOverview }) {
       return <ResumeStage resume={overview.resume} persona={overview.persona} profile={overview.profile} />
     case "geography":
       return <GeographyStage geography={overview.geography} persona={overview.persona} />
+    case "career_objectives":
+      return <CareerObjectivesStage careerObjectives={overview.careerObjectives} persona={overview.persona} />
     default:
       return (
         <NextStagePending
@@ -38,6 +41,7 @@ function CurrentStage({ overview }: { overview: OnboardingOverview }) {
           profile={overview.profile}
           resume={overview.resume}
           geography={overview.geography}
+          careerObjectives={overview.careerObjectives}
         />
       )
   }

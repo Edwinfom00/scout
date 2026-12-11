@@ -19,7 +19,8 @@
     "db:studio": "drizzle-kit studio",
     "email:dev": "email dev --dir src/emails --port 3003",
     "trigger:dev": "trigger dev",
-    "trigger:deploy": "trigger deploy"
+    "trigger:deploy": "trigger deploy",
+    "currencies:sync": "node scripts/targeting/sync-currencies.mjs"
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^3.0.94",

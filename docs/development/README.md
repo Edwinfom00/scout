@@ -80,6 +80,7 @@ Registered legal document versions are never edited. To change agreement text, r
 | Preview email templates at `http://localhost:3003` | `npm run email:dev` |
 | Run Trigger.dev tasks locally (needs `npx trigger.dev login` once) | `npm run trigger:dev` |
 | Deploy Trigger.dev tasks by hand (CI runs it on `main`) | `npm run trigger:deploy -- --env prod` |
+| Sync the ISO 4217 currency table from the official SIX list into the database in `DATABASE_URL` (`-- --dry-run` parses without writing); run after `db:migrate` and whenever the list is republished | `npm run currencies:sync` |
 | Rebuild the bundled country and region data from downloaded GeoNames `countryInfo.txt` and `admin1CodesASCII.txt` (then update `PLACE_DATA_VERSION`) | `node scripts/geography/build-place-reference.mjs <directory> <YYYY-MM-DD>` |
 
 `db:generate` reports "No schema files found" until the first table is defined. Schema changes ship as reviewed migrations in `drizzle/`; there is no `db:push` script.

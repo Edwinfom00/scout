@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Up next",
       "title": "You are up to date.",
-      "description": "Your places and work rules are saved. The next steps are not available yet, so you can stop here for now.",
+      "description": "Your places and career objectives are saved. The next steps are not available yet, so you can stop here for now.",
       "receipt": "Privacy notice {version} acknowledged",
       "receiptAt": "on {date}",
       "aiReceipt": {
@@ -260,7 +260,7 @@
       },
       "declinedNote": "While AI processing is declined, Scout cannot read CVs, rank opportunities, or draft for you.",
       "changeDecision": "Change decision",
-      "comingSoon": "Setting your career objectives is being built. Your progress is saved.",
+      "comingSoon": "Connecting your tools is being built. Your progress is saved.",
       "personaReceipt": "{name} confirmed as your agent",
       "personaReceiptDefault": "{name} confirmed with the default settings",
       "editPersona": "Edit {name}",
@@ -271,7 +271,10 @@
       "reviewResume": "Review resume",
       "geographyReceipt": "Where you want to work, version {version}, saved",
       "geographyCounts": "{includes, plural, one {# destination} other {# destinations}}, {excludes, plural, one {# place avoided} other {# places avoided}}, {remote, plural, one {# remote country} other {# remote countries}}",
-      "editGeography": "Edit places"
+      "editGeography": "Edit places",
+      "objectivesReceipt": "Career objectives, version {version}, saved",
+      "objectivesCounts": "{roles, plural, one {# role} other {# roles}}, {contracts, plural, one {# contract type} other {# contract types}}, {exclusions, plural, =0 {no deal-breakers} one {# deal-breaker} other {# deal-breakers}}",
+      "editObjectives": "Edit objectives"
     },
     "state": {
       "loading": "Loading your setup…",
@@ -1321,6 +1324,178 @@
           "empty": "Where you can work",
           "summary": "{count, plural, one {# country declared} other {# countries declared}}"
         }
+      }
+    },
+    "careerObjectives": {
+      "title": "What should your next role look like?",
+      "description": "Name the roles you want, how you want to be hired, and what you will not consider. {name} turns this into a search brief and checks every opportunity against it.",
+      "back": "Back",
+      "optional": "Optional",
+      "removeTerm": "Remove {term}",
+      "draftRestored": "Unsaved changes from {date} were restored on this device.",
+      "discardDraft": "Discard changes",
+      "save": "Save my objectives",
+      "saveChanges": "Save changes",
+      "saving": "Saving…",
+      "savedVersion": "Version {version} saved on {date}.",
+      "roles": {
+        "title": "Roles you want",
+        "description": "Add each job title you would apply for. Other titles catch listings that use different words for the same job.",
+        "fromProfile": "From your profile",
+        "addSuggestion": "Add {title} as a role",
+        "titleLabel": "Job title",
+        "titlePlaceholder": "Product designer",
+        "untitled": "Role {number}",
+        "remove": "Remove {title}",
+        "seniorityLegend": "Levels you would accept",
+        "alternativesLabel": "Also matches",
+        "alternativesPlaceholder": "Other titles, separated by commas",
+        "alternativesAria": "Other titles for {title}",
+        "priorityLegend": "Priority",
+        "priorityAria": "Priority of {title}",
+        "empty": "No roles yet. Add the first job title you want, or pick one from your profile.",
+        "addFirst": "Add a role",
+        "add": "Add another role",
+        "limit": "Up to {max} roles"
+      },
+      "seniority": {
+        "entry": "Entry level",
+        "junior": "Junior",
+        "mid": "Mid-level",
+        "senior": "Senior",
+        "lead": "Lead",
+        "principal": "Principal",
+        "manager": "Manager",
+        "director": "Director",
+        "executive": "Executive"
+      },
+      "priorities": {
+        "primary": "Primary",
+        "preferred": "Preferred",
+        "acceptable": "Acceptable"
+      },
+      "employment": {
+        "full_time": "Full-time",
+        "part_time": "Part-time",
+        "contract": "Contract",
+        "freelance": "Freelance",
+        "temporary": "Temporary",
+        "internship": "Internship",
+        "apprenticeship": "Apprenticeship"
+      },
+      "contract": {
+        "title": "How you want to be hired",
+        "description": "Choose every type of contract you would accept. Roles with a different contract are left out."
+      },
+      "pay": {
+        "title": "Pay",
+        "description": "Set the least you would accept. Roles that publish less are left out; roles close to it are flagged.",
+        "toggle": "Set a minimum pay",
+        "toggleHint": "Leave this off to consider roles at any pay.",
+        "currenciesUnavailable": "The currency list is unavailable right now, so pay cannot be set. You can save without it.",
+        "currencyLabel": "Currency",
+        "currencyPlaceholder": "Choose a currency",
+        "suggestedCurrencies": "Used where you want to work",
+        "allCurrencies": "All currencies",
+        "periodLegend": "Paid per",
+        "periods": {
+          "year": "Year",
+          "month": "Month",
+          "day": "Day",
+          "hour": "Hour"
+        },
+        "per": {
+          "year": "per year",
+          "month": "per month",
+          "day": "per day",
+          "hour": "per hour"
+        },
+        "minimumLabel": "Minimum",
+        "minimumPlaceholder": "60,000",
+        "targetLabel": "Target (optional)",
+        "targetPlaceholder": "75,000",
+        "noConversion": "Scout never converts currencies. Roles paid in another currency are shown to you for review.",
+        "unpublishedLegend": "When a role does not publish its pay",
+        "unpublished": {
+          "review": {
+            "title": "Show it to me for review",
+            "body": "Scout keeps the role and flags the missing pay."
+          },
+          "exclude": {
+            "title": "Leave it out",
+            "body": "Scout skips roles that do not publish pay."
+          }
+        }
+      },
+      "focus": {
+        "title": "Focus",
+        "description": "Industries and skills you want to work with. They rank matching roles higher and never exclude any.",
+        "industriesLabel": "Industries",
+        "industriesHint": "For example: fintech, healthcare, public sector.",
+        "industriesPlaceholder": "Add an industry",
+        "skillsLabel": "Skills to use",
+        "skillsHint": "The skills you most want your next role to rely on.",
+        "skillsPlaceholder": "Add a skill",
+        "fromProfile": "From your profile",
+        "addSkill": "Add {skill} to skills to use"
+      },
+      "exclusions": {
+        "title": "Deal-breakers",
+        "description": "Anything here removes a role, whatever else matches.",
+        "keywordsLabel": "Words in the job title",
+        "keywordsHint": "A role whose title contains one of these words is left out, for example \"sales\" or \"on-call\".",
+        "keywordsPlaceholder": "Add a word",
+        "organizationsLabel": "Organizations",
+        "organizationsHint": "Employers you do not want to work for, including your current one.",
+        "organizationsPlaceholder": "Add an organization",
+        "industriesLabel": "Industries",
+        "industriesHint": "Industries you will not work in.",
+        "industriesPlaceholder": "Add an industry"
+      },
+      "brief": {
+        "title": "{name}'s search brief",
+        "subtitle": "Updates as you type",
+        "roles": "Looks for",
+        "rolesEmpty": "No roles yet",
+        "alsoMatches": "(or {titles})",
+        "noSeniority": "No level chosen",
+        "contract": "Hired as",
+        "contractEmpty": "No contract type chosen",
+        "pay": "Pay",
+        "payOpen": "Any pay",
+        "payIncomplete": "Add a currency and a minimum",
+        "payRange": "{minimum} minimum, aiming for {target} {period}",
+        "payMinimum": "At least {minimum} {period}",
+        "unpublished": {
+          "review": "Roles without published pay are shown for review",
+          "exclude": "Roles without published pay are left out"
+        },
+        "focus": "Prefers",
+        "focusEmpty": "No preference",
+        "never": "Never",
+        "neverEmpty": "No deal-breakers"
+      },
+      "issues": {
+        "required": "Fill this in.",
+        "invalid_value": "This value is not valid.",
+        "too_many": "Up to {max} items.",
+        "too_long": "Use {max} characters or fewer.",
+        "roles_required": "Add at least one role.",
+        "seniority_required": "Choose at least one level.",
+        "employment_required": "Choose at least one type of contract.",
+        "duplicate_role": "This role is already in your list.",
+        "conflicting_term": "This conflicts with a role or industry you want.",
+        "unknown_currency": "Choose a currency from the list.",
+        "amount_out_of_range": "Enter an amount above zero.",
+        "range_inverted": "The target must be at least the minimum."
+      },
+      "errors": {
+        "invalid_input": "{count, plural, one {One answer needs} other {# answers need}} your attention before saving.",
+        "unauthenticated": "Your session ended. Sign in again to continue.",
+        "stage_locked": "Finish the earlier steps before setting your career objectives.",
+        "store_unavailable": "Your objectives could not be saved right now. Try again in a moment.",
+        "currency_data_unavailable": "The currency list is unavailable right now. Try again, or save without pay.",
+        "generic": "Something went wrong. Try again."
       }
     }
   }

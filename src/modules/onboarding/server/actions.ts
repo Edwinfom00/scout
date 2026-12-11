@@ -10,7 +10,11 @@ import { toGeographySubject } from "@/modules/geography/server/auth-contract"
 import { confirmGeographicTargetForSubject } from "@/modules/geography/server/geography-commands"
 import { getGeographyStatus, searchGeographicPlaces, searchPlaces } from "@/modules/geography/server/queries"
 import { getCurrentSession } from "@/modules/identity/server/queries"
+import type { TargetingSubject } from "@/modules/targeting/@types"
+import { toTargetingSubject } from "@/modules/targeting/server/auth-contract"
+import { confirmCareerObjectivesForSubject } from "@/modules/targeting/server/targeting-commands"
 import type {
+  CareerObjectivesStageResult,
   CvImportDismissResult,
   CvImportReadStageResult,
   CvImportStageResult,
@@ -44,6 +48,10 @@ import {
   proposeProfileEntryFromDescription,
   suggestProfileSkills,
 } from "@/modules/professional-profile/server/profile-assist"
+import {
+  TARGETING_TO_STAGE_ERRORS,
+  toCareerObjectivesStageView,
+} from "@/modules/onboarding/server/career-objectives-stage"
 import { GEOGRAPHY_TO_STAGE_ERRORS, toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import { isStageUnlocked } from "@/modules/onboarding/server/onboarding-progress"
 import { getOnboardingProgress } from "@/modules/onboarding/server/queries"
@@ -309,4 +317,28 @@ export async function confirmGeographyStage(input: unknown): Promise<GeographySt
     return { ok: false, error: GEOGRAPHY_TO_STAGE_ERRORS[result.error] }
   }
   return { ok: true, value: toGeographyStageView({ state: "confirmed", current: result.value }) }
+}
+
+type CareerObjectivesStageGate =
+  | { subject: TargetingSubject }
+  | { error: "unauthenticated" | "stage_locked" | "store_unavailable" }
+
+async function careerObjectivesStageSubject(): Promise<CareerObjectivesStageGate> {
+  const session = await getCurrentSession()
+  if (!session) return { error: "unauthenticated" }
+  const progress = await getOnboardingProgress(session.user.id)
+  if (progress === null) return { error: "store_unavailable" }
+  if (!isStageUnlocked(progress, "career_objectives")) return { error: "stage_locked" }
+  return { subject: toTargetingSubject(session) }
+}
+
+export async function confirmCareerObjectivesStage(input: unknown): Promise<CareerObjectivesStageResult> {
+  const gate = await careerObjectivesStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  const result = await confirmCareerObjectivesForSubject(gate.subject, input)
+  if (!result.ok) {
+    if (result.error === "invalid_input") return { ok: false, error: "invalid_input", issues: result.issues }
+    return { ok: false, error: TARGETING_TO_STAGE_ERRORS[result.error] }
+  }
+  return { ok: true, value: toCareerObjectivesStageView({ state: "confirmed", current: result.value }) }
 }

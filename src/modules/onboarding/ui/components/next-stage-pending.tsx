@@ -2,12 +2,13 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { CircleCheckIcon, CircleSlashIcon, EarthIcon, FileCheckIcon, IdCardIcon, LockIcon } from "lucide-react"
+import { CircleCheckIcon, CircleSlashIcon, CompassIcon, EarthIcon, FileCheckIcon, IdCardIcon, LockIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
+import { CareerObjectivesStage } from "@/modules/onboarding/ui/components/career-objectives-stage"
 import { GeographyStage } from "@/modules/onboarding/ui/components/geography-stage"
 import { PERSONA_ACCENT_CLASS, personaAccentStyle } from "@/modules/onboarding/ui/components/persona-accent"
 import { PersonaStage } from "@/modules/onboarding/ui/components/persona-stage"
@@ -17,10 +18,17 @@ import { StageHeader } from "@/modules/onboarding/ui/components/stage-header"
 
 type NextStagePendingProps = Pick<
   OnboardingOverview,
-  "acknowledgement" | "aiConsent" | "persona" | "profile" | "resume" | "geography"
+  "acknowledgement" | "aiConsent" | "persona" | "profile" | "resume" | "geography" | "careerObjectives"
 >
 
-type EditedStage = "ai_consent" | "persona" | "professional_knowledge" | "validated_cv" | "geography" | null
+type EditedStage =
+  | "ai_consent"
+  | "persona"
+  | "professional_knowledge"
+  | "validated_cv"
+  | "geography"
+  | "career_objectives"
+  | null
 
 type ReceiptProps = {
   icon: React.ReactNode
@@ -51,6 +59,7 @@ export function NextStagePending({
   profile,
   resume,
   geography,
+  careerObjectives,
 }: NextStagePendingProps) {
   const t = useTranslations("onboarding")
   const format = useFormatter()
@@ -65,6 +74,7 @@ export function NextStagePending({
     ? resume.master.versions.find((version) => version.id === approval.resumeVersionId)?.version
     : undefined
   const geographicTarget = geography.view.current
+  const objectives = careerObjectives.view.current
 
   if (editedStage === "ai_consent") {
     return (
@@ -106,6 +116,17 @@ export function NextStagePending({
 
   if (editedStage === "geography") {
     return <GeographyStage geography={geography} persona={persona} onCancel={closeEditor} onConfirmed={closeEditor} />
+  }
+
+  if (editedStage === "career_objectives") {
+    return (
+      <CareerObjectivesStage
+        careerObjectives={careerObjectives}
+        persona={persona}
+        onCancel={closeEditor}
+        onConfirmed={closeEditor}
+      />
+    )
   }
 
   return (
@@ -237,11 +258,37 @@ export function NextStagePending({
             </Button>
           </Receipt>
         ) : null}
+        {objectives ? (
+          <Receipt
+            icon={<CompassIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />}
+            title={t("next.objectivesReceipt", { version: objectives.version })}
+            detail={t("next.receiptAt", { date: formatDate(objectives.confirmedAt) })}
+          >
+            <p className="text-sm text-muted-foreground">
+              {t("next.objectivesCounts", {
+                roles: objectives.objectives.roles.length,
+                contracts: objectives.objectives.employmentTypes.length,
+                exclusions:
+                  objectives.objectives.exclusions.keywords.length +
+                  objectives.objectives.exclusions.organizations.length +
+                  objectives.objectives.exclusions.industries.length,
+              })}
+            </p>
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto self-start p-0 text-sm"
+              onClick={() => setEditedStage("career_objectives")}
+            >
+              {t("next.editObjectives")}
+            </Button>
+          </Receipt>
+        ) : null}
         <div className="flex items-start gap-3 rounded-lg border border-dashed p-4">
           <LockIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium">
-              {t("shell.stepNumber", { number: "07" })} · {t("stages.career_objectives")}
+              {t("shell.stepNumber", { number: "08" })} · {t("stages.tool_connections")}
             </p>
             <p className="text-sm text-muted-foreground">{t("next.comingSoon")}</p>
           </div>

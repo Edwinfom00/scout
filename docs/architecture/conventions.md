@@ -92,7 +92,7 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | `src/lib/env.ts`, `src/lib/server-env.ts` | Environment schema (Zod) and the server-only validated environment |
 | `src/db/` | Lazy database client (`getDb()`) and Drizzle table definitions in `*-schema.ts` files; Better Auth tables in `auth-schema.ts` |
 | `drizzle/` | Generated, reviewed SQL migrations |
-| `scripts/<module>/` | Reproducible build scripts for bundled module data, run by hand (first: `scripts/geography/build-place-reference.mjs`; also `build-country-shapes.mjs`, [ADR 0038](decisions/0038-geographic-targeting-stage-screen.md)) |
+| `scripts/<module>/` | Reproducible build scripts for bundled module data, run by hand (first: `scripts/geography/build-place-reference.mjs`; also `build-country-shapes.mjs`, [ADR 0038](decisions/0038-geographic-targeting-stage-screen.md)); `scripts/targeting/sync-currencies.mjs` fills a reference table from an external list instead ([ADR 0039](decisions/0039-career-objectives-stage.md)) |
 
 Browser-only adapters live in a module's `client/` folder (for example `src/modules/identity/client/auth-client.ts`). Form and button rules are in [Forms and buttons](forms-and-buttons.md).
 
