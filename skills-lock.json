@@ -28,6 +28,13 @@
       "source": "better-auth/skills",
       "sourceType": "github"
     },
+    "composio": {
+      "commit": "574ba0456396f22a6466421179904dae771c4e6e",
+      "computedHash": "2dbe4ae6bd7458d2c131c3706e2a7770edcf29232d194b5dba81c3f7016b5aac",
+      "skillPath": "skills/composio/SKILL.md",
+      "source": "ComposioHQ/composio",
+      "sourceType": "github"
+    },
     "create-auth": {
       "commit": "20c9e88a5c007461a703f1c213572b073196113e",
       "computedHash": "6f68253a5ab812aa8c9b70c57609aca763093a594e3b07163142e0fa7d64904a",
