@@ -1,7 +1,16 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeftIcon, ArrowRightIcon, EarthIcon, HistoryIcon } from "lucide-react"
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  EarthIcon,
+  HistoryIcon,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
+  PanelRightCloseIcon,
+  PanelRightOpenIcon,
+} from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { FormMessage } from "@/components/shared/form-message"
 import { Button } from "@/components/ui/button"
@@ -26,7 +35,7 @@ import { useGeographicTarget } from "@/modules/onboarding/hooks/use-geographic-t
 import { useReducedMotion } from "@/modules/onboarding/hooks/use-reduced-motion"
 import { useCountryName } from "@/modules/onboarding/ui/components/geography-format"
 import { GeographyLocationList } from "@/modules/onboarding/ui/components/geography-location-list"
-import { GeographyMap, type MapFocus } from "@/modules/onboarding/ui/components/geography-map"
+import { GeographyMap, type MapFocus, type MapSidePanels } from "@/modules/onboarding/ui/components/geography-map"
 import {
   RelocationSection,
   SponsorshipSection,
@@ -57,14 +66,23 @@ const MODE_SWATCHES: Record<GeographyMapMode, string> = {
   exclude: MAP_COLORS.exclude,
 }
 
-const PANEL_CLASS = "flex flex-col gap-5 rounded-2xl border bg-card/60 p-4 shadow-xs backdrop-blur-md sm:p-5"
+const PANEL_CLASS =
+  "flex flex-col gap-5 rounded-2xl border bg-card/60 p-4 shadow-xs backdrop-blur-md sm:p-5 xl:absolute xl:z-20 xl:max-h-[calc(100%-2rem)] xl:overflow-y-auto xl:border-white/10 xl:bg-background/35 xl:shadow-2xl xl:backdrop-blur-xl"
 
-const SEGMENT_GROUP_CLASS = "flex rounded-lg border bg-background/80 p-0.5 shadow-xs backdrop-blur-md"
+const SEGMENT_GROUP_CLASS = "flex w-full rounded-lg border bg-background/90 p-0.5 shadow-md backdrop-blur-md sm:w-auto"
 
 const SEGMENT_CLASS =
-  "flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+  "flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium sm:flex-none text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
 
 const SEGMENT_ACTIVE_CLASS = "bg-muted text-foreground"
+
+const PANEL_TOGGLE_CLASS =
+  "hidden border-white/10 bg-background/35 shadow-lg backdrop-blur-xl hover:bg-background/60 xl:inline-flex"
+
+const OVERLAY_INSETS = {
+  left: { open: "xl:left-[20rem] 2xl:left-[22rem]", closed: "xl:left-16" },
+  right: { open: "xl:right-[22rem] 2xl:right-[25rem]", closed: "xl:right-16" },
+}
 
 function toDraftPlace(candidate: PlaceCandidate): DraftPlace {
   return {
@@ -95,12 +113,24 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
   const [focus, setFocus] = useState<MapFocus | null>(null)
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null)
   const [announcement, setAnnouncement] = useState("")
+  const [sidePanels, setSidePanels] = useState<MapSidePanels>({ left: true, right: true })
+  const overlayInset = cn(
+    sidePanels.left ? OVERLAY_INSETS.left.open : OVERLAY_INSETS.left.closed,
+    sidePanels.right ? OVERLAY_INSETS.right.open : OVERLAY_INSETS.right.closed,
+  )
+  const togglePanel = (side: keyof MapSidePanels) =>
+    setSidePanels((current) => ({ ...current, [side]: !current[side] }))
   const agentName = persona.current?.displayName ?? persona.catalog.defaults.displayName
   const accentStyle = personaAccentStyle(persona.catalog, persona.current?.accentColorKey)
   const accepted = acceptedPhysicalArrangements(values)
   const issueCount = Object.keys(issues).length
   const disabled = target.isPending
   const sectionProps = { values, issues, disabled, update }
+  const modeCounts: Record<GeographyMapMode, number> = {
+    include: values.includes.length,
+    remote: values.remoteCountries.length,
+    exclude: values.excludes.length,
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -143,6 +173,29 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
     }))
     setSection("arrangement")
     setAnnouncement(tg(removing ? "announce.remoteRemoved" : "announce.remoteAdded", { name: countryName(code) }))
+  }
+
+  const pickCountry = (code: string) => {
+    if (mode === "remote") {
+      toggleRemoteCountry(code)
+      return
+    }
+    const existing = (mode === "include" ? values.includes : values.excludes).find(
+      (location) => location.place.placeId === `country:${code}`,
+    )
+    if (existing) {
+      update((previous) => removeLocation(previous, mode, existing.id))
+      setAnnouncement(tg("announce.removed", { name: existing.place.name }))
+      return
+    }
+    addPlace(mode, {
+      placeId: `country:${code}`,
+      kind: "country",
+      name: countryName(code),
+      countryCode: code,
+      latitude: null,
+      longitude: null,
+    })
   }
 
   const pickCandidate = (candidate: PlaceCandidate) => {
@@ -211,29 +264,56 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
       ref={containerRef}
       data-immersive-stage=""
       style={accentStyle}
-      className={cn(PERSONA_ACCENT_CLASS, "flex flex-col gap-6")}
+      className={cn(
+        PERSONA_ACCENT_CLASS,
+        "flex flex-col gap-6 xl:relative xl:block xl:h-[calc(100svh-3.5rem)] xl:overflow-hidden",
+      )}
     >
-      {onCancel ? (
-        <Button type="button" variant="ghost" size="sm" className="-ml-2 self-start text-muted-foreground" onClick={onCancel}>
-          <ArrowLeftIcon data-icon="inline-start" />
-          {tg("back")}
-        </Button>
-      ) : null}
-
-      {target.restoredAt ? (
-        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border bg-muted/30 p-3 text-sm">
-          <HistoryIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 flex-1 text-pretty">
-            {tg("draftRestored", { date: format.dateTime(target.restoredAt, { dateStyle: "medium", timeStyle: "short" }) })}
-          </span>
-          <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={target.discardDraft}>
-            {tg("discardDraft")}
+      <div className="grid gap-6 xl:block">
+        {sidePanels.left ? null : (
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            className={cn(PANEL_TOGGLE_CLASS, "absolute top-4 left-4 z-20")}
+            aria-label={tg("map.showMenu")}
+            title={tg("map.showMenu")}
+            onClick={() => togglePanel("left")}
+          >
+            <PanelLeftOpenIcon />
           </Button>
-        </div>
-      ) : null}
+        )}
+        <aside className={cn(PANEL_CLASS, "xl:top-4 xl:left-4 xl:w-72 2xl:w-80", !sidePanels.left && "xl:hidden")}>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            className="absolute top-3 right-3 hidden text-muted-foreground xl:inline-flex"
+            aria-label={tg("map.hideMenu")}
+            title={tg("map.hideMenu")}
+            onClick={() => togglePanel("left")}
+          >
+            <PanelLeftCloseIcon />
+          </Button>
+          {onCancel ? (
+            <Button type="button" variant="ghost" size="sm" className="-ml-2 self-start text-muted-foreground" onClick={onCancel}>
+              <ArrowLeftIcon data-icon="inline-start" />
+              {tg("back")}
+            </Button>
+          ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start 2xl:grid-cols-[19rem_minmax(0,1fr)_23rem]">
-        <aside className={cn(PANEL_CLASS, "xl:col-start-1 xl:row-start-1")}>
+          {target.restoredAt ? (
+            <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border bg-muted/30 p-3 text-sm">
+              <HistoryIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 text-pretty">
+                {tg("draftRestored", { date: format.dateTime(target.restoredAt, { dateStyle: "medium", timeStyle: "short" }) })}
+              </span>
+              <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={target.discardDraft}>
+                {tg("discardDraft")}
+              </Button>
+            </div>
+          ) : null}
+
           <div className="flex flex-col gap-3">
             <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-muted-foreground uppercase">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
@@ -278,7 +358,7 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
 
         <section
           aria-labelledby="geography-map-title"
-          className="relative flex flex-col gap-2 xl:sticky xl:top-20 xl:col-start-2 xl:row-span-2 xl:row-start-1 2xl:row-span-1"
+          className="relative flex flex-col gap-2 xl:absolute xl:inset-0"
         >
           <h2 id="geography-map-title" className="sr-only">
             {tg("map.title")}
@@ -289,9 +369,12 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
             reducedMotion={reducedMotion}
             selectedLocationId={selectedLocationId}
             countryName={countryName}
-            className="h-[24rem] sm:h-[30rem] xl:h-[calc(100svh-9rem)] xl:min-h-[34rem]"
+            className="h-[24rem] sm:h-[30rem] xl:absolute xl:inset-0 xl:mx-0 xl:h-full xl:rounded-none xl:border-0 xl:shadow-none"
+            onCountryPick={pickCountry}
+            sidePanels={sidePanels}
+            controlsClassName={sidePanels.right ? "xl:right-[22rem] 2xl:right-[25rem]" : undefined}
           />
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap justify-center gap-2 px-2 pt-1">
+          <div className={cn("pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center gap-2 p-3 sm:p-4 xl:px-0", overlayInset)}>
             <div role="radiogroup" aria-label={tg("modes.label")} className={cn(SEGMENT_GROUP_CLASS, "pointer-events-auto")}>
               {GEOGRAPHY_MAP_MODES.map((option) => (
                 <button
@@ -304,30 +387,58 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
                 >
                   <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: MODE_SWATCHES[option] }} />
                   {tg(`modes.${option}`)}
+                  <span className="rounded-sm bg-foreground/10 px-1 font-mono text-[10px] tabular-nums">
+                    {modeCounts[option]}
+                  </span>
                 </button>
               ))}
             </div>
+            <div className="pointer-events-auto w-full max-w-md rounded-lg bg-background/95 shadow-lg backdrop-blur-md">
+              {searchField}
+            </div>
           </div>
-          <p className="text-center text-xs text-pretty text-muted-foreground">
-            {tg(`hints.${mode}`)}
-          </p>
+          <div className={cn("flex justify-center px-4 xl:pointer-events-none xl:absolute xl:bottom-4 xl:z-10 xl:px-0", overlayInset)}>
+            <p className="text-center text-xs text-pretty text-muted-foreground xl:rounded-full xl:border xl:bg-background/85 xl:px-3 xl:py-1.5 xl:shadow-md xl:backdrop-blur-md">
+              {tg(`hints.${mode}`)}
+            </p>
+          </div>
           <p aria-live="polite" className="sr-only">
             {announcement}
           </p>
         </section>
 
+        {sidePanels.right ? null : (
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            className={cn(PANEL_TOGGLE_CLASS, "absolute top-4 right-4 z-20")}
+            aria-label={tg("map.showDetails")}
+            title={tg("map.showDetails")}
+            onClick={() => togglePanel("right")}
+          >
+            <PanelRightOpenIcon />
+          </Button>
+        )}
         <div
           id={geographySectionPanelId(section)}
           role="tabpanel"
           aria-labelledby={geographySectionTabId(section)}
-          className={cn(
-            PANEL_CLASS,
-            "xl:col-start-1 xl:row-start-2 2xl:col-start-3 2xl:row-start-1 2xl:max-h-[calc(100svh-7rem)] 2xl:overflow-y-auto",
-          )}
+          className={cn(PANEL_CLASS, "xl:top-4 xl:right-4 xl:w-80 xl:pt-12 2xl:w-[23rem]", !sidePanels.right && "xl:hidden")}
         >
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            className="absolute top-3 right-3 z-10 hidden text-muted-foreground xl:inline-flex"
+            aria-label={tg("map.hideDetails")}
+            title={tg("map.hideDetails")}
+            onClick={() => togglePanel("right")}
+          >
+            <PanelRightCloseIcon />
+          </Button>
           {section === "targets" ? (
             <>
-              {searchField}
               <GeographyLocationList
                 includes={values.includes}
                 excludes={values.excludes}

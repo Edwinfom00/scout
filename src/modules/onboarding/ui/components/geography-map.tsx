@@ -8,7 +8,7 @@ import type {
   Marker,
   StyleSpecification,
 } from "maplibre-gl";
-import { MapIcon, MinusIcon, PlusIcon } from "lucide-react";
+import { FocusIcon, MapIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -49,7 +49,10 @@ type GeographyMapProps = {
   reducedMotion: boolean;
   selectedLocationId: string | null;
   countryName: (code: string) => string;
+  onCountryPick: (code: string) => void;
+  sidePanels: MapSidePanels;
   className?: string;
+  controlsClassName?: string;
 };
 
 type MapStatus = "loading" | "ready" | "unavailable";
@@ -65,7 +68,60 @@ type CountryLabel = { code: string; longitude: number; latitude: number; rank: n
 
 const EMPTY_COLLECTION = { type: "FeatureCollection" as const, features: [] };
 
-const CONTROL_CLASS = "border bg-background/70 shadow-xs backdrop-blur hover:bg-muted";
+const CONTROL_CLASS = "border bg-background/80 shadow-sm backdrop-blur hover:bg-muted";
+
+const MAP_PADDING = {
+  compact: { top: 120, bottom: 48, left: 48, right: 72 },
+  wide: { top: 130, bottom: 64, left: 368, right: 416 },
+  widest: { top: 130, bottom: 64, left: 400, right: 464 },
+};
+
+export type MapSidePanels = { left: boolean; right: boolean };
+
+function mapPadding(panels: MapSidePanels) {
+  const compact = MAP_PADDING.compact;
+  const wide = window.matchMedia("(min-width: 96rem)").matches
+    ? MAP_PADDING.widest
+    : window.matchMedia("(min-width: 80rem)").matches
+      ? MAP_PADDING.wide
+      : null;
+  if (!wide) return compact;
+  return {
+    top: wide.top,
+    bottom: wide.bottom,
+    left: panels.left ? wide.left : compact.left,
+    right: panels.right ? wide.right : compact.right,
+  };
+}
+
+type Bounds = [[number, number], [number, number]];
+
+function boundsOf(points: [number, number][]): Bounds | null {
+  if (points.length === 0) return null;
+  let west = Infinity;
+  let south = Infinity;
+  let east = -Infinity;
+  let north = -Infinity;
+  for (const [longitude, latitude] of points) {
+    west = Math.min(west, longitude);
+    east = Math.max(east, longitude);
+    south = Math.min(south, latitude);
+    north = Math.max(north, latitude);
+  }
+  return [
+    [west, south],
+    [east, north],
+  ];
+}
+
+function placePointsOf(values: GeographyDraftValues, anchors: Map<string, [number, number]>) {
+  const points: [number, number][] = markersOf(values).map((marker) => [marker.longitude, marker.latitude]);
+  for (const code of countryRoles(values).keys()) {
+    const anchor = anchors.get(code);
+    if (anchor) points.push(anchor);
+  }
+  return points;
+}
 
 function countryLabelsOf(shapes: CountryShapes): CountryLabel[] {
   return shapes.features
@@ -118,6 +174,15 @@ function roleColor(fallback: string, colors: { include: string; remote: string; 
   ] as unknown as string;
 }
 
+function hoverColor() {
+  return [
+    "case",
+    ["boolean", ["feature-state", "hover"], false],
+    MAP_COLORS.landHover,
+    MAP_COLORS.land,
+  ] as unknown as string;
+}
+
 function mapStyle(countries: CountryShapes): StyleSpecification {
   return {
     version: 8,
@@ -149,7 +214,7 @@ function mapStyle(countries: CountryShapes): StyleSpecification {
         type: "fill",
         source: MAP_SOURCE_IDS.countries,
         paint: {
-          "fill-color": roleColor(MAP_COLORS.land, {
+          "fill-color": roleColor(hoverColor(), {
             include: MAP_COLORS.includeFill,
             remote: MAP_COLORS.remoteFill,
             exclude: MAP_COLORS.excludeFill,
@@ -209,13 +274,26 @@ function markerElement(marker: MapMarker, selected: boolean, title: string, deta
     "pointer-events-none relative flex size-6 items-center justify-center",
     marker.role === "exclude" ? "text-(--map-exclude)" : "text-(--map-include)",
   );
+  const halo = document.createElement("span");
+  halo.className = cn(
+    "absolute inset-0 rounded-full bg-current opacity-25",
+    selected && "-inset-1.5 opacity-35",
+  );
+  element.append(halo);
   const dot = document.createElement("span");
   dot.className = cn(
-    "size-3 rounded-full border-2 border-white/90 bg-current shadow-[0_0_10px_currentColor]",
-    selected && "scale-150",
+    "relative size-3 rounded-full border-2 border-white bg-current shadow-[0_0_10px_currentColor]",
+    selected && "size-3.5",
     marker.role === "exclude" && "rotate-45 rounded-[3px]",
   );
   element.append(dot);
+  if (!selected) {
+    const name = document.createElement("span");
+    name.className =
+      "absolute top-1/2 left-full ml-0.5 -translate-y-1/2 text-[11px] font-semibold whitespace-nowrap text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.95)]";
+    name.textContent = title;
+    element.append(name);
+  }
   if (selected) {
     const card = document.createElement("span");
     card.className =
@@ -241,7 +319,10 @@ export function GeographyMap({
   reducedMotion,
   selectedLocationId,
   countryName,
+  onCountryPick,
+  sidePanels,
   className,
+  controlsClassName,
 }: GeographyMapProps) {
   const t = useTranslations("onboarding.geography.map");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -250,11 +331,12 @@ export function GeographyMap({
   const markersRef = useRef(new Map<string, Marker>());
   const labelsRef = useRef(new Map<string, Marker>());
   const rolesRef = useRef(new Map<string, string>());
+  const [anchors, setAnchors] = useState(() => new Map<string, [number, number]>());
   const [status, setStatus] = useState<MapStatus>("loading");
-  const latest = useRef({ t, countryName });
+  const latest = useRef({ t, countryName, values, onCountryPick, sidePanels });
 
   useEffect(() => {
-    latest.current = { t, countryName };
+    latest.current = { t, countryName, values, onCountryPick, sidePanels };
   });
 
   useEffect(() => {
@@ -276,11 +358,14 @@ export function GeographyMap({
         const shapes = (await response.json()) as CountryShapes;
         if (cancelled) return;
         const countryLabels = countryLabelsOf(shapes);
+        const countryAnchors = new Map<string, [number, number]>(
+          countryLabels.map((label) => [label.code, [label.longitude, label.latitude]]),
+        );
         map = new maplibre.Map({
           container,
           style: mapStyle(shapes),
-          center: MAP_VIEW.center,
-          zoom: MAP_VIEW.zoom,
+          bounds: MAP_VIEW.worldBounds,
+          fitBoundsOptions: { padding: mapPadding(latest.current.sidePanels) },
           minZoom: MAP_VIEW.minZoom,
           maxZoom: MAP_VIEW.maxZoom,
           attributionControl: { compact: true },
@@ -324,11 +409,36 @@ export function GeographyMap({
         };
 
         map.on("load", () => {
-          if (cancelled) return;
+          if (cancelled || !map) return;
+          const places = boundsOf(placePointsOf(latest.current.values, countryAnchors));
+          map.fitBounds(places ?? MAP_VIEW.worldBounds, {
+            padding: mapPadding(latest.current.sidePanels),
+            maxZoom: MAP_VIEW.fitMaxZoom,
+            animate: false,
+          });
+          setAnchors(countryAnchors);
           setStatus("ready");
           updateLabels();
         });
         map.on("moveend", updateLabels);
+
+        let hovered: string | null = null;
+        const setHovered = (code: string | null) => {
+          if (!map || hovered === code) return;
+          if (hovered) map.setFeatureState({ source: MAP_SOURCE_IDS.countries, id: hovered }, { hover: false });
+          hovered = code;
+          if (code) map.setFeatureState({ source: MAP_SOURCE_IDS.countries, id: code }, { hover: true });
+          map.getCanvas().style.cursor = code ? "pointer" : "";
+        };
+        map.on("mousemove", MAP_LAYER_IDS.countriesFill, (event) => {
+          const code = String(event.features?.[0]?.id ?? "");
+          setHovered(/^[A-Z]{2}$/.test(code) ? code : null);
+        });
+        map.on("mouseleave", MAP_LAYER_IDS.countriesFill, () => setHovered(null));
+        map.on("click", MAP_LAYER_IDS.countriesFill, (event) => {
+          const code = String(event.features?.[0]?.id ?? "");
+          if (/^[A-Z]{2}$/.test(code)) latest.current.onCountryPick(code);
+        });
         map.on("error", (event) => {
           if ("sourceId" in event && event.sourceId === MAP_SOURCE_IDS.countries) setStatus("unavailable");
         });
@@ -394,6 +504,7 @@ export function GeographyMap({
     const camera = {
       center: [focus.longitude, focus.latitude] as [number, number],
       zoom: MAP_VIEW.focusZoom[focus.kind],
+      padding: mapPadding(latest.current.sidePanels),
     };
     if (reducedMotion) map.jumpTo(camera);
     else map.flyTo({ ...camera, duration: MAP_VIEW.flyDurationMs, essential: false });
@@ -406,15 +517,22 @@ export function GeographyMap({
     });
   };
 
-  const resetView = () => {
-    const camera = { center: MAP_VIEW.center, zoom: MAP_VIEW.zoom };
-    if (reducedMotion) mapRef.current?.jumpTo(camera);
-    else mapRef.current?.flyTo({ ...camera, duration: MAP_VIEW.flyDurationMs, essential: false });
+  const frame = (bounds: Bounds) => {
+    mapRef.current?.fitBounds(bounds, {
+      padding: mapPadding(sidePanels),
+      maxZoom: MAP_VIEW.fitMaxZoom,
+      duration: reducedMotion ? 0 : MAP_VIEW.flyDurationMs,
+    });
   };
+
+  const placeBounds = boundsOf(placePointsOf(values, anchors));
 
   return (
     <div
-      className={cn("relative isolate -mx-5 h-[24rem] overflow-hidden sm:mx-0 sm:h-[30rem] sm:rounded-2xl sm:border", className)}
+      className={cn(
+        "relative isolate -mx-5 h-[24rem] overflow-hidden shadow-sm sm:mx-0 sm:h-[30rem] sm:rounded-2xl sm:border",
+        className,
+      )}
       style={
         {
           "--map-include": MAP_COLORS.include,
@@ -422,12 +540,18 @@ export function GeographyMap({
           backgroundColor: MAP_COLORS.ocean,
         } as React.CSSProperties
       }>
+      <div className="absolute inset-0">
+        <div
+          ref={containerRef}
+          role="region"
+          aria-label={t("label")}
+          aria-describedby="geography-map-help"
+          className="size-full [&_.maplibregl-canvas]:outline-none [&_.maplibregl-ctrl-attrib]:bg-background/70! [&_.maplibregl-ctrl-attrib]:text-muted-foreground!"
+        />
+      </div>
       <div
-        ref={containerRef}
-        role="region"
-        aria-label={t("label")}
-        aria-describedby="geography-map-help"
-        className="absolute inset-0 [&_.maplibregl-canvas]:outline-none [&_.maplibregl-ctrl-attrib]:bg-background/70! [&_.maplibregl-ctrl-attrib]:text-muted-foreground!"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/45 to-transparent"
       />
       <p id="geography-map-help" className="sr-only">
         {t("help")}
@@ -446,14 +570,33 @@ export function GeographyMap({
         </div>
       ) : null}
       {status === "ready" ? (
-        <div className="absolute right-3 bottom-10 flex flex-col gap-1.5">
+        <div className={cn("absolute right-3 bottom-10 z-10 flex flex-col gap-1.5", controlsClassName)}>
           <Button type="button" size="icon-sm" variant="outline" className={CONTROL_CLASS} aria-label={t("zoomIn")} onClick={() => zoomBy(1)}>
             <PlusIcon />
           </Button>
           <Button type="button" size="icon-sm" variant="outline" className={CONTROL_CLASS} aria-label={t("zoomOut")} onClick={() => zoomBy(-1)}>
             <MinusIcon />
           </Button>
-          <Button type="button" size="icon-sm" variant="outline" className={CONTROL_CLASS} aria-label={t("resetView")} onClick={resetView}>
+          {placeBounds ? (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="outline"
+              className={CONTROL_CLASS}
+              aria-label={t("fitPlaces")}
+              title={t("fitPlaces")}
+              onClick={() => frame(placeBounds)}>
+              <FocusIcon />
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="outline"
+            className={CONTROL_CLASS}
+            aria-label={t("resetView")}
+            title={t("resetView")}
+            onClick={() => frame(MAP_VIEW.worldBounds)}>
             <MapIcon />
           </Button>
         </div>

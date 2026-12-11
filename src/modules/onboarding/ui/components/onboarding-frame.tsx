@@ -15,7 +15,7 @@ export function OnboardingFrame({ progress, children }: OnboardingFrameProps) {
           {progress ? <OnboardingRail progress={progress} /> : null}
         </div>
       </aside>
-      <main className="flex min-w-0 flex-col px-5 py-8 sm:px-10 lg:py-16">
+      <main className="flex min-w-0 flex-col px-5 py-8 sm:px-10 lg:py-16 xl:has-data-immersive-stage:p-0">
         <div className="mx-auto flex w-full max-w-xl flex-col gap-10 xl:has-data-wide-stage:max-w-5xl xl:has-data-immersive-stage:max-w-none">
           {progress ? (
             <div className="lg:hidden">

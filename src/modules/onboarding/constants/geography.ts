@@ -15,8 +15,11 @@ export const GEOGRAPHY_SEARCH_DEBOUNCE_MS = 200
 export const GEOGRAPHY_MAP_MODES = ["include", "remote", "exclude"] as const
 
 export const MAP_VIEW = {
-  center: [10, 25] as [number, number],
-  zoom: 1,
+  worldBounds: [
+    [-168, -56],
+    [190, 76],
+  ] as [[number, number], [number, number]],
+  fitMaxZoom: 5,
   minZoom: 0.5,
   maxZoom: 9,
   focusZoom: { country: 3.4, region: 5, city: 7.4, point: 7.4 },
@@ -27,16 +30,17 @@ export const MAP_VIEW = {
 } as const
 
 export const MAP_COLORS = {
-  ocean: "#071a2c",
-  land: "#1e2d36",
-  border: "#38505f",
-  graticule: "#123049",
-  include: "#5b8bff",
-  includeFill: "#24489c",
+  ocean: "#0b1622",
+  land: "#22313d",
+  landHover: "#2f4556",
+  border: "#3e5568",
+  graticule: "#152536",
+  include: "#6b97ff",
+  includeFill: "#2f57b8",
   remote: "#2dd4bf",
-  remoteFill: "#145f5c",
+  remoteFill: "#17736d",
   exclude: "#f87171",
-  excludeFill: "#6e2a31",
+  excludeFill: "#8a3039",
 } as const
 
 export const MAP_LAYER_IDS = {

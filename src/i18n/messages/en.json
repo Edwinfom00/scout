@@ -1139,18 +1139,23 @@
       "map": {
         "title": "World map",
         "label": "Map of the world",
-        "help": "Drag to move and scroll or pinch to zoom. The map shows your places; use the search to add them.",
+        "help": "Drag to move and scroll or pinch to zoom. Select a country to add or remove it in the current mode. The search field and the lists offer the same choices.",
         "loading": "Loading the map…",
         "unavailableTitle": "The map could not be shown",
         "unavailableBody": "Your browser could not display the map. Use the search and lists to choose your places; the result is the same.",
         "zoomIn": "Zoom in",
         "zoomOut": "Zoom out",
+        "fitPlaces": "Fit my places",
         "resetView": "Show the whole world",
         "twoFingers": "Use two fingers to move the map",
         "ctrlScroll": "Use Ctrl + scroll to zoom the map",
         "cmdScroll": "Use ⌘ + scroll to zoom the map",
         "pinnedArea": "Pinned area",
-        "markerRadius": "Radius: {radius} km"
+        "markerRadius": "Radius: {radius} km",
+        "hideMenu": "Hide the menu",
+        "showMenu": "Show the menu",
+        "hideDetails": "Hide the details",
+        "showDetails": "Show the details"
       },
       "modes": {
         "label": "What a search adds",
@@ -1159,9 +1164,9 @@
         "exclude": "Avoid"
       },
       "hints": {
-        "include": "Search a country, region, or city to add it as a destination. The map moves to it.",
-        "exclude": "Search a place you never want roles in. The map moves to it.",
-        "remote": "Search the countries you can legally work from remotely. The map moves to them."
+        "include": "Search a place or select a country on the map to add it as a destination. Select it again to remove it.",
+        "exclude": "Search a place or select a country on the map that you never want roles in. Select it again to remove it.",
+        "remote": "Search or select the countries you can legally work from remotely."
       },
       "search": {
         "label": {

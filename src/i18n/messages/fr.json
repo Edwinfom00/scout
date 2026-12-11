@@ -1139,18 +1139,23 @@
       "map": {
         "title": "Carte du monde",
         "label": "Carte du monde",
-        "help": "Faites glisser pour vous déplacer et utilisez la molette ou pincez pour zoomer. La carte montre vos lieux ; utilisez la recherche pour les ajouter.",
+        "help": "Faites glisser pour vous déplacer et utilisez la molette ou pincez pour zoomer. Sélectionnez un pays pour l’ajouter ou le retirer dans le mode actuel. La recherche et les listes offrent les mêmes choix.",
         "loading": "Chargement de la carte…",
         "unavailableTitle": "La carte n’a pas pu s’afficher",
         "unavailableBody": "Votre navigateur n’a pas pu afficher la carte. Utilisez la recherche et les listes pour choisir vos lieux ; le résultat est le même.",
         "zoomIn": "Zoomer",
         "zoomOut": "Dézoomer",
+        "fitPlaces": "Cadrer mes lieux",
         "resetView": "Afficher le monde entier",
         "twoFingers": "Utilisez deux doigts pour déplacer la carte",
         "ctrlScroll": "Utilisez Ctrl + molette pour zoomer sur la carte",
         "cmdScroll": "Utilisez ⌘ + molette pour zoomer sur la carte",
         "pinnedArea": "Zone épinglée",
-        "markerRadius": "Rayon : {radius} km"
+        "markerRadius": "Rayon : {radius} km",
+        "hideMenu": "Masquer le menu",
+        "showMenu": "Afficher le menu",
+        "hideDetails": "Masquer les détails",
+        "showDetails": "Afficher les détails"
       },
       "modes": {
         "label": "Ce qu’ajoute une recherche",
@@ -1159,9 +1164,9 @@
         "exclude": "Éviter"
       },
       "hints": {
-        "include": "Recherchez un pays, une région ou une ville pour l’ajouter comme destination. La carte s’y déplace.",
-        "exclude": "Recherchez un lieu où vous ne voulez jamais de poste. La carte s’y déplace.",
-        "remote": "Recherchez les pays depuis lesquels vous pouvez légalement travailler à distance. La carte s’y déplace."
+        "include": "Recherchez un lieu ou sélectionnez un pays sur la carte pour l’ajouter comme destination. Sélectionnez-le à nouveau pour le retirer.",
+        "exclude": "Recherchez un lieu ou sélectionnez un pays sur la carte où vous ne voulez jamais de poste. Sélectionnez-le à nouveau pour le retirer.",
+        "remote": "Recherchez ou sélectionnez les pays depuis lesquels vous pouvez légalement travailler à distance."
       },
       "search": {
         "label": {
