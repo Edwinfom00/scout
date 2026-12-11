@@ -25,7 +25,7 @@ import type {
   ResumeVersionView,
 } from "@/modules/resume/@types"
 import type { ONBOARDING_STAGE_KEYS, ONBOARDING_STAGE_STATES } from "@/modules/onboarding/constants/journey"
-import type { GEOGRAPHY_MAP_MODES, GEOGRAPHY_PICK_TOOLS, GEOGRAPHY_SECTIONS } from "@/modules/onboarding/constants/geography"
+import type { GEOGRAPHY_MAP_MODES, GEOGRAPHY_SECTIONS } from "@/modules/onboarding/constants/geography"
 import type {
   PROFILE_DIALOG_KINDS,
   PROFILE_ASSIST_ERRORS,
@@ -249,7 +249,5 @@ export type GeographyPlaceSearchStageResult =
   | { ok: false; error: "invalid_input" | "unauthenticated" | "place_data_unavailable" }
 
 export type GeographyMapMode = Member<typeof GEOGRAPHY_MAP_MODES>
-
-export type GeographyPickTool = Member<typeof GEOGRAPHY_PICK_TOOLS>
 
 export type GeographySection = Member<typeof GEOGRAPHY_SECTIONS>

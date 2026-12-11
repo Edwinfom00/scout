@@ -3,7 +3,7 @@ import type {
   GeographyDraftValues,
   LocationRole,
 } from "@/modules/onboarding/hooks/geography-draft";
-import { GLOBE_VIEW } from "@/modules/onboarding/constants/geography";
+import { MAP_VIEW } from "@/modules/onboarding/constants/geography";
 
 const EARTH_RADIUS_KM = 6371.0088;
 
@@ -36,7 +36,7 @@ export type GraticuleCollection = {
   features: LineFeature[];
 };
 
-export type GlobeMarker = {
+export type MapMarker = {
   key: string;
   role: LocationRole;
   locationId: string;
@@ -56,7 +56,7 @@ export function geodesicCircle(
   latitude: number,
   longitude: number,
   radiusKm: number,
-  steps: number = GLOBE_VIEW.circleSteps,
+  steps: number = MAP_VIEW.circleSteps,
 ) {
   const angular = radiusKm / EARTH_RADIUS_KM;
   const lat = toRadians(latitude);
@@ -113,8 +113,8 @@ export function areaCollectionOf(values: GeographyDraftValues): AreaCollection {
   return { type: "FeatureCollection", features };
 }
 
-export function markersOf(values: GeographyDraftValues): GlobeMarker[] {
-  const markers: GlobeMarker[] = [];
+export function markersOf(values: GeographyDraftValues): MapMarker[] {
+  const markers: MapMarker[] = [];
   const add = (
     role: LocationRole,
     location:
@@ -141,7 +141,7 @@ export function markersOf(values: GeographyDraftValues): GlobeMarker[] {
 }
 
 export function graticuleOf(
-  step: number = GLOBE_VIEW.graticuleStepDegrees,
+  step: number = MAP_VIEW.graticuleStepDegrees,
 ): GraticuleCollection {
   const features: LineFeature[] = [];
   for (let longitude = -180; longitude < 180; longitude += step) {

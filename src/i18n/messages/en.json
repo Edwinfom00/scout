@@ -1127,53 +1127,41 @@
     },
     "geography": {
       "title": "Where do you want to work?",
-      "description": "Spin the globe, search for places, and set your rules. {name} only looks for roles that fit them.",
+      "description": "Search for places, see them on the map, and set your rules. {name} only looks for roles that fit them.",
       "back": "Back",
       "savedVersion": "Version {version} saved on {date}.",
       "draftRestored": "Unsaved changes from {date} were restored on this device.",
       "discardDraft": "Discard changes",
-      "equivalentPath": "Everything on the globe can also be done with the search and the lists below.",
       "summary": "{includes, plural, =0 {No destinations} one {# destination} other {# destinations}}, {excludes, plural, =0 {no places avoided} one {# place avoided} other {# places avoided}}, {remote, plural, =0 {no remote countries} one {# remote country} other {# remote countries}}.",
       "save": "Save where I want to work",
       "saveChanges": "Save changes",
       "saving": "Saving…",
-      "globe": {
-        "title": "Interactive globe",
-        "label": "Interactive globe of the world",
-        "help": "Drag to rotate and scroll or pinch to zoom. Select a country to add it in the current mode, or switch to Drop a pin to mark an area. The search field and the lists below offer the same choices.",
-        "loading": "Loading the globe…",
-        "unavailableTitle": "The globe could not be shown",
+      "map": {
+        "title": "World map",
+        "label": "Map of the world",
+        "help": "Drag to move and scroll or pinch to zoom. The map shows your places; use the search to add them.",
+        "loading": "Loading the map…",
+        "unavailableTitle": "The map could not be shown",
         "unavailableBody": "Your browser could not display the map. Use the search and lists to choose your places; the result is the same.",
-        "pauseRotation": "Pause rotation",
-        "resumeRotation": "Resume rotation",
         "zoomIn": "Zoom in",
         "zoomOut": "Zoom out",
-        "resetView": "Show the whole globe",
-        "markerIncluded": "Destination: {name}",
-        "markerExcluded": "Avoided: {name}",
-        "twoFingers": "Use two fingers to move the globe",
-        "ctrlScroll": "Use Ctrl + scroll to zoom the globe",
-        "cmdScroll": "Use ⌘ + scroll to zoom the globe",
+        "resetView": "Show the whole world",
+        "twoFingers": "Use two fingers to move the map",
+        "ctrlScroll": "Use Ctrl + scroll to zoom the map",
+        "cmdScroll": "Use ⌘ + scroll to zoom the map",
         "pinnedArea": "Pinned area",
         "markerRadius": "Radius: {radius} km"
       },
       "modes": {
-        "label": "What a selection does",
+        "label": "What a search adds",
         "include": "Destinations",
         "remote": "Remote",
         "exclude": "Avoid"
       },
-      "tools": {
-        "label": "How to select on the globe",
-        "country": "Countries",
-        "pin": "Drop a pin"
-      },
       "hints": {
-        "include_country": "Select a country, or zoom in and select a city, to add it as a destination. Select it again to remove it.",
-        "include_pin": "Select any point to add an area around it. Set the radius in the list.",
-        "exclude_country": "Select a country or a city you never want roles in.",
-        "exclude_pin": "Select a point to avoid the area around it.",
-        "remote": "Select the countries you can legally work from remotely."
+        "include": "Search a country, region, or city to add it as a destination. The map moves to it.",
+        "exclude": "Search a place you never want roles in. The map moves to it.",
+        "remote": "Search the countries you can legally work from remotely. The map moves to them."
       },
       "search": {
         "label": {
@@ -1199,8 +1187,8 @@
       "locations": {
         "includesTitle": "Destinations",
         "excludesTitle": "Places to avoid",
-        "includesEmpty": "Add countries, regions, cities, or pinned areas from the globe or the search.",
-        "excludesEmpty": "Switch the globe to Avoid to exclude a place.",
+        "includesEmpty": "Add countries, regions, or cities with the search.",
+        "excludesEmpty": "Switch to Avoid and search to exclude a place.",
         "remoteOnly": "You only selected remote work, so destinations are not used. Your places stay here if you turn onsite or hybrid back on.",
         "pinnedArea": "Pinned area",
         "radius": "Radius",
@@ -1209,7 +1197,7 @@
         "priority": "Priority",
         "arrangementsLabel": "Works here",
         "arrangements": "Ways of working in {name}",
-        "show": "Show {name} on the globe",
+        "show": "Show {name} on the map",
         "remove": "Remove {name}",
         "clearAll": "Clear all",
         "limit": "Up to {limit} places"

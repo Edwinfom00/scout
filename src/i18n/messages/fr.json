@@ -1127,53 +1127,41 @@
     },
     "geography": {
       "title": "Où voulez-vous travailler ?",
-      "description": "Faites tourner le globe, recherchez des lieux et fixez vos règles. {name} ne cherche que des postes qui les respectent.",
+      "description": "Recherchez des lieux, voyez-les sur la carte et fixez vos règles. {name} ne cherche que des postes qui les respectent.",
       "back": "Retour",
       "savedVersion": "Version {version} enregistrée le {date}.",
       "draftRestored": "Les modifications non enregistrées du {date} ont été restaurées sur cet appareil.",
       "discardDraft": "Abandonner les modifications",
-      "equivalentPath": "Tout ce qui se fait sur le globe peut aussi se faire avec la recherche et les listes ci-dessous.",
       "summary": "{includes, plural, =0 {Aucune destination} one {# destination} other {# destinations}}, {excludes, plural, =0 {aucun lieu évité} one {# lieu évité} other {# lieux évités}}, {remote, plural, =0 {aucun pays en télétravail} one {# pays en télétravail} other {# pays en télétravail}}.",
       "save": "Enregistrer mes lieux de travail",
       "saveChanges": "Enregistrer les modifications",
       "saving": "Enregistrement…",
-      "globe": {
-        "title": "Globe interactif",
-        "label": "Globe interactif du monde",
-        "help": "Faites glisser pour tourner et faites défiler ou pincez pour zoomer. Sélectionnez un pays pour l’ajouter dans le mode actuel, ou passez à Épingler pour marquer une zone. La recherche et les listes ci-dessous offrent les mêmes choix.",
-        "loading": "Chargement du globe…",
-        "unavailableTitle": "Le globe n’a pas pu s’afficher",
+      "map": {
+        "title": "Carte du monde",
+        "label": "Carte du monde",
+        "help": "Faites glisser pour vous déplacer et utilisez la molette ou pincez pour zoomer. La carte montre vos lieux ; utilisez la recherche pour les ajouter.",
+        "loading": "Chargement de la carte…",
+        "unavailableTitle": "La carte n’a pas pu s’afficher",
         "unavailableBody": "Votre navigateur n’a pas pu afficher la carte. Utilisez la recherche et les listes pour choisir vos lieux ; le résultat est le même.",
-        "pauseRotation": "Mettre la rotation en pause",
-        "resumeRotation": "Reprendre la rotation",
         "zoomIn": "Zoomer",
         "zoomOut": "Dézoomer",
-        "resetView": "Afficher tout le globe",
-        "markerIncluded": "Destination : {name}",
-        "markerExcluded": "Évité : {name}",
-        "twoFingers": "Utilisez deux doigts pour déplacer le globe",
-        "ctrlScroll": "Utilisez Ctrl + molette pour zoomer sur le globe",
-        "cmdScroll": "Utilisez ⌘ + molette pour zoomer sur le globe",
+        "resetView": "Afficher le monde entier",
+        "twoFingers": "Utilisez deux doigts pour déplacer la carte",
+        "ctrlScroll": "Utilisez Ctrl + molette pour zoomer sur la carte",
+        "cmdScroll": "Utilisez ⌘ + molette pour zoomer sur la carte",
         "pinnedArea": "Zone épinglée",
         "markerRadius": "Rayon : {radius} km"
       },
       "modes": {
-        "label": "Effet d’une sélection",
+        "label": "Ce qu’ajoute une recherche",
         "include": "Destinations",
         "remote": "Télétravail",
         "exclude": "Éviter"
       },
-      "tools": {
-        "label": "Mode de sélection sur le globe",
-        "country": "Pays",
-        "pin": "Épingler"
-      },
       "hints": {
-        "include_country": "Sélectionnez un pays, ou zoomez et sélectionnez une ville, pour l’ajouter comme destination. Sélectionnez-le à nouveau pour le retirer.",
-        "include_pin": "Sélectionnez un point pour ajouter une zone autour. Réglez le rayon dans la liste.",
-        "exclude_country": "Sélectionnez un pays ou une ville où vous ne voulez jamais de poste.",
-        "exclude_pin": "Sélectionnez un point pour éviter la zone autour.",
-        "remote": "Sélectionnez les pays depuis lesquels vous pouvez légalement télétravailler."
+        "include": "Recherchez un pays, une région ou une ville pour l’ajouter comme destination. La carte s’y déplace.",
+        "exclude": "Recherchez un lieu où vous ne voulez jamais de poste. La carte s’y déplace.",
+        "remote": "Recherchez les pays depuis lesquels vous pouvez légalement travailler à distance. La carte s’y déplace."
       },
       "search": {
         "label": {
@@ -1199,8 +1187,8 @@
       "locations": {
         "includesTitle": "Destinations",
         "excludesTitle": "Lieux à éviter",
-        "includesEmpty": "Ajoutez des pays, régions, villes ou zones épinglées depuis le globe ou la recherche.",
-        "excludesEmpty": "Passez le globe en mode Éviter pour exclure un lieu.",
+        "includesEmpty": "Ajoutez des pays, régions ou villes avec la recherche.",
+        "excludesEmpty": "Passez en mode Éviter et recherchez un lieu à exclure.",
         "remoteOnly": "Vous n’avez choisi que le télétravail : les destinations ne sont pas utilisées. Vos lieux restent ici si vous réactivez le travail sur site ou hybride.",
         "pinnedArea": "Zone épinglée",
         "radius": "Rayon",
@@ -1209,7 +1197,7 @@
         "priority": "Priorité",
         "arrangementsLabel": "Ici en",
         "arrangements": "Modes de travail à {name}",
-        "show": "Afficher {name} sur le globe",
+        "show": "Afficher {name} sur la carte",
         "remove": "Retirer {name}",
         "clearAll": "Tout effacer",
         "limit": "Jusqu’à {limit} lieux"

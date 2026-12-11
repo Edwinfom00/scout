@@ -1,25 +1,19 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeftIcon, ArrowRightIcon, CrosshairIcon, EarthIcon, FlagIcon, HistoryIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, EarthIcon, HistoryIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { FormMessage } from "@/components/shared/form-message"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { PlaceCandidate, SearchablePlaceKind } from "@/modules/geography/@types"
 import { GEOGRAPHY_LIMITS, SEARCHABLE_PLACE_KINDS } from "@/modules/geography/constants/target"
-import type {
-  GeographyMapMode,
-  GeographyPickTool,
-  GeographySection,
-  OnboardingOverview,
-} from "@/modules/onboarding/@types"
-import { GEOGRAPHY_MAP_MODES, GEOGRAPHY_PICK_TOOLS, GLOBE_COLORS } from "@/modules/onboarding/constants/geography"
+import type { GeographyMapMode, GeographySection, OnboardingOverview } from "@/modules/onboarding/@types"
+import { GEOGRAPHY_MAP_MODES, MAP_COLORS } from "@/modules/onboarding/constants/geography"
 import {
   acceptedPhysicalArrangements,
   addLocation,
   hasPlace,
-  pointPlaceId,
   removeLocation,
   toggleCountry,
   updateExclude,
@@ -31,8 +25,8 @@ import {
 import { useGeographicTarget } from "@/modules/onboarding/hooks/use-geographic-target"
 import { useReducedMotion } from "@/modules/onboarding/hooks/use-reduced-motion"
 import { useCountryName } from "@/modules/onboarding/ui/components/geography-format"
-import { GeographyGlobe, type GlobeCity, type GlobeFocus } from "@/modules/onboarding/ui/components/geography-globe"
 import { GeographyLocationList } from "@/modules/onboarding/ui/components/geography-location-list"
+import { GeographyMap, type MapFocus } from "@/modules/onboarding/ui/components/geography-map"
 import {
   RelocationSection,
   SponsorshipSection,
@@ -51,8 +45,6 @@ type GeographyStageProps = Pick<OnboardingOverview, "geography" | "persona"> & {
   onConfirmed?: () => void
 }
 
-type GlobeHintKey = "remote" | `${Exclude<GeographyMapMode, "remote">}_${GeographyPickTool}`
-
 const SEARCH_KINDS: Record<GeographyMapMode, readonly SearchablePlaceKind[]> = {
   include: SEARCHABLE_PLACE_KINDS,
   remote: ["country"],
@@ -60,9 +52,9 @@ const SEARCH_KINDS: Record<GeographyMapMode, readonly SearchablePlaceKind[]> = {
 }
 
 const MODE_SWATCHES: Record<GeographyMapMode, string> = {
-  include: GLOBE_COLORS.include,
-  remote: GLOBE_COLORS.remote,
-  exclude: GLOBE_COLORS.exclude,
+  include: MAP_COLORS.include,
+  remote: MAP_COLORS.remote,
+  exclude: MAP_COLORS.exclude,
 }
 
 const PANEL_CLASS = "flex flex-col gap-5 rounded-2xl border bg-card/60 p-4 shadow-xs backdrop-blur-md sm:p-5"
@@ -100,14 +92,11 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
   const { values, update, issues } = target
   const [section, setSection] = useState<GeographySection>("targets")
   const [mode, setMode] = useState<GeographyMapMode>("include")
-  const [tool, setTool] = useState<GeographyPickTool>("country")
-  const [focus, setFocus] = useState<GlobeFocus | null>(null)
+  const [focus, setFocus] = useState<MapFocus | null>(null)
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null)
   const [announcement, setAnnouncement] = useState("")
   const agentName = persona.current?.displayName ?? persona.catalog.defaults.displayName
   const accentStyle = personaAccentStyle(persona.catalog, persona.current?.accentColorKey)
-  const effectiveTool: GeographyPickTool = mode === "remote" ? "country" : tool
-  const hintKey: GlobeHintKey = mode === "remote" ? "remote" : `${mode}_${effectiveTool}`
   const accepted = acceptedPhysicalArrangements(values)
   const issueCount = Object.keys(issues).length
   const disabled = target.isPending
@@ -118,7 +107,7 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
     containerRef.current?.querySelector<HTMLHeadingElement>("h1")?.focus()
   }, [])
 
-  const focusOn = (latitude: number | null, longitude: number | null, kind: GlobeFocus["kind"]) => {
+  const focusOn = (latitude: number | null, longitude: number | null, kind: MapFocus["kind"]) => {
     if (latitude === null || longitude === null) return
     setFocus((previous) => ({ key: (previous?.key ?? 0) + 1, latitude, longitude, kind }))
   }
@@ -156,44 +145,6 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
     setAnnouncement(tg(removing ? "announce.remoteRemoved" : "announce.remoteAdded", { name: countryName(code) }))
   }
 
-  const pickCountry = (code: string) => {
-    if (mode === "remote") {
-      toggleRemoteCountry(code)
-      return
-    }
-    const placeId = `country:${code}`
-    const existing = (mode === "include" ? values.includes : values.excludes).find(
-      (location) => location.place.placeId === placeId,
-    )
-    if (existing) {
-      update((previous) => removeLocation(previous, mode, existing.id))
-      setAnnouncement(tg("announce.removed", { name: existing.place.name }))
-      return
-    }
-    addPlace(mode, { placeId, kind: "country", name: countryName(code), countryCode: code, latitude: null, longitude: null })
-  }
-
-  const pickCity = (city: GlobeCity) => {
-    if (mode === "remote") {
-      toggleRemoteCountry(city.countryCode)
-      return
-    }
-    const existing = (mode === "include" ? values.includes : values.excludes).find(
-      (location) => location.place.placeId === city.placeId,
-    )
-    if (existing) {
-      update((previous) => removeLocation(previous, mode, existing.id))
-      setAnnouncement(tg("announce.removed", { name: existing.place.name }))
-      return
-    }
-    addPlace(mode, { kind: "city", ...city })
-  }
-
-  const pickPoint = (latitude: number, longitude: number) => {
-    if (mode === "remote") return
-    addPlace(mode, { placeId: pointPlaceId(latitude, longitude), kind: "point", name: "", countryCode: null, latitude, longitude })
-  }
-
   const pickCandidate = (candidate: PlaceCandidate) => {
     focusOn(candidate.latitude, candidate.longitude, candidate.kind)
     if (mode === "remote") {
@@ -211,18 +162,6 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
       focusOn(location.place.latitude, location.place.longitude, location.place.kind)
       setAnnouncement(labelOf(location.place))
     }
-  }
-
-  const selectFromGlobe = (role: LocationRole, id: string) => {
-    setSection("targets")
-    setSelectedLocationId(id)
-    requestAnimationFrame(() =>
-      document
-        .querySelector(`[data-location-id="${id}"]`)
-        ?.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" }),
-    )
-    const location = locationById(values, role, id)
-    if (location) setAnnouncement(labelOf(location.place))
   }
 
   const showLocation = (role: LocationRole, id: string) => {
@@ -342,19 +281,13 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
           className="relative flex flex-col gap-2 xl:sticky xl:top-20 xl:col-start-2 xl:row-span-2 xl:row-start-1 2xl:row-span-1"
         >
           <h2 id="geography-map-title" className="sr-only">
-            {tg("globe.title")}
+            {tg("map.title")}
           </h2>
-          <GeographyGlobe
+          <GeographyMap
             values={values}
-            mode={mode}
-            tool={effectiveTool}
             focus={focus}
             reducedMotion={reducedMotion}
             selectedLocationId={selectedLocationId}
-            onCountryPick={pickCountry}
-            onCityPick={pickCity}
-            onPointPick={pickPoint}
-            onMarkerSelect={selectFromGlobe}
             countryName={countryName}
             className="h-[24rem] sm:h-[30rem] xl:h-[calc(100svh-9rem)] xl:min-h-[34rem]"
           />
@@ -374,29 +307,9 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
                 </button>
               ))}
             </div>
-            {mode !== "remote" ? (
-              <div role="radiogroup" aria-label={tg("tools.label")} className={cn(SEGMENT_GROUP_CLASS, "pointer-events-auto")}>
-                {GEOGRAPHY_PICK_TOOLS.map((option) => {
-                  const Icon = option === "country" ? FlagIcon : CrosshairIcon
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      role="radio"
-                      aria-checked={tool === option}
-                      onClick={() => setTool(option)}
-                      className={cn(SEGMENT_CLASS, tool === option && SEGMENT_ACTIVE_CLASS)}
-                    >
-                      <Icon aria-hidden="true" className="size-3.5" />
-                      {tg(`tools.${option}`)}
-                    </button>
-                  )
-                })}
-              </div>
-            ) : null}
           </div>
           <p className="text-center text-xs text-pretty text-muted-foreground">
-            {tg(`hints.${hintKey}`)} {tg("equivalentPath")}
+            {tg(`hints.${mode}`)}
           </p>
           <p aria-live="polite" className="sr-only">
             {announcement}
