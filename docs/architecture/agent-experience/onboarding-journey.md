@@ -126,6 +126,8 @@ Unchanged from M0.8: optional, per-capability scopes, read and act consent separ
 
 Personality and persona settings are not inputs to the generated policy's authority content.
 
+**Implemented in part (M2.14):** the initial mode, separate provisional email-send action-class decisions for eligible Gmail and Outlook connections, and four versioned English/French communication templates with resolved previews and mode eligibility ([ADR 0042](../decisions/0042-autonomy-boundaries-and-templates.md)). The generated policy, canonical rendering, export, full review, and approval are not built, so stage 8 remains in progress after these boundaries are set.
+
 ## 8. Stage 9: agreement
 
 Unchanged from M0.6. The current professionally reviewed AI Delegation Agreement is shown in full with export and accepted affirmatively.

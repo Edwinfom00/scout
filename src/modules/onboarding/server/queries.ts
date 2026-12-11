@@ -16,6 +16,7 @@ import {
   getToolConnectionsStatus,
   isConnectionBrokerConfigured,
 } from "@/modules/connections/server/queries"
+import { getDelegationStatus } from "@/modules/delegation/server/queries"
 import { getGeographyGate, getGeographyStatus } from "@/modules/geography/server/queries"
 import {
   getCareerObjectivesGate,
@@ -39,6 +40,9 @@ import type { ResumeLanguage } from "@/modules/resume/@types"
 import { RESUME_ASSIST_INFERENCE, RESUME_LANGUAGES } from "@/modules/resume/constants/resume"
 import { getMasterResumeGate, getMasterResumeOverview } from "@/modules/resume/server/queries"
 import { isResumeAssistConfigured } from "@/modules/resume/server/resume"
+import type { TemplateLanguage } from "@/modules/templates/@types"
+import { TEMPLATE_LANGUAGES } from "@/modules/templates/constants/templates"
+import { getTemplatesStatus } from "@/modules/templates/server/queries"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { ONBOARDING_ROUTES } from "@/modules/onboarding/constants/routes"
 import {
@@ -46,6 +50,7 @@ import {
   toCareerObjectivesSuggestions,
   toCurrencyChoices,
 } from "@/modules/onboarding/server/career-objectives-stage"
+import { autonomyStateOf, eligibleActionConnectionsOf, toAutonomyStageView } from "@/modules/onboarding/server/autonomy-stage"
 import { toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import { catalogSlugsOf, toToolConnectionsStageView } from "@/modules/onboarding/server/tool-connections-stage"
 import {
@@ -120,6 +125,15 @@ function resumeLanguageOf(locale: string): ResumeLanguage {
   return (RESUME_LANGUAGES as readonly string[]).includes(locale) ? (locale as ResumeLanguage) : "en"
 }
 
+function templateLanguageOf(locale: string): TemplateLanguage {
+  return (TEMPLATE_LANGUAGES as readonly string[]).includes(locale) ? (locale as TemplateLanguage) : "en"
+}
+
+function presentText(value: string | null | undefined) {
+  const trimmed = value?.trim()
+  return trimmed ? trimmed : undefined
+}
+
 export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   const session = await getCurrentSession()
   if (!session) {
@@ -139,6 +153,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
     objectives,
     currencies,
     connections,
+    templates,
   ] =
     await Promise.all([
       getMyConsentStatus(),
@@ -153,6 +168,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       getCareerObjectivesStatus(session.user.id),
       listCurrencies(),
       getToolConnectionsStatus(session.user.id),
+      getTemplatesStatus(session.user.id),
     ])
   if (
     !statuses.ok ||
@@ -162,10 +178,13 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
     !resume.ok ||
     !geography.ok ||
     !objectives.ok ||
-    !connections.ok
+    !connections.ok ||
+    !templates.ok
   ) {
     throw new OnboardingStateUnavailableError()
   }
+  const delegation = await getDelegationStatus(session.user.id, eligibleActionConnectionsOf(connections.value))
+  if (!delegation.ok) throw new OnboardingStateUnavailableError()
 
   const noticeStatus = statuses.value.find(
     (status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND,
@@ -189,6 +208,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       geography: geography.value.state,
       careerObjectives: objectives.value.state,
       toolConnections: connections.value.state,
+      autonomyBoundaries: autonomyStateOf(delegation.value, templates.value),
     }),
     noticeState,
     acknowledgement:
@@ -242,11 +262,20 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       view: toToolConnectionsStageView(connections.value, await describeCatalogToolkits(catalogSlugsOf(connections.value))),
       available: isConnectionBrokerConfigured(),
     },
+    autonomy: {
+      view: toAutonomyStageView(delegation.value, templates.value),
+      preview: {
+        my_name: presentText(session.user.name),
+        my_headline: presentText(profileStatus.value.state === "confirmed" ? profileStatus.value.current.facts.headline : null),
+        role_title: presentText(objectives.value.current?.objectives.roles[0]?.title),
+      },
+      defaultLanguage: templateLanguageOf(locale),
+    },
   }
 }
 
 export async function getOnboardingProgress(userId: string): Promise<OnboardingProgress | null> {
-  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geographyGate, objectivesGate, connections] = await Promise.all([
+  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geographyGate, objectivesGate, connections, templates] = await Promise.all([
     getMyConsentStatus(),
     getMyAiProcessingStatus(),
     getMyPersonaStatus(),
@@ -255,6 +284,7 @@ export async function getOnboardingProgress(userId: string): Promise<OnboardingP
     getGeographyGate(userId),
     getCareerObjectivesGate(userId),
     getToolConnectionsStatus(userId),
+    getTemplatesStatus(userId),
   ])
   if (
     !statuses.ok ||
@@ -264,10 +294,13 @@ export async function getOnboardingProgress(userId: string): Promise<OnboardingP
     !resumeGate.ok ||
     !geographyGate.ok ||
     !objectivesGate.ok ||
-    !connections.ok
+    !connections.ok ||
+    !templates.ok
   ) {
     return null
   }
+  const delegation = await getDelegationStatus(userId, eligibleActionConnectionsOf(connections.value))
+  if (!delegation.ok) return null
   const noticeStatus = statuses.value.find((status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND)
   return deriveOnboardingProgress({
     notice: toBaseNoticeState(noticeStatus?.state ?? "not_accepted"),
@@ -278,6 +311,7 @@ export async function getOnboardingProgress(userId: string): Promise<OnboardingP
     geography: geographyGate.value.state,
     careerObjectives: objectivesGate.value.state,
     toolConnections: connections.value.state,
+    autonomyBoundaries: autonomyStateOf(delegation.value, templates.value),
   })
 }
 

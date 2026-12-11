@@ -3,6 +3,7 @@ import type { AiProcessingConsentState, LegalConsentState } from "@/modules/cons
 import type { ResumeGateState } from "@/modules/resume/@types"
 import type {
   AiConsentState,
+  AutonomyStageState,
   CareerObjectivesStageState,
   BaseNoticeState,
   GeographyStageState,
@@ -80,6 +81,12 @@ const TOOL_CONNECTIONS_STAGE_STATES: Record<ToolConnectionsStageState, Onboardin
   not_decided: "not_started",
 }
 
+const AUTONOMY_STAGE_STATES: Record<AutonomyStageState, OnboardingStageState> = {
+  boundaries_set: "in_progress",
+  in_progress: "in_progress",
+  not_started: "not_started",
+}
+
 function isAvailable(key: OnboardingStageKey) {
   return (AVAILABLE_ONBOARDING_STAGES as readonly OnboardingStageKey[]).includes(key)
 }
@@ -93,6 +100,7 @@ function stageStateOf(key: OnboardingStageKey, records: OnboardingRecordStates):
   if (key === "geography") return GEOGRAPHY_STAGE_STATES[records.geography]
   if (key === "career_objectives") return CAREER_OBJECTIVES_STAGE_STATES[records.careerObjectives]
   if (key === "tool_connections") return TOOL_CONNECTIONS_STAGE_STATES[records.toolConnections]
+  if (key === "autonomy_boundaries") return AUTONOMY_STAGE_STATES[records.autonomyBoundaries]
   return "not_started"
 }
 

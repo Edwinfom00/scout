@@ -1705,6 +1705,145 @@
         "loading": "Searching Composio"
       },
       "manage": "Manage"
+    },
+    "autonomy": {
+      "title": "Set the line {name} cannot cross",
+      "description": "Choose how independently {name} may work, decide every external action separately, and review the words used to contact people. A connection alone never grants permission.",
+      "set": "Set",
+      "ledger": {
+        "label": "Autonomy boundary progress",
+        "mode": "Working mode",
+        "actions": "Action permissions",
+        "templates": "Message templates"
+      },
+      "mode": {
+        "title": "Choose a working mode",
+        "description": "The mode sets the broad authority boundary. You can lower it at any time.",
+        "legend": "Choose how {name} may work",
+        "current": "Current",
+        "canLabel": "Can",
+        "neverLabel": "Cannot",
+        "pick": "Choose a mode",
+        "choose": "Use {mode}",
+        "hint": "Raising authority later always requires another explicit choice.",
+        "options": {
+          "discovery": {
+            "name": "Discovery",
+            "summary": "{name} finds and explains opportunities while you stay in control.",
+            "can": "Search, compare, rank, and recommend roles.",
+            "never": "Draft or perform an external action."
+          },
+          "copilot": {
+            "name": "Copilot",
+            "summary": "{name} prepares work, but you approve the exact final action.",
+            "can": "Draft messages and prepare applications for review.",
+            "never": "Send or submit without your final approval."
+          },
+          "autopilot": {
+            "name": "Autopilot",
+            "summary": "{name} may perform only the action classes you grant below.",
+            "can": "Act within an approved policy, tool scope, template, and daily limit.",
+            "never": "Invent facts, exceed limits, or decide outside a granted class."
+          }
+        }
+      },
+      "actions": {
+        "title": "Decide external actions",
+        "sectionDescription": "Autopilot permission is separate for every action and connected account.",
+        "description": "Nothing is granted by default. Each permission has a daily ceiling and remains revocable.",
+        "notAutopilot": "{name} cannot act independently in {mode}. These permissions stay off.",
+        "noMode": "Choose a working mode before deciding what {name} may do.",
+        "emailSend": "Send email",
+        "via": "via {tool}",
+        "lost": "Permission inactive because {tool} access was lost",
+        "granted": "Granted · up to {count} per day",
+        "withheld": "Withheld",
+        "undecided": "Decision required",
+        "notEligible": "Connect {tool} with Act access before this permission can be granted.",
+        "rulesLabel": "Rules that always apply to {name}",
+        "rules": {
+          "approved_templates_only": "Use only a template you reviewed.",
+          "verified_recipients_only": "Send only to a verified recipient.",
+          "daily_limit": "Stop at the daily limit.",
+          "stops_on_unknowns": "Pause when a fact, recipient, or instruction is unclear.",
+          "revocable_anytime": "Revocation takes effect immediately for new work."
+        },
+        "limitLabel": "Daily ceiling",
+        "limitOption": "{count}/day",
+        "grant": "Grant permission",
+        "withhold": "Withhold",
+        "limitRequired": "Choose a daily ceiling before granting this permission.",
+        "planned": {
+          "label": "Not available yet",
+          "application_submit": "Submit applications",
+          "calendar_schedule": "Schedule calendar events"
+        }
+      },
+      "templates": {
+        "title": "Review communication templates",
+        "sectionDescription": "These are the starting words for outreach and follow-up. Your agent name is never used as the sender.",
+        "description": "Review all four templates, preview their variables, and choose where each template is eligible.",
+        "progress": "{reviewed}/{total} reviewed",
+        "listLabel": "Communication templates",
+        "reviewed": "Reviewed",
+        "needsReview": "Needs review",
+        "items": {
+          "recruiter_outreach": { "name": "Recruiter outreach" },
+          "application_cover_note": { "name": "Application cover note" },
+          "follow_up": { "name": "Application follow-up" },
+          "interview_thank_you": { "name": "Interview thank-you" }
+        },
+        "languageLabel": "Template language",
+        "languages": {
+          "en": "English",
+          "fr": "French"
+        },
+        "subjectLabel": "Subject",
+        "bodyLabel": "Message",
+        "variablesHint": "Available variables: {{recipient_name}}, {{company_name}}, {{role_title}}, {{my_name}}, and {{my_headline}}.",
+        "modesLabel": "Eligible modes",
+        "modesHint": "Copilot still requires approval of the final message. Autopilot also requires a separate action permission. Leaving both off keeps this template unavailable.",
+        "modes": {
+          "copilot": "Copilot",
+          "autopilot": "Autopilot"
+        },
+        "saveChanges": "Save new version",
+        "confirm": "Review and confirm",
+        "issues": {
+          "required": "This field is required.",
+          "too_short": "Add enough detail for a useful message.",
+          "too_long": "Shorten this text to the displayed limit.",
+          "unknown_variable": "Use only the variables listed below the message.",
+          "invalid_value": "This value is not valid."
+        },
+        "preview": {
+          "title": "Resolved preview",
+          "emptySubject": "Your subject appears here",
+          "emptyBody": "Your message appears here",
+          "samples": {
+            "recipient_name": "Alex Martin",
+            "company_name": "Northstar Labs",
+            "role_title": "Product Designer",
+            "my_name": "Your name",
+            "my_headline": "an experienced professional"
+          }
+        }
+      },
+      "policy": {
+        "readyTitle": "Your boundaries are recorded",
+        "readyDescription": "The next part of this step will generate the full delegation policy from these choices. Step 9 remains in progress until you review and approve that exact policy version.",
+        "pendingTitle": "Finish each boundary before policy review",
+        "pendingDescription": "Choose a mode, decide every eligible Autopilot action, and review all four communication templates."
+      },
+      "errors": {
+        "invalid_input": "That choice is not valid. Review it and try again.",
+        "unauthenticated": "Your session ended. Sign in again to continue.",
+        "stage_locked": "Finish the earlier onboarding steps first.",
+        "store_unavailable": "Your choice could not be saved. Try again in a moment.",
+        "autopilot_required": "Choose Autopilot before granting an external action.",
+        "connection_not_eligible": "This account is not connected with Act access.",
+        "generic": "Something went wrong. Try again."
+      }
     }
   }
 }

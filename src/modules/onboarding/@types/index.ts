@@ -11,6 +11,21 @@ import type {
 } from "@/modules/connections/@types"
 import type { AiProcessingDecision } from "@/modules/consent/@types"
 import type {
+  ActionClassDecisionKind,
+  ActionClassKey,
+  ActionClassRule,
+  ActionConnection,
+  DelegationMode,
+} from "@/modules/delegation/@types"
+import type {
+  TemplateIssues,
+  TemplateKey,
+  TemplateLanguage,
+  TemplateMode,
+  TemplatePreviewValues,
+  TemplatePurpose,
+} from "@/modules/templates/@types"
+import type {
   GeographicFeatureCollection,
   GeographicTargetContent,
   GeographyIssues,
@@ -51,6 +66,7 @@ import type {
   GEOGRAPHY_STAGE_ERRORS,
   CAREER_OBJECTIVES_STAGE_ERRORS,
   TOOL_CONNECTIONS_STAGE_ERRORS,
+  AUTONOMY_STAGE_ERRORS,
 } from "@/modules/onboarding/constants/messages"
 
 type Member<T extends readonly unknown[]> = T[number]
@@ -87,6 +103,8 @@ export type CareerObjectivesStageState = "confirmed" | "not_confirmed"
 
 export type ToolConnectionsStageState = ToolConnectionsStage
 
+export type AutonomyStageState = "not_started" | "in_progress" | "boundaries_set"
+
 export type OnboardingRecordStates = {
   notice: BaseNoticeState
   aiConsent: AiConsentState
@@ -96,6 +114,7 @@ export type OnboardingRecordStates = {
   geography: GeographyStageState
   careerObjectives: CareerObjectivesStageState
   toolConnections: ToolConnectionsStageState
+  autonomyBoundaries: AutonomyStageState
 }
 
 export type BaseNoticeBlock =
@@ -189,6 +208,7 @@ export type OnboardingOverview = {
   geography: GeographyStageOverview
   careerObjectives: CareerObjectivesStageOverview
   toolConnections: ToolConnectionsStageOverview
+  autonomy: AutonomyStageOverview
 }
 
 export type OnboardingResult = { ok: true } | { ok: false; error: OnboardingError }
@@ -363,3 +383,52 @@ export type ToolCatalogSearchStageResult =
 export type ToolConnectionVerifyStageResult =
   | { ok: true; value: { check: ConnectionCheck; view: ToolConnectionsStageView } }
   | { ok: false; error: ToolConnectionsStageError }
+
+export type AutonomyStageError = Member<typeof AUTONOMY_STAGE_ERRORS>
+
+export type ActionClassView = {
+  actionClass: ActionClassKey
+  connection: ActionConnection
+  eligible: boolean
+  effective: boolean
+  decision: ActionClassDecisionKind | null
+  dailyLimit: number | null
+  decidedAt: Date | null
+  rules: readonly ActionClassRule[]
+}
+
+export type TemplateVersionView = {
+  version: number
+  language: TemplateLanguage
+  subject: string
+  body: string
+  allowedModes: readonly TemplateMode[]
+  confirmedAt: Date
+}
+
+export type TemplateView = {
+  templateKey: TemplateKey
+  purpose: TemplatePurpose
+  reviewed: boolean
+  current: TemplateVersionView | null
+}
+
+export type AutonomyStageView = {
+  state: AutonomyStageState
+  mode: { mode: DelegationMode; selectedAt: Date } | null
+  actionClasses: readonly ActionClassView[]
+  templates: readonly TemplateView[]
+}
+
+export type AutonomyStageOverview = {
+  view: AutonomyStageView
+  preview: Partial<TemplatePreviewValues>
+  defaultLanguage: TemplateLanguage
+}
+
+export type AutonomyStageResult = { ok: true; value: AutonomyStageView } | { ok: false; error: AutonomyStageError }
+
+export type TemplateStageResult =
+  | { ok: true; value: AutonomyStageView }
+  | { ok: false; error: "invalid_input"; issues: TemplateIssues }
+  | { ok: false; error: Exclude<AutonomyStageError, "invalid_input"> }

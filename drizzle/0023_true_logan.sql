@@ -1,0 +1,3 @@
+ALTER TABLE "action_class_decision" DROP CONSTRAINT "action_class_decision_daily_limit_check";--> statement-breakpoint
+ALTER TABLE "action_class_decision" ADD COLUMN "connection_record_id" uuid;--> statement-breakpoint
+ALTER TABLE "action_class_decision" ADD CONSTRAINT "action_class_decision_daily_limit_check" CHECK (("action_class_decision"."decision" = 'granted' and "action_class_decision"."daily_limit" in (1, 3, 5, 10) and "action_class_decision"."connection_record_id" is not null) or ("action_class_decision"."decision" = 'withheld' and "action_class_decision"."daily_limit" is null and "action_class_decision"."connection_record_id" is null));

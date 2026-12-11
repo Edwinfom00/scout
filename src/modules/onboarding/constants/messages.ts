@@ -43,6 +43,15 @@ export const TOOL_CONNECTIONS_STAGE_ERRORS = [
   "toolkit_unavailable",
 ] as const
 
+export const AUTONOMY_STAGE_ERRORS = [
+  "invalid_input",
+  "unauthenticated",
+  "stage_locked",
+  "store_unavailable",
+  "autopilot_required",
+  "connection_not_eligible",
+] as const
+
 export const PROFILE_ASSIST_ERRORS = [
   "invalid_input",
   "unauthenticated",

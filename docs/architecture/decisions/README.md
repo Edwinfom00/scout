@@ -44,6 +44,7 @@ Status: **Established process**.
 - [0039: Career objectives stage](0039-career-objectives-stage.md)
 - [0040: Composio setup and connection hook](0040-composio-setup-and-connection-hook.md)
 - [0041: Tool connections stage](0041-tool-connections-stage.md)
+- [0042: Autonomy boundaries and communication templates](0042-autonomy-boundaries-and-templates.md)
 
 ## Proposed decisions
 

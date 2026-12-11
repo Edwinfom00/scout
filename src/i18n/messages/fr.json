@@ -1705,6 +1705,145 @@
         "loading": "Recherche dans Composio"
       },
       "manage": "Gérer"
+    },
+    "autonomy": {
+      "title": "Fixez la limite que {name} ne peut pas franchir",
+      "description": "Choisissez le degré d’autonomie de {name}, décidez séparément de chaque action externe et relisez les mots utilisés pour contacter des personnes. Une connexion seule n’accorde jamais d’autorisation.",
+      "set": "Défini",
+      "ledger": {
+        "label": "Progression des limites d’autonomie",
+        "mode": "Mode de travail",
+        "actions": "Autorisations d’action",
+        "templates": "Modèles de messages"
+      },
+      "mode": {
+        "title": "Choisissez un mode de travail",
+        "description": "Le mode fixe la limite générale d’autorité. Vous pouvez la réduire à tout moment.",
+        "legend": "Choisissez comment {name} peut travailler",
+        "current": "Actuel",
+        "canLabel": "Peut",
+        "neverLabel": "Ne peut pas",
+        "pick": "Choisir un mode",
+        "choose": "Utiliser {mode}",
+        "hint": "Toute augmentation d’autorité exigera toujours un nouveau choix explicite.",
+        "options": {
+          "discovery": {
+            "name": "Découverte",
+            "summary": "{name} trouve et explique les opportunités, tandis que vous gardez le contrôle.",
+            "can": "Rechercher, comparer, classer et recommander des postes.",
+            "never": "Rédiger ou effectuer une action externe."
+          },
+          "copilot": {
+            "name": "Copilote",
+            "summary": "{name} prépare le travail, mais vous approuvez l’action finale exacte.",
+            "can": "Rédiger des messages et préparer des candidatures à relire.",
+            "never": "Envoyer ou soumettre sans votre approbation finale."
+          },
+          "autopilot": {
+            "name": "Pilote automatique",
+            "summary": "{name} peut uniquement effectuer les catégories d’actions que vous autorisez ci-dessous.",
+            "can": "Agir selon une politique, un accès, un modèle et une limite quotidienne approuvés.",
+            "never": "Inventer des faits, dépasser les limites ou agir hors d’une catégorie autorisée."
+          }
+        }
+      },
+      "actions": {
+        "title": "Décidez des actions externes",
+        "sectionDescription": "En mode Pilote automatique, l’autorisation est séparée pour chaque action et chaque compte connecté.",
+        "description": "Rien n’est autorisé par défaut. Chaque permission possède un plafond quotidien et reste révocable.",
+        "notAutopilot": "{name} ne peut pas agir de façon autonome en mode {mode}. Ces autorisations restent désactivées.",
+        "noMode": "Choisissez un mode de travail avant de décider ce que {name} peut faire.",
+        "emailSend": "Envoyer un e-mail",
+        "via": "via {tool}",
+        "lost": "Autorisation inactive car l’accès à {tool} a été perdu",
+        "granted": "Autorisé · jusqu’à {count} par jour",
+        "withheld": "Refusé",
+        "undecided": "Décision requise",
+        "notEligible": "Connectez {tool} avec l’accès Agir avant d’accorder cette autorisation.",
+        "rulesLabel": "Règles qui s’appliquent toujours à {name}",
+        "rules": {
+          "approved_templates_only": "Utiliser uniquement un modèle que vous avez relu.",
+          "verified_recipients_only": "Envoyer uniquement à un destinataire vérifié.",
+          "daily_limit": "S’arrêter à la limite quotidienne.",
+          "stops_on_unknowns": "Suspendre si un fait, un destinataire ou une instruction est incertain.",
+          "revocable_anytime": "La révocation s’applique immédiatement aux nouveaux travaux."
+        },
+        "limitLabel": "Plafond quotidien",
+        "limitOption": "{count}/jour",
+        "grant": "Accorder l’autorisation",
+        "withhold": "Refuser",
+        "limitRequired": "Choisissez un plafond quotidien avant d’accorder cette autorisation.",
+        "planned": {
+          "label": "Pas encore disponible",
+          "application_submit": "Soumettre des candidatures",
+          "calendar_schedule": "Planifier des événements"
+        }
+      },
+      "templates": {
+        "title": "Relisez les modèles de communication",
+        "sectionDescription": "Ce sont les textes de départ pour la prise de contact et les relances. Le nom de votre agent n’est jamais utilisé comme expéditeur.",
+        "description": "Relisez les quatre modèles, prévisualisez leurs variables et choisissez où chacun peut être utilisé.",
+        "progress": "{reviewed}/{total} relus",
+        "listLabel": "Modèles de communication",
+        "reviewed": "Relu",
+        "needsReview": "À relire",
+        "items": {
+          "recruiter_outreach": { "name": "Prise de contact recruteur" },
+          "application_cover_note": { "name": "Note de candidature" },
+          "follow_up": { "name": "Relance de candidature" },
+          "interview_thank_you": { "name": "Remerciement après entretien" }
+        },
+        "languageLabel": "Langue du modèle",
+        "languages": {
+          "en": "Anglais",
+          "fr": "Français"
+        },
+        "subjectLabel": "Objet",
+        "bodyLabel": "Message",
+        "variablesHint": "Variables disponibles : {{recipient_name}}, {{company_name}}, {{role_title}}, {{my_name}} et {{my_headline}}.",
+        "modesLabel": "Modes autorisés",
+        "modesHint": "Le mode Copilote exige toujours l’approbation du message final. Le mode Pilote automatique exige aussi une autorisation d’action séparée. Si les deux sont désactivés, ce modèle reste indisponible.",
+        "modes": {
+          "copilot": "Copilote",
+          "autopilot": "Pilote automatique"
+        },
+        "saveChanges": "Enregistrer une nouvelle version",
+        "confirm": "Relire et confirmer",
+        "issues": {
+          "required": "Ce champ est obligatoire.",
+          "too_short": "Ajoutez assez de détails pour obtenir un message utile.",
+          "too_long": "Raccourcissez ce texte jusqu’à la limite affichée.",
+          "unknown_variable": "Utilisez uniquement les variables indiquées sous le message.",
+          "invalid_value": "Cette valeur n’est pas valide."
+        },
+        "preview": {
+          "title": "Aperçu avec variables",
+          "emptySubject": "L’objet apparaîtra ici",
+          "emptyBody": "Le message apparaîtra ici",
+          "samples": {
+            "recipient_name": "Alex Martin",
+            "company_name": "Northstar Labs",
+            "role_title": "Product Designer",
+            "my_name": "Votre nom",
+            "my_headline": "un professionnel expérimenté"
+          }
+        }
+      },
+      "policy": {
+        "readyTitle": "Vos limites sont enregistrées",
+        "readyDescription": "La prochaine partie de cette étape générera la politique de délégation complète à partir de ces choix. L’étape 9 reste en cours jusqu’à ce que vous relisiez et approuviez cette version exacte.",
+        "pendingTitle": "Terminez chaque limite avant la politique",
+        "pendingDescription": "Choisissez un mode, décidez de chaque action éligible du Pilote automatique et relisez les quatre modèles de communication."
+      },
+      "errors": {
+        "invalid_input": "Ce choix n’est pas valide. Vérifiez-le et réessayez.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+        "stage_locked": "Terminez d’abord les étapes précédentes.",
+        "store_unavailable": "Votre choix n’a pas pu être enregistré. Réessayez dans un instant.",
+        "autopilot_required": "Choisissez le mode Pilote automatique avant d’autoriser une action externe.",
+        "connection_not_eligible": "Ce compte n’est pas connecté avec l’accès Agir.",
+        "generic": "Une erreur est survenue. Réessayez."
+      }
     }
   }
 }

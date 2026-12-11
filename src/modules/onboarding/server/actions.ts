@@ -18,6 +18,14 @@ import {
 import type { ConsentError } from "@/modules/consent/@types"
 import { acceptLegalDocument, recordAiProcessingDecision } from "@/modules/consent/server/actions"
 import { getLegalDocumentForReview, getMyPrivateInferenceDecision } from "@/modules/consent/server/queries"
+import type { DelegationSubject } from "@/modules/delegation/@types"
+import { toDelegationSubject } from "@/modules/delegation/server/auth-contract"
+import {
+  decideActionClassForSubject,
+  selectDelegationModeForSubject,
+} from "@/modules/delegation/server/delegation-commands"
+import { getDelegationStatus } from "@/modules/delegation/server/queries"
+import type { EligibleConnections } from "@/modules/delegation/server/delegation-service"
 import type { GeographySubject, PlaceSearchResult } from "@/modules/geography/@types"
 import { toGeographySubject } from "@/modules/geography/server/auth-contract"
 import { confirmGeographicTargetForSubject } from "@/modules/geography/server/geography-commands"
@@ -51,6 +59,8 @@ import type {
   ResumeVersionStageResult,
   ToolCatalogSearchStageResult,
   ToolConnectionsStageResult,
+  AutonomyStageResult,
+  TemplateStageResult,
   ToolConnectionVerifyStageResult,
 } from "@/modules/onboarding/@types"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
@@ -79,7 +89,17 @@ import {
   catalogSlugsOf,
   toToolConnectionsStageView,
 } from "@/modules/onboarding/server/tool-connections-stage"
+import {
+  DELEGATION_TO_STAGE_ERRORS,
+  eligibleActionConnectionsOf,
+  TEMPLATES_TO_STAGE_ERRORS,
+  toAutonomyStageView,
+} from "@/modules/onboarding/server/autonomy-stage"
 import { getOnboardingProgress } from "@/modules/onboarding/server/queries"
+import type { TemplatesSubject } from "@/modules/templates/@types"
+import { toTemplatesSubject } from "@/modules/templates/server/auth-contract"
+import { confirmTemplateForSubject } from "@/modules/templates/server/template-commands"
+import { getTemplatesStatus } from "@/modules/templates/server/queries"
 import type { ResumeSubject } from "@/modules/resume/@types"
 import { RESUME_ASSIST_INFERENCE } from "@/modules/resume/constants/resume"
 import { toResumeSubject } from "@/modules/resume/server/auth-contract"
@@ -448,4 +468,60 @@ export async function searchToolCatalogStage(input: unknown): Promise<ToolCatalo
   const result = await searchToolCatalog(input)
   if (!result.ok) return { ok: false, error: CONNECTIONS_TO_STAGE_ERRORS[result.error] }
   return { ok: true, value: result.value }
+}
+
+type AutonomyStageGate =
+  | { delegation: DelegationSubject; templates: TemplatesSubject; eligible: EligibleConnections }
+  | { error: "unauthenticated" | "stage_locked" | "store_unavailable" }
+
+async function autonomyStageSubject(): Promise<AutonomyStageGate> {
+  const session = await getCurrentSession()
+  if (!session) return { error: "unauthenticated" }
+  const [progress, connections] = await Promise.all([
+    getOnboardingProgress(session.user.id),
+    getToolConnectionsStatus(session.user.id),
+  ])
+  if (progress === null || !connections.ok) return { error: "store_unavailable" }
+  if (!isStageUnlocked(progress, "autonomy_boundaries")) return { error: "stage_locked" }
+  return {
+    delegation: toDelegationSubject(session),
+    templates: toTemplatesSubject(session),
+    eligible: eligibleActionConnectionsOf(connections.value),
+  }
+}
+
+async function autonomyView(userId: string, eligible: EligibleConnections): Promise<AutonomyStageResult> {
+  const [delegation, templates] = await Promise.all([getDelegationStatus(userId, eligible), getTemplatesStatus(userId)])
+  if (!delegation.ok) return { ok: false, error: DELEGATION_TO_STAGE_ERRORS[delegation.error] }
+  if (!templates.ok) return { ok: false, error: templates.error === "invalid_input" ? "store_unavailable" : TEMPLATES_TO_STAGE_ERRORS[templates.error] }
+  return { ok: true, value: toAutonomyStageView(delegation.value, templates.value) }
+}
+
+export async function selectDelegationModeStage(input: unknown): Promise<AutonomyStageResult> {
+  const gate = await autonomyStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  const result = await selectDelegationModeForSubject(gate.delegation, input, gate.eligible)
+  if (!result.ok) return { ok: false, error: DELEGATION_TO_STAGE_ERRORS[result.error] }
+  return autonomyView(gate.delegation.userId, gate.eligible)
+}
+
+export async function decideActionClassStage(input: unknown): Promise<AutonomyStageResult> {
+  const gate = await autonomyStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  const result = await decideActionClassForSubject(gate.delegation, input, gate.eligible)
+  if (!result.ok) return { ok: false, error: DELEGATION_TO_STAGE_ERRORS[result.error] }
+  return autonomyView(gate.delegation.userId, gate.eligible)
+}
+
+export async function confirmTemplateStage(input: unknown): Promise<TemplateStageResult> {
+  const gate = await autonomyStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  const result = await confirmTemplateForSubject(gate.templates, input)
+  if (!result.ok) {
+    if (result.error === "invalid_input") return result
+    return { ok: false, error: TEMPLATES_TO_STAGE_ERRORS[result.error] }
+  }
+  const view = await autonomyView(gate.templates.userId, gate.eligible)
+  if (view.ok) return view
+  return { ok: false, error: view.error === "invalid_input" ? "store_unavailable" : view.error }
 }

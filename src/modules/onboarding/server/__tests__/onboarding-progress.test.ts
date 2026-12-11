@@ -17,6 +17,7 @@ const FRESH: OnboardingRecordStates = {
   geography: "not_confirmed",
   careerObjectives: "not_confirmed",
   toolConnections: "not_decided",
+  autonomyBoundaries: "not_started",
 }
 
 const THROUGH_PROFILE = {
@@ -168,7 +169,8 @@ describe("deriveOnboardingProgress", () => {
     expect(progress.stages[5]).toEqual({ key: "geography", state: "not_started", available: true })
     expect(progress.stages[6]).toMatchObject({ key: "career_objectives", state: "not_started", available: true })
     expect(progress.stages[7]).toMatchObject({ key: "tool_connections", state: "not_started", available: true })
-    for (const stage of progress.stages.slice(8)) {
+    expect(progress.stages[8]).toMatchObject({ key: "autonomy_boundaries", state: "not_started", available: true })
+    for (const stage of progress.stages.slice(9)) {
       expect(stage).toMatchObject({ state: "not_started", available: false })
     }
   })
@@ -241,8 +243,36 @@ describe("isStageUnlocked", () => {
       toolConnections: "decided",
     })
     expect(progress.stages[7]).toEqual({ key: "tool_connections", state: "completed", available: true })
-    expect(progress.stages[8]).toEqual({ key: "autonomy_boundaries", state: "not_started", available: false })
+    expect(progress.stages[8]).toEqual({ key: "autonomy_boundaries", state: "not_started", available: true })
+    expect(progress.stages[9]).toEqual({ key: "agreement", state: "not_started", available: false })
     expect(progress.currentStage).toBe("autonomy_boundaries")
+  })
+
+  it("keeps autonomy boundaries in progress until the policy is approved, even once boundaries are set", () => {
+    const through = {
+      ...THROUGH_PROFILE,
+      validatedCv: "approved",
+      geography: "confirmed",
+      careerObjectives: "confirmed",
+      toolConnections: "decided",
+    } as const
+    for (const autonomyBoundaries of ["in_progress", "boundaries_set"] as const) {
+      const progress = deriveOnboardingProgress({ ...through, autonomyBoundaries })
+      expect(progress.stages[8]).toEqual({ key: "autonomy_boundaries", state: "in_progress", available: true })
+      expect(progress.currentStage).toBe("autonomy_boundaries")
+      expect(isStageUnlocked(progress, "agreement")).toBe(false)
+    }
+  })
+
+  it("unlocks autonomy boundaries only once tool connections are decided", () => {
+    const objectivesDone = {
+      ...THROUGH_PROFILE,
+      validatedCv: "approved",
+      geography: "confirmed",
+      careerObjectives: "confirmed",
+    } as const
+    expect(isStageUnlocked(deriveOnboardingProgress({ ...objectivesDone, toolConnections: "in_progress" }), "autonomy_boundaries")).toBe(false)
+    expect(isStageUnlocked(deriveOnboardingProgress({ ...objectivesDone, toolConnections: "decided" }), "autonomy_boundaries")).toBe(true)
   })
 
   it("unlocks tool connections only once career objectives are confirmed", () => {
