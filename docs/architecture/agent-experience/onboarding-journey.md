@@ -115,6 +115,8 @@ Rules:
 
 Unchanged from M0.8: optional, per-capability scopes, read and act consent separate, connection is not authority. Only capabilities currently enabled are offered (send-only email is **Proposed**). The stage shows what each connection enables and what it does not, and records skip or defer decisions.
 
+**Implemented (M2.13):** a Connections module with an append-only decision record per tool, LinkedIn, Gmail, Outlook, and Google Calendar recommended and GitHub and Slack optional, read and act access chosen before connecting with nothing preselected, connection recorded only after a server-side Composio check, disconnect recorded before provider cleanup, and the stage complete when every tool is connected, skipped, or deferred. Connecting during onboarding does not require the agreement; using a connection will ([ADR 0041](../decisions/0041-tool-connections-stage.md)).
+
 ## 7. Stage 8: autonomy boundaries
 
 1. **Mode.** The user selects Discovery, Copilot, or Autopilot as the initial mode, with a plain description of each authority boundary.

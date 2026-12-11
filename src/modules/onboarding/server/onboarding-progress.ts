@@ -13,6 +13,7 @@ import type {
   OnboardingStageState,
   PersonaStageState,
   ProfileStageState,
+  ToolConnectionsStageState,
 } from "@/modules/onboarding/@types"
 import {
   AVAILABLE_ONBOARDING_STAGES,
@@ -73,6 +74,12 @@ const CAREER_OBJECTIVES_STAGE_STATES: Record<CareerObjectivesStageState, Onboard
   not_confirmed: "not_started",
 }
 
+const TOOL_CONNECTIONS_STAGE_STATES: Record<ToolConnectionsStageState, OnboardingStageState> = {
+  decided: "completed",
+  in_progress: "in_progress",
+  not_decided: "not_started",
+}
+
 function isAvailable(key: OnboardingStageKey) {
   return (AVAILABLE_ONBOARDING_STAGES as readonly OnboardingStageKey[]).includes(key)
 }
@@ -85,6 +92,7 @@ function stageStateOf(key: OnboardingStageKey, records: OnboardingRecordStates):
   if (key === "validated_cv") return VALIDATED_CV_STAGE_STATES[records.validatedCv]
   if (key === "geography") return GEOGRAPHY_STAGE_STATES[records.geography]
   if (key === "career_objectives") return CAREER_OBJECTIVES_STAGE_STATES[records.careerObjectives]
+  if (key === "tool_connections") return TOOL_CONNECTIONS_STAGE_STATES[records.toolConnections]
   return "not_started"
 }
 

@@ -30,6 +30,7 @@ export const AVAILABLE_ONBOARDING_STAGES = [
   "validated_cv",
   "geography",
   "career_objectives",
+  "tool_connections",
 ] as const satisfies readonly (typeof ONBOARDING_STAGE_KEYS)[number][]
 
 export const BASE_NOTICE_DOCUMENT_KIND = "privacy_notice" as const

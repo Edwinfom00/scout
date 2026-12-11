@@ -18,6 +18,11 @@ export type ComposioRouteDependencies = {
   authenticate: (request: Request) => Promise<string | null>;
   getGateway: () => ComposioGateway | null;
   getAppUrl: () => string;
+  canStart: (userId: string, toolkit: ComposioToolkit) => Promise<boolean>;
+  recordDisconnection: (
+    userId: string,
+    toolkit: ComposioToolkit,
+  ) => Promise<boolean>;
 };
 
 type ComposioRouteContext = { params: Promise<{ toolkit: string }> };
@@ -103,6 +108,8 @@ export function createComposioConnectionRoute(
       if (target instanceof Response) return target;
       const body = startConnectionBodySchema.safeParse(await readJson(request));
       if (!body.success) return fail(COMPOSIO_ERRORS.invalidRequest, 400);
+      if (!(await dependencies.canStart(target.userId, target.toolkit)))
+        return fail(COMPOSIO_ERRORS.authorizationRequired, 403);
       const callbackUrl = new URL(
         body.data.returnTo,
         dependencies.getAppUrl(),
@@ -124,6 +131,13 @@ export function createComposioConnectionRoute(
     ): Promise<Response> {
       const target = await resolve(request, context);
       if (target instanceof Response) return target;
+      if (
+        !(await dependencies.recordDisconnection(
+          target.userId,
+          target.toolkit,
+        ))
+      )
+        return fail(COMPOSIO_ERRORS.stateUnavailable, 503);
       const result = await disconnect(
         dependencies.getGateway(),
         target.userId,
@@ -131,7 +145,7 @@ export function createComposioConnectionRoute(
       );
       return result.ok
         ? respond({ status: result.value })
-        : failWith(result.error);
+        : respond({ status: "disconnected", providerCleanup: "pending" });
     },
   };
 }

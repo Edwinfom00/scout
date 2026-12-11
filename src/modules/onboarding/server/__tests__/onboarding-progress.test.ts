@@ -16,6 +16,7 @@ const FRESH: OnboardingRecordStates = {
   validatedCv: "not_approved",
   geography: "not_confirmed",
   careerObjectives: "not_confirmed",
+  toolConnections: "not_decided",
 }
 
 const THROUGH_PROFILE = {
@@ -166,7 +167,8 @@ describe("deriveOnboardingProgress", () => {
     expect(progress.stages[4]).toEqual({ key: "validated_cv", state: "not_started", available: true })
     expect(progress.stages[5]).toEqual({ key: "geography", state: "not_started", available: true })
     expect(progress.stages[6]).toMatchObject({ key: "career_objectives", state: "not_started", available: true })
-    for (const stage of progress.stages.slice(7)) {
+    expect(progress.stages[7]).toMatchObject({ key: "tool_connections", state: "not_started", available: true })
+    for (const stage of progress.stages.slice(8)) {
       expect(stage).toMatchObject({ state: "not_started", available: false })
     }
   })
@@ -206,7 +208,7 @@ describe("deriveOnboardingProgress", () => {
 })
 
 describe("isStageUnlocked", () => {
-  it("completes career objectives once confirmed and keeps later stages unavailable", () => {
+  it("completes career objectives once confirmed and opens tool connections", () => {
     const progress = deriveOnboardingProgress({
       ...THROUGH_PROFILE,
       validatedCv: "approved",
@@ -214,8 +216,41 @@ describe("isStageUnlocked", () => {
       careerObjectives: "confirmed",
     })
     expect(progress.stages[6]).toEqual({ key: "career_objectives", state: "completed", available: true })
-    expect(progress.stages[7]).toEqual({ key: "tool_connections", state: "not_started", available: false })
+    expect(progress.stages[7]).toEqual({ key: "tool_connections", state: "not_started", available: true })
     expect(progress.currentStage).toBe("tool_connections")
+  })
+
+  it("keeps tool connections current while some tools are undecided", () => {
+    const progress = deriveOnboardingProgress({
+      ...THROUGH_PROFILE,
+      validatedCv: "approved",
+      geography: "confirmed",
+      careerObjectives: "confirmed",
+      toolConnections: "in_progress",
+    })
+    expect(progress.stages[7]).toEqual({ key: "tool_connections", state: "in_progress", available: true })
+    expect(progress.currentStage).toBe("tool_connections")
+  })
+
+  it("completes tool connections once every tool is decided and keeps later stages unavailable", () => {
+    const progress = deriveOnboardingProgress({
+      ...THROUGH_PROFILE,
+      validatedCv: "approved",
+      geography: "confirmed",
+      careerObjectives: "confirmed",
+      toolConnections: "decided",
+    })
+    expect(progress.stages[7]).toEqual({ key: "tool_connections", state: "completed", available: true })
+    expect(progress.stages[8]).toEqual({ key: "autonomy_boundaries", state: "not_started", available: false })
+    expect(progress.currentStage).toBe("autonomy_boundaries")
+  })
+
+  it("unlocks tool connections only once career objectives are confirmed", () => {
+    const geographyDone = { ...THROUGH_PROFILE, validatedCv: "approved" as const, geography: "confirmed" as const }
+    expect(isStageUnlocked(deriveOnboardingProgress(geographyDone), "tool_connections")).toBe(false)
+    expect(
+      isStageUnlocked(deriveOnboardingProgress({ ...geographyDone, careerObjectives: "confirmed" }), "tool_connections"),
+    ).toBe(true)
   })
 
   it("unlocks career objectives only once geography is confirmed", () => {

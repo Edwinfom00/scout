@@ -127,6 +127,20 @@
       "when": 1796981450317,
       "tag": "0017_currency",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796985407836,
+      "tag": "0018_tool_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796985410951,
+      "tag": "0019_tool_connections_immutability",
+      "breakpoints": true
     }
   ]
 }

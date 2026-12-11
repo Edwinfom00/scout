@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Up next",
       "title": "You are up to date.",
-      "description": "Your places and career objectives are saved. The next steps are not available yet, so you can stop here for now.",
+      "description": "Your places, career objectives, and tool connections are saved. The next steps are not available yet, so you can stop here for now.",
       "receipt": "Privacy notice {version} acknowledged",
       "receiptAt": "on {date}",
       "aiReceipt": {
@@ -260,7 +260,7 @@
       },
       "declinedNote": "While AI processing is declined, Scout cannot read CVs, rank opportunities, or draft for you.",
       "changeDecision": "Change decision",
-      "comingSoon": "Connecting your tools is being built. Your progress is saved.",
+      "comingSoon": "Setting autonomy boundaries is being built. Your progress is saved.",
       "personaReceipt": "{name} confirmed as your agent",
       "personaReceiptDefault": "{name} confirmed with the default settings",
       "editPersona": "Edit {name}",
@@ -274,7 +274,10 @@
       "editGeography": "Edit places",
       "objectivesReceipt": "Career objectives, version {version}, saved",
       "objectivesCounts": "{roles, plural, one {# role} other {# roles}}, {contracts, plural, one {# contract type} other {# contract types}}, {exclusions, plural, =0 {no deal-breakers} one {# deal-breaker} other {# deal-breakers}}",
-      "editObjectives": "Edit objectives"
+      "editObjectives": "Edit objectives",
+      "connectionsReceipt": "Tool connections decided",
+      "connectionsCounts": "{connected, plural, =0 {none connected} one {# connected} other {# connected}}, {later} for later, {skipped} skipped",
+      "editConnections": "Edit connections"
     },
     "state": {
       "loading": "Loading your setup…",
@@ -1540,6 +1543,132 @@
         "addOrganization": "Exclude {name}",
         "listLabel": "Deal-breakers",
         "empty": "No deal-breakers yet."
+      }
+    },
+    "toolConnections": {
+      "back": "Back to summary",
+      "title": "Give {name} the tools of your search",
+      "editTitle": "Your tool connections",
+      "description": "Connect the accounts where your job search happens. A connection only gives access: {name} uses a tool only for the actions you allow in the next step, and nothing is sent without your rules.",
+      "unavailable": {
+        "title": "Connections are not available here yet",
+        "description": "This environment is not linked to the connection service. You can mark each tool for later or skip it, and connect it once connections are available."
+      },
+      "sections": {
+        "recommended": "Recommended for your search",
+        "recommendedHint": "These are where recruiters reach you and interviews get scheduled. Connecting them lets {name} follow your applications end to end.",
+        "optional": "Optional",
+        "optionalHint": "Useful for some searches. Skip them if they are not part of yours."
+      },
+      "recommended": "Recommended",
+      "categories": {
+        "network": "Professional network",
+        "email": "Email",
+        "calendar": "Calendar",
+        "code": "Code and portfolio",
+        "messaging": "Messaging"
+      },
+      "accessLegend": "What {name} may do",
+      "accessHint": "Choose at least one. Nothing is selected for you, and you can change this later.",
+      "accessTitle": {
+        "read": "Read",
+        "act": "Act"
+      },
+      "accessShort": {
+        "read": "read",
+        "act": "act"
+      },
+      "allowedSummary": "Allowed to {access}",
+      "tools": {
+        "linkedin": {
+          "why": "Your LinkedIn identity anchors your professional profile, and a well-timed post can tell your network you are open to new roles.",
+          "read": "Read your basic LinkedIn identity: name, photo, and email address.",
+          "act": "Publish posts you approve on your behalf."
+        },
+        "gmail": {
+          "why": "Recruiters usually reply by email. Connect the inbox you use for applications so no reply or invitation slips past {name}.",
+          "read": "Read job-related emails: recruiter replies, interview invitations, and application updates.",
+          "act": "Send emails you approve, from your own address."
+        },
+        "outlook": {
+          "why": "Recruiters usually reply by email. Connect the inbox you use for applications so no reply or invitation slips past {name}.",
+          "read": "Read job-related emails: recruiter replies, interview invitations, and application updates.",
+          "act": "Send emails you approve, from your own address."
+        },
+        "googlecalendar": {
+          "why": "Interviews move fast. With your calendar, {name} can suggest times that actually work for you.",
+          "read": "See when you are busy, to propose interview times.",
+          "act": "Add interviews you accept to your calendar."
+        },
+        "github": {
+          "why": "For technical roles, your repositories and contributions are part of your evidence.",
+          "read": "Read your public repositories and activity to support your profile."
+        },
+        "slack": {
+          "why": "Prefer Slack to email for updates? {name} can keep you posted there.",
+          "act": "Send you updates about your search in Slack."
+        }
+      },
+      "status": {
+        "open": "To decide",
+        "pending": "Finishing",
+        "connected": "Connected",
+        "lost": "Access lost",
+        "deferred": "Later",
+        "skipped": "Skipped",
+        "disconnected": "Disconnected"
+      },
+      "connectedOn": "Connected on {date}",
+      "decidedOn": "{status} on {date}",
+      "pendingNote": "{tool} has not confirmed the connection yet. Finish signing in, or check again if you already did.",
+      "lostNote": "{tool} no longer grants access, for example after a password change or a revocation. Disconnect it, then connect it again.",
+      "actions": {
+        "connect": "Connect {tool}",
+        "connecting": "Opening {tool}…",
+        "finish": "Finish connecting {tool}",
+        "checkAgain": "Check again",
+        "later": "Later",
+        "skip": "Skip",
+        "disconnect": "Disconnect"
+      },
+      "disconnectDialog": {
+        "title": "Disconnect {tool}?",
+        "description": "{name} stops using {tool} right away, and Scout asks the connection service to revoke access. You can connect it again at any time.",
+        "confirm": "Disconnect",
+        "cancel": "Keep connected"
+      },
+      "hub": {
+        "nodeLabel": "{tool}: {status}",
+        "progress": "{decided} of {total} decided",
+        "connected": "Connected",
+        "later": "Later",
+        "skipped": "Skipped",
+        "open": "To decide",
+        "deferRest": "{count, plural, =0 {Nothing left to set aside} one {Decide the last one later} other {Decide the other # later}}",
+        "continue": "Continue",
+        "done": "Done",
+        "continueHint": "Every tool has a decision. You can change any of them later.",
+        "pendingHint": "Finish or set aside the connection that is still in progress.",
+        "optionalNote": "Connections are optional. You can connect any tool later."
+      },
+      "assurances": {
+        "permission": "Connecting is not permission. {name} acts only within the autonomy limits you set next.",
+        "tokens": "You sign in with the tool itself. Scout never sees your password, and access keys stay with the connection service.",
+        "revoke": "Disconnect any tool at any time. Scout records it first, then revokes access."
+      },
+      "errors": {
+        "invalid_input": "That choice is not valid for {tool}. Choose what it may do and try again.",
+        "invalid_request": "The connection request was not valid. Try again.",
+        "unauthenticated": "Your session ended. Sign in again to continue.",
+        "stage_locked": "Finish the earlier steps before connecting tools.",
+        "store_unavailable": "Your decision could not be saved. Try again in a moment.",
+        "connection_state_unavailable": "Your decision could not be saved. Try again in a moment.",
+        "authorization_required": "Choose what {tool} may be used for before connecting.",
+        "already_connected": "{tool} is already connected. Disconnect it first to change it.",
+        "connections_unavailable": "Connections are not available in this environment.",
+        "provider_unavailable": "The connection service did not answer. Try again in a moment.",
+        "unknown_toolkit": "This tool cannot be connected.",
+        "generic": "Something went wrong. Try again."
       }
     }
   }

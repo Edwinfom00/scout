@@ -1,4 +1,12 @@
 import type { PersonaCatalog, PersonaCreator, PersonaIssues } from "@/modules/agent-persona/@types"
+import type { ComposioToolkit } from "@/lib/composio/toolkits"
+import type {
+  ConnectionAccess,
+  ConnectionCheck,
+  ToolCategory,
+  ToolConnectionDecision,
+  ToolConnectionsStage,
+} from "@/modules/connections/@types"
 import type { AiProcessingDecision } from "@/modules/consent/@types"
 import type {
   GeographicFeatureCollection,
@@ -40,6 +48,7 @@ import type {
   PROFILE_STAGE_ERRORS,
   GEOGRAPHY_STAGE_ERRORS,
   CAREER_OBJECTIVES_STAGE_ERRORS,
+  TOOL_CONNECTIONS_STAGE_ERRORS,
 } from "@/modules/onboarding/constants/messages"
 
 type Member<T extends readonly unknown[]> = T[number]
@@ -74,6 +83,8 @@ export type GeographyStageState = "confirmed" | "not_confirmed"
 
 export type CareerObjectivesStageState = "confirmed" | "not_confirmed"
 
+export type ToolConnectionsStageState = ToolConnectionsStage
+
 export type OnboardingRecordStates = {
   notice: BaseNoticeState
   aiConsent: AiConsentState
@@ -82,6 +93,7 @@ export type OnboardingRecordStates = {
   validatedCv: ResumeGateState
   geography: GeographyStageState
   careerObjectives: CareerObjectivesStageState
+  toolConnections: ToolConnectionsStageState
 }
 
 export type BaseNoticeBlock =
@@ -174,6 +186,7 @@ export type OnboardingOverview = {
   resume: ResumeStageOverview
   geography: GeographyStageOverview
   careerObjectives: CareerObjectivesStageOverview
+  toolConnections: ToolConnectionsStageOverview
 }
 
 export type OnboardingResult = { ok: true } | { ok: false; error: OnboardingError }
@@ -309,3 +322,34 @@ export type CareerObjectivesStageResult =
   | { ok: false; error: Exclude<CareerObjectivesStageError, "invalid_input"> }
 
 export type ObjectivesAssistStageResult = { ok: true; value: ObjectivesSuggestion } | { ok: false; error: ProfileAssistError }
+
+export type ToolConnectionsStageError = Member<typeof TOOL_CONNECTIONS_STAGE_ERRORS>
+
+export type ToolConnectionView = {
+  toolkit: ComposioToolkit
+  category: ToolCategory
+  offeredAccess: readonly ConnectionAccess[]
+  recommended: boolean
+  decision: ToolConnectionDecision | null
+  access: readonly ConnectionAccess[]
+  decidedAt: Date | null
+  resolved: boolean
+}
+
+export type ToolConnectionsStageView = {
+  state: ToolConnectionsStageState
+  tools: readonly ToolConnectionView[]
+}
+
+export type ToolConnectionsStageOverview = {
+  view: ToolConnectionsStageView
+  available: boolean
+}
+
+export type ToolConnectionsStageResult =
+  | { ok: true; value: ToolConnectionsStageView }
+  | { ok: false; error: ToolConnectionsStageError }
+
+export type ToolConnectionVerifyStageResult =
+  | { ok: true; value: { check: ConnectionCheck; view: ToolConnectionsStageView } }
+  | { ok: false; error: ToolConnectionsStageError }

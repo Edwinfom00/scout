@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { CircleCheckIcon, CircleSlashIcon, CompassIcon, EarthIcon, FileCheckIcon, IdCardIcon, LockIcon } from "lucide-react"
+import { CircleCheckIcon, CircleSlashIcon, CompassIcon, EarthIcon, FileCheckIcon, IdCardIcon, LockIcon, PlugZapIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -15,10 +15,19 @@ import { PersonaStage } from "@/modules/onboarding/ui/components/persona-stage"
 import { ProfileStage } from "@/modules/onboarding/ui/components/profile-stage"
 import { ResumeStage } from "@/modules/onboarding/ui/components/resume-stage"
 import { StageHeader } from "@/modules/onboarding/ui/components/stage-header"
+import { tallyToolConnections } from "@/modules/onboarding/ui/components/tool-connection-state"
+import { ToolConnectionsStage } from "@/modules/onboarding/ui/components/tool-connections-stage"
 
 type NextStagePendingProps = Pick<
   OnboardingOverview,
-  "acknowledgement" | "aiConsent" | "persona" | "profile" | "resume" | "geography" | "careerObjectives"
+  | "acknowledgement"
+  | "aiConsent"
+  | "persona"
+  | "profile"
+  | "resume"
+  | "geography"
+  | "careerObjectives"
+  | "toolConnections"
 >
 
 type EditedStage =
@@ -28,6 +37,7 @@ type EditedStage =
   | "validated_cv"
   | "geography"
   | "career_objectives"
+  | "tool_connections"
   | null
 
 type ReceiptProps = {
@@ -60,6 +70,7 @@ export function NextStagePending({
   resume,
   geography,
   careerObjectives,
+  toolConnections,
 }: NextStagePendingProps) {
   const t = useTranslations("onboarding")
   const format = useFormatter()
@@ -75,6 +86,7 @@ export function NextStagePending({
     : undefined
   const geographicTarget = geography.view.current
   const objectives = careerObjectives.view.current
+  const connections = toolConnections.view.state === "decided" ? tallyToolConnections(toolConnections.view) : null
 
   if (editedStage === "ai_consent") {
     return (
@@ -125,6 +137,17 @@ export function NextStagePending({
         persona={persona}
         onCancel={closeEditor}
         onConfirmed={closeEditor}
+      />
+    )
+  }
+
+  if (editedStage === "tool_connections") {
+    return (
+      <ToolConnectionsStage
+        toolConnections={toolConnections}
+        persona={persona}
+        onCancel={closeEditor}
+        onDone={closeEditor}
       />
     )
   }
@@ -284,11 +307,31 @@ export function NextStagePending({
             </Button>
           </Receipt>
         ) : null}
+        {connections ? (
+          <Receipt
+            icon={<PlugZapIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />}
+            title={t("next.connectionsReceipt")}
+            detail={t("next.connectionsCounts", {
+              connected: connections.connected,
+              later: connections.deferred,
+              skipped: connections.skipped,
+            })}
+          >
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto self-start p-0 text-sm"
+              onClick={() => setEditedStage("tool_connections")}
+            >
+              {t("next.editConnections")}
+            </Button>
+          </Receipt>
+        ) : null}
         <div className="flex items-start gap-3 rounded-lg border border-dashed p-4">
           <LockIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium">
-              {t("shell.stepNumber", { number: "08" })} · {t("stages.tool_connections")}
+              {t("shell.stepNumber", { number: "09" })} · {t("stages.autonomy_boundaries")}
             </p>
             <p className="text-sm text-muted-foreground">{t("next.comingSoon")}</p>
           </div>

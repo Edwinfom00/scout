@@ -2,6 +2,15 @@
 
 import type { PersonaError } from "@/modules/agent-persona/@types"
 import { confirmPersona } from "@/modules/agent-persona/server/actions"
+import type { ConnectionsResult, ConnectionsSubject } from "@/modules/connections/@types"
+import { toConnectionsSubject } from "@/modules/connections/server/auth-contract"
+import {
+  authorizeToolConnectionForSubject,
+  deferRemainingToolConnectionsForSubject,
+  setAsideToolConnectionForSubject,
+  verifyToolConnectionForSubject,
+} from "@/modules/connections/server/connection-commands"
+import { getToolConnectionsStatus } from "@/modules/connections/server/queries"
 import type { ConsentError } from "@/modules/consent/@types"
 import { acceptLegalDocument, recordAiProcessingDecision } from "@/modules/consent/server/actions"
 import { getLegalDocumentForReview, getMyPrivateInferenceDecision } from "@/modules/consent/server/queries"
@@ -36,6 +45,8 @@ import type {
   ResumeOverviewStageResult,
   ResumeRunAccessStageResult,
   ResumeVersionStageResult,
+  ToolConnectionsStageResult,
+  ToolConnectionVerifyStageResult,
 } from "@/modules/onboarding/@types"
 import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { CV_IMPORT_INFERENCE, PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/messages"
@@ -58,6 +69,10 @@ import {
 } from "@/modules/onboarding/server/career-objectives-stage"
 import { GEOGRAPHY_TO_STAGE_ERRORS, toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import { isStageUnlocked } from "@/modules/onboarding/server/onboarding-progress"
+import {
+  CONNECTIONS_TO_STAGE_ERRORS,
+  toToolConnectionsStageView,
+} from "@/modules/onboarding/server/tool-connections-stage"
 import { getOnboardingProgress } from "@/modules/onboarding/server/queries"
 import type { ResumeSubject } from "@/modules/resume/@types"
 import { RESUME_ASSIST_INFERENCE } from "@/modules/resume/constants/resume"
@@ -360,4 +375,62 @@ export async function suggestCareerObjectivesStage(input: unknown): Promise<Obje
     logAssistFailure(error)
     return { ok: false, error: "assist_unavailable" }
   }
+}
+
+type ToolConnectionsStageGate =
+  | { subject: ConnectionsSubject }
+  | { error: "unauthenticated" | "stage_locked" | "store_unavailable" }
+
+async function toolConnectionsStageSubject(): Promise<ToolConnectionsStageGate> {
+  const session = await getCurrentSession()
+  if (!session) return { error: "unauthenticated" }
+  const progress = await getOnboardingProgress(session.user.id)
+  if (progress === null) return { error: "store_unavailable" }
+  if (!isStageUnlocked(progress, "tool_connections")) return { error: "stage_locked" }
+  return { subject: toConnectionsSubject(session) }
+}
+
+async function toolConnectionsView(
+  subject: ConnectionsSubject,
+  outcome: ConnectionsResult<unknown>,
+): Promise<ToolConnectionsStageResult> {
+  if (!outcome.ok) return { ok: false, error: CONNECTIONS_TO_STAGE_ERRORS[outcome.error] }
+  const status = await getToolConnectionsStatus(subject.userId)
+  if (!status.ok) return { ok: false, error: CONNECTIONS_TO_STAGE_ERRORS[status.error] }
+  return { ok: true, value: toToolConnectionsStageView(status.value) }
+}
+
+export async function authorizeToolConnectionStage(input: unknown): Promise<ToolConnectionsStageResult> {
+  const gate = await toolConnectionsStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  return toolConnectionsView(gate.subject, await authorizeToolConnectionForSubject(gate.subject, input))
+}
+
+export async function setAsideToolConnectionStage(input: unknown): Promise<ToolConnectionsStageResult> {
+  const gate = await toolConnectionsStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  return toolConnectionsView(gate.subject, await setAsideToolConnectionForSubject(gate.subject, input))
+}
+
+export async function deferRemainingToolConnectionsStage(): Promise<ToolConnectionsStageResult> {
+  const gate = await toolConnectionsStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  return toolConnectionsView(gate.subject, await deferRemainingToolConnectionsForSubject(gate.subject))
+}
+
+export async function verifyToolConnectionStage(input: unknown): Promise<ToolConnectionVerifyStageResult> {
+  const gate = await toolConnectionsStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  const check = await verifyToolConnectionForSubject(gate.subject, input)
+  if (!check.ok) return { ok: false, error: CONNECTIONS_TO_STAGE_ERRORS[check.error] }
+  const view = await toolConnectionsView(gate.subject, check)
+  if (!view.ok) return view
+  return { ok: true, value: { check: check.value, view: view.value } }
+}
+
+export async function getToolConnectionsStage(): Promise<ToolConnectionsStageResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  const subject = toConnectionsSubject(session)
+  return toolConnectionsView(subject, { ok: true, value: null })
 }

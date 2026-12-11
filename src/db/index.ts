@@ -3,6 +3,7 @@ import { neon } from "@neondatabase/serverless"
 import { drizzle } from "drizzle-orm/neon-http"
 import * as agentPersonaSchema from "@/db/agent-persona-schema"
 import * as authSchema from "@/db/auth-schema"
+import * as connectionsSchema from "@/db/connections-schema"
 import * as consentSchema from "@/db/consent-schema"
 import * as geographySchema from "@/db/geography-schema"
 import * as professionalProfileSchema from "@/db/professional-profile-schema"
@@ -12,7 +13,7 @@ import { getServerEnv } from "@/lib/server-env"
 
 function createDatabase() {
   return drizzle(neon(getServerEnv().DATABASE_URL), {
-    schema: { ...authSchema, ...consentSchema, ...agentPersonaSchema, ...professionalProfileSchema, ...resumeSchema, ...geographySchema, ...targetingSchema },
+    schema: { ...authSchema, ...consentSchema, ...agentPersonaSchema, ...professionalProfileSchema, ...resumeSchema, ...geographySchema, ...targetingSchema, ...connectionsSchema },
   })
 }
 

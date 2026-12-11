@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Ensuite",
       "title": "Vous êtes à jour.",
-      "description": "Vos lieux et vos objectifs de carrière sont enregistrés. Les étapes suivantes ne sont pas encore disponibles ; vous pouvez vous arrêter ici pour le moment.",
+      "description": "Vos lieux, objectifs de carrière et connexions d’outils sont enregistrés. Les étapes suivantes ne sont pas encore disponibles : vous pouvez vous arrêter ici pour l’instant.",
       "receipt": "Notice de confidentialité {version} confirmée",
       "receiptAt": "le {date}",
       "aiReceipt": {
@@ -260,7 +260,7 @@
       },
       "declinedNote": "Tant que le traitement par IA est refusé, Scout ne peut ni lire vos CV, ni classer des opportunités, ni rédiger pour vous.",
       "changeDecision": "Modifier la décision",
-      "comingSoon": "La connexion de vos outils est en cours de développement. Votre progression est enregistrée.",
+      "comingSoon": "Les limites d’autonomie sont en cours de construction. Votre progression est enregistrée.",
       "personaReceipt": "{name} confirmé comme votre agent",
       "personaReceiptDefault": "{name} confirmé avec les réglages par défaut",
       "editPersona": "Modifier {name}",
@@ -274,7 +274,10 @@
       "editGeography": "Modifier les lieux",
       "objectivesReceipt": "Objectifs de carrière, version {version}, enregistrés",
       "objectivesCounts": "{roles, plural, one {# poste} other {# postes}}, {contracts, plural, one {# type de contrat} other {# types de contrat}}, {exclusions, plural, =0 {aucun critère rédhibitoire} one {# critère rédhibitoire} other {# critères rédhibitoires}}",
-      "editObjectives": "Modifier les objectifs"
+      "editObjectives": "Modifier les objectifs",
+      "connectionsReceipt": "Connexions d’outils décidées",
+      "connectionsCounts": "{connected, plural, =0 {aucun connecté} one {# connecté} other {# connectés}}, {later} pour plus tard, {skipped} ignoré(s)",
+      "editConnections": "Modifier les connexions"
     },
     "state": {
       "loading": "Chargement de votre configuration…",
@@ -1540,6 +1543,132 @@
         "addOrganization": "Exclure {name}",
         "listLabel": "Critères rédhibitoires",
         "empty": "Aucun critère rédhibitoire pour l’instant."
+      }
+    },
+    "toolConnections": {
+      "back": "Retour au récapitulatif",
+      "title": "Donnez à {name} les outils de votre recherche",
+      "editTitle": "Vos outils connectés",
+      "description": "Connectez les comptes où se joue votre recherche d’emploi. Une connexion donne seulement un accès : {name} n’utilise un outil que pour les actions que vous autoriserez à l’étape suivante, et rien n’est envoyé sans vos règles.",
+      "unavailable": {
+        "title": "Les connexions ne sont pas encore disponibles ici",
+        "description": "Cet environnement n’est pas relié au service de connexion. Vous pouvez reporter ou ignorer chaque outil, puis le connecter quand les connexions seront disponibles."
+      },
+      "sections": {
+        "recommended": "Recommandés pour votre recherche",
+        "recommendedHint": "C’est là que les recruteurs vous écrivent et que les entretiens se planifient. Les connecter permet à {name} de suivre vos candidatures de bout en bout.",
+        "optional": "Facultatifs",
+        "optionalHint": "Utiles pour certaines recherches. Ignorez-les s’ils ne font pas partie de la vôtre."
+      },
+      "recommended": "Recommandé",
+      "categories": {
+        "network": "Réseau professionnel",
+        "email": "E-mail",
+        "calendar": "Agenda",
+        "code": "Code et portfolio",
+        "messaging": "Messagerie"
+      },
+      "accessLegend": "Ce que {name} peut faire",
+      "accessHint": "Choisissez au moins une option. Rien n’est présélectionné, et vous pourrez changer plus tard.",
+      "accessTitle": {
+        "read": "Lire",
+        "act": "Agir"
+      },
+      "accessShort": {
+        "read": "lire",
+        "act": "agir"
+      },
+      "allowedSummary": "Autorisé à {access}",
+      "tools": {
+        "linkedin": {
+          "why": "Votre identité LinkedIn ancre votre profil professionnel, et une publication au bon moment peut signaler à votre réseau que vous êtes ouvert à de nouveaux postes.",
+          "read": "Lire votre identité LinkedIn de base : nom, photo et adresse e-mail.",
+          "act": "Publier en votre nom les publications que vous approuvez."
+        },
+        "gmail": {
+          "why": "Les recruteurs répondent le plus souvent par e-mail. Connectez la boîte utilisée pour vos candidatures pour qu’aucune réponse ni invitation n’échappe à {name}.",
+          "read": "Lire les e-mails liés à votre recherche : réponses de recruteurs, invitations à des entretiens et suivi de candidatures.",
+          "act": "Envoyer les e-mails que vous approuvez, depuis votre propre adresse."
+        },
+        "outlook": {
+          "why": "Les recruteurs répondent le plus souvent par e-mail. Connectez la boîte utilisée pour vos candidatures pour qu’aucune réponse ni invitation n’échappe à {name}.",
+          "read": "Lire les e-mails liés à votre recherche : réponses de recruteurs, invitations à des entretiens et suivi de candidatures.",
+          "act": "Envoyer les e-mails que vous approuvez, depuis votre propre adresse."
+        },
+        "googlecalendar": {
+          "why": "Les entretiens s’enchaînent vite. Avec votre agenda, {name} peut proposer des créneaux qui vous conviennent vraiment.",
+          "read": "Voir quand vous êtes occupé, pour proposer des horaires d’entretien.",
+          "act": "Ajouter à votre agenda les entretiens que vous acceptez."
+        },
+        "github": {
+          "why": "Pour les postes techniques, vos dépôts et contributions font partie de vos preuves.",
+          "read": "Lire vos dépôts publics et votre activité pour appuyer votre profil."
+        },
+        "slack": {
+          "why": "Vous préférez Slack à l’e-mail pour les nouvelles ? {name} peut vous tenir informé là-bas.",
+          "act": "Vous envoyer des nouvelles de votre recherche sur Slack."
+        }
+      },
+      "status": {
+        "open": "À décider",
+        "pending": "En cours",
+        "connected": "Connecté",
+        "lost": "Accès perdu",
+        "deferred": "Plus tard",
+        "skipped": "Ignoré",
+        "disconnected": "Déconnecté"
+      },
+      "connectedOn": "Connecté le {date}",
+      "decidedOn": "{status} le {date}",
+      "pendingNote": "{tool} n’a pas encore confirmé la connexion. Terminez la connexion, ou vérifiez à nouveau si c’est déjà fait.",
+      "lostNote": "{tool} n’accorde plus l’accès, par exemple après un changement de mot de passe ou une révocation. Déconnectez-le, puis connectez-le à nouveau.",
+      "actions": {
+        "connect": "Connecter {tool}",
+        "connecting": "Ouverture de {tool}…",
+        "finish": "Terminer la connexion à {tool}",
+        "checkAgain": "Vérifier à nouveau",
+        "later": "Plus tard",
+        "skip": "Ignorer",
+        "disconnect": "Déconnecter"
+      },
+      "disconnectDialog": {
+        "title": "Déconnecter {tool} ?",
+        "description": "{name} cesse immédiatement d’utiliser {tool}, et Scout demande au service de connexion de révoquer l’accès. Vous pourrez le reconnecter à tout moment.",
+        "confirm": "Déconnecter",
+        "cancel": "Garder connecté"
+      },
+      "hub": {
+        "nodeLabel": "{tool} : {status}",
+        "progress": "{decided} sur {total} décidés",
+        "connected": "Connectés",
+        "later": "Plus tard",
+        "skipped": "Ignorés",
+        "open": "À décider",
+        "deferRest": "{count, plural, =0 {Plus rien à reporter} one {Décider du dernier plus tard} other {Décider des # autres plus tard}}",
+        "continue": "Continuer",
+        "done": "Terminé",
+        "continueHint": "Chaque outil a une décision. Vous pourrez toutes les modifier plus tard.",
+        "pendingHint": "Terminez ou mettez de côté la connexion encore en cours.",
+        "optionalNote": "Les connexions sont facultatives. Vous pourrez connecter un outil plus tard."
+      },
+      "assurances": {
+        "permission": "Connecter n’est pas autoriser. {name} n’agit que dans les limites d’autonomie que vous fixerez ensuite.",
+        "tokens": "Vous vous connectez directement auprès de l’outil. Scout ne voit jamais votre mot de passe, et les clés d’accès restent chez le service de connexion.",
+        "revoke": "Déconnectez un outil à tout moment. Scout l’enregistre d’abord, puis révoque l’accès."
+      },
+      "errors": {
+        "invalid_input": "Ce choix n’est pas valable pour {tool}. Choisissez ce qu’il peut faire et réessayez.",
+        "invalid_request": "La demande de connexion n’était pas valide. Réessayez.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+        "stage_locked": "Terminez les étapes précédentes avant de connecter des outils.",
+        "store_unavailable": "Votre décision n’a pas pu être enregistrée. Réessayez dans un instant.",
+        "connection_state_unavailable": "Votre décision n’a pas pu être enregistrée. Réessayez dans un instant.",
+        "authorization_required": "Choisissez à quoi {tool} peut servir avant de le connecter.",
+        "already_connected": "{tool} est déjà connecté. Déconnectez-le d’abord pour le modifier.",
+        "connections_unavailable": "Les connexions ne sont pas disponibles dans cet environnement.",
+        "provider_unavailable": "Le service de connexion n’a pas répondu. Réessayez dans un instant.",
+        "unknown_toolkit": "Cet outil ne peut pas être connecté.",
+        "generic": "Une erreur est survenue. Réessayez."
       }
     }
   }

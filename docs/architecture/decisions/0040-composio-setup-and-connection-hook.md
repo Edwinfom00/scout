@@ -1,6 +1,6 @@
 # 0040: Composio setup and connection hook
 
-Status: **Accepted**
+Status: **Accepted**, amended by [ADR 0041](0041-tool-connections-stage.md)
 Date: 2026-12-11
 
 ## Context
@@ -25,7 +25,7 @@ DEC-061 (OAuth client ownership and scope reviews) and DEC-062 (Composio commerc
 
 ## Consequences
 
-- No screen uses the hook yet. The first connector feature must record connector consent and check the legal agreement gates ([ADR 0023](0023-legal-agreement-consent-and-gates.md)) before it starts a connection.
+- No screen uses the hook yet. The first connector feature must record connector consent and check the legal agreement gates ([ADR 0023](0023-legal-agreement-consent-and-gates.md)) before it starts a connection. Amended by [ADR 0041](0041-tool-connections-stage.md): connecting requires a recorded connector authorization, and the agreement gate applies to using a connection.
 - Tool execution, sessions for agents, triggers, and webhooks are not set up.
 - OAuth client ownership and scopes stay Open (DEC-061), and so do Composio's commercial terms (DEC-062). Composio-managed auth configs are used until then.
 

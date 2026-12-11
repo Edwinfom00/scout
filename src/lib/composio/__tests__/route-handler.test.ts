@@ -13,10 +13,16 @@ const authenticate = vi.fn<(request: Request) => Promise<string | null>>()
 
 const getGateway = vi.fn<() => ComposioGateway | null>()
 
+const canStart = vi.fn<(userId: string, toolkit: string) => Promise<boolean>>()
+
+const recordDisconnection = vi.fn<(userId: string, toolkit: string) => Promise<boolean>>()
+
 const route = createComposioConnectionRoute({
   authenticate,
   getGateway,
   getAppUrl: () => "https://scout.test",
+  canStart,
+  recordDisconnection,
 })
 
 const url = "https://scout.test/api/composio/connections/gmail"
@@ -33,6 +39,8 @@ beforeEach(() => {
   vi.resetAllMocks()
   authenticate.mockResolvedValue("user_1")
   getGateway.mockReturnValue(gateway)
+  canStart.mockResolvedValue(true)
+  recordDisconnection.mockResolvedValue(true)
 })
 
 describe("createComposioConnectionRoute", () => {
@@ -84,5 +92,43 @@ describe("createComposioConnectionRoute", () => {
     const response = await route.DELETE(new Request(url, { method: "DELETE" }), context("gmail"))
     await expect(response.json()).resolves.toEqual({ status: "disconnected" })
     expect(gateway.deleteAccount).toHaveBeenCalledWith("ca_1")
+  })
+
+  it("refuses to start a connection without a current authorization", async () => {
+    canStart.mockResolvedValue(false)
+    const response = await route.POST(post({ returnTo: "/en/onboarding" }), context("linkedin"))
+    expect(response.status).toBe(403)
+    await expect(response.json()).resolves.toEqual({ error: "authorization_required" })
+    expect(canStart).toHaveBeenCalledWith("user_1", "linkedin")
+    expect(gateway.createConnectLink).not.toHaveBeenCalled()
+  })
+
+  it("records the revocation before asking Composio to delete accounts", async () => {
+    const order: string[] = []
+    recordDisconnection.mockImplementation(async () => {
+      order.push("record")
+      return true
+    })
+    vi.mocked(gateway.listAccounts).mockImplementation(async () => {
+      order.push("provider")
+      return []
+    })
+    await route.DELETE(new Request(url, { method: "DELETE" }), context("gmail"))
+    expect(order).toEqual(["record", "provider"])
+  })
+
+  it("does not contact Composio when the revocation cannot be recorded", async () => {
+    recordDisconnection.mockResolvedValue(false)
+    const response = await route.DELETE(new Request(url, { method: "DELETE" }), context("gmail"))
+    expect(response.status).toBe(503)
+    await expect(response.json()).resolves.toEqual({ error: "connection_state_unavailable" })
+    expect(gateway.listAccounts).not.toHaveBeenCalled()
+  })
+
+  it("keeps the Scout revocation and reports pending cleanup when Composio fails", async () => {
+    vi.mocked(gateway.listAccounts).mockRejectedValue(new Error("down"))
+    const response = await route.DELETE(new Request(url, { method: "DELETE" }), context("gmail"))
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toEqual({ status: "disconnected", providerCleanup: "pending" })
   })
 })

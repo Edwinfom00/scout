@@ -4,6 +4,7 @@ export const ComposioToolkit = {
   GoogleCalendar: "googlecalendar",
   GitHub: "github",
   Slack: "slack",
+  LinkedIn: "linkedin",
 } as const
 
 export type ComposioToolkit = (typeof ComposioToolkit)[keyof typeof ComposioToolkit]
@@ -22,6 +23,8 @@ export const COMPOSIO_ERRORS = {
   unauthenticated: "unauthenticated",
   unknownToolkit: "unknown_toolkit",
   invalidRequest: "invalid_request",
+  authorizationRequired: "authorization_required",
+  stateUnavailable: "connection_state_unavailable",
   unconfigured: "connections_unavailable",
   unavailable: "provider_unavailable",
 } as const

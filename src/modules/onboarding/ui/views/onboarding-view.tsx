@@ -8,6 +8,7 @@ import { OnboardingFrame } from "@/modules/onboarding/ui/components/onboarding-f
 import { PersonaStage } from "@/modules/onboarding/ui/components/persona-stage"
 import { ProfileStage } from "@/modules/onboarding/ui/components/profile-stage"
 import { ResumeStage } from "@/modules/onboarding/ui/components/resume-stage"
+import { ToolConnectionsStage } from "@/modules/onboarding/ui/components/tool-connections-stage"
 import { WelcomeStage } from "@/modules/onboarding/ui/components/welcome-stage"
 
 function CurrentStage({ overview }: { overview: OnboardingOverview }) {
@@ -32,6 +33,8 @@ function CurrentStage({ overview }: { overview: OnboardingOverview }) {
       return <GeographyStage geography={overview.geography} persona={overview.persona} />
     case "career_objectives":
       return <CareerObjectivesStage careerObjectives={overview.careerObjectives} persona={overview.persona} />
+    case "tool_connections":
+      return <ToolConnectionsStage toolConnections={overview.toolConnections} persona={overview.persona} />
     default:
       return (
         <NextStagePending
@@ -42,6 +45,7 @@ function CurrentStage({ overview }: { overview: OnboardingOverview }) {
           resume={overview.resume}
           geography={overview.geography}
           careerObjectives={overview.careerObjectives}
+          toolConnections={overview.toolConnections}
         />
       )
   }

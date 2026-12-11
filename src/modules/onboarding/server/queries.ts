@@ -11,6 +11,7 @@ import {
   getMyConsentStatus,
   getMyPrivateInferenceDecision,
 } from "@/modules/consent/server/queries"
+import { getToolConnectionsStatus, isConnectionBrokerConfigured } from "@/modules/connections/server/queries"
 import { getGeographyGate, getGeographyStatus } from "@/modules/geography/server/queries"
 import {
   getCareerObjectivesGate,
@@ -42,6 +43,7 @@ import {
   toCurrencyChoices,
 } from "@/modules/onboarding/server/career-objectives-stage"
 import { toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
+import { toToolConnectionsStageView } from "@/modules/onboarding/server/tool-connections-stage"
 import {
   deriveOnboardingProgress,
   toAiConsentState,
@@ -120,7 +122,20 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
     return redirect({ href: AUTH_ROUTES.signIn, locale: await getLocale() })
   }
 
-  const [statuses, aiStatus, personaStatus, profileStatus, assist, resume, resumeAssist, locale, geography, objectives, currencies] =
+  const [
+    statuses,
+    aiStatus,
+    personaStatus,
+    profileStatus,
+    assist,
+    resume,
+    resumeAssist,
+    locale,
+    geography,
+    objectives,
+    currencies,
+    connections,
+  ] =
     await Promise.all([
       getMyConsentStatus(),
       getMyAiProcessingStatus(),
@@ -133,6 +148,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       getGeographyStatus(session.user.id),
       getCareerObjectivesStatus(session.user.id),
       listCurrencies(),
+      getToolConnectionsStatus(session.user.id),
     ])
   if (
     !statuses.ok ||
@@ -141,7 +157,8 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
     !profileStatus.ok ||
     !resume.ok ||
     !geography.ok ||
-    !objectives.ok
+    !objectives.ok ||
+    !connections.ok
   ) {
     throw new OnboardingStateUnavailableError()
   }
@@ -167,6 +184,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       validatedCv: resume.value.gate.state,
       geography: geography.value.state,
       careerObjectives: objectives.value.state,
+      toolConnections: connections.value.state,
     }),
     noticeState,
     acknowledgement:
@@ -216,11 +234,15 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       assist,
       draftKey: session.user.id,
     },
+    toolConnections: {
+      view: toToolConnectionsStageView(connections.value),
+      available: isConnectionBrokerConfigured(),
+    },
   }
 }
 
 export async function getOnboardingProgress(userId: string): Promise<OnboardingProgress | null> {
-  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geographyGate, objectivesGate] = await Promise.all([
+  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geographyGate, objectivesGate, connections] = await Promise.all([
     getMyConsentStatus(),
     getMyAiProcessingStatus(),
     getMyPersonaStatus(),
@@ -228,6 +250,7 @@ export async function getOnboardingProgress(userId: string): Promise<OnboardingP
     getMasterResumeGate(userId),
     getGeographyGate(userId),
     getCareerObjectivesGate(userId),
+    getToolConnectionsStatus(userId),
   ])
   if (
     !statuses.ok ||
@@ -236,7 +259,8 @@ export async function getOnboardingProgress(userId: string): Promise<OnboardingP
     !profileStatus.ok ||
     !resumeGate.ok ||
     !geographyGate.ok ||
-    !objectivesGate.ok
+    !objectivesGate.ok ||
+    !connections.ok
   ) {
     return null
   }
@@ -249,6 +273,7 @@ export async function getOnboardingProgress(userId: string): Promise<OnboardingP
     validatedCv: resumeGate.value.state,
     geography: geographyGate.value.state,
     careerObjectives: objectivesGate.value.state,
+    toolConnections: connections.value.state,
   })
 }
 

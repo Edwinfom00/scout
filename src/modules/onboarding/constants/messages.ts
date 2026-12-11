@@ -31,6 +31,17 @@ export const CAREER_OBJECTIVES_STAGE_ERRORS = [
   "currency_data_unavailable",
 ] as const
 
+export const TOOL_CONNECTIONS_STAGE_ERRORS = [
+  "invalid_input",
+  "unauthenticated",
+  "stage_locked",
+  "store_unavailable",
+  "authorization_required",
+  "already_connected",
+  "connections_unavailable",
+  "provider_unavailable",
+] as const
+
 export const PROFILE_ASSIST_ERRORS = [
   "invalid_input",
   "unauthenticated",
