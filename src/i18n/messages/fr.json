@@ -1800,7 +1800,7 @@
         },
         "subjectLabel": "Objet",
         "bodyLabel": "Message",
-        "variablesHint": "Variables disponibles : {{recipient_name}}, {{company_name}}, {{role_title}}, {{my_name}} et {{my_headline}}.",
+        "variablesHint": "Variables disponibles : {recipientName}, {companyName}, {roleTitle}, {myName} et {myHeadline}.",
         "modesLabel": "Modes autorisés",
         "modesHint": "Le mode Copilote exige toujours l’approbation du message final. Le mode Pilote automatique exige aussi une autorisation d’action séparée. Si les deux sont désactivés, ce modèle reste indisponible.",
         "modes": {

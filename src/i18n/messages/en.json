@@ -1800,7 +1800,7 @@
         },
         "subjectLabel": "Subject",
         "bodyLabel": "Message",
-        "variablesHint": "Available variables: {{recipient_name}}, {{company_name}}, {{role_title}}, {{my_name}}, and {{my_headline}}.",
+        "variablesHint": "Available variables: {recipientName}, {companyName}, {roleTitle}, {myName}, and {myHeadline}.",
         "modesLabel": "Eligible modes",
         "modesHint": "Copilot still requires approval of the final message. Autopilot also requires a separate action permission. Leaving both off keeps this template unavailable.",
         "modes": {

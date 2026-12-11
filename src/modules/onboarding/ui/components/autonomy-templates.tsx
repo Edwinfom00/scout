@@ -38,6 +38,14 @@ type AutonomyTemplatesProps = {
 
 type TemplateEditorProps = AutonomyTemplatesProps & { templateKey: TemplateKey }
 
+const TEMPLATE_TOKEN_VALUES = {
+  recipientName: "{{recipient_name}}",
+  companyName: "{{company_name}}",
+  roleTitle: "{{role_title}}",
+  myName: "{{my_name}}",
+  myHeadline: "{{my_headline}}",
+} as const
+
 function toggleMode(modes: readonly TemplateMode[], mode: TemplateMode): TemplateMode[] {
   return modes.includes(mode) ? modes.filter((candidate) => candidate !== mode) : [...modes, mode]
 }
@@ -159,7 +167,9 @@ function TemplateEditor({ controller, defaultLanguage, preview, templateKey }: T
             onChange={(event) => setBody(event.target.value)}
           />
           {issues.body ? <p className="text-xs text-destructive">{issueText(issues.body)}</p> : null}
-          <p className="text-xs text-pretty text-muted-foreground">{t("variablesHint")}</p>
+          <p className="text-xs text-pretty text-muted-foreground">
+            {t("variablesHint", TEMPLATE_TOKEN_VALUES)}
+          </p>
         </div>
 
         <fieldset className="flex flex-col gap-2">

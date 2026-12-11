@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest"
+import { createTranslator } from "next-intl"
+import { describe, expect, it, vi } from "vitest"
 import en from "@/i18n/messages/en.json"
 import fr from "@/i18n/messages/fr.json"
 import { routing } from "@/i18n/routing"
@@ -32,5 +33,23 @@ describe("messages", () => {
 
   it("keeps the same placeholders in every translation", () => {
     expect(placeholders(fr)).toEqual(placeholders(en))
+  })
+
+  it("formats communication template tokens without treating them as message arguments", () => {
+    const values = {
+      recipientName: "{{recipient_name}}",
+      companyName: "{{company_name}}",
+      roleTitle: "{{role_title}}",
+      myName: "{{my_name}}",
+      myHeadline: "{{my_headline}}",
+    }
+    for (const [locale, messages] of [["en", en], ["fr", fr]] as const) {
+      const onError = vi.fn()
+      const t = createTranslator({ locale, messages, onError })
+      const formatted = t("onboarding.autonomy.templates.variablesHint", values)
+      expect(onError).not.toHaveBeenCalled()
+      expect(formatted).toContain("{{recipient_name}}")
+      expect(formatted).toContain("{{my_headline}}")
+    }
   })
 })
