@@ -1,9 +1,11 @@
 import "server-only"
 import {
+  isComposioEnvDeclared,
   isProfileAssistEnvDeclared,
   isTriggerEnvDeclared,
   isUploadThingEnvDeclared,
   parseAuthEnv,
+  parseComposioEnv,
   parseConsentEnv,
   parseEmailEnv,
   parseProfileAssistEnv,
@@ -13,6 +15,7 @@ import {
   parseTriggerEnv,
   parseUploadThingEnv,
   type AuthEnv,
+  type ComposioEnv,
   type ConsentEnv,
   type EmailEnv,
   type ProfileAssistEnv,
@@ -32,6 +35,7 @@ let profileAssistEnv: ProfileAssistEnv | undefined
 let triggerEnv: TriggerEnv | undefined
 let uploadThingEnv: UploadThingEnv | undefined
 let resumeEnv: ResumeEnv | undefined
+let composioEnv: ComposioEnv | undefined
 
 export function getServerEnv(): ServerEnv {
   serverEnv ??= parseServerEnv()
@@ -79,4 +83,10 @@ export function getUploadThingEnv(): UploadThingEnv | null {
 export function getResumeEnv(): ResumeEnv {
   resumeEnv ??= parseResumeEnv()
   return resumeEnv
+}
+
+export function getComposioEnv(): ComposioEnv | null {
+  if (!isComposioEnvDeclared()) return null
+  composioEnv ??= parseComposioEnv()
+  return composioEnv
 }

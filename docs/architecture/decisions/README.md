@@ -42,6 +42,7 @@ Status: **Established process**.
 - [0037: Geographic targeting stage backend](0037-geographic-targeting-stage-backend.md)
 - [0038: Geographic targeting stage screen and globe](0038-geographic-targeting-stage-screen.md)
 - [0039: Career objectives stage](0039-career-objectives-stage.md)
+- [0040: Composio setup and connection hook](0040-composio-setup-and-connection-hook.md)
 
 ## Proposed decisions
 

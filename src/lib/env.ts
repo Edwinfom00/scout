@@ -47,6 +47,10 @@ const uploadThingEnvSchema = z.object({
     }),
 })
 
+const composioEnvSchema = z.object({
+  COMPOSIO_API_KEY: z.string().trim().min(1),
+})
+
 const DEVELOPMENT_RELEASE = "development"
 
 const releaseEnvSchema = z
@@ -137,6 +141,8 @@ export type TriggerEnv = z.infer<typeof triggerEnvSchema>
 
 export type UploadThingEnv = z.infer<typeof uploadThingEnvSchema>
 
+export type ComposioEnv = z.infer<typeof composioEnvSchema>
+
 type EnvSource = Record<string, string | undefined>
 
 function parseEnv<Schema extends z.ZodType>(
@@ -203,4 +209,12 @@ export function isUploadThingEnvDeclared(source: EnvSource = process.env): boole
 
 export function parseUploadThingEnv(source: EnvSource = process.env): UploadThingEnv {
   return parseEnv(uploadThingEnvSchema, "uploadthing", source)
+}
+
+export function isComposioEnvDeclared(source: EnvSource = process.env): boolean {
+  return Boolean(source.COMPOSIO_API_KEY?.trim())
+}
+
+export function parseComposioEnv(source: EnvSource = process.env): ComposioEnv {
+  return parseEnv(composioEnvSchema, "composio", source)
 }

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest"
 import {
+  isComposioEnvDeclared,
   isEmailEnvDeclared,
   isTriggerEnvDeclared,
   isUploadThingEnvDeclared,
   parseAuthEnv,
+  parseComposioEnv,
   parseConsentEnv,
   parseEmailEnv,
   parseReleaseEnv,
@@ -223,5 +225,23 @@ describe("isUploadThingEnvDeclared", () => {
 
   it("is true when the token is set", () => {
     expect(isUploadThingEnvDeclared({ UPLOADTHING_TOKEN: validUploadThingToken })).toBe(true)
+  })
+})
+
+describe("parseComposioEnv", () => {
+  it("accepts a project API key", () => {
+    expect(parseComposioEnv({ COMPOSIO_API_KEY: " ak_test " })).toEqual({ COMPOSIO_API_KEY: "ak_test" })
+  })
+
+  it("rejects a blank key", () => {
+    expect(() => parseComposioEnv({ COMPOSIO_API_KEY: " " })).toThrow(/COMPOSIO_API_KEY/)
+  })
+})
+
+describe("isComposioEnvDeclared", () => {
+  it("is true only when the key is set", () => {
+    expect(isComposioEnvDeclared({})).toBe(false)
+    expect(isComposioEnvDeclared({ COMPOSIO_API_KEY: " " })).toBe(false)
+    expect(isComposioEnvDeclared({ COMPOSIO_API_KEY: "ak_test" })).toBe(true)
   })
 })
