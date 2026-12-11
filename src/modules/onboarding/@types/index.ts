@@ -1,10 +1,12 @@
 import type { PersonaCatalog, PersonaCreator, PersonaIssues } from "@/modules/agent-persona/@types"
-import type { ComposioToolkit } from "@/lib/composio/toolkits"
+import type { ToolkitSlug } from "@/lib/composio/toolkits"
 import type {
   ConnectionAccess,
   ConnectionCheck,
+  CatalogToolkit,
   ToolCategory,
   ToolConnectionDecision,
+  ToolSource,
   ToolConnectionsStage,
 } from "@/modules/connections/@types"
 import type { AiProcessingDecision } from "@/modules/consent/@types"
@@ -325,9 +327,13 @@ export type ObjectivesAssistStageResult = { ok: true; value: ObjectivesSuggestio
 
 export type ToolConnectionsStageError = Member<typeof TOOL_CONNECTIONS_STAGE_ERRORS>
 
+export type CatalogToolkitView = CatalogToolkit
+
 export type ToolConnectionView = {
-  toolkit: ComposioToolkit
-  category: ToolCategory
+  toolkit: ToolkitSlug
+  source: ToolSource
+  category: ToolCategory | null
+  catalog: CatalogToolkitView | null
   offeredAccess: readonly ConnectionAccess[]
   recommended: boolean
   decision: ToolConnectionDecision | null
@@ -348,6 +354,10 @@ export type ToolConnectionsStageOverview = {
 
 export type ToolConnectionsStageResult =
   | { ok: true; value: ToolConnectionsStageView }
+  | { ok: false; error: ToolConnectionsStageError }
+
+export type ToolCatalogSearchStageResult =
+  | { ok: true; value: readonly CatalogToolkitView[] }
   | { ok: false; error: ToolConnectionsStageError }
 
 export type ToolConnectionVerifyStageResult =

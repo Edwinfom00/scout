@@ -1,4 +1,5 @@
-import type { ComposioConnectionStatus, ComposioToolkit } from "@/lib/composio/toolkits"
+import type { CatalogToolkit } from "@/lib/composio/connections"
+import type { ComposioConnectionStatus, ToolkitSlug } from "@/lib/composio/toolkits"
 import type {
   CONNECTION_ACCESS,
   CONNECTIONS_ERRORS,
@@ -26,18 +27,23 @@ export type ConnectionsSubject = {
   sessionId: string | null
 }
 
+export type ToolSource = "curated" | "catalog"
+
 export type OfferedTool = {
-  toolkit: ComposioToolkit
-  category: ToolCategory
+  toolkit: ToolkitSlug
+  category: ToolCategory | null
   access: readonly ConnectionAccess[]
   recommended: boolean
+  source: ToolSource
 }
+
+export type { CatalogToolkit }
 
 export type ToolConnectionRecord = {
   id: string
   sequence: number
   userId: string
-  toolkit: ComposioToolkit
+  toolkit: ToolkitSlug
   decision: ToolConnectionDecision
   access: readonly ConnectionAccess[]
   catalogVersion: string
@@ -68,14 +74,14 @@ export type ConnectionsChange =
       type: "connections.authorized" | "connections.connected" | "connections.disconnected"
       userId: string
       recordId: string
-      toolkit: ComposioToolkit
+      toolkit: ToolkitSlug
       access: readonly ConnectionAccess[]
     }
   | {
       type: "connections.set_aside"
       userId: string
       recordId: string
-      toolkit: ComposioToolkit
+      toolkit: ToolkitSlug
       decision: SetAsideDecision
     }
 

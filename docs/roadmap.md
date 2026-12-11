@@ -200,6 +200,7 @@ A milestone's scope or gates change only through an explicit request, recorded h
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | M2.13 refined on request: live Composio catalog search with any confirmed toolkit connectable (migration `0020`), a three-column tool grid with the shared entry dialog, search and filters, a horizontal agent hub, `rounded-md` at most, and no shadows ([ADR 0041](architecture/decisions/0041-tool-connections-stage.md)) |
 | 2026-12-11 | M2.13 tool connections stage requested and completed ([ADR 0041](architecture/decisions/0041-tool-connections-stage.md)). LinkedIn added to the Composio toolkits on request; connecting no longer checks the agreement gate, which now applies to using a connection. No dependency added |
 | 2026-12-11 | M2.12 career objectives stage requested and completed ([ADR 0039](architecture/decisions/0039-career-objectives-stage.md)). Currencies come from the official ISO 4217 list stored in the database, never hard-coded or converted. No dependency added |
 | 2026-12-09 | M2.11 geographic targeting stage screen requested and completed ([ADR 0038](architecture/decisions/0038-geographic-targeting-stage-screen.md)). `maplibre-gl` added; Natural Earth country shapes bundled as display-only data; DEC-026 unchanged |

@@ -141,6 +141,13 @@
       "when": 1796985410951,
       "tag": "0019_tool_connections_immutability",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796986570206,
+      "tag": "0020_tool_connections_catalog",
+      "breakpoints": true
     }
   ]
 }

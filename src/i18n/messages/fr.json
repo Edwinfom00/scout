@@ -1554,19 +1554,14 @@
         "title": "Les connexions ne sont pas encore disponibles ici",
         "description": "Cet environnement n’est pas relié au service de connexion. Vous pouvez reporter ou ignorer chaque outil, puis le connecter quand les connexions seront disponibles."
       },
-      "sections": {
-        "recommended": "Recommandés pour votre recherche",
-        "recommendedHint": "C’est là que les recruteurs vous écrivent et que les entretiens se planifient. Les connecter permet à {name} de suivre vos candidatures de bout en bout.",
-        "optional": "Facultatifs",
-        "optionalHint": "Utiles pour certaines recherches. Ignorez-les s’ils ne font pas partie de la vôtre."
-      },
       "recommended": "Recommandé",
       "categories": {
         "network": "Réseau professionnel",
         "email": "E-mail",
         "calendar": "Agenda",
         "code": "Code et portfolio",
-        "messaging": "Messagerie"
+        "messaging": "Messagerie",
+        "catalog": "Depuis Composio"
       },
       "accessLegend": "Ce que {name} peut faire",
       "accessHint": "Choisissez au moins une option. Rien n’est présélectionné, et vous pourrez changer plus tard.",
@@ -1649,7 +1644,9 @@
         "done": "Terminé",
         "continueHint": "Chaque outil a une décision. Vous pourrez toutes les modifier plus tard.",
         "pendingHint": "Terminez ou mettez de côté la connexion encore en cours.",
-        "optionalNote": "Les connexions sont facultatives. Vous pourrez connecter un outil plus tard."
+        "optionalNote": "Les connexions sont facultatives. Vous pourrez connecter un outil plus tard.",
+        "title": "La boîte à outils de {name}",
+        "railLabel": "Outils et leur statut"
       },
       "assurances": {
         "permission": "Connecter n’est pas autoriser. {name} n’agit que dans les limites d’autonomie que vous fixerez ensuite.",
@@ -1668,8 +1665,46 @@
         "connections_unavailable": "Les connexions ne sont pas disponibles dans cet environnement.",
         "provider_unavailable": "Le service de connexion n’a pas répondu. Réessayez dans un instant.",
         "unknown_toolkit": "Cet outil ne peut pas être connecté.",
-        "generic": "Une erreur est survenue. Réessayez."
-      }
+        "generic": "Une erreur est survenue. Réessayez.",
+        "toolkit_unavailable": "{tool} ne peut pas être connecté via Composio pour le moment."
+      },
+      "search": {
+        "label": "Trouver un outil",
+        "placeholder": "Rechercher vos outils ou toute app Composio",
+        "clear": "Effacer la recherche",
+        "placeholderLocal": "Rechercher vos outils"
+      },
+      "filters": {
+        "label": "Filtrer les outils",
+        "all": "Tous",
+        "recommended": "Recommandés",
+        "open": "À décider",
+        "connected": "Connectés",
+        "setAside": "Plus tard ou ignorés"
+      },
+      "empty": {
+        "title": "Aucun outil ne correspond",
+        "description": "Essayez un autre nom ou filtre.",
+        "clear": "Afficher tous les outils"
+      },
+      "dialog": {
+        "breadcrumb": "Outils",
+        "close": "Terminé"
+      },
+      "openTool": "{tool}, {status}. Ouvrir le détail",
+      "allowedLegend": "Ce que {name} peut faire",
+      "catalogWhy": "Connectez {tool} s’il fait partie de votre recherche d’emploi. {name} ne l’utilise que dans les limites que vous fixerez ensuite.",
+      "catalogAccess": {
+        "read": "Lire les informations de {tool} utiles à votre recherche.",
+        "act": "Effectuer dans {tool} les actions que vous approuvez."
+      },
+      "catalogSearch": {
+        "title": "Plus d’apps Composio",
+        "hint": "Des apps du catalogue en direct de Composio, qui se connectent via Composio. En connecter une donne à {name} un accès limité à vos règles.",
+        "empty": "Aucune autre app Composio ne correspond à « {query} ».",
+        "loading": "Recherche dans Composio"
+      },
+      "manage": "Gérer"
     }
   }
 }

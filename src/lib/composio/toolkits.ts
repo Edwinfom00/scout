@@ -7,12 +7,20 @@ export const ComposioToolkit = {
   LinkedIn: "linkedin",
 } as const
 
-export type ComposioToolkit = (typeof ComposioToolkit)[keyof typeof ComposioToolkit]
+export type CuratedToolkit = (typeof ComposioToolkit)[keyof typeof ComposioToolkit]
 
-const toolkitSlugs: ReadonlySet<string> = new Set(Object.values(ComposioToolkit))
+export type ToolkitSlug = string
 
-export function isComposioToolkit(value: string): value is ComposioToolkit {
-  return toolkitSlugs.has(value)
+export const TOOLKIT_SLUG_PATTERN = /^[a-z0-9][a-z0-9_]{0,63}$/
+
+const curatedSlugs: ReadonlySet<string> = new Set(Object.values(ComposioToolkit))
+
+export function isCuratedToolkit(value: string): value is CuratedToolkit {
+  return curatedSlugs.has(value)
+}
+
+export function isToolkitSlug(value: string): value is ToolkitSlug {
+  return TOOLKIT_SLUG_PATTERN.test(value)
 }
 
 export const COMPOSIO_CONNECTION_STATUSES = ["connected", "pending", "disconnected"] as const
@@ -31,6 +39,6 @@ export const COMPOSIO_ERRORS = {
 
 export type ComposioErrorCode = (typeof COMPOSIO_ERRORS)[keyof typeof COMPOSIO_ERRORS]
 
-export function composioConnectionPath(toolkit: ComposioToolkit): string {
-  return `/api/composio/connections/${toolkit}`
+export function composioConnectionPath(toolkit: ToolkitSlug): string {
+  return `/api/composio/connections/${encodeURIComponent(toolkit)}`
 }

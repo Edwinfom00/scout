@@ -1,5 +1,5 @@
 import "server-only";
-import type { ComposioToolkit } from "@/lib/composio/toolkits";
+import type { ToolkitSlug } from "@/lib/composio/toolkits";
 import type {
   ConnectionCheck,
   ConnectionsResult,
@@ -38,7 +38,7 @@ export function verifyToolConnectionForSubject(
 
 export function recordToolDisconnectionForSubject(
   subject: ConnectionsSubject,
-  toolkit: ComposioToolkit,
+  toolkit: ToolkitSlug,
 ): Promise<ConnectionsResult<ToolConnectionRecord | null>> {
   return getConnectionsService().recordDisconnection(subject, toolkit);
 }

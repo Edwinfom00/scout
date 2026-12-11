@@ -40,3 +40,24 @@ export function tallyToolConnections(view: ToolConnectionsStageView): ToolConnec
     deferrable: count((tool) => tool.decision === null),
   }
 }
+
+export const TOOL_FILTERS = ["all", "recommended", "open", "connected", "setAside"] as const
+
+export type ToolFilter = (typeof TOOL_FILTERS)[number]
+
+export function matchesToolFilter(tool: ToolConnectionView, filter: ToolFilter): boolean {
+  if (filter === "recommended") return tool.recommended
+  if (filter === "open") return !tool.resolved
+  if (filter === "connected") return tool.decision === "connected"
+  if (filter === "setAside") return tool.decision === "deferred" || tool.decision === "skipped" || tool.decision === "disconnected"
+  return true
+}
+
+function fold(value: string) {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase().trim()
+}
+
+export function matchesToolSearch(texts: readonly string[], query: string): boolean {
+  const needle = fold(query)
+  return needle.length === 0 || texts.some((text) => fold(text).includes(needle))
+}

@@ -40,6 +40,7 @@ export const TOOL_CONNECTIONS_STAGE_ERRORS = [
   "already_connected",
   "connections_unavailable",
   "provider_unavailable",
+  "toolkit_unavailable",
 ] as const
 
 export const PROFILE_ASSIST_ERRORS = [
@@ -75,3 +76,7 @@ export const RESUME_APPROVAL_CHECK_ID = "resume-approval-check"
 export const PROFILE_ISSUE_SUMMARY_ID = "profile-issue-summary"
 
 export const PROFILE_DIALOG_KINDS = ["experience", "education", "project", "certification"] as const
+
+export const TOOL_CATALOG_MIN_QUERY = 2
+
+export const TOOL_CATALOG_SEARCH_DELAY_MS = 350

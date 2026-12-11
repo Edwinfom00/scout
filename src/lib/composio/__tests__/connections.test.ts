@@ -14,6 +14,8 @@ function createGateway(accounts: readonly ComposioAccount[] = []): ComposioGatew
     listAccounts: vi.fn(async () => accounts),
     createConnectLink: vi.fn(async () => "https://connect.composio.dev/link/ln_test"),
     deleteAccount: vi.fn(async () => undefined),
+    searchToolkits: vi.fn(async () => []),
+    findToolkit: vi.fn(async () => null),
   }
 }
 

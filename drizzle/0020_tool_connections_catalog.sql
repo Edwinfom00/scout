@@ -1,0 +1,2 @@
+ALTER TABLE "tool_connection_decision" DROP CONSTRAINT "tool_connection_decision_toolkit_check";--> statement-breakpoint
+ALTER TABLE "tool_connection_decision" ADD CONSTRAINT "tool_connection_decision_toolkit_check" CHECK ("tool_connection_decision"."toolkit" ~ '^[a-z0-9][a-z0-9_]{0,63}$');

@@ -9,19 +9,19 @@ import {
 } from "@/lib/composio/connections";
 import {
   COMPOSIO_ERRORS,
-  isComposioToolkit,
+  isToolkitSlug,
   type ComposioErrorCode,
-  type ComposioToolkit,
+  type ToolkitSlug,
 } from "@/lib/composio/toolkits";
 
 export type ComposioRouteDependencies = {
   authenticate: (request: Request) => Promise<string | null>;
   getGateway: () => ComposioGateway | null;
   getAppUrl: () => string;
-  canStart: (userId: string, toolkit: ComposioToolkit) => Promise<boolean>;
+  canStart: (userId: string, toolkit: ToolkitSlug) => Promise<boolean>;
   recordDisconnection: (
     userId: string,
-    toolkit: ComposioToolkit,
+    toolkit: ToolkitSlug,
   ) => Promise<boolean>;
 };
 
@@ -74,11 +74,11 @@ export function createComposioConnectionRoute(
   async function resolve(
     request: Request,
     context: ComposioRouteContext,
-  ): Promise<{ userId: string; toolkit: ComposioToolkit } | Response> {
+  ): Promise<{ userId: string; toolkit: ToolkitSlug } | Response> {
     const userId = await dependencies.authenticate(request);
     if (!userId) return fail(COMPOSIO_ERRORS.unauthenticated, 401);
     const { toolkit } = await context.params;
-    if (!isComposioToolkit(toolkit))
+    if (!isToolkitSlug(toolkit))
       return fail(COMPOSIO_ERRORS.unknownToolkit, 404);
     return { userId, toolkit };
   }

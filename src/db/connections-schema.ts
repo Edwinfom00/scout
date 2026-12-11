@@ -22,7 +22,7 @@ export const toolConnectionDecision = pgTable(
     index("tool_connection_decision_user_sequence_idx").on(table.userId, table.sequence),
     check(
       "tool_connection_decision_toolkit_check",
-      sql`${table.toolkit} in ('gmail', 'outlook', 'googlecalendar', 'github', 'slack', 'linkedin')`,
+      sql`${table.toolkit} ~ '^[a-z0-9][a-z0-9_]{0,63}$'`,
     ),
     check(
       "tool_connection_decision_decision_check",

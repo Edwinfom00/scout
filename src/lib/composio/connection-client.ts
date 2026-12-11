@@ -4,7 +4,7 @@ import {
   composioConnectionPath,
   type ComposioConnectionStatus,
   type ComposioErrorCode,
-  type ComposioToolkit,
+  type ToolkitSlug,
 } from "@/lib/composio/toolkits"
 
 export class ComposioConnectionError extends Error {
@@ -21,7 +21,7 @@ const knownErrors: ReadonlySet<string> = new Set(Object.values(COMPOSIO_ERRORS))
 
 const knownStatuses: ReadonlySet<string> = new Set(COMPOSIO_CONNECTION_STATUSES)
 
-async function request(toolkit: ComposioToolkit, init: RequestInit): Promise<Record<string, unknown>> {
+async function request(toolkit: ToolkitSlug, init: RequestInit): Promise<Record<string, unknown>> {
   const response = await fetch(composioConnectionPath(toolkit), {
     ...init,
     cache: "no-store",
@@ -43,11 +43,11 @@ function readStatus(record: Record<string, unknown>): ComposioConnectionStatus {
   throw new ComposioConnectionError(COMPOSIO_ERRORS.unavailable)
 }
 
-export async function fetchConnectionStatus(toolkit: ComposioToolkit): Promise<ComposioConnectionStatus> {
+export async function fetchConnectionStatus(toolkit: ToolkitSlug): Promise<ComposioConnectionStatus> {
   return readStatus(await request(toolkit, { method: "GET" }))
 }
 
-export async function requestConnectLink(toolkit: ComposioToolkit, returnTo: string): Promise<string> {
+export async function requestConnectLink(toolkit: ToolkitSlug, returnTo: string): Promise<string> {
   const record = await request(toolkit, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -57,6 +57,6 @@ export async function requestConnectLink(toolkit: ComposioToolkit, returnTo: str
   return record.redirectUrl
 }
 
-export async function removeConnection(toolkit: ComposioToolkit): Promise<ComposioConnectionStatus> {
+export async function removeConnection(toolkit: ToolkitSlug): Promise<ComposioConnectionStatus> {
   return readStatus(await request(toolkit, { method: "DELETE" }))
 }

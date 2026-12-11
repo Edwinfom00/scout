@@ -11,7 +11,11 @@ import {
   getMyConsentStatus,
   getMyPrivateInferenceDecision,
 } from "@/modules/consent/server/queries"
-import { getToolConnectionsStatus, isConnectionBrokerConfigured } from "@/modules/connections/server/queries"
+import {
+  describeCatalogToolkits,
+  getToolConnectionsStatus,
+  isConnectionBrokerConfigured,
+} from "@/modules/connections/server/queries"
 import { getGeographyGate, getGeographyStatus } from "@/modules/geography/server/queries"
 import {
   getCareerObjectivesGate,
@@ -43,7 +47,7 @@ import {
   toCurrencyChoices,
 } from "@/modules/onboarding/server/career-objectives-stage"
 import { toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
-import { toToolConnectionsStageView } from "@/modules/onboarding/server/tool-connections-stage"
+import { catalogSlugsOf, toToolConnectionsStageView } from "@/modules/onboarding/server/tool-connections-stage"
 import {
   deriveOnboardingProgress,
   toAiConsentState,
@@ -235,7 +239,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       draftKey: session.user.id,
     },
     toolConnections: {
-      view: toToolConnectionsStageView(connections.value),
+      view: toToolConnectionsStageView(connections.value, await describeCatalogToolkits(catalogSlugsOf(connections.value))),
       available: isConnectionBrokerConfigured(),
     },
   }

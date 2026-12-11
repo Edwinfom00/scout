@@ -1,5 +1,5 @@
 import "server-only";
-import type { ComposioToolkit } from "@/lib/composio/toolkits";
+import type { ToolkitSlug } from "@/lib/composio/toolkits";
 import type {
   ConnectionsResult,
   ToolConnectionsStatus,
@@ -18,7 +18,15 @@ export function isConnectionBrokerConfigured(): boolean {
 
 export function canStartToolConnection(
   userId: string,
-  toolkit: ComposioToolkit,
+  toolkit: ToolkitSlug,
 ): Promise<boolean> {
   return getConnectionsService().canStartConnection(userId, toolkit);
+}
+
+export function searchToolCatalog(input: unknown) {
+  return getConnectionsService().search(input);
+}
+
+export function describeCatalogToolkits(slugs: readonly ToolkitSlug[]) {
+  return getConnectionsService().describeCatalogToolkits(slugs);
 }

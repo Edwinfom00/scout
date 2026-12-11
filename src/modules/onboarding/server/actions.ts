@@ -10,7 +10,11 @@ import {
   setAsideToolConnectionForSubject,
   verifyToolConnectionForSubject,
 } from "@/modules/connections/server/connection-commands"
-import { getToolConnectionsStatus } from "@/modules/connections/server/queries"
+import {
+  describeCatalogToolkits,
+  getToolConnectionsStatus,
+  searchToolCatalog,
+} from "@/modules/connections/server/queries"
 import type { ConsentError } from "@/modules/consent/@types"
 import { acceptLegalDocument, recordAiProcessingDecision } from "@/modules/consent/server/actions"
 import { getLegalDocumentForReview, getMyPrivateInferenceDecision } from "@/modules/consent/server/queries"
@@ -45,6 +49,7 @@ import type {
   ResumeOverviewStageResult,
   ResumeRunAccessStageResult,
   ResumeVersionStageResult,
+  ToolCatalogSearchStageResult,
   ToolConnectionsStageResult,
   ToolConnectionVerifyStageResult,
 } from "@/modules/onboarding/@types"
@@ -71,6 +76,7 @@ import { GEOGRAPHY_TO_STAGE_ERRORS, toGeographyStageView } from "@/modules/onboa
 import { isStageUnlocked } from "@/modules/onboarding/server/onboarding-progress"
 import {
   CONNECTIONS_TO_STAGE_ERRORS,
+  catalogSlugsOf,
   toToolConnectionsStageView,
 } from "@/modules/onboarding/server/tool-connections-stage"
 import { getOnboardingProgress } from "@/modules/onboarding/server/queries"
@@ -397,7 +403,8 @@ async function toolConnectionsView(
   if (!outcome.ok) return { ok: false, error: CONNECTIONS_TO_STAGE_ERRORS[outcome.error] }
   const status = await getToolConnectionsStatus(subject.userId)
   if (!status.ok) return { ok: false, error: CONNECTIONS_TO_STAGE_ERRORS[status.error] }
-  return { ok: true, value: toToolConnectionsStageView(status.value) }
+  const catalog = await describeCatalogToolkits(catalogSlugsOf(status.value))
+  return { ok: true, value: toToolConnectionsStageView(status.value, catalog) }
 }
 
 export async function authorizeToolConnectionStage(input: unknown): Promise<ToolConnectionsStageResult> {
@@ -433,4 +440,12 @@ export async function getToolConnectionsStage(): Promise<ToolConnectionsStageRes
   if (!session) return { ok: false, error: "unauthenticated" }
   const subject = toConnectionsSubject(session)
   return toolConnectionsView(subject, { ok: true, value: null })
+}
+
+export async function searchToolCatalogStage(input: unknown): Promise<ToolCatalogSearchStageResult> {
+  const gate = await toolConnectionsStageSubject()
+  if ("error" in gate) return { ok: false, error: gate.error }
+  const result = await searchToolCatalog(input)
+  if (!result.ok) return { ok: false, error: CONNECTIONS_TO_STAGE_ERRORS[result.error] }
+  return { ok: true, value: result.value }
 }

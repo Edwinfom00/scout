@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest"
 import type { ToolConnectionView, ToolConnectionsStageView } from "@/modules/onboarding/@types"
-import { tallyToolConnections, toolDisplayState } from "@/modules/onboarding/ui/components/tool-connection-state"
+import {
+  matchesToolFilter,
+  matchesToolSearch,
+  tallyToolConnections,
+  toolDisplayState,
+} from "@/modules/onboarding/ui/components/tool-connection-state"
 
 function tool(toolkit: ToolConnectionView["toolkit"], decision: ToolConnectionView["decision"]): ToolConnectionView {
   return {
     toolkit,
+    source: "curated",
     category: "email",
+    catalog: null,
     offeredAccess: ["read", "act"],
     recommended: true,
     decision,
@@ -56,5 +63,27 @@ describe("tallyToolConnections", () => {
       decided: 4,
       deferrable: 1,
     })
+  })
+})
+
+describe("matchesToolSearch", () => {
+  it("matches names and categories without case or accents", () => {
+    expect(matchesToolSearch(["Google Calendar", "Agenda"], "agen")).toBe(true)
+    expect(matchesToolSearch(["Gmail", "E-mail"], "E-MAIL")).toBe(true)
+    expect(matchesToolSearch(["LinkedIn", "Réseau professionnel"], "reseau")).toBe(true)
+    expect(matchesToolSearch(["Slack", "Messaging"], "github")).toBe(false)
+    expect(matchesToolSearch(["Slack"], "  ")).toBe(true)
+  })
+})
+
+describe("matchesToolFilter", () => {
+  it("groups tools by recommendation and decision", () => {
+    expect(matchesToolFilter(tool("gmail", null), "open")).toBe(true)
+    expect(matchesToolFilter(tool("gmail", "authorized"), "open")).toBe(true)
+    expect(matchesToolFilter(tool("gmail", "connected"), "connected")).toBe(true)
+    expect(matchesToolFilter(tool("gmail", "deferred"), "setAside")).toBe(true)
+    expect(matchesToolFilter(tool("gmail", "disconnected"), "setAside")).toBe(true)
+    expect(matchesToolFilter({ ...tool("slack", null), recommended: false }, "recommended")).toBe(false)
+    expect(matchesToolFilter(tool("slack", "skipped"), "all")).toBe(true)
   })
 })

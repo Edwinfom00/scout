@@ -1,4 +1,4 @@
-import type { ComposioConnectionStatus, ComposioToolkit } from "@/lib/composio/toolkits"
+import type { ComposioConnectionStatus, ToolkitSlug } from "@/lib/composio/toolkits"
 
 export type ComposioAccountStatus =
   | "INITIALIZING"
@@ -14,10 +14,20 @@ export type ComposioAccount = {
   status: ComposioAccountStatus
 }
 
+export type CatalogToolkit = {
+  slug: ToolkitSlug
+  name: string
+  logo: string | null
+  description: string | null
+  categories: readonly string[]
+}
+
 export interface ComposioGateway {
-  listAccounts(userId: string, toolkit: ComposioToolkit): Promise<readonly ComposioAccount[]>
-  createConnectLink(userId: string, toolkit: ComposioToolkit, callbackUrl: string): Promise<string | null>
+  listAccounts(userId: string, toolkit: ToolkitSlug): Promise<readonly ComposioAccount[]>
+  createConnectLink(userId: string, toolkit: ToolkitSlug, callbackUrl: string): Promise<string | null>
   deleteAccount(accountId: string): Promise<void>
+  searchToolkits(query: string, limit: number): Promise<readonly CatalogToolkit[]>
+  findToolkit(slug: ToolkitSlug): Promise<CatalogToolkit | null>
 }
 
 export type ComposioFailure = "unconfigured" | "unavailable"
@@ -50,7 +60,7 @@ async function attempt<T>(gateway: ComposioGateway | null, run: (gateway: Compos
 export function getConnectionStatus(
   gateway: ComposioGateway | null,
   userId: string,
-  toolkit: ComposioToolkit,
+  toolkit: ToolkitSlug,
 ): Promise<ComposioResult<ComposioConnectionStatus>> {
   return attempt(gateway, async (client) => toConnectionStatus(await client.listAccounts(userId, toolkit)))
 }
@@ -58,7 +68,7 @@ export function getConnectionStatus(
 export function startConnection(
   gateway: ComposioGateway | null,
   userId: string,
-  toolkit: ComposioToolkit,
+  toolkit: ToolkitSlug,
   callbackUrl: string,
 ): Promise<ComposioResult<string>> {
   return attempt(gateway, async (client) => {
@@ -71,7 +81,7 @@ export function startConnection(
 export function disconnect(
   gateway: ComposioGateway | null,
   userId: string,
-  toolkit: ComposioToolkit,
+  toolkit: ToolkitSlug,
 ): Promise<ComposioResult<ComposioConnectionStatus>> {
   return attempt(gateway, async (client) => {
     const accounts = await client.listAccounts(userId, toolkit)
@@ -79,4 +89,19 @@ export function disconnect(
     await Promise.all(removable.map((account) => client.deleteAccount(account.id)))
     return "disconnected" as const
   })
+}
+
+export function searchCatalog(
+  gateway: ComposioGateway | null,
+  query: string,
+  limit: number,
+): Promise<ComposioResult<readonly CatalogToolkit[]>> {
+  return attempt(gateway, (client) => client.searchToolkits(query, limit))
+}
+
+export function findCatalogToolkit(
+  gateway: ComposioGateway | null,
+  slug: ToolkitSlug,
+): Promise<ComposioResult<CatalogToolkit | null>> {
+  return attempt(gateway, (client) => client.findToolkit(slug))
 }

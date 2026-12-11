@@ -2,7 +2,7 @@ import "server-only"
 import { asc, eq } from "drizzle-orm"
 import type { Database } from "@/db"
 import { toolConnectionDecision } from "@/db/connections-schema"
-import type { ComposioToolkit } from "@/lib/composio/toolkits"
+import type { ToolkitSlug } from "@/lib/composio/toolkits"
 import type {
   ConnectionAccess,
   NewToolConnectionRecord,
@@ -22,7 +22,7 @@ function toRecord(row: ToolConnectionRow): ToolConnectionRecord {
     id: row.id,
     sequence: row.sequence,
     userId: row.userId,
-    toolkit: row.toolkit as ComposioToolkit,
+    toolkit: row.toolkit as ToolkitSlug,
     decision: row.decision as ToolConnectionDecision,
     access: row.access as ConnectionAccess[],
     catalogVersion: row.catalogVersion,

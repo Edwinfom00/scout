@@ -7,6 +7,8 @@ const gateway: ComposioGateway = {
   listAccounts: vi.fn(),
   createConnectLink: vi.fn(),
   deleteAccount: vi.fn(),
+  searchToolkits: vi.fn(),
+  findToolkit: vi.fn(),
 }
 
 const authenticate = vi.fn<(request: Request) => Promise<string | null>>()
@@ -51,8 +53,8 @@ describe("createComposioConnectionRoute", () => {
     expect(getGateway).not.toHaveBeenCalled()
   })
 
-  it("rejects a toolkit outside the enum", async () => {
-    const response = await route.GET(new Request(url), context("notion"))
+  it("rejects a malformed toolkit slug", async () => {
+    const response = await route.GET(new Request(url), context("Not-A-Slug"))
     expect(response.status).toBe(404)
     await expect(response.json()).resolves.toEqual({ error: "unknown_toolkit" })
   })

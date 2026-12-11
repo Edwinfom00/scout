@@ -38,36 +38,42 @@ export const OFFERED_TOOLS = [
     category: "network",
     access: ["read", "act"],
     recommended: true,
+    source: "curated",
   },
   {
     toolkit: ComposioToolkit.Gmail,
     category: "email",
     access: ["read", "act"],
     recommended: true,
+    source: "curated",
   },
   {
     toolkit: ComposioToolkit.Outlook,
     category: "email",
     access: ["read", "act"],
     recommended: true,
+    source: "curated",
   },
   {
     toolkit: ComposioToolkit.GoogleCalendar,
     category: "calendar",
     access: ["read", "act"],
     recommended: true,
+    source: "curated",
   },
   {
     toolkit: ComposioToolkit.GitHub,
     category: "code",
     access: ["read"],
     recommended: false,
+    source: "curated",
   },
   {
     toolkit: ComposioToolkit.Slack,
     category: "messaging",
     access: ["act"],
     recommended: false,
+    source: "curated",
   },
 ] as const;
 
@@ -79,4 +85,11 @@ export const CONNECTIONS_ERRORS = [
   "already_connected",
   "connections_unavailable",
   "provider_unavailable",
+  "toolkit_unavailable",
 ] as const;
+
+export const CATALOG_TOOL_ACCESS = ["read", "act"] as const
+
+export const CATALOG_SEARCH_LIMIT = 12
+
+export const CATALOG_QUERY_MAX_LENGTH = 80

@@ -1554,19 +1554,14 @@
         "title": "Connections are not available here yet",
         "description": "This environment is not linked to the connection service. You can mark each tool for later or skip it, and connect it once connections are available."
       },
-      "sections": {
-        "recommended": "Recommended for your search",
-        "recommendedHint": "These are where recruiters reach you and interviews get scheduled. Connecting them lets {name} follow your applications end to end.",
-        "optional": "Optional",
-        "optionalHint": "Useful for some searches. Skip them if they are not part of yours."
-      },
       "recommended": "Recommended",
       "categories": {
         "network": "Professional network",
         "email": "Email",
         "calendar": "Calendar",
         "code": "Code and portfolio",
-        "messaging": "Messaging"
+        "messaging": "Messaging",
+        "catalog": "From Composio"
       },
       "accessLegend": "What {name} may do",
       "accessHint": "Choose at least one. Nothing is selected for you, and you can change this later.",
@@ -1649,7 +1644,9 @@
         "done": "Done",
         "continueHint": "Every tool has a decision. You can change any of them later.",
         "pendingHint": "Finish or set aside the connection that is still in progress.",
-        "optionalNote": "Connections are optional. You can connect any tool later."
+        "optionalNote": "Connections are optional. You can connect any tool later.",
+        "title": "{name}'s toolkit",
+        "railLabel": "Tools and their status"
       },
       "assurances": {
         "permission": "Connecting is not permission. {name} acts only within the autonomy limits you set next.",
@@ -1668,8 +1665,46 @@
         "connections_unavailable": "Connections are not available in this environment.",
         "provider_unavailable": "The connection service did not answer. Try again in a moment.",
         "unknown_toolkit": "This tool cannot be connected.",
-        "generic": "Something went wrong. Try again."
-      }
+        "generic": "Something went wrong. Try again.",
+        "toolkit_unavailable": "{tool} cannot be connected through Composio right now."
+      },
+      "search": {
+        "label": "Find a tool",
+        "placeholder": "Search your tools or any Composio app",
+        "clear": "Clear search",
+        "placeholderLocal": "Search your tools"
+      },
+      "filters": {
+        "label": "Filter tools",
+        "all": "All",
+        "recommended": "Recommended",
+        "open": "To decide",
+        "connected": "Connected",
+        "setAside": "Later or skipped"
+      },
+      "empty": {
+        "title": "No tool matches",
+        "description": "Try another name or filter.",
+        "clear": "Show all tools"
+      },
+      "dialog": {
+        "breadcrumb": "Tools",
+        "close": "Done"
+      },
+      "openTool": "{tool}, {status}. Open details",
+      "allowedLegend": "What {name} may do",
+      "catalogWhy": "Connect {tool} if it is part of your job search. {name} uses it only within the limits you set next.",
+      "catalogAccess": {
+        "read": "Read information from {tool} that helps your search.",
+        "act": "Take actions in {tool} that you approve."
+      },
+      "catalogSearch": {
+        "title": "More from Composio",
+        "hint": "Apps from Composio's live catalog that sign in through Composio. Connecting one gives {name} access only within your limits.",
+        "empty": "No other Composio app matches “{query}”.",
+        "loading": "Searching Composio"
+      },
+      "manage": "Manage"
     }
   }
 }

@@ -1,5 +1,5 @@
 import "server-only"
-import type { ConnectionsError, ToolConnectionsStatus } from "@/modules/connections/@types"
+import type { CatalogToolkit, ConnectionsError, ToolConnectionsStatus } from "@/modules/connections/@types"
 import type { ToolConnectionsStageError, ToolConnectionsStageView } from "@/modules/onboarding/@types"
 
 export const CONNECTIONS_TO_STAGE_ERRORS: Record<ConnectionsError, ToolConnectionsStageError> = {
@@ -10,14 +10,24 @@ export const CONNECTIONS_TO_STAGE_ERRORS: Record<ConnectionsError, ToolConnectio
   already_connected: "already_connected",
   connections_unavailable: "connections_unavailable",
   provider_unavailable: "provider_unavailable",
+  toolkit_unavailable: "toolkit_unavailable",
 }
 
-export function toToolConnectionsStageView(status: ToolConnectionsStatus): ToolConnectionsStageView {
+export function catalogSlugsOf(status: ToolConnectionsStatus): string[] {
+  return status.tools.filter(({ tool }) => tool.source === "catalog").map(({ tool }) => tool.toolkit)
+}
+
+export function toToolConnectionsStageView(
+  status: ToolConnectionsStatus,
+  catalog: Readonly<Record<string, CatalogToolkit>> = {},
+): ToolConnectionsStageView {
   return {
     state: status.state,
     tools: status.tools.map(({ tool, latest, resolved }) => ({
       toolkit: tool.toolkit,
+      source: tool.source,
       category: tool.category,
+      catalog: catalog[tool.toolkit] ?? null,
       offeredAccess: tool.access,
       recommended: tool.recommended,
       decision: latest?.decision ?? null,

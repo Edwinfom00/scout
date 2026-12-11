@@ -4,7 +4,7 @@ import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import type {
   ComposioErrorCode,
-  ComposioToolkit,
+  ToolkitSlug,
 } from "@/lib/composio/toolkits";
 import type {
   ConnectionAccess,
@@ -28,7 +28,7 @@ export type ToolConnectionsErrorCode =
   ToolConnectionsStageError | ComposioErrorCode | "generic";
 
 export type ToolConnectionsFailure = {
-  toolkit: ComposioToolkit | null;
+  toolkit: ToolkitSlug | null;
   code: ToolConnectionsErrorCode;
 };
 
@@ -44,14 +44,14 @@ export function useToolConnections({
   const router = useRouter();
   const [view, setView] = useState<ToolConnectionsStageView>(stage.view);
   const [busyToolkit, setBusyToolkit] = useState<
-    ComposioToolkit | "all" | null
+    ToolkitSlug | "all" | null
   >(null);
   const [failure, setFailure] = useState<ToolConnectionsFailure | null>(null);
   const [isFinishing, startFinishing] = useTransition();
 
   const run = useCallback(
     async (
-      target: ComposioToolkit | "all",
+      target: ToolkitSlug | "all",
       action: () => Promise<ToolConnectionsStageResult>,
     ) => {
       setBusyToolkit(target);
@@ -81,7 +81,7 @@ export function useToolConnections({
   );
 
   const authorize = useCallback(
-    (toolkit: ComposioToolkit, access: readonly ConnectionAccess[]) =>
+    (toolkit: ToolkitSlug, access: readonly ConnectionAccess[]) =>
       run(toolkit, () =>
         authorizeToolConnectionStage({ toolkit, access: [...access] }),
       ),
@@ -89,7 +89,7 @@ export function useToolConnections({
   );
 
   const setAside = useCallback(
-    (toolkit: ComposioToolkit, decision: SetAsideDecision) =>
+    (toolkit: ToolkitSlug, decision: SetAsideDecision) =>
       run(toolkit, () => setAsideToolConnectionStage({ toolkit, decision })),
     [run],
   );
@@ -100,12 +100,12 @@ export function useToolConnections({
   );
 
   const reload = useCallback(
-    (toolkit: ComposioToolkit) => run(toolkit, () => getToolConnectionsStage()),
+    (toolkit: ToolkitSlug) => run(toolkit, () => getToolConnectionsStage()),
     [run],
   );
 
   const verify = useCallback(
-    (toolkit: ComposioToolkit) =>
+    (toolkit: ToolkitSlug) =>
       run(toolkit, async () => {
         const result = await verifyToolConnectionStage({ toolkit });
         return result.ok ? { ok: true, value: result.value.view } : result;
@@ -114,7 +114,7 @@ export function useToolConnections({
   );
 
   const reportFailure = useCallback(
-    (toolkit: ComposioToolkit, code: ToolConnectionsErrorCode) => {
+    (toolkit: ToolkitSlug, code: ToolConnectionsErrorCode) => {
       setFailure({ toolkit, code });
     },
     [],

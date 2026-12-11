@@ -1,10 +1,13 @@
 import "server-only";
 import {
+  findCatalogToolkit,
   getConnectionStatus,
+  searchCatalog,
+  type CatalogToolkit,
   type ComposioFailure,
   type ComposioGateway,
 } from "@/lib/composio/connections";
-import type { ComposioToolkit } from "@/lib/composio/toolkits";
+import { isCuratedToolkit, type ToolkitSlug } from "@/lib/composio/toolkits";
 import type {
   ConnectionAccess,
   ConnectionCheck,
@@ -19,6 +22,7 @@ import type {
   ToolConnectionState,
 } from "@/modules/connections/@types";
 import {
+  CATALOG_SEARCH_LIMIT,
   OFFERED_TOOLS,
   TOOL_CONNECTION_CATALOG_VERSION,
   TOOL_CONNECTION_RESOLVED_DECISIONS,
@@ -26,6 +30,8 @@ import {
 import type { ToolConnectionRepository } from "@/modules/connections/server/connection-repository";
 import {
   authorizeConnectionSchema,
+  catalogSearchSchema,
+  catalogTool,
   orderedAccess,
   setAsideConnectionSchema,
   toolkitInputSchema,
@@ -54,7 +60,7 @@ const PROVIDER_ERRORS: Record<ComposioFailure, ConnectionsError> = {
 
 function latestFor(
   records: readonly ToolConnectionRecord[],
-  toolkit: ComposioToolkit,
+  toolkit: ToolkitSlug,
 ) {
   return records.findLast((record) => record.toolkit === toolkit) ?? null;
 }
@@ -62,7 +68,11 @@ function latestFor(
 export function statusFromRecords(
   records: readonly ToolConnectionRecord[],
 ): ToolConnectionsStatus {
-  const tools: ToolConnectionState[] = OFFERED_TOOLS.map((tool) => {
+  const catalogSlugs = [...new Set(records.map((record) => record.toolkit))].filter(
+    (toolkit) => !isCuratedToolkit(toolkit),
+  );
+  const offered = [...OFFERED_TOOLS, ...catalogSlugs.map(catalogTool)];
+  const tools: ToolConnectionState[] = offered.map((tool) => {
     const latest = latestFor(records, tool.toolkit);
     return {
       tool,
@@ -114,7 +124,7 @@ export function createConnectionsService({
 
   async function insert(
     subject: ConnectionsSubject,
-    toolkit: ComposioToolkit,
+    toolkit: ToolkitSlug,
     decision: ToolConnectionDecision,
     access: readonly ConnectionAccess[],
   ): Promise<ToolConnectionRecord | null> {
@@ -161,6 +171,11 @@ export function createConnectionsService({
       return { ok: false, error: "already_connected" };
     if (latest?.decision === "authorized" && sameAccess(latest.access, access))
       return { ok: true, value: latest };
+    if (!isCuratedToolkit(toolkit)) {
+      const found = await findCatalogToolkit(getGateway(), toolkit);
+      if (!found.ok) return { ok: false, error: PROVIDER_ERRORS[found.error] };
+      if (found.value === null) return { ok: false, error: "toolkit_unavailable" };
+    }
 
     const recorded = await insert(subject, toolkit, "authorized", access);
     if (recorded === null)
@@ -186,6 +201,8 @@ export function createConnectionsService({
     if (records === null)
       return { ok: false, error: "connections_store_unavailable" };
     const latest = latestFor(records, toolkit);
+    if (latest === null && !isCuratedToolkit(toolkit))
+      return { ok: false, error: "invalid_input" };
     if (latest?.decision === "connected")
       return { ok: false, error: "already_connected" };
     if (latest?.decision === decision) return { ok: true, value: latest };
@@ -264,7 +281,7 @@ export function createConnectionsService({
 
   async function canStartConnection(
     userId: string,
-    toolkit: ComposioToolkit,
+    toolkit: ToolkitSlug,
   ): Promise<boolean> {
     const records = await loadRecords(userId);
     return (
@@ -274,7 +291,7 @@ export function createConnectionsService({
 
   async function recordDisconnection(
     subject: ConnectionsSubject,
-    toolkit: ComposioToolkit,
+    toolkit: ToolkitSlug,
   ): Promise<ConnectionsResult<ToolConnectionRecord | null>> {
     const records = await loadRecords(subject.userId);
     if (records === null)
@@ -295,7 +312,43 @@ export function createConnectionsService({
     return { ok: true, value: recorded };
   }
 
+  async function search(
+    input: unknown,
+  ): Promise<ConnectionsResult<readonly CatalogToolkit[]>> {
+    const parsed = catalogSearchSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "invalid_input" };
+    const found = await searchCatalog(
+      getGateway(),
+      parsed.data.query,
+      CATALOG_SEARCH_LIMIT + OFFERED_TOOLS.length,
+    );
+    if (!found.ok) return { ok: false, error: PROVIDER_ERRORS[found.error] };
+    return {
+      ok: true,
+      value: found.value
+        .filter((toolkit) => !isCuratedToolkit(toolkit.slug))
+        .slice(0, CATALOG_SEARCH_LIMIT),
+    };
+  }
+
+  async function describeCatalogToolkits(
+    slugs: readonly ToolkitSlug[],
+  ): Promise<Readonly<Record<ToolkitSlug, CatalogToolkit>>> {
+    const gateway = getGateway();
+    const entries = await Promise.all(
+      slugs
+        .filter((slug) => !isCuratedToolkit(slug))
+        .map(async (slug) => {
+          const found = await findCatalogToolkit(gateway, slug);
+          return found.ok && found.value ? ([slug, found.value] as const) : null;
+        }),
+    );
+    return Object.fromEntries(entries.filter((entry) => entry !== null));
+  }
+
   return {
+    search,
+    describeCatalogToolkits,
     isConfigured,
     getStatus,
     authorize,

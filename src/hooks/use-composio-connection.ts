@@ -11,7 +11,7 @@ import {
   COMPOSIO_ERRORS,
   type ComposioConnectionStatus,
   type ComposioErrorCode,
-  type ComposioToolkit,
+  type ToolkitSlug,
 } from "@/lib/composio/toolkits"
 
 type ConnectionState = {
@@ -30,7 +30,11 @@ function currentPath(): string {
   return `${window.location.pathname}${window.location.search}`
 }
 
-export function useComposioConnection(toolkit: ComposioToolkit) {
+type UseComposioConnectionOptions = {
+  enabled?: boolean
+}
+
+export function useComposioConnection(toolkit: ToolkitSlug, { enabled = true }: UseComposioConnectionOptions = {}) {
   const [state, setState] = useState<ConnectionState>(INITIAL_STATE)
 
   const load = useCallback(async () => {
@@ -43,6 +47,7 @@ export function useComposioConnection(toolkit: ComposioToolkit) {
   }, [toolkit])
 
   useEffect(() => {
+    if (!enabled) return
     let active = true
     fetchConnectionStatus(toolkit)
       .then((status) => active && setState({ status, error: null, isBusy: false }))
@@ -50,7 +55,7 @@ export function useComposioConnection(toolkit: ComposioToolkit) {
     return () => {
       active = false
     }
-  }, [toolkit])
+  }, [toolkit, enabled])
 
   const refresh = useCallback(async () => {
     setState((previous) => ({ ...previous, isBusy: true }))
@@ -81,10 +86,10 @@ export function useComposioConnection(toolkit: ComposioToolkit) {
 
   return {
     toolkit,
-    status: state.status,
+    status: enabled ? state.status : "disconnected",
     error: state.error,
-    isLoading: state.status === "loading",
-    isConnected: state.status === "connected",
+    isLoading: enabled && state.status === "loading",
+    isConnected: enabled && state.status === "connected",
     isBusy: state.isBusy,
     connect,
     disconnect,

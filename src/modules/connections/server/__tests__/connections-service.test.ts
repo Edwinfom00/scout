@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import type { ComposioAccount, ComposioGateway } from "@/lib/composio/connections"
+import type { CatalogToolkit, ComposioAccount, ComposioGateway } from "@/lib/composio/connections"
 import type { NewToolConnectionRecord, ToolConnectionRecord } from "@/modules/connections/@types"
 import { OFFERED_TOOLS } from "@/modules/connections/constants/connections"
 import type { ToolConnectionRepository } from "@/modules/connections/server/connection-repository"
@@ -25,6 +25,8 @@ function memoryRepository() {
   return { repository, records, fail: () => (failing = true) }
 }
 
+const NOTION: CatalogToolkit = { slug: "notion", name: "Notion", logo: null, description: "Notes", categories: ["Productivity"] }
+
 let accounts: ComposioAccount[]
 let gateway: ComposioGateway | null
 let store: ReturnType<typeof memoryRepository>
@@ -42,6 +44,8 @@ beforeEach(() => {
     listAccounts: vi.fn(async () => accounts),
     createConnectLink: vi.fn(async () => "https://connect.test"),
     deleteAccount: vi.fn(async () => undefined),
+    searchToolkits: vi.fn(async () => [{ ...NOTION, slug: "gmail", name: "Gmail" }, NOTION]),
+    findToolkit: vi.fn(async (slug: string) => (slug === "notion" ? NOTION : null)),
   }
 })
 
@@ -71,7 +75,7 @@ describe("createConnectionsService", () => {
     for (const input of [
       { toolkit: "github", access: ["act"] },
       { toolkit: "gmail", access: [] },
-      { toolkit: "notion", access: ["read"] },
+      { toolkit: "Not-A-Slug", access: ["read"] },
       { toolkit: "gmail", access: ["read", "read"] },
     ]) {
       expect(await service().authorize(subject, input)).toEqual({ ok: false, error: "invalid_input" })
@@ -173,5 +177,61 @@ describe("createConnectionsService", () => {
       ok: false,
       error: "connections_store_unavailable",
     })
+  })
+
+  it("authorizes a Composio catalog toolkit only after the catalog confirms it", async () => {
+    const connections = service()
+    expect(await connections.authorize(subject, { toolkit: "notion", access: ["read"] })).toMatchObject({
+      ok: true,
+      value: { toolkit: "notion", decision: "authorized" },
+    })
+    expect(await connections.authorize(subject, { toolkit: "unknown_app", access: ["read"] })).toEqual({
+      ok: false,
+      error: "toolkit_unavailable",
+    })
+    expect(await connections.authorize(subject, { toolkit: "Not-A-Slug", access: ["read"] })).toEqual({
+      ok: false,
+      error: "invalid_input",
+    })
+    vi.mocked(gateway!.findToolkit).mockRejectedValue(new Error("down"))
+    expect(await connections.authorize(subject, { toolkit: "airtable", access: ["read"] })).toEqual({
+      ok: false,
+      error: "provider_unavailable",
+    })
+    expect(store.records.map((record) => record.toolkit)).toEqual(["notion"])
+  })
+
+  it("lists catalog tools after the curated ones and needs them resolved to finish", async () => {
+    const connections = service()
+    for (const { tool } of statusFromRecords([]).tools) {
+      await connections.setAside(subject, { toolkit: tool.toolkit, decision: "skipped" })
+    }
+    expect(await connections.getStatus("user_1")).toMatchObject({ ok: true, value: { state: "decided" } })
+    await connections.authorize(subject, { toolkit: "notion", access: ["act"] })
+    const status = await connections.getStatus("user_1")
+    expect(status).toMatchObject({ ok: true, value: { state: "in_progress" } })
+    const last = status.ok ? status.value.tools.at(-1) : undefined
+    expect(last).toMatchObject({ tool: { toolkit: "notion", source: "catalog", recommended: false }, resolved: false })
+    await connections.setAside(subject, { toolkit: "notion", decision: "deferred" })
+    expect(await connections.getStatus("user_1")).toMatchObject({ ok: true, value: { state: "decided" } })
+  })
+
+  it("refuses to set aside a catalog toolkit the user never chose", async () => {
+    expect(await service().setAside(subject, { toolkit: "notion", decision: "skipped" })).toEqual({
+      ok: false,
+      error: "invalid_input",
+    })
+  })
+
+  it("searches the Composio catalog without repeating curated tools", async () => {
+    const connections = service()
+    expect(await connections.search({ query: "no" })).toEqual({ ok: true, value: [NOTION] })
+    expect(await connections.search({ query: "  " })).toEqual({ ok: false, error: "invalid_input" })
+    gateway = null
+    expect(await connections.search({ query: "notion" })).toEqual({ ok: false, error: "connections_unavailable" })
+  })
+
+  it("describes catalog toolkits and skips curated or missing ones", async () => {
+    expect(await service().describeCatalogToolkits(["gmail", "notion", "unknown_app"])).toEqual({ notion: NOTION })
   })
 })

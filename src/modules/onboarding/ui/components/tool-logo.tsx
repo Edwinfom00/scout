@@ -1,68 +1,62 @@
-import type { IconType } from "react-icons";
-import { FaGithub, FaLinkedin, FaSlack } from "react-icons/fa";
-import { PiMicrosoftOutlookLogoFill } from "react-icons/pi";
-import { SiGmail, SiGooglecalendar } from "react-icons/si";
-import { cn } from "@/lib/utils";
-import type { ComposioToolkit } from "@/lib/composio/toolkits";
+"use client"
 
-type ToolBrand = {
-  name: string;
-  icon: IconType;
-  tone: string;
-};
+import { useState } from "react"
+import Image from "next/image"
+import type { CuratedToolkit, ToolkitSlug } from "@/lib/composio/toolkits"
+import { cn } from "@/lib/utils"
 
-export const TOOL_BRANDS: Record<ComposioToolkit, ToolBrand> = {
-  linkedin: {
-    name: "LinkedIn",
-    icon: FaLinkedin,
-    tone: "text-[#0A66C2] bg-[#0A66C2]/10 dark:text-[#4c9be8]",
-  },
-  gmail: {
-    name: "Gmail",
-    icon: SiGmail,
-    tone: "text-[#EA4335] bg-[#EA4335]/10",
-  },
-  outlook: {
-    name: "Outlook",
-    icon: PiMicrosoftOutlookLogoFill,
-    tone: "text-[#0078D4] bg-[#0078D4]/10 dark:text-[#3b9ce8]",
-  },
-  googlecalendar: {
-    name: "Google Calendar",
-    icon: SiGooglecalendar,
-    tone: "text-[#4285F4] bg-[#4285F4]/10",
-  },
-  github: {
-    name: "GitHub",
-    icon: FaGithub,
-    tone: "text-foreground bg-foreground/[0.07]",
-  },
-  slack: {
-    name: "Slack",
-    icon: FaSlack,
-    tone: "text-[#611F69] bg-[#611F69]/10 dark:text-[#e3a3e8] dark:bg-[#e3a3e8]/10",
-  },
-};
+export const TOOL_BRANDS: Record<CuratedToolkit, { name: string }> = {
+  linkedin: { name: "LinkedIn" },
+  gmail: { name: "Gmail" },
+  outlook: { name: "Outlook" },
+  googlecalendar: { name: "Google Calendar" },
+  github: { name: "GitHub" },
+  slack: { name: "Slack" },
+}
+
+const COMPOSIO_LOGO_ORIGIN = "https://logos.composio.dev/api/"
+
+export function composioLogoOf(toolkit: ToolkitSlug) {
+  return `${COMPOSIO_LOGO_ORIGIN}${encodeURIComponent(toolkit)}`
+}
 
 type ToolLogoProps = {
-  toolkit: ComposioToolkit;
-  size?: "sm" | "md";
-  className?: string;
-};
+  toolkit: ToolkitSlug
+  logo?: string | null
+  name?: string
+  size?: "sm" | "md"
+  className?: string
+}
 
-export function ToolLogo({ toolkit, size = "md", className }: ToolLogoProps) {
-  const brand = TOOL_BRANDS[toolkit];
-  const Icon = brand.icon;
+const SIZES = {
+  md: { box: "size-11", image: 26 },
+  sm: { box: "size-9", image: 20 },
+}
+
+export function ToolLogo({ toolkit, logo, name, size = "md", className }: ToolLogoProps) {
+  const source = logo ?? composioLogoOf(toolkit)
+  const [failed, setFailed] = useState<string | null>(null)
+  const dimension = SIZES[size].image
+
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-xl",
-        size === "md" ? "size-11 [&>svg]:size-5.5" : "size-9 [&>svg]:size-4.5",
-        brand.tone,
-        className,
-      )}>
-      <Icon />
+      className={cn("flex shrink-0 items-center justify-center rounded-md border bg-background", SIZES[size].box, className)}
+    >
+      {failed === source ? (
+        <span className="text-sm font-semibold text-muted-foreground uppercase">{(name ?? toolkit).charAt(0)}</span>
+      ) : (
+        <Image
+          src={source}
+          alt=""
+          width={dimension}
+          height={dimension}
+          unoptimized
+          className="object-contain"
+          style={{ width: dimension, height: dimension }}
+          onError={() => setFailed(source)}
+        />
+      )}
     </span>
-  );
+  )
 }
