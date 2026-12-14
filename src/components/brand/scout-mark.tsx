@@ -1,5 +1,3 @@
-import { useId } from "react"
-
 import { cn } from "@/lib/utils"
 
 type ScoutMarkProps = {
@@ -7,17 +5,13 @@ type ScoutMarkProps = {
   label?: string
 }
 
-const SLICES = [
-  { d: "M9.99 22.44 L22.44 9.99", width: 1.4 },
-  { d: "M5.68 19.06 L19.06 5.68", width: 1.2 },
-  { d: "M4.2 15.9 L15.9 4.2", width: 1.2 },
-]
+const INK = "#121212"
+const CREAM = "#f5f2ea"
+const BLUE = "#2f6bff"
+const LOUPE_HANDLE = "M23.6 23.6L26.4 26.4"
 
 export function ScoutMark({ className, label }: ScoutMarkProps) {
   const decorative = label === undefined
-  const id = useId()
-  const lensId = `${id}-lens`
-  const glassId = `${id}-glass`
 
   return (
     <svg
@@ -29,31 +23,35 @@ export function ScoutMark({ className, label }: ScoutMarkProps) {
       aria-hidden={decorative ? true : undefined}
       aria-label={label}
     >
-      <defs>
-        <clipPath id={lensId}>
-          <circle cx="13.5" cy="13.5" r="8.6" />
-        </clipPath>
-        <clipPath id={glassId}>
-          <circle cx="13.5" cy="13.5" r="6.6" />
-        </clipPath>
-      </defs>
-      <rect width="32" height="32" rx="9" fill="#121212" />
-      <g clipPath={`url(#${lensId})`}>
-        <circle cx="13.5" cy="13.5" r="8.6" fill="#f5f2ea" />
-        <path d="M21.66 10.77 A8.6 8.6 0 0 1 10.77 21.66 Z" fill="#2f6bff" />
-      </g>
+      <rect width="32" height="32" rx="9" fill={INK} />
       <path
-        d="M18.5 18.5 L25.6 25.6"
-        stroke="#2f6bff"
-        strokeWidth={3.8}
+        d="M10.5 9V7.2a1.4 1.4 0 0 1 1.4-1.4h4.2a1.4 1.4 0 0 1 1.4 1.4V9"
+        stroke={CREAM}
+        strokeWidth={1.8}
+      />
+      <rect x="4.5" y="9" width="19" height="13" rx="2.6" fill={CREAM} />
+      <path d="M4.5 13.6Q14 18.6 23.5 13.6" stroke={INK} strokeWidth={1.2} />
+      <rect x="13" y="15.2" width="2" height="1.8" rx="0.5" fill={INK} />
+      <circle cx="20" cy="20" r="7.2" fill={INK} />
+      <path
+        d={LOUPE_HANDLE}
+        stroke={INK}
+        strokeWidth={5.6}
         strokeLinecap="round"
       />
-      <g clipPath={`url(#${glassId})`} stroke="#121212">
-        {SLICES.map((slice) => (
-          <path key={slice.d} d={slice.d} strokeWidth={slice.width} />
-        ))}
-      </g>
-      <circle cx="13.5" cy="13.5" r="6.6" stroke="#121212" strokeWidth={1.1} />
+      <circle cx="20" cy="20" r="4.9" stroke={BLUE} strokeWidth={2.2} />
+      <path
+        d="M17.6 19.2a2.6 2.6 0 0 1 1.6-1.6"
+        stroke={CREAM}
+        strokeWidth={1.1}
+        strokeLinecap="round"
+      />
+      <path
+        d={LOUPE_HANDLE}
+        stroke={BLUE}
+        strokeWidth={3.2}
+        strokeLinecap="round"
+      />
     </svg>
   )
 }

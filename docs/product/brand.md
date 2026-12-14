@@ -8,13 +8,13 @@ The brand name is written **Scout.**, with a period, in logos, the document titl
 
 ## Mark
 
-A cream loupe (magnifying glass) in a dark rounded tile: the lens is a disc with a thin dark inner ring that marks its frame, and its handle runs to the lower right. Diagonal slices across the handle's axis (`////`) cut the glass inside the ring only, so the frame stays whole. The lens's lower-right cap is blue and flows straight into the blue handle as one shape. *Scout* means *éclaireur*, the one who goes ahead and spots opportunities; the loupe is that search, and the blue cap is the opportunity it finds.
+A cream briefcase (the shape of the Opportunities icon) in a dark rounded tile, with a dark flap line and clasp. A blue loupe sits on its lower-right corner and cuts into it: a dark gap separates the loupe's ring and handle from the briefcase, and a small cream glint marks the glass. *Scout* means *éclaireur*, the one who goes ahead and spots opportunities; the loupe is that search, and the briefcase is the opportunity it finds.
 
 | Token | Value | Use |
 |---|---|---|
-| Ink | `#121212` | Tile background, slice gaps |
-| Brand blue | `#2f6bff` (dark theme `#5b8bff`) | Disc cap, wordmark period, `--brand` / `text-brand` |
-| Cream | `#f5f2ea` | Disc body |
+| Ink | `#121212` | Tile background, loupe gap, flap and clasp |
+| Brand blue | `#2f6bff` (dark theme `#5b8bff`) | Loupe ring and handle, wordmark period, `--brand` / `text-brand` |
+| Cream | `#f5f2ea` | Briefcase, glass glint |
 
 ## Assets
 
