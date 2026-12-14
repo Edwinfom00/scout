@@ -7,6 +7,7 @@ import {
   LogOutIcon,
   MonitorIcon,
   MoonIcon,
+  SettingsIcon,
   SunIcon,
   SunMoonIcon,
 } from "lucide-react";
@@ -27,6 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { WORKSPACE_ROUTES } from "@/components/workspace/workspace-routes";
 import { useTheme } from "@/hooks/use-theme";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -110,6 +112,13 @@ export function UserButton({ account }: UserButtonProps) {
             </span>
           </div>
         </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          className="cursor-pointer gap-2.5 px-2.5 py-2"
+          onClick={() => router.push(WORKSPACE_ROUTES.settings)}>
+          <SettingsIcon />
+          {t("settings")}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuSub>

@@ -39,7 +39,7 @@ export function initialsOf(name: string, email: string) {
 }
 
 export type OverviewSources = {
-  account: { name: string; email: string; avatarImage: string };
+  account: { name: string; email: string; avatarImage: string; coverImage: string | null };
   profile: ProfileStatus;
   objectives: CareerObjectivesStatus;
   geography: GeographyStatus;
@@ -107,6 +107,7 @@ export function toOverviewProfile(sources: OverviewSources): OverviewProfile {
   return {
     name: account.name,
     avatarImage: account.avatarImage,
+    coverImage: account.coverImage,
     initials: initialsOf(account.name, account.email),
     headline:
       profile.state === "confirmed"

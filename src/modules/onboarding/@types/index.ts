@@ -59,7 +59,11 @@ import type {
   ResumeVersionView,
 } from "@/modules/resume/@types"
 import type { AgentState, ReadinessEvidenceReference } from "@/modules/identity/@types"
-import type { ONBOARDING_STAGE_KEYS, ONBOARDING_STAGE_STATES } from "@/modules/onboarding/constants/journey"
+import type {
+  EDITABLE_ONBOARDING_STAGES,
+  ONBOARDING_STAGE_KEYS,
+  ONBOARDING_STAGE_STATES,
+} from "@/modules/onboarding/constants/journey"
 import type {
   ACTIVATION_STAGE_ERRORS,
   ACTIVATION_STAGE_STATES,
@@ -85,6 +89,8 @@ import type {
 type Member<T extends readonly unknown[]> = T[number]
 
 export type OnboardingStageKey = Member<typeof ONBOARDING_STAGE_KEYS>
+
+export type EditableOnboardingStage = Member<typeof EDITABLE_ONBOARDING_STAGES>
 
 export type OnboardingStageState = Member<typeof ONBOARDING_STAGE_STATES>
 

@@ -37,3 +37,17 @@ export const AVAILABLE_ONBOARDING_STAGES = [
 export const BASE_NOTICE_DOCUMENT_KIND = "privacy_notice" as const
 
 export const AGREEMENT_DOCUMENT_KIND = "ai_delegation_agreement" as const
+
+export const EDITABLE_ONBOARDING_STAGES = [
+  "ai_consent",
+  "persona",
+  "professional_knowledge",
+  "validated_cv",
+  "geography",
+  "career_objectives",
+  "tool_connections",
+] as const satisfies readonly (typeof ONBOARDING_STAGE_KEYS)[number][]
+
+export function isEditableOnboardingStage(value: unknown): value is (typeof EDITABLE_ONBOARDING_STAGES)[number] {
+  return (EDITABLE_ONBOARDING_STAGES as readonly unknown[]).includes(value)
+}

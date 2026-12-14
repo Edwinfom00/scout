@@ -1,6 +1,10 @@
+import Image from "next/image";
 import { MapPinIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { settingsHref } from "@/components/workspace/workspace-routes";
+import { Link } from "@/i18n/navigation";
+import { OVERVIEW_CARD_LINK_CLASS } from "@/modules/workspace/constants/overview";
 import type { OverviewProfile } from "@/modules/workspace/@types";
 
 type OverviewProfileCardProps = {
@@ -11,12 +15,19 @@ export function OverviewProfileCard({ profile }: OverviewProfileCardProps) {
   const t = useTranslations("workspace.overview.sidebar");
 
   return (
-    <section
-      aria-label={t("profileLabel")}
-      className="overflow-hidden rounded-md bg-card ring-1 ring-foreground/10">
+    <Link
+      href={settingsHref()}
+      aria-label={t("profileLink", { name: profile.name })}
+      className={`${OVERVIEW_CARD_LINK_CLASS} block overflow-hidden`}>
       <div aria-hidden className="relative h-16 overflow-hidden bg-brand/15">
-        <div className="absolute -top-10 -left-6 size-28 rounded-full bg-brand/20" />
-        <div className="absolute -right-4 -bottom-12 size-24 rounded-full bg-brand/25" />
+        {profile.coverImage ? (
+          <Image src={profile.coverImage} alt="" fill unoptimized className="object-cover" />
+        ) : (
+          <>
+            <div className="absolute -top-10 -left-6 size-28 rounded-full bg-brand/20" />
+            <div className="absolute -right-4 -bottom-12 size-24 rounded-full bg-brand/25" />
+          </>
+        )}
       </div>
       <div className="px-4 pb-4">
         <Avatar className="-mt-10 size-20 ring-4 ring-card">
@@ -29,7 +40,7 @@ export function OverviewProfileCard({ profile }: OverviewProfileCardProps) {
             {profile.initials}
           </AvatarFallback>
         </Avatar>
-        <h2 className="mt-3 truncate text-lg leading-tight font-semibold text-foreground">
+        <h2 className="mt-3 truncate text-lg leading-tight font-semibold text-foreground group-hover/card:underline">
           {profile.name}
         </h2>
         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
@@ -47,6 +58,6 @@ export function OverviewProfileCard({ profile }: OverviewProfileCardProps) {
           </p>
         ) : null}
       </div>
-    </section>
+    </Link>
   );
 }

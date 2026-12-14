@@ -34,3 +34,9 @@ export async function authorizeUpload(authorize: UploadAuthorizer, request: Requ
 export function privateUploadRoute(files: PrivateFileTypeConfig, authorize: UploadAuthorizer) {
   return uploadRoute(withPrivateAcl(files)).middleware(({ req }) => authorizeUpload(authorize, req))
 }
+
+export type DefaultAclFileTypeConfig = PrivateFileTypeConfig
+
+export function publicUploadRoute(files: DefaultAclFileTypeConfig, authorize: UploadAuthorizer) {
+  return uploadRoute(files as FileTypeConfig).middleware(({ req }) => authorizeUpload(authorize, req))
+}

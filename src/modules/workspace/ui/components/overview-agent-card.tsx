@@ -1,7 +1,10 @@
 import { useTranslations } from "next-intl";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { settingsHref } from "@/components/workspace/workspace-routes";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { OverviewAgent } from "@/modules/workspace/@types";
+import { OVERVIEW_CARD_LINK_CLASS } from "@/modules/workspace/constants/overview";
 
 const ACTIVE_STATES = new Set<OverviewAgent["state"]>(["ready"]);
 
@@ -16,11 +19,12 @@ export function OverviewAgentCard({ agent }: { agent: OverviewAgent }) {
     : undefined;
 
   return (
-    <section
-      aria-labelledby="overview-agent"
-      className="rounded-md bg-card p-4 ring-1 ring-foreground/10"
+    <Link
+      href={settingsHref("persona")}
+      aria-label={t("agentLink", { name: agent.name })}
+      className={`${OVERVIEW_CARD_LINK_CLASS} block p-4`}
       style={accentStyle}>
-      <p id="overview-agent" className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {t("agentCaption")}
       </p>
       <div className="mt-2 flex items-center gap-3">
@@ -28,7 +32,7 @@ export function OverviewAgentCard({ agent }: { agent: OverviewAgent }) {
           <AvatarImage src={agent.avatarImage} alt="" />
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">
+          <p className="truncate text-sm font-semibold text-foreground group-hover/card:underline">
             {agent.name}
           </p>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -53,6 +57,6 @@ export function OverviewAgentCard({ agent }: { agent: OverviewAgent }) {
           })}
         </p>
       ) : null}
-    </section>
+    </Link>
   );
 }

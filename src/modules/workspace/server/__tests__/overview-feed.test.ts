@@ -6,7 +6,7 @@ const day = (value: number) => new Date(Date.UTC(2026, 11, value))
 
 function sources(overrides: Partial<FeedSources> = {}): FeedSources {
   return {
-    account: { name: "Edwin Fom", email: "edwin@example.com", avatarImage: "data:account" },
+    account: { name: "Edwin Fom", email: "edwin@example.com", avatarImage: "data:account", coverImage: null },
     profile: { state: "not_confirmed", current: null },
     objectives: { state: "not_confirmed", current: null },
     geography: { state: "not_confirmed", current: null },

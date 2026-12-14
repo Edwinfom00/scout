@@ -4,6 +4,7 @@ import {
   UPLOAD_UNAUTHORIZED_MESSAGE,
   authorizeUpload,
   privateUploadRoute,
+  publicUploadRoute,
   withPrivateAcl,
   type UploadAuthorizer,
 } from "@/lib/uploadthing/upload-route"
@@ -48,6 +49,18 @@ describe("privateUploadRoute", () => {
       .onUploadComplete(() => undefined)
 
     expect(route.routerConfig).toEqual({ pdf: { maxFileSize: "8MB", maxFileCount: 1, acl: "private" } })
+    await expect(
+      Promise.resolve(route.middleware({ req: request, files: [], input: undefined } as never)),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" })
+  })
+})
+
+describe("publicUploadRoute", () => {
+  it("keeps the app default ACL and still authorizes the request", async () => {
+    const route = publicUploadRoute({ image: { maxFileSize: "4MB", maxFileCount: 1 } }, async () => null)
+      .onUploadComplete(() => undefined)
+
+    expect(route.routerConfig).toEqual({ image: { maxFileSize: "4MB", maxFileCount: 1 } })
     await expect(
       Promise.resolve(route.middleware({ req: request, files: [], input: undefined } as never)),
     ).rejects.toMatchObject({ code: "FORBIDDEN" })

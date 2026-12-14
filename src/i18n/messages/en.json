@@ -2141,7 +2141,8 @@
       "label": "Me",
       "open": "Account menu for {name}",
       "signOut": "Sign out",
-      "signingOut": "Signing out…"
+      "signingOut": "Signing out…",
+      "settings": "Settings"
     },
     "overview": {
       "metadataTitle": "Overview",
@@ -2176,7 +2177,9 @@
           "discovery": "Discovery",
           "copilot": "Copilot",
           "autopilot": "Autopilot"
-        }
+        },
+        "profileLink": "Open {name}'s profile settings",
+        "agentLink": "Open settings for {name}"
       },
       "feed": {
         "you": "You",
@@ -2231,6 +2234,44 @@
           "done": "Done",
           "more": "Connect another tool",
           "hint": "Search your tools or any app"
+        }
+      }
+    },
+    "settings": {
+      "metadataTitle": "Settings",
+      "noHeadline": "No headline yet",
+      "currentRole": "{title} · {organization}",
+      "configurationTitle": "Your setup",
+      "configurationDescription": "Everything you chose during onboarding. Open any item to change it; each change is saved as a new version.",
+      "media": {
+        "uploading": "Uploading…",
+        "avatar": {
+          "label": "Change photo",
+          "change": "Change profile photo"
+        },
+        "cover": {
+          "label": "Edit cover",
+          "change": "Change cover image"
+        },
+        "errors": {
+          "upload_failed": "The image could not be uploaded. Try again.",
+          "too_large": "This image is too large.",
+          "unsupported": "Choose a PNG, JPEG, or WebP image."
+        }
+      },
+      "name": {
+        "edit": "Edit name",
+        "title": "Edit intro",
+        "description": "This name appears on your profile and in your account menu.",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving…",
+        "errors": {
+          "invalid_input": "Check the highlighted fields.",
+          "unauthenticated": "Your session has ended. Sign in again.",
+          "generic": "Your name could not be saved. Try again."
         }
       }
     }

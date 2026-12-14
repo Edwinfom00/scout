@@ -197,6 +197,13 @@
       "when": 1797244675187,
       "tag": "0027_agent_identity_immutability",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797255437098,
+      "tag": "0028_account_cover_image",
+      "breakpoints": true
     }
   ]
 }

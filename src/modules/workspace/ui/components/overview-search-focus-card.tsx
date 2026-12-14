@@ -1,5 +1,8 @@
 import { useTranslations } from "next-intl";
+import { settingsHref } from "@/components/workspace/workspace-routes";
+import { Link } from "@/i18n/navigation";
 import type { OverviewSearchFocus } from "@/modules/workspace/@types";
+import { OVERVIEW_CARD_LINK_CLASS } from "@/modules/workspace/constants/overview";
 
 const VISIBLE_ITEMS = 2;
 
@@ -46,12 +49,13 @@ export function OverviewSearchFocusCard({
   );
 
   return (
-    <section
+    <Link
+      href={settingsHref("career_objectives")}
       aria-labelledby="overview-search-focus"
-      className="rounded-md bg-card p-4 ring-1 ring-foreground/10">
+      className={`${OVERVIEW_CARD_LINK_CLASS} block p-4`}>
       <h2
         id="overview-search-focus"
-        className="text-sm font-semibold text-foreground">
+        className="text-sm font-semibold text-foreground group-hover/card:underline">
         {t("searchFocus")}
       </h2>
       <dl className="mt-3 flex flex-col gap-3">
@@ -69,6 +73,6 @@ export function OverviewSearchFocusCard({
           </dd>
         </div>
       </dl>
-    </section>
+    </Link>
   );
 }

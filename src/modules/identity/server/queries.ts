@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { redirect } from "@/i18n/navigation";
@@ -6,6 +7,7 @@ import { renderAvatar } from "@/lib/avatars";
 import type { SignedInAccount } from "@/modules/identity/@types";
 import { ACCOUNT_AVATAR_STYLE } from "@/modules/identity/constants/agent";
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes";
+import { findAccount } from "@/modules/identity/server/account-repository";
 import { getAuth } from "@/modules/identity/server/auth";
 
 export function getSessionForHeaders(requestHeaders: Headers) {
@@ -39,14 +41,16 @@ export async function requireSession() {
   return session;
 }
 
-export async function getSignedInAccountOrRedirect(): Promise<SignedInAccount> {
+export const getSignedInAccountOrRedirect = cache(async function getSignedInAccountOrRedirect(): Promise<SignedInAccount> {
   const session = await getCurrentSession();
 
   if (!session) {
     return redirect({ href: AUTH_ROUTES.signIn, locale: await getLocale() });
   }
 
-  const { id, name, email, image } = session.user;
+  const { id } = session.user;
+  const stored = await findAccount(id);
+  const { name, email, image, coverImage } = stored ?? { ...session.user, coverImage: null };
   const generatedAvatar = renderAvatar({ seed: id, style: ACCOUNT_AVATAR_STYLE }).dataUri;
-  return { name, email, image: image ?? null, generatedAvatar };
-}
+  return { name, email, image: image ?? null, coverImage, generatedAvatar };
+});

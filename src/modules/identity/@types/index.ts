@@ -1,3 +1,4 @@
+import type { ACCOUNT_MEDIA_KINDS, ACCOUNT_NAME_ERRORS } from "@/modules/identity/constants/account"
 import type { AGENT_ERRORS, AGENT_STATES, AGENT_TRANSITION_REASONS } from "@/modules/identity/constants/agent"
 import type { AUTH_ERROR_MESSAGES, AUTH_VALIDATION_MESSAGES } from "@/modules/identity/constants/messages"
 import type { AUTH_STATUS } from "@/modules/identity/constants/routes"
@@ -74,4 +75,16 @@ export type AgentChange =
 
 export type AgentChangeSink = (change: AgentChange) => void | Promise<void>
 
-export type SignedInAccount = { name: string; email: string; image: string | null; generatedAvatar: string }
+export type SignedInAccount = {
+  name: string
+  email: string
+  image: string | null
+  coverImage: string | null
+  generatedAvatar: string
+}
+
+export type AccountMediaKind = Member<typeof ACCOUNT_MEDIA_KINDS>
+
+export type AccountNameError = Member<typeof ACCOUNT_NAME_ERRORS>
+
+export type AccountNameResult = { ok: true } | { ok: false; error: AccountNameError }

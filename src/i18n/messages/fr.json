@@ -2141,7 +2141,8 @@
       "label": "Vous",
       "open": "Menu du compte de {name}",
       "signOut": "Se déconnecter",
-      "signingOut": "Déconnexion…"
+      "signingOut": "Déconnexion…",
+      "settings": "Paramètres"
     },
     "overview": {
       "metadataTitle": "Accueil",
@@ -2176,7 +2177,9 @@
           "discovery": "Découverte",
           "copilot": "Copilote",
           "autopilot": "Pilote automatique"
-        }
+        },
+        "profileLink": "Ouvrir les paramètres du profil de {name}",
+        "agentLink": "Ouvrir les paramètres de {name}"
       },
       "feed": {
         "you": "Vous",
@@ -2231,6 +2234,44 @@
           "done": "Terminé",
           "more": "Connecter un autre outil",
           "hint": "Recherchez un outil ou une app"
+        }
+      }
+    },
+    "settings": {
+      "metadataTitle": "Paramètres",
+      "noHeadline": "Pas encore de titre",
+      "currentRole": "{title} · {organization}",
+      "configurationTitle": "Votre configuration",
+      "configurationDescription": "Tout ce que vous avez choisi pendant l’onboarding. Ouvrez un élément pour le modifier ; chaque modification est enregistrée comme une nouvelle version.",
+      "media": {
+        "uploading": "Envoi…",
+        "avatar": {
+          "label": "Changer la photo",
+          "change": "Changer la photo de profil"
+        },
+        "cover": {
+          "label": "Modifier la couverture",
+          "change": "Changer l’image de couverture"
+        },
+        "errors": {
+          "upload_failed": "L’image n’a pas pu être envoyée. Réessayez.",
+          "too_large": "Cette image est trop lourde.",
+          "unsupported": "Choisissez une image PNG, JPEG ou WebP."
+        }
+      },
+      "name": {
+        "edit": "Modifier le nom",
+        "title": "Modifier le résumé",
+        "description": "Ce nom apparaît sur votre profil et dans le menu de votre compte.",
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "errors": {
+          "invalid_input": "Vérifiez les champs signalés.",
+          "unauthenticated": "Votre session a expiré. Reconnectez-vous.",
+          "generic": "Votre nom n’a pas pu être enregistré. Réessayez."
         }
       }
     }

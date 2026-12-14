@@ -13,7 +13,7 @@ const catalog = {
 
 function sources(overrides: Partial<OverviewSources> = {}): OverviewSources {
   return {
-    account: { name: "Edwin Fom", email: "edwin@example.com", avatarImage: "data:account" },
+    account: { name: "Edwin Fom", email: "edwin@example.com", avatarImage: "data:account", coverImage: null },
     profile: { state: "not_confirmed", current: null },
     objectives: { state: "not_confirmed", current: null },
     geography: { state: "not_confirmed", current: null },

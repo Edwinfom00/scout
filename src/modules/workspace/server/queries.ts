@@ -26,7 +26,10 @@ import {
   AGREEMENT_DOCUMENT_KIND,
   BASE_NOTICE_DOCUMENT_KIND,
 } from "@/modules/onboarding/constants/journey";
-import { getAutonomyInputs } from "@/modules/onboarding/server/queries";
+import {
+  getAutonomyInputs,
+  getOnboardingOverview,
+} from "@/modules/onboarding/server/queries";
 import {
   catalogSlugsOf,
   toToolConnectionsStageView,
@@ -36,6 +39,7 @@ import type {
   OverviewConnections,
   OverviewFeed,
   OverviewProfile,
+  Settings,
 } from "@/modules/workspace/@types";
 import { toOverviewAside } from "@/modules/workspace/server/overview-aside";
 import {
@@ -43,6 +47,7 @@ import {
   type FeedSources,
 } from "@/modules/workspace/server/overview-feed";
 import { toOverviewProfile } from "@/modules/workspace/server/overview-profile";
+import { toSettingsProfile } from "@/modules/workspace/server/settings-profile";
 
 async function toolNamesOf(toolkits: readonly string[]) {
   const described = await describeCatalogToolkits(
@@ -84,6 +89,7 @@ const loadOverviewSources = cache(async (): Promise<FeedSources | null> => {
       name: account.name,
       email: account.email,
       avatarImage: account.image ?? account.generatedAvatar,
+      coverImage: account.coverImage,
     },
     profile: inputs.sources.profile,
     objectives: inputs.sources.objectives,
@@ -143,5 +149,16 @@ export async function getOverviewConnections(): Promise<OverviewConnections | nu
         : personaCatalog.defaults.displayName,
     avatarImage: agent?.avatarImage || null,
     accent: agent?.accent ?? null,
+  };
+}
+
+export async function getSettings(): Promise<Settings> {
+  const [account, onboarding] = await Promise.all([
+    getSignedInAccountOrRedirect(),
+    getOnboardingOverview(),
+  ]);
+  return {
+    profile: toSettingsProfile(account, onboarding.profile),
+    onboarding,
   };
 }
