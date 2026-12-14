@@ -2145,7 +2145,39 @@
     },
     "overview": {
       "metadataTitle": "Accueil",
-      "title": "Accueil"
+      "title": "Accueil",
+      "sidebar": {
+        "profileLabel": "Votre profil",
+        "noHeadline": "Pas encore de titre",
+        "currentRole": "{title} · {organization}",
+        "searchFocus": "Votre recherche",
+        "roles": "Postes visés",
+        "places": "Lieux",
+        "workArrangements": "Modes de travail",
+        "skills": "Compétences sur votre profil",
+        "notSet": "Non renseigné",
+        "moreCount": "+{count}",
+        "arrangements": {
+          "onsite": "Sur site",
+          "hybrid": "Hybride",
+          "remote": "À distance"
+        },
+        "agentCaption": "Votre agent",
+        "agentStates": {
+          "provisioned": "Non activé",
+          "ready": "Actif",
+          "paused": "En pause",
+          "suspended": "Suspendu",
+          "deleting": "Suppression en cours",
+          "deleted": "Supprimé"
+        },
+        "agentMode": "Travaille en mode <strong>{mode}</strong>",
+        "modes": {
+          "discovery": "Découverte",
+          "copilot": "Copilote",
+          "autopilot": "Pilote automatique"
+        }
+      }
     }
   }
 }

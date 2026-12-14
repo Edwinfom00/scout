@@ -2145,7 +2145,39 @@
     },
     "overview": {
       "metadataTitle": "Overview",
-      "title": "Overview"
+      "title": "Overview",
+      "sidebar": {
+        "profileLabel": "Your profile",
+        "noHeadline": "No headline yet",
+        "currentRole": "{title} · {organization}",
+        "searchFocus": "Search focus",
+        "roles": "Target roles",
+        "places": "Places",
+        "workArrangements": "Ways of working",
+        "skills": "Skills on your profile",
+        "notSet": "Not set",
+        "moreCount": "+{count}",
+        "arrangements": {
+          "onsite": "Onsite",
+          "hybrid": "Hybrid",
+          "remote": "Remote"
+        },
+        "agentCaption": "Your agent",
+        "agentStates": {
+          "provisioned": "Not activated",
+          "ready": "Active",
+          "paused": "Paused",
+          "suspended": "Suspended",
+          "deleting": "Being deleted",
+          "deleted": "Deleted"
+        },
+        "agentMode": "Working in <strong>{mode}</strong> mode",
+        "modes": {
+          "discovery": "Discovery",
+          "copilot": "Copilot",
+          "autopilot": "Autopilot"
+        }
+      }
     }
   }
 }
