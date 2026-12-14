@@ -1,3 +1,5 @@
+import { useId } from "react"
+
 import { cn } from "@/lib/utils"
 
 type ScoutMarkProps = {
@@ -5,15 +7,17 @@ type ScoutMarkProps = {
   label?: string
 }
 
-const STRIPES = [
-  { d: "M8.5 2.5 L29.5 23.5", width: 1.6 },
-  { d: "M4.25 6.75 L25.25 27.75", width: 1.2 },
-  { d: "M1.69 9.31 L22.69 30.31", width: 1.2 },
-  { d: "M-0.16 11.16 L20.84 32.16", width: 1.2 },
+const SLICES = [
+  { d: "M9.99 22.44 L22.44 9.99", width: 1.4 },
+  { d: "M5.68 19.06 L19.06 5.68", width: 1.2 },
+  { d: "M4.2 15.9 L15.9 4.2", width: 1.2 },
 ]
 
 export function ScoutMark({ className, label }: ScoutMarkProps) {
   const decorative = label === undefined
+  const id = useId()
+  const lensId = `${id}-lens`
+  const glassId = `${id}-glass`
 
   return (
     <svg
@@ -25,14 +29,31 @@ export function ScoutMark({ className, label }: ScoutMarkProps) {
       aria-hidden={decorative ? true : undefined}
       aria-label={label}
     >
+      <defs>
+        <clipPath id={lensId}>
+          <circle cx="13.5" cy="13.5" r="8.6" />
+        </clipPath>
+        <clipPath id={glassId}>
+          <circle cx="13.5" cy="13.5" r="6.6" />
+        </clipPath>
+      </defs>
       <rect width="32" height="32" rx="9" fill="#121212" />
-      <circle cx="16" cy="16" r="9.5" fill="#f5f2ea" />
-      <path d="M12.99 6.99 A9.5 9.5 0 0 1 25.01 19.01 Z" fill="#2f6bff" />
-      <g stroke="#121212" strokeLinecap="round">
-        {STRIPES.map((stripe) => (
-          <path key={stripe.d} d={stripe.d} strokeWidth={stripe.width} />
+      <g clipPath={`url(#${lensId})`}>
+        <circle cx="13.5" cy="13.5" r="8.6" fill="#f5f2ea" />
+        <path d="M21.66 10.77 A8.6 8.6 0 0 1 10.77 21.66 Z" fill="#2f6bff" />
+      </g>
+      <path
+        d="M18.5 18.5 L25.6 25.6"
+        stroke="#2f6bff"
+        strokeWidth={3.8}
+        strokeLinecap="round"
+      />
+      <g clipPath={`url(#${glassId})`} stroke="#121212">
+        {SLICES.map((slice) => (
+          <path key={slice.d} d={slice.d} strokeWidth={slice.width} />
         ))}
       </g>
+      <circle cx="13.5" cy="13.5" r="6.6" stroke="#121212" strokeWidth={1.1} />
     </svg>
   )
 }

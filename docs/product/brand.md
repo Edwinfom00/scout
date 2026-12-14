@@ -8,7 +8,7 @@ The brand name is written **Scout.**, with a period, in logos, the document titl
 
 ## Mark
 
-A cream disc in a dark rounded tile, cut by diagonal slices that run toward the upper right, with a blue cap on that edge. The slices read as motion; the blue cap stands for the opportunity Scout is heading to.
+A cream loupe (magnifying glass) in a dark rounded tile: the lens is a disc with a thin dark inner ring that marks its frame, and its handle runs to the lower right. Diagonal slices across the handle's axis (`////`) cut the glass inside the ring only, so the frame stays whole. The lens's lower-right cap is blue and flows straight into the blue handle as one shape. *Scout* means *éclaireur*, the one who goes ahead and spots opportunities; the loupe is that search, and the blue cap is the opportunity it finds.
 
 | Token | Value | Use |
 |---|---|---|
