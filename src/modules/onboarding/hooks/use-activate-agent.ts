@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import { WORKSPACE_ROUTES } from "@/components/workspace/workspace-routes"
 import { useRouter } from "@/i18n/navigation"
 import type { ActivationReceipt, ActivationStageError } from "@/modules/onboarding/@types"
 import { activateAgent } from "@/modules/onboarding/server/actions"
@@ -30,7 +31,7 @@ export function useActivateAgent() {
     })
   }
 
-  const finish = () => router.refresh()
+  const finish = () => router.replace(WORKSPACE_ROUTES.overview)
 
   return { activate, finish, receipt, failure, isPending }
 }

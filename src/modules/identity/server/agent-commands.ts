@@ -5,6 +5,7 @@ import type {
   AgentSubject,
   ReadinessEvidence,
 } from "@/modules/identity/@types";
+import { ACTIVATED_AGENT_STATES } from "@/modules/identity/constants/agent";
 import { getAgentService } from "@/modules/identity/server/agent";
 
 export function getAgentStatus(
@@ -18,4 +19,13 @@ export function activateAgentForSubject(
   evidence: ReadinessEvidence,
 ): Promise<AgentResult<AgentStatus>> {
   return getAgentService().activate(subject, evidence);
+}
+
+export function isAgentActivated(status: AgentStatus): boolean {
+  return (ACTIVATED_AGENT_STATES as readonly string[]).includes(status.state);
+}
+
+export async function hasActivatedAgent(userId: string): Promise<boolean> {
+  const status = await getAgentStatus(userId);
+  return status.ok && isAgentActivated(status.value);
 }

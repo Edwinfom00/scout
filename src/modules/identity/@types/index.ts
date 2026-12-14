@@ -73,3 +73,5 @@ export type AgentChange =
     }
 
 export type AgentChangeSink = (change: AgentChange) => void | Promise<void>
+
+export type SignedInAccount = { name: string; email: string; image: string | null; generatedAvatar: string }

@@ -1,36 +1,52 @@
-import "server-only"
-import { getLocale } from "next-intl/server"
-import { headers } from "next/headers"
-import { redirect } from "@/i18n/navigation"
-import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
-import { getAuth } from "@/modules/identity/server/auth"
+import "server-only";
+import { getLocale } from "next-intl/server";
+import { headers } from "next/headers";
+import { redirect } from "@/i18n/navigation";
+import { renderAvatar } from "@/lib/avatars";
+import type { SignedInAccount } from "@/modules/identity/@types";
+import { ACCOUNT_AVATAR_STYLE } from "@/modules/identity/constants/agent";
+import { AUTH_ROUTES } from "@/modules/identity/constants/routes";
+import { getAuth } from "@/modules/identity/server/auth";
 
 export function getSessionForHeaders(requestHeaders: Headers) {
-  return getAuth().api.getSession({ headers: requestHeaders })
+  return getAuth().api.getSession({ headers: requestHeaders });
 }
 
 export async function getCurrentSession() {
-  return getSessionForHeaders(await headers())
+  return getSessionForHeaders(await headers());
 }
 
 export async function redirectIfAuthenticated() {
-  const session = await getCurrentSession()
-  if (session) redirect({ href: AUTH_ROUTES.afterSignIn, locale: await getLocale() })
+  const session = await getCurrentSession();
+  if (session)
+    redirect({ href: AUTH_ROUTES.afterSignIn, locale: await getLocale() });
 }
 
 export class UnauthenticatedError extends Error {
   constructor() {
-    super("Authentication required")
-    this.name = "UnauthenticatedError"
+    super("Authentication required");
+    this.name = "UnauthenticatedError";
   }
 }
 
 export async function requireSession() {
-  const session = await getCurrentSession()
+  const session = await getCurrentSession();
 
   if (!session) {
-    throw new UnauthenticatedError()
+    throw new UnauthenticatedError();
   }
 
-  return session
+  return session;
+}
+
+export async function getSignedInAccountOrRedirect(): Promise<SignedInAccount> {
+  const session = await getCurrentSession();
+
+  if (!session) {
+    return redirect({ href: AUTH_ROUTES.signIn, locale: await getLocale() });
+  }
+
+  const { id, name, email, image } = session.user;
+  const generatedAvatar = renderAvatar({ seed: id, style: ACCOUNT_AVATAR_STYLE }).dataUri;
+  return { name, email, image: image ?? null, generatedAvatar };
 }

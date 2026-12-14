@@ -1,5 +1,6 @@
 import "server-only"
 import { getLocale } from "next-intl/server"
+import { WORKSPACE_ROUTES } from "@/components/workspace/workspace-routes"
 import { redirect } from "@/i18n/navigation"
 import type { PersonaCatalog, PersonaStatus } from "@/modules/agent-persona/@types"
 import { getMyPersonaStatus, getPersonaCatalog } from "@/modules/agent-persona/server/queries"
@@ -23,7 +24,7 @@ import { getGeographyStatus } from "@/modules/geography/server/queries"
 import { getCareerObjectivesStatus, listCurrencies } from "@/modules/targeting/server/queries"
 import type { AgentStatus } from "@/modules/identity/@types"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
-import { getAgentStatus } from "@/modules/identity/server/agent-commands"
+import { getAgentStatus, hasActivatedAgent, isAgentActivated } from "@/modules/identity/server/agent-commands"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 import type {
   AgentPersonaView,
@@ -211,6 +212,9 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
     !templates.ok
   ) {
     throw new OnboardingStateUnavailableError()
+  }
+  if (isAgentActivated(agent.value)) {
+    return redirect({ href: WORKSPACE_ROUTES.overview, locale: await getLocale() })
   }
   const noticeStatus = statuses.value.find(
     (status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND,
@@ -457,6 +461,17 @@ export async function getOnboardingProgress(user: OnboardingUser): Promise<Onboa
 
 export async function redirectToStart(): Promise<never> {
   const session = await getCurrentSession()
-  const href = session ? ONBOARDING_ROUTES.onboarding : AUTH_ROUTES.signIn
-  return redirect({ href, locale: await getLocale() })
+  const locale = await getLocale()
+  if (!session) return redirect({ href: AUTH_ROUTES.signIn, locale })
+  const href = (await hasActivatedAgent(session.user.id)) ? WORKSPACE_ROUTES.overview : ONBOARDING_ROUTES.onboarding
+  return redirect({ href, locale })
+}
+
+export async function requireCompletedOnboarding(): Promise<void> {
+  const session = await getCurrentSession()
+  const locale = await getLocale()
+  if (!session) return redirect({ href: AUTH_ROUTES.signIn, locale })
+  if (!(await hasActivatedAgent(session.user.id))) {
+    return redirect({ href: ONBOARDING_ROUTES.onboarding, locale })
+  }
 }

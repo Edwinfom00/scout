@@ -2126,5 +2126,26 @@
         "continue": "Continuer"
       }
     }
+  },
+  "workspace": {
+    "nav": {
+      "label": "Espace de travail",
+      "overview": "Accueil",
+      "opportunities": "Opportunités",
+      "applications": "Candidatures",
+      "agent": "Agent",
+      "notifications": "Notifications",
+      "soon": "Bientôt disponible"
+    },
+    "userButton": {
+      "label": "Vous",
+      "open": "Menu du compte de {name}",
+      "signOut": "Se déconnecter",
+      "signingOut": "Déconnexion…"
+    },
+    "overview": {
+      "metadataTitle": "Accueil",
+      "title": "Accueil"
+    }
   }
 }
