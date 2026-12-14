@@ -24,7 +24,7 @@ function WorkspaceNavLink({ item, placement }: WorkspaceNavLinkProps) {
   const Icon = item.icon
   const className = cn(
     "relative flex flex-col items-center justify-center gap-1 text-xs leading-none text-muted-foreground outline-none transition-colors",
-    "after:absolute after:scale-x-0 after:bg-foreground after:transition-transform after:content-['']",
+    "after:absolute after:scale-x-0 after:bg-brand after:transition-transform after:content-['']",
     "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
     PLACEMENT_CLASSES[placement]
   )
