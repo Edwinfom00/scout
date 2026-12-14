@@ -1785,13 +1785,24 @@
         "description": "Review all four templates, preview their variables, and choose where each template is eligible.",
         "progress": "{reviewed}/{total} reviewed",
         "listLabel": "Communication templates",
-        "reviewed": "Reviewed",
         "needsReview": "Needs review",
         "items": {
-          "recruiter_outreach": { "name": "Recruiter outreach" },
-          "application_cover_note": { "name": "Application cover note" },
-          "follow_up": { "name": "Application follow-up" },
-          "interview_thank_you": { "name": "Interview thank-you" }
+          "recruiter_outreach": {
+            "name": "Recruiter outreach",
+            "description": "First contact with a recruiter about open roles."
+          },
+          "application_cover_note": {
+            "name": "Application cover note",
+            "description": "Short note sent with an application."
+          },
+          "follow_up": {
+            "name": "Application follow-up",
+            "description": "Polite check-in after applying."
+          },
+          "interview_thank_you": {
+            "name": "Interview thank-you",
+            "description": "Thank-you note after an interview."
+          }
         },
         "languageLabel": "Template language",
         "languages": {
@@ -1802,7 +1813,7 @@
         "bodyLabel": "Message",
         "variablesHint": "Available variables: {recipientName}, {companyName}, {roleTitle}, {myName}, and {myHeadline}.",
         "modesLabel": "Eligible modes",
-        "modesHint": "Copilot still requires approval of the final message. Autopilot also requires a separate action permission. Leaving both off keeps this template unavailable.",
+        "modesHint": "You can change these at any time by saving a new version.",
         "modes": {
           "copilot": "Copilot",
           "autopilot": "Autopilot"
@@ -1826,8 +1837,38 @@
             "role_title": "Product Designer",
             "my_name": "Your name",
             "my_headline": "an experienced professional"
-          }
-        }
+          },
+          "from": "From",
+          "to": "To",
+          "legend": "Highlighted words are filled in from variables. Sample values stand in where your profile has none.",
+          "unknownVariable": "Unknown variable: it cannot be filled in"
+        },
+        "versionMeta": "v{version} · {language}",
+        "insertLabel": "Insert a variable",
+        "insertHint": "Click a variable to add it where your cursor is in the subject or message. It is filled in for each recipient.",
+        "variables": {
+          "recipient_name": "Recipient",
+          "company_name": "Company",
+          "role_title": "Role",
+          "my_name": "Your name",
+          "my_headline": "Your headline"
+        },
+        "status": {
+          "saved": "Version {version} confirmed",
+          "unsaved": "Unsaved changes",
+          "starter": "Starter text, not confirmed yet"
+        },
+        "modeDescriptions": {
+          "copilot": "Drafts using this template wait for your approval before sending.",
+          "autopilot": "Can be sent on its own, only under a granted send permission."
+        },
+        "modesNone": "With no mode selected, this template stays unavailable.",
+        "restoreStarter": "Restore starter text",
+        "discard": "Discard changes",
+        "upToDate": "Confirmed",
+        "confirmedNext": "{template} confirmed. Next up: {next}.",
+        "confirmedAll": "{template} confirmed. All templates are reviewed.",
+        "allReviewed": "All templates are reviewed. You can still refine any of them."
       },
       "policy": {
         "readyTitle": "Your boundaries are recorded",

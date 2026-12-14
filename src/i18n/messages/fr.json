@@ -1785,13 +1785,24 @@
         "description": "Relisez les quatre modèles, prévisualisez leurs variables et choisissez où chacun peut être utilisé.",
         "progress": "{reviewed}/{total} relus",
         "listLabel": "Modèles de communication",
-        "reviewed": "Relu",
         "needsReview": "À relire",
         "items": {
-          "recruiter_outreach": { "name": "Prise de contact recruteur" },
-          "application_cover_note": { "name": "Note de candidature" },
-          "follow_up": { "name": "Relance de candidature" },
-          "interview_thank_you": { "name": "Remerciement après entretien" }
+          "recruiter_outreach": {
+            "name": "Prise de contact recruteur",
+            "description": "Premier contact avec un recruteur sur des postes ouverts."
+          },
+          "application_cover_note": {
+            "name": "Note de candidature",
+            "description": "Courte note jointe à une candidature."
+          },
+          "follow_up": {
+            "name": "Relance de candidature",
+            "description": "Relance courtoise après une candidature."
+          },
+          "interview_thank_you": {
+            "name": "Remerciement après entretien",
+            "description": "Message de remerciement après un entretien."
+          }
         },
         "languageLabel": "Langue du modèle",
         "languages": {
@@ -1802,7 +1813,7 @@
         "bodyLabel": "Message",
         "variablesHint": "Variables disponibles : {recipientName}, {companyName}, {roleTitle}, {myName} et {myHeadline}.",
         "modesLabel": "Modes autorisés",
-        "modesHint": "Le mode Copilote exige toujours l’approbation du message final. Le mode Pilote automatique exige aussi une autorisation d’action séparée. Si les deux sont désactivés, ce modèle reste indisponible.",
+        "modesHint": "Vous pouvez les modifier à tout moment en enregistrant une nouvelle version.",
         "modes": {
           "copilot": "Copilote",
           "autopilot": "Pilote automatique"
@@ -1826,8 +1837,38 @@
             "role_title": "Product Designer",
             "my_name": "Votre nom",
             "my_headline": "un professionnel expérimenté"
-          }
-        }
+          },
+          "from": "De",
+          "to": "À",
+          "legend": "Les mots surlignés proviennent des variables. Des valeurs d’exemple remplacent celles absentes de votre profil.",
+          "unknownVariable": "Variable inconnue : elle ne peut pas être remplie"
+        },
+        "versionMeta": "v{version} · {language}",
+        "insertLabel": "Insérer une variable",
+        "insertHint": "Cliquez sur une variable pour l’ajouter à l’emplacement du curseur dans l’objet ou le message. Elle est remplie pour chaque destinataire.",
+        "variables": {
+          "recipient_name": "Destinataire",
+          "company_name": "Entreprise",
+          "role_title": "Poste",
+          "my_name": "Votre nom",
+          "my_headline": "Votre titre"
+        },
+        "status": {
+          "saved": "Version {version} confirmée",
+          "unsaved": "Modifications non enregistrées",
+          "starter": "Texte de départ, pas encore confirmé"
+        },
+        "modeDescriptions": {
+          "copilot": "Les brouillons utilisant ce modèle attendent votre approbation avant l’envoi.",
+          "autopilot": "Peut être envoyé seul, uniquement avec une autorisation d’envoi accordée."
+        },
+        "modesNone": "Sans mode sélectionné, ce modèle reste indisponible.",
+        "restoreStarter": "Rétablir le texte de départ",
+        "discard": "Annuler les modifications",
+        "upToDate": "Confirmé",
+        "confirmedNext": "{template} confirmé. Ensuite : {next}.",
+        "confirmedAll": "{template} confirmé. Tous les modèles sont relus.",
+        "allReviewed": "Tous les modèles sont relus. Vous pouvez encore affiner chacun d’eux."
       },
       "policy": {
         "readyTitle": "Vos limites sont enregistrées",
