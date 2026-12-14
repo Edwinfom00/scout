@@ -10,6 +10,7 @@ Each module owns its domain vocabulary, invariants, public commands and queries,
 |---|---|---|---|
 | Foundation | Identity | Account-to-tenant membership, sessions, persistent agent association; the agent record and its append-only state transitions ([ADR 0045](decisions/0045-readiness-and-agent-activation.md)) | Better Auth port, audit port |
 | PAR | Onboarding | Journey version, stage progress and invalidation, gate state, readiness composition | Identity, consent, agent persona, profile, CV, targeting, geography, delegation queries |
+| PAR | Workspace | Nothing: presentation-only composition of the signed-in overview ([ADR 0046](decisions/0046-interim-workspace-overview.md)), interim until recommendations, activity history, and presence exist | Identity, onboarding, agent persona, consent, delegation, connections queries |
 | PAR | Agent Persona | Versioned persona (name, avatar, accent color, personality preset, language, introduction), persona lifecycle | Identity query, capability and entitlement queries for introductions, audit port |
 | PAR | Conversation | Agent sessions, conversation turns, context anchors, conversation-originated command proposals, closed intent registry, presence projection | Owner public queries, Intelligence context compilation, agent persona query, Execution and Notifications projections, audit port |
 | PAR | Notifications | Notification records, inbox state, per-class preferences, channel delivery | Committed events from owners, notification channel ports, audit port |

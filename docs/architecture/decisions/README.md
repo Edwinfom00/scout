@@ -48,6 +48,7 @@ Status: **Established process**.
 - [0043: Delegation policy generation and approval](0043-delegation-policy-generation-and-approval.md)
 - [0044: Onboarding stage 9, the AI Delegation Agreement](0044-agreement-stage.md)
 - [0045: Onboarding stage 10, readiness and agent activation](0045-readiness-and-agent-activation.md)
+- [0046: Interim workspace overview, profile sidebar and activity feed](0046-interim-workspace-overview.md)
 
 ## Proposed decisions
 

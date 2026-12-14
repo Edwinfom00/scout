@@ -29,3 +29,24 @@ export type OverviewProfile = {
   focus: OverviewSearchFocus
   agent: OverviewAgent | null
 }
+
+export type OverviewFeedEvent =
+  | { kind: "agent_activated"; at: Date; agentName: string }
+  | { kind: "agreement_accepted"; at: Date; version: string }
+  | { kind: "policy_approved"; at: Date; version: number }
+  | { kind: "mode_selected"; at: Date; mode: DelegationMode }
+  | { kind: "tool_connected"; at: Date; toolName: string }
+  | { kind: "resume_approved"; at: Date }
+  | { kind: "geography_confirmed"; at: Date; places: readonly string[] }
+  | { kind: "objectives_confirmed"; at: Date; roles: readonly string[] }
+  | { kind: "profile_confirmed"; at: Date; version: number; experienceCount: number; skillCount: number }
+  | { kind: "persona_confirmed"; at: Date; agentName: string }
+  | { kind: "ai_consent_decided"; at: Date; decision: "granted" | "declined" }
+  | { kind: "notice_acknowledged"; at: Date; version: string }
+
+export type OverviewFeedKind = OverviewFeedEvent["kind"]
+
+export type OverviewFeed = {
+  profile: OverviewProfile
+  events: readonly OverviewFeedEvent[]
+}

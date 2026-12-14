@@ -17,7 +17,7 @@ const PRIORITY_ORDER = ["primary", "preferred", "acceptable"] as const;
 
 type Prioritized = { priority: (typeof PRIORITY_ORDER)[number] };
 
-function byPriority<T extends Prioritized>(items: readonly T[]): T[] {
+export function byPriority<T extends Prioritized>(items: readonly T[]): T[] {
   return [...items].sort(
     (a, b) =>
       PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority),

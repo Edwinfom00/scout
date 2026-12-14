@@ -2177,6 +2177,30 @@
           "copilot": "Copilot",
           "autopilot": "Autopilot"
         }
+      },
+      "feed": {
+        "you": "You",
+        "activityTitle": "Your activity",
+        "empty": "Nothing here yet.",
+        "moreTags": "+{count}",
+        "opportunitiesTitle": "Opportunities",
+        "opportunitiesPendingAgent": "Opportunity discovery isn’t available yet. When {agent} finds roles that fit, they’ll appear here.",
+        "opportunitiesPending": "Opportunity discovery isn’t available yet. Roles that fit will appear here.",
+        "events": {
+          "agent_activated": "{agent} was activated and is ready to work for you.",
+          "agreement_accepted": "You accepted the AI Delegation Agreement (version {version}).",
+          "policy_approved": "You approved your delegation policy (version {version}).",
+          "mode_selected": "You chose {mode} mode for your agent.",
+          "tool_connected": "You connected {tool}.",
+          "resume_approved": "You approved your master resume.",
+          "geography_confirmed": "You confirmed where you want to work: {count, plural, one {# place} other {# places}}.",
+          "objectives_confirmed": "You confirmed your career objectives: {count, plural, one {# target role} other {# target roles}}.",
+          "profile_confirmed": "You confirmed your professional profile (version {version}) with {experiences, plural, one {# experience} other {# experiences}} and {skills, plural, one {# skill} other {# skills}}.",
+          "persona_confirmed": "You named your agent {agent}.",
+          "ai_consent_granted": "You allowed AI processing of your data.",
+          "ai_consent_declined": "You declined AI processing of your data.",
+          "notice_acknowledged": "You acknowledged the privacy notice (version {version})."
+        }
       }
     }
   }

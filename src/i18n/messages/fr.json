@@ -2177,6 +2177,30 @@
           "copilot": "Copilote",
           "autopilot": "Pilote automatique"
         }
+      },
+      "feed": {
+        "you": "Vous",
+        "activityTitle": "Votre activité",
+        "empty": "Rien pour le moment.",
+        "moreTags": "+{count}",
+        "opportunitiesTitle": "Opportunités",
+        "opportunitiesPendingAgent": "La recherche d’opportunités n’est pas encore disponible. Quand {agent} trouvera des postes qui vous correspondent, ils apparaîtront ici.",
+        "opportunitiesPending": "La recherche d’opportunités n’est pas encore disponible. Les postes qui vous correspondent apparaîtront ici.",
+        "events": {
+          "agent_activated": "{agent} a été activé et est prêt à travailler pour vous.",
+          "agreement_accepted": "Vous avez accepté l’Accord de délégation à l’IA (version {version}).",
+          "policy_approved": "Vous avez approuvé votre politique de délégation (version {version}).",
+          "mode_selected": "Vous avez choisi le mode {mode} pour votre agent.",
+          "tool_connected": "Vous avez connecté {tool}.",
+          "resume_approved": "Vous avez approuvé votre CV principal.",
+          "geography_confirmed": "Vous avez confirmé où vous souhaitez travailler : {count, plural, one {# lieu} other {# lieux}}.",
+          "objectives_confirmed": "Vous avez confirmé vos objectifs de carrière : {count, plural, one {# poste visé} other {# postes visés}}.",
+          "profile_confirmed": "Vous avez confirmé votre profil professionnel (version {version}) avec {experiences, plural, one {# expérience} other {# expériences}} et {skills, plural, one {# compétence} other {# compétences}}.",
+          "persona_confirmed": "Vous avez nommé votre agent {agent}.",
+          "ai_consent_granted": "Vous avez autorisé le traitement de vos données par l’IA.",
+          "ai_consent_declined": "Vous avez refusé le traitement de vos données par l’IA.",
+          "notice_acknowledged": "Vous avez pris connaissance de la politique de confidentialité (version {version})."
+        }
       }
     }
   }
