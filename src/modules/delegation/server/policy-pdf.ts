@@ -183,16 +183,83 @@ function hanging(label: string, body: string, gapBefore: number): LayoutLine[] {
   })
 }
 
-function columnWidths(header: readonly string[]) {
-  if (header.length === 2) return [CONTENT_WIDTH * 0.45, CONTENT_WIDTH * 0.55]
-  if (header.length === 3) return [CONTENT_WIDTH * 0.42, CONTENT_WIDTH * 0.36, CONTENT_WIDTH * 0.22]
-  if (header.length === 4) return [CONTENT_WIDTH * 0.34, CONTENT_WIDTH * 0.22, CONTENT_WIDTH * 0.22, CONTENT_WIDTH * 0.22]
-  return header.map(() => CONTENT_WIDTH / header.length)
+const TABLE_GUTTER = 14
+
+const TABLE_HEAD_SIZE = 7.5
+
+const TABLE_CELL_SIZE = 9.5
+
+const ROW_RULE: PdfColor = [0.9, 0.9, 0.92]
+
+type CellStyle = { font: PdfFont; size: number; color: PdfColor }
+
+const HEAD_STYLE: CellStyle = { font: "bold", size: TABLE_HEAD_SIZE, color: MUTED }
+
+function cellStyle(columnIndex: number): CellStyle {
+  return { font: columnIndex === 0 ? "bold" : "regular", size: TABLE_CELL_SIZE, color: INK }
 }
 
-function tableRow(cells: readonly string[], widths: readonly number[], font: PdfFont, size: number, gapBefore: number): LayoutLine[] {
-  const gutter = 8
-  const wrappedCells = cells.map((cell, index) => wrapRuns([run(cell, font, size, font === "bold" ? MUTED : INK)], widths[index] - gutter))
+function longestWordWidth(value: string, { font, size }: CellStyle) {
+  return Math.max(0, ...value.split(/\s+/).map((word) => measureText(word, font, size)))
+}
+
+type ColumnExtent = { min: number; max: number }
+
+function columnExtents(header: readonly string[], rows: readonly (readonly string[])[]): ColumnExtent[] {
+  return header.map((label, columnIndex) => {
+    const entries: [string, CellStyle][] = [
+      [label.toUpperCase(), HEAD_STYLE],
+      ...rows.map((row): [string, CellStyle] => [row[columnIndex] ?? "", cellStyle(columnIndex)]),
+    ]
+    return {
+      min: Math.max(...entries.map(([value, style]) => longestWordWidth(value, style))) + TABLE_GUTTER,
+      max: Math.max(...entries.map(([value, { font, size }]) => measureText(value, font, size))) + TABLE_GUTTER,
+    }
+  })
+}
+
+function columnWidths(header: readonly string[], rows: readonly (readonly string[])[]): number[] {
+  const extents = columnExtents(header, rows)
+  const widths: (number | null)[] = extents.map(() => null)
+  let remaining = CONTENT_WIDTH
+  let settled = true
+  while (settled) {
+    settled = false
+    const open = extents.flatMap((extent, index) => (widths[index] === null ? [{ extent, index }] : []))
+    if (open.length === 0) break
+    const fairShare = remaining / open.length
+    for (const { extent, index } of open) {
+      if (extent.max > fairShare) continue
+      widths[index] = extent.max
+      remaining -= extent.max
+      settled = true
+    }
+  }
+  const open = extents.flatMap((extent, index) => (widths[index] === null ? [{ extent, index }] : []))
+  const openMax = open.reduce((total, { extent }) => total + extent.max, 0)
+  const openMin = open.reduce((total, { extent }) => total + extent.min, 0)
+  for (const { extent, index } of open) {
+    widths[index] =
+      remaining >= openMin
+        ? Math.max(extent.min, (remaining * extent.max) / openMax)
+        : (remaining * extent.min) / openMin
+  }
+  const resolved = widths.map((width) => width ?? 0)
+  const total = resolved.reduce((sum, width) => sum + width, 0)
+  return resolved.map((width) => (width * CONTENT_WIDTH) / total)
+}
+
+function tableRow(
+  cells: readonly string[],
+  widths: readonly number[],
+  styleOf: (columnIndex: number) => CellStyle,
+  gapBefore: number,
+): LayoutLine[] {
+  const wrappedCells = cells.map((cell, index) => {
+    const { font, size, color } = styleOf(index)
+    return wrapRuns([run(cell, font, size, color)], widths[index] - TABLE_GUTTER)
+  })
+  const size = Math.max(...cells.map((_, index) => styleOf(index).size))
   const height = Math.max(1, ...wrappedCells.map((cell) => cell.length))
   const offsets = widths.map((_, index) => MARGIN + widths.slice(0, index).reduce((total, width) => total + width, 0))
   return Array.from({ length: height }, (_, lineIndex) => ({
@@ -203,14 +270,25 @@ function tableRow(cells: readonly string[], widths: readonly number[], font: Pdf
   }))
 }
 
+function tableRule(gapBefore: number, color: PdfColor, width: number, keepWithNext: boolean): LayoutLine {
+  return {
+    size: 4,
+    gapBefore,
+    keepWithNext,
+    items: [{ kind: "rule", x1: MARGIN, x2: MARGIN + CONTENT_WIDTH, offset: 0, width, color }],
+  }
+}
+
 function tableLines(header: readonly string[], rows: readonly (readonly string[])[]): LayoutLine[] {
-  const widths = columnWidths(header)
-  const head = tableRow(header.map((cell) => cell.toUpperCase()), widths, "bold", 8, 10)
+  const widths = columnWidths(header, rows)
+  const head = tableRow(header.map((cell) => cell.toUpperCase()), widths, () => HEAD_STYLE, 14)
   head[head.length - 1] = { ...head[head.length - 1], keepWithNext: true }
-  const lines: LayoutLine[] = [...head, { ...divider(2), keepWithNext: true }]
+  const lines: LayoutLine[] = [...head, tableRule(3, LINE, 0.8, true)]
   rows.forEach((row, index) => {
-    lines.push(...tableRow(row, widths, "regular", 10, index === 0 ? 2 : 5))
+    if (index > 0) lines.push(tableRule(5, ROW_RULE, 0.4, false))
+    lines.push(...tableRow(row, widths, cellStyle, index === 0 ? 4 : 5))
   })
+  lines.push(tableRule(5, LINE, 0.6, false))
   return lines
 }
 
