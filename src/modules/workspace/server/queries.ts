@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { isCuratedToolkit } from "@/lib/composio/toolkits";
+import { isCuratedToolkit, TOOL_BRANDS } from "@/lib/composio/toolkits";
 import {
   getPersonaCatalog,
   getMyPersonaStatus,
@@ -24,8 +24,12 @@ import {
   BASE_NOTICE_DOCUMENT_KIND,
 } from "@/modules/onboarding/constants/journey";
 import { getAutonomyInputs } from "@/modules/onboarding/server/queries";
-import type { OverviewFeed, OverviewProfile } from "@/modules/workspace/@types";
-import { CURATED_TOOL_NAMES } from "@/modules/workspace/constants/overview";
+import type {
+  OverviewAside,
+  OverviewFeed,
+  OverviewProfile,
+} from "@/modules/workspace/@types";
+import { toOverviewAside } from "@/modules/workspace/server/overview-aside";
 import {
   toOverviewFeedEvents,
   type FeedSources,
@@ -38,7 +42,7 @@ async function toolNamesOf(toolkits: readonly string[]) {
   );
   return (toolkit: string) =>
     isCuratedToolkit(toolkit)
-      ? CURATED_TOOL_NAMES[toolkit]
+      ? TOOL_BRANDS[toolkit].name
       : (described[toolkit]?.name ?? toolkit);
 }
 
@@ -107,4 +111,9 @@ export async function getOverviewFeed(): Promise<OverviewFeed | null> {
       events: toOverviewFeedEvents(sources),
     }
   );
+}
+
+export async function getOverviewAside(): Promise<OverviewAside | null> {
+  const sources = await loadOverviewSources();
+  return sources && toOverviewAside(sources);
 }

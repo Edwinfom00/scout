@@ -1,3 +1,4 @@
+import type { ConnectionAccess } from "@/modules/connections/@types"
 import type { DelegationMode } from "@/modules/delegation/@types"
 import type { WorkArrangement } from "@/modules/geography/@types"
 import type { AgentState } from "@/modules/identity/@types"
@@ -49,4 +50,27 @@ export type OverviewFeedKind = OverviewFeedEvent["kind"]
 export type OverviewFeed = {
   profile: OverviewProfile
   events: readonly OverviewFeedEvent[]
+}
+
+export type OverviewTool = {
+  toolkit: string
+  name: string
+  access: readonly ConnectionAccess[]
+  connectedAt: Date
+}
+
+export type OverviewDocumentKind = "resume" | "policy" | "agreement"
+
+export type OverviewDocument = {
+  kind: OverviewDocumentKind
+  href: string
+  version: string | null
+  at: Date
+  draft: boolean
+  opensInline: boolean
+}
+
+export type OverviewAside = {
+  tools: readonly OverviewTool[]
+  documents: readonly OverviewDocument[]
 }

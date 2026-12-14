@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import type { ToolConnectionView } from "@/modules/onboarding/@types"
 import { toolDisplayState, type ToolConnectionsTally } from "@/modules/onboarding/ui/components/tool-connection-state"
-import { ToolLogo } from "@/modules/onboarding/ui/components/tool-logo"
+import { ToolLogo } from "@/components/shared/tool-logo"
 import { toolNameOf } from "@/modules/onboarding/ui/components/tool-presentation"
 
 type ToolConnectionsHubProps = {

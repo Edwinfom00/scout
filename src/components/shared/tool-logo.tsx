@@ -2,17 +2,8 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { composioLogoOf, type CuratedToolkit, type ToolkitSlug } from "@/lib/composio/toolkits"
+import { composioLogoOf, type ToolkitSlug } from "@/lib/composio/toolkits"
 import { cn } from "@/lib/utils"
-
-export const TOOL_BRANDS: Record<CuratedToolkit, { name: string }> = {
-  linkedin: { name: "LinkedIn" },
-  gmail: { name: "Gmail" },
-  outlook: { name: "Outlook" },
-  googlecalendar: { name: "Google Calendar" },
-  github: { name: "GitHub" },
-  slack: { name: "Slack" },
-}
 
 type ToolLogoProps = {
   toolkit: ToolkitSlug

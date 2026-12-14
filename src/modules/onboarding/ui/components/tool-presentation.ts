@@ -1,10 +1,9 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { isCuratedToolkit, type ToolkitSlug } from "@/lib/composio/toolkits"
+import { isCuratedToolkit, TOOL_BRANDS, type ToolkitSlug } from "@/lib/composio/toolkits"
 import type { ConnectionAccess } from "@/modules/connections/@types"
 import type { CatalogToolkitView, ToolConnectionView } from "@/modules/onboarding/@types"
-import { TOOL_BRANDS } from "@/modules/onboarding/ui/components/tool-logo"
 
 type ToolIdentity = Pick<ToolConnectionView, "toolkit" | "catalog" | "category">
 

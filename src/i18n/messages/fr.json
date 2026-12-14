@@ -2201,6 +2201,27 @@
           "ai_consent_declined": "Vous avez refusé le traitement de vos données par l’IA.",
           "notice_acknowledged": "Vous avez pris connaissance de la politique de confidentialité (version {version})."
         }
+      },
+      "aside": {
+        "documentsTitle": "Vos documents",
+        "documentsEmpty": "Aucun document approuvé pour le moment.",
+        "documents": {
+          "resume": "CV principal",
+          "policy": "Politique de délégation",
+          "agreement": "Accord de délégation à l’IA"
+        },
+        "approvedOn": "Approuvé le {date}",
+        "approvedVersion": "Version {version} · {date}",
+        "draft": "Brouillon",
+        "openDocument": "Ouvrir {document}",
+        "downloadDocument": "Télécharger {document}",
+        "toolsTitle": "Outils connectés",
+        "toolsEmpty": "Aucun outil connecté.",
+        "access": {
+          "read": "Lire",
+          "act": "Agir"
+        },
+        "footer": "Scout © {year}"
       }
     }
   }

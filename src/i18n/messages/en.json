@@ -2201,6 +2201,27 @@
           "ai_consent_declined": "You declined AI processing of your data.",
           "notice_acknowledged": "You acknowledged the privacy notice (version {version})."
         }
+      },
+      "aside": {
+        "documentsTitle": "Your documents",
+        "documentsEmpty": "No approved document yet.",
+        "documents": {
+          "resume": "Master resume",
+          "policy": "Delegation policy",
+          "agreement": "AI Delegation Agreement"
+        },
+        "approvedOn": "Approved {date}",
+        "approvedVersion": "Version {version} · {date}",
+        "draft": "Draft",
+        "openDocument": "Open {document}",
+        "downloadDocument": "Download {document}",
+        "toolsTitle": "Connected tools",
+        "toolsEmpty": "No tool connected.",
+        "access": {
+          "read": "Read",
+          "act": "Act"
+        },
+        "footer": "Scout © {year}"
       }
     }
   }

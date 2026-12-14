@@ -11,6 +11,15 @@ export type CuratedToolkit = (typeof ComposioToolkit)[keyof typeof ComposioToolk
 
 export type ToolkitSlug = string
 
+export const TOOL_BRANDS: Record<CuratedToolkit, { name: string }> = {
+  linkedin: { name: "LinkedIn" },
+  gmail: { name: "Gmail" },
+  outlook: { name: "Outlook" },
+  googlecalendar: { name: "Google Calendar" },
+  github: { name: "GitHub" },
+  slack: { name: "Slack" },
+}
+
 const COMPOSIO_LOGO_ORIGIN = "https://logos.composio.dev/api/"
 
 export function composioLogoOf(toolkit: ToolkitSlug) {

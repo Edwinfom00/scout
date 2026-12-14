@@ -35,7 +35,7 @@ import type { ToolConnectionsController } from "@/modules/onboarding/hooks/use-t
 import { formatList } from "@/modules/onboarding/ui/components/career-objectives-format"
 import { ProfileEntryDialog } from "@/modules/onboarding/ui/components/profile-entry-dialog"
 import { toolDisplayState, type ToolDisplayState } from "@/modules/onboarding/ui/components/tool-connection-state"
-import { ToolLogo } from "@/modules/onboarding/ui/components/tool-logo"
+import { ToolLogo } from "@/components/shared/tool-logo"
 import { useToolCopy } from "@/modules/onboarding/ui/components/tool-presentation"
 
 type ToolConnectionCardProps = {

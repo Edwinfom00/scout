@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils"
 import { ACTION_CLASS_DAILY_LIMITS, PLANNED_ACTION_CLASSES } from "@/modules/delegation/constants/delegation"
 import type { ActionClassView } from "@/modules/onboarding/@types"
 import { actionClassTarget, type AutonomyBoundariesController } from "@/modules/onboarding/hooks/use-autonomy-boundaries"
-import { TOOL_BRANDS, ToolLogo } from "@/modules/onboarding/ui/components/tool-logo"
+import { ToolLogo } from "@/components/shared/tool-logo"
+import { TOOL_BRANDS } from "@/lib/composio/toolkits"
 
 const PLANNED_ACTION_MESSAGE_KEYS = {
   "application.submit": "actions.planned.application_submit",
