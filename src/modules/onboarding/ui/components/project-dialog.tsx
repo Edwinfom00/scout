@@ -10,11 +10,13 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import type { ProfileAssistState } from "@/modules/onboarding/@types"
+import type { EntryDescribe } from "@/modules/onboarding/hooks/use-entry-describe"
 import type { useEntryEditor } from "@/modules/onboarding/hooks/use-entry-editor"
 import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
 import { monthOf } from "@/modules/professional-profile/validators/profile-dates"
 import type { ProfessionalProfileValues, ProjectInput } from "@/modules/professional-profile/validators/profile"
-import { EntryDialogFooter } from "@/modules/onboarding/ui/components/entry-dialog-footer"
+import { EntryDescribePanel, type DescribeAgent } from "@/modules/onboarding/ui/components/entry-describe-panel"
+import { EntryDialogFooter, type EntryPersistence } from "@/modules/onboarding/ui/components/entry-dialog-footer"
 import { EntryDialog } from "@/components/shared/entry-dialog"
 import { BORDERLESS_INPUT_CLASS, useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
 import { issueCodeOf, useProfileIssueMessage, type IssueTarget } from "@/modules/onboarding/ui/components/profile-issue"
@@ -25,15 +27,23 @@ type ProjectEditor = ReturnType<typeof useEntryEditor<"project", ProfessionalPro
 type ProjectDialogProps = {
   editor: ProjectEditor
   assist: ProfileAssistState
+  persistence?: EntryPersistence
+  breadcrumb?: string
+  describe?: EntryDescribe
+  agent?: DescribeAgent
 }
 
 const TITLE_ID = "project-dialog-title"
 
-export function ProjectDialog({ editor, assist }: ProjectDialogProps) {
+export function ProjectDialog({ editor, assist, persistence, breadcrumb, describe, agent }: ProjectDialogProps) {
   const t = useTranslations("onboarding.profile")
   const issueMessage = useProfileIssueMessage()
   const monthLabel = useMonthLabel()
   const { form } = editor
+  const close = () => {
+    describe?.reset()
+    editor.requestClose()
+  }
   const values = useWatch({ control: form.control }) as Partial<ProjectInput>
   const errors = form.formState.errors
   const latestMonth = monthOf(new Date())
@@ -91,15 +101,22 @@ export function ProjectDialog({ editor, assist }: ProjectDialogProps) {
       title={editor.isNew ? t("dialog.newTitle.project") : t("dialog.editTitle.project")}
       description={t("dialog.description.project")}
       titleFieldId={TITLE_ID}
+      breadcrumb={breadcrumb}
       isExpanded={editor.isExpanded}
       onToggleExpanded={editor.toggleExpanded}
-      onRequestClose={editor.requestClose}
+      onRequestClose={close}
       isNew={editor.isNew}
       isConfirmOpen={editor.isConfirmOpen}
       onConfirmOpenChange={editor.setIsConfirmOpen}
-      onSaveDraft={editor.saveDraftAndClose}
-      onDiscard={editor.discardAndClose}
-      busy={false}
+      onSaveDraft={() => {
+        describe?.reset()
+        editor.saveDraftAndClose()
+      }}
+      onDiscard={() => {
+        describe?.reset()
+        editor.discardAndClose()
+      }}
+      busy={Boolean(persistence?.isPending) || Boolean(describe?.isPending)}
     >
       <form
         noValidate
@@ -110,6 +127,7 @@ export function ProjectDialog({ editor, assist }: ProjectDialogProps) {
         className="flex min-h-0 flex-1 flex-col"
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-2 pb-2 max-sm:px-4 [&>*]:shrink-0">
+          {describe && agent ? <EntryDescribePanel kind="project" describe={describe} agent={agent} /> : null}
           <Input
             id={TITLE_ID}
             autoComplete="off"
@@ -186,7 +204,9 @@ export function ProjectDialog({ editor, assist }: ProjectDialogProps) {
           isNew={editor.isNew}
           createMore={editor.createMore}
           onCreateMoreChange={editor.setCreateMore}
-          onCancel={editor.requestClose}
+          describe={describe}
+          onCancel={close}
+          persistence={persistence}
         />
       </form>
     </EntryDialog>

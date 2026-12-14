@@ -1,4 +1,6 @@
 import type {
+  ABOUT_PROPOSAL_FIELDS,
+  CERTIFICATION_PROPOSAL_FIELDS,
   CV_IMPORT_ERRORS,
   CV_IMPORT_FAILURES,
   CV_IMPORT_SECTIONS,
@@ -12,9 +14,12 @@ import type {
   FACT_ORIGINS,
   FACT_VERIFICATION_STATES,
   LANGUAGE_LEVELS,
+  LANGUAGES_PROPOSAL_FIELDS,
   LINK_KINDS,
   PROFILE_ERRORS,
   PROFILE_ISSUES,
+  PROJECT_PROPOSAL_FIELDS,
+  SECTION_ENTRY_KINDS,
   SKILL_BASES,
   SKILL_KINDS,
 } from "@/modules/professional-profile/constants/profile"
@@ -163,6 +168,16 @@ export type ExperienceProposalField = Member<typeof EXPERIENCE_PROPOSAL_FIELDS>
 
 export type EducationProposalField = Member<typeof EDUCATION_PROPOSAL_FIELDS>
 
+export type SectionEntryKind = Member<typeof SECTION_ENTRY_KINDS>
+
+export type ProjectProposalField = Member<typeof PROJECT_PROPOSAL_FIELDS>
+
+export type CertificationProposalField = Member<typeof CERTIFICATION_PROPOSAL_FIELDS>
+
+export type AboutProposalField = Member<typeof ABOUT_PROPOSAL_FIELDS>
+
+export type LanguagesProposalField = Member<typeof LANGUAGES_PROPOSAL_FIELDS>
+
 export type EntryProposalError = Member<typeof ENTRY_PROPOSAL_ERRORS>
 
 export type ExperienceProposal = {
@@ -186,9 +201,28 @@ export type EducationProposal = {
   unknownFields: readonly EducationProposalField[]
 }
 
+export type ProjectProposal = CvProjectItem & { unknownFields: readonly ProjectProposalField[] }
+
+export type CertificationProposal = CvCertificationItem & { unknownFields: readonly CertificationProposalField[] }
+
+export type AboutProposal = {
+  headline: string
+  summary: string
+  unknownFields: readonly AboutProposalField[]
+}
+
+export type LanguagesProposal = {
+  languages: readonly CvLanguageItem[]
+  unknownFields: readonly LanguagesProposalField[]
+}
+
 export type EntryProposal =
   | { kind: "experience"; entry: ExperienceProposal }
   | { kind: "education"; entry: EducationProposal }
+  | { kind: "project"; entry: ProjectProposal }
+  | { kind: "certification"; entry: CertificationProposal }
+  | { kind: "about"; entry: AboutProposal }
+  | { kind: "languages"; entry: LanguagesProposal }
 
 export type EntryProposalResult = { ok: true; value: EntryProposal } | { ok: false; error: EntryProposalError }
 
@@ -217,6 +251,11 @@ export type SkillSuggestionRequest = {
   roles: readonly SkillContextRole[]
   education: readonly SkillContextEducation[]
   exclude: readonly string[]
+}
+
+export type SectionModel = {
+  extractAbout: (description: string) => Promise<unknown>
+  extractCvSection: (section: "projects" | "certifications" | "languages", text: string) => Promise<unknown>
 }
 
 export type ProfileModel = {

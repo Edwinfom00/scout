@@ -17,7 +17,7 @@ import { EMPLOYMENT_TYPES, PROFILE_LIMITS } from "@/modules/professional-profile
 import { monthOf } from "@/modules/professional-profile/validators/profile-dates"
 import type { ExperienceInput, ProfessionalProfileValues } from "@/modules/professional-profile/validators/profile"
 import { EntryDescribePanel, type DescribeAgent } from "@/modules/onboarding/ui/components/entry-describe-panel"
-import { EntryDialogFooter } from "@/modules/onboarding/ui/components/entry-dialog-footer"
+import { EntryDialogFooter, type EntryPersistence } from "@/modules/onboarding/ui/components/entry-dialog-footer"
 import { LocationField } from "@/modules/onboarding/ui/components/location-field"
 import { EntryDialog } from "@/components/shared/entry-dialog"
 import { BORDERLESS_INPUT_CLASS, useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
@@ -30,11 +30,13 @@ type ExperienceDialogProps = {
   describe: EntryDescribe
   assist: ProfileAssistState
   agent: DescribeAgent
+  persistence?: EntryPersistence
+  breadcrumb?: string
 }
 
 const TITLE_ID = "experience-dialog-title"
 
-export function ExperienceDialog({ editor, describe, assist, agent }: ExperienceDialogProps) {
+export function ExperienceDialog({ editor, describe, assist, agent, persistence, breadcrumb }: ExperienceDialogProps) {
   const t = useTranslations("onboarding.profile")
   const issueMessage = useProfileIssueMessage()
   const monthLabel = useMonthLabel()
@@ -60,6 +62,7 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
       title={editor.isNew ? t("dialog.newTitle.experience") : t("dialog.editTitle.experience")}
       description={t("dialog.description.experience")}
       titleFieldId={TITLE_ID}
+      breadcrumb={breadcrumb}
       isExpanded={editor.isExpanded}
       onToggleExpanded={editor.toggleExpanded}
       onRequestClose={close}
@@ -74,7 +77,7 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
         describe.reset()
         editor.discardAndClose()
       }}
-      busy={describe.isPending}
+      busy={describe.isPending || Boolean(persistence?.isPending)}
     >
       <form
         noValidate
@@ -243,6 +246,7 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
           createMore={editor.createMore}
           onCreateMoreChange={editor.setCreateMore}
           onCancel={close}
+          persistence={persistence}
         />
       </form>
     </EntryDialog>

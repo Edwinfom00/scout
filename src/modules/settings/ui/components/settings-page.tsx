@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils"
 import { AccountNameDialog } from "@/modules/identity/ui/components/account-name-dialog"
 import type { EditableOnboardingStage, OnboardingOverview } from "@/modules/onboarding/@types"
 import type { SettingsProfile } from "@/modules/settings/@types"
-import { PlacesDialog } from "@/modules/settings/ui/components/places-dialog"
 import { SettingsAside } from "@/modules/settings/ui/components/settings-aside"
 import { SettingsProfileHeader } from "@/modules/settings/ui/components/settings-profile-header"
 import { SettingsProfileSections } from "@/modules/settings/ui/components/settings-profile-sections"
@@ -91,13 +90,11 @@ function useHeaderOutOfView() {
 export function SettingsPage({ profile, onboarding, initialStage }: SettingsPageProps) {
   const router = useRouter()
   const [editedStage, setEditedStage] = useState<EditableOnboardingStage | null>(
-    initialStage === "geography" || initialStage === "professional_knowledge" ? null : initialStage,
+    initialStage === "professional_knowledge" ? null : initialStage,
   )
   const [isNameOpen, setIsNameOpen] = useState(false)
-  const [isPlacesOpen, setIsPlacesOpen] = useState(initialStage === "geography")
-  const openPlaces = () => setIsPlacesOpen(true)
+  const openPlaces = () => setEditedStage("geography")
   const [observeHeader, isHeaderOutOfView] = useHeaderOutOfView()
-  const facts = onboarding.profile.current?.facts ?? null
 
   const closeStage = () => {
     setEditedStage(null)
@@ -138,7 +135,7 @@ export function SettingsPage({ profile, onboarding, initialStage }: SettingsPage
             onEditName={() => setIsNameOpen(true)}
             actions={<ProfileActions onEdit={setEditedStage} onEditPlaces={openPlaces} />}
           />
-          <SettingsProfileSections facts={facts} />
+          <SettingsProfileSections onboarding={onboarding} />
           <SettingsSearchSections onboarding={onboarding} onEdit={setEditedStage} onEditPlaces={openPlaces} />
         </div>
         <aside className="lg:sticky lg:top-36 lg:self-start">
@@ -147,11 +144,6 @@ export function SettingsPage({ profile, onboarding, initialStage }: SettingsPage
       </div>
 
       <AccountNameDialog key={profile.name} name={profile.name} open={isNameOpen} onClose={() => setIsNameOpen(false)} />
-      <PlacesDialog
-        open={isPlacesOpen}
-        target={onboarding.geography.view.current?.target ?? null}
-        onClose={() => setIsPlacesOpen(false)}
-      />
       <SettingsStageDialog stage={editedStage} onboarding={onboarding} onClose={closeStage} />
     </>
   )

@@ -15,7 +15,7 @@ import type { useEntryEditor } from "@/modules/onboarding/hooks/use-entry-editor
 import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
 import type { EducationInput, ProfessionalProfileValues } from "@/modules/professional-profile/validators/profile"
 import { EntryDescribePanel, type DescribeAgent } from "@/modules/onboarding/ui/components/entry-describe-panel"
-import { EntryDialogFooter } from "@/modules/onboarding/ui/components/entry-dialog-footer"
+import { EntryDialogFooter, type EntryPersistence } from "@/modules/onboarding/ui/components/entry-dialog-footer"
 import { FieldOfStudyField } from "@/modules/onboarding/ui/components/field-of-study-field"
 import { EntryDialog } from "@/components/shared/entry-dialog"
 import { BORDERLESS_INPUT_CLASS } from "@/modules/onboarding/ui/components/profile-format"
@@ -28,6 +28,8 @@ type EducationDialogProps = {
   describe: EntryDescribe
   assist: ProfileAssistState
   agent: DescribeAgent
+  persistence?: EntryPersistence
+  breadcrumb?: string
 }
 
 const TITLE_ID = "education-dialog-title"
@@ -39,7 +41,7 @@ function yearOptions(latest: number) {
   })
 }
 
-export function EducationDialog({ editor, describe, assist, agent }: EducationDialogProps) {
+export function EducationDialog({ editor, describe, assist, agent, persistence, breadcrumb }: EducationDialogProps) {
   const t = useTranslations("onboarding.profile")
   const issueMessage = useProfileIssueMessage()
   const { form } = editor
@@ -89,6 +91,7 @@ export function EducationDialog({ editor, describe, assist, agent }: EducationDi
       title={editor.isNew ? t("dialog.newTitle.education") : t("dialog.editTitle.education")}
       description={t("dialog.description.education")}
       titleFieldId={TITLE_ID}
+      breadcrumb={breadcrumb}
       isExpanded={editor.isExpanded}
       onToggleExpanded={editor.toggleExpanded}
       onRequestClose={close}
@@ -103,7 +106,7 @@ export function EducationDialog({ editor, describe, assist, agent }: EducationDi
         describe.reset()
         editor.discardAndClose()
       }}
-      busy={describe.isPending}
+      busy={describe.isPending || Boolean(persistence?.isPending)}
     >
       <form
         noValidate
@@ -165,6 +168,7 @@ export function EducationDialog({ editor, describe, assist, agent }: EducationDi
           createMore={editor.createMore}
           onCreateMoreChange={editor.setCreateMore}
           onCancel={close}
+          persistence={persistence}
         />
       </form>
     </EntryDialog>

@@ -9,11 +9,13 @@ import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import type { ProfileAssistState } from "@/modules/onboarding/@types"
+import type { EntryDescribe } from "@/modules/onboarding/hooks/use-entry-describe"
 import type { useEntryEditor } from "@/modules/onboarding/hooks/use-entry-editor"
 import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
 import { monthOf } from "@/modules/professional-profile/validators/profile-dates"
 import type { CertificationInput, ProfessionalProfileValues } from "@/modules/professional-profile/validators/profile"
-import { EntryDialogFooter } from "@/modules/onboarding/ui/components/entry-dialog-footer"
+import { EntryDescribePanel, type DescribeAgent } from "@/modules/onboarding/ui/components/entry-describe-panel"
+import { EntryDialogFooter, type EntryPersistence } from "@/modules/onboarding/ui/components/entry-dialog-footer"
 import { EntryDialog } from "@/components/shared/entry-dialog"
 import { BORDERLESS_INPUT_CLASS, useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
 import { useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
@@ -25,15 +27,23 @@ type CertificationEditor = ReturnType<
 type CertificationDialogProps = {
   editor: CertificationEditor
   assist: ProfileAssistState
+  persistence?: EntryPersistence
+  breadcrumb?: string
+  describe?: EntryDescribe
+  agent?: DescribeAgent
 }
 
 const TITLE_ID = "certification-dialog-title"
 
-export function CertificationDialog({ editor, assist }: CertificationDialogProps) {
+export function CertificationDialog({ editor, assist, persistence, breadcrumb, describe, agent }: CertificationDialogProps) {
   const t = useTranslations("onboarding.profile")
   const issueMessage = useProfileIssueMessage()
   const monthLabel = useMonthLabel()
   const { form } = editor
+  const close = () => {
+    describe?.reset()
+    editor.requestClose()
+  }
   const values = useWatch({ control: form.control }) as Partial<CertificationInput>
   const errors = form.formState.errors
   const now = new Date()
@@ -90,15 +100,22 @@ export function CertificationDialog({ editor, assist }: CertificationDialogProps
       title={editor.isNew ? t("dialog.newTitle.certification") : t("dialog.editTitle.certification")}
       description={t("dialog.description.certification")}
       titleFieldId={TITLE_ID}
+      breadcrumb={breadcrumb}
       isExpanded={editor.isExpanded}
       onToggleExpanded={editor.toggleExpanded}
-      onRequestClose={editor.requestClose}
+      onRequestClose={close}
       isNew={editor.isNew}
       isConfirmOpen={editor.isConfirmOpen}
       onConfirmOpenChange={editor.setIsConfirmOpen}
-      onSaveDraft={editor.saveDraftAndClose}
-      onDiscard={editor.discardAndClose}
-      busy={false}
+      onSaveDraft={() => {
+        describe?.reset()
+        editor.saveDraftAndClose()
+      }}
+      onDiscard={() => {
+        describe?.reset()
+        editor.discardAndClose()
+      }}
+      busy={Boolean(persistence?.isPending) || Boolean(describe?.isPending)}
     >
       <form
         noValidate
@@ -109,6 +126,7 @@ export function CertificationDialog({ editor, assist }: CertificationDialogProps
         className="flex min-h-0 flex-1 flex-col"
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-2 pb-4 max-sm:px-4 [&>*]:shrink-0">
+          {describe && agent ? <EntryDescribePanel kind="certification" describe={describe} agent={agent} /> : null}
           <Input
             id={TITLE_ID}
             autoComplete="off"
@@ -172,7 +190,9 @@ export function CertificationDialog({ editor, assist }: CertificationDialogProps
           isNew={editor.isNew}
           createMore={editor.createMore}
           onCreateMoreChange={editor.setCreateMore}
-          onCancel={editor.requestClose}
+          describe={describe}
+          onCancel={close}
+          persistence={persistence}
         />
       </form>
     </EntryDialog>

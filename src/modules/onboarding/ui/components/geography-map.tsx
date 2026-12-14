@@ -20,11 +20,12 @@ import {
   PLACE_DATA_ATTRIBUTION,
 } from "@/modules/geography/constants/places";
 import {
-  MAP_COLORS,
   MAP_LAYER_IDS,
   MAP_SOURCE_IDS,
   MAP_VIEW,
+  type MapPalette,
 } from "@/modules/onboarding/constants/geography";
+import { useMapPalette } from "@/modules/onboarding/hooks/use-map-palette";
 import {
   countryRoleOf,
   type GeographyDraftValues,
@@ -154,7 +155,7 @@ function labelElement(name: string, rank: number) {
   const element = document.createElement("span");
   element.setAttribute("aria-hidden", "true");
   element.className = cn(
-    "pointer-events-none font-medium tracking-wide whitespace-nowrap text-white/75 uppercase select-none [text-shadow:0_1px_3px_rgba(0,0,0,0.95)]",
+    "pointer-events-none font-medium tracking-wide whitespace-nowrap text-slate-500 uppercase select-none [text-shadow:0_1px_2px_rgba(255,255,255,0.95)] dark:text-white/75 dark:[text-shadow:0_1px_3px_rgba(0,0,0,0.95)]",
     rank === 1 ? "text-[11px]" : "text-[10px]",
   );
   element.textContent = name;
@@ -174,16 +175,37 @@ function roleColor(fallback: string, colors: { include: string; remote: string; 
   ] as unknown as string;
 }
 
-function hoverColor() {
+function hoverColor(palette: MapPalette) {
   return [
     "case",
     ["boolean", ["feature-state", "hover"], false],
-    MAP_COLORS.landHover,
-    MAP_COLORS.land,
+    palette.landHover,
+    palette.land,
   ] as unknown as string;
 }
 
-function mapStyle(countries: CountryShapes): StyleSpecification {
+function countriesFillColor(palette: MapPalette) {
+  return roleColor(hoverColor(palette), {
+    include: palette.includeFill,
+    remote: palette.remoteFill,
+    exclude: palette.excludeFill,
+  });
+}
+
+function areaColor(palette: MapPalette) {
+  return ["match", ["get", "role"], "exclude", palette.exclude, palette.include] as unknown as string;
+}
+
+function applyPalette(map: MapLibreMap, palette: MapPalette) {
+  map.setPaintProperty("ocean", "background-color", palette.ocean);
+  map.setPaintProperty(MAP_LAYER_IDS.graticule, "line-color", palette.graticule);
+  map.setPaintProperty(MAP_LAYER_IDS.countriesFill, "fill-color", countriesFillColor(palette));
+  map.setPaintProperty(MAP_LAYER_IDS.countriesLine, "line-color", roleColor(palette.border, palette));
+  map.setPaintProperty(MAP_LAYER_IDS.areasFill, "fill-color", areaColor(palette));
+  map.setPaintProperty(MAP_LAYER_IDS.areasLine, "line-color", areaColor(palette));
+}
+
+function mapStyle(countries: CountryShapes, palette: MapPalette): StyleSpecification {
   return {
     version: 8,
     projection: { type: "mercator" },
@@ -201,24 +223,20 @@ function mapStyle(countries: CountryShapes): StyleSpecification {
       {
         id: "ocean",
         type: "background",
-        paint: { "background-color": MAP_COLORS.ocean },
+        paint: { "background-color": palette.ocean },
       },
       {
         id: MAP_LAYER_IDS.graticule,
         type: "line",
         source: MAP_SOURCE_IDS.graticule,
-        paint: { "line-color": MAP_COLORS.graticule, "line-width": 0.6 },
+        paint: { "line-color": palette.graticule, "line-width": 0.6 },
       },
       {
         id: MAP_LAYER_IDS.countriesFill,
         type: "fill",
         source: MAP_SOURCE_IDS.countries,
         paint: {
-          "fill-color": roleColor(hoverColor(), {
-            include: MAP_COLORS.includeFill,
-            remote: MAP_COLORS.remoteFill,
-            exclude: MAP_COLORS.excludeFill,
-          }),
+          "fill-color": countriesFillColor(palette),
         },
       },
       {
@@ -226,7 +244,7 @@ function mapStyle(countries: CountryShapes): StyleSpecification {
         type: "line",
         source: MAP_SOURCE_IDS.countries,
         paint: {
-          "line-color": roleColor(MAP_COLORS.border, MAP_COLORS),
+          "line-color": roleColor(palette.border, palette),
           "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.4, 5, 1.1, 9, 1.6],
         },
       },
@@ -235,7 +253,7 @@ function mapStyle(countries: CountryShapes): StyleSpecification {
         type: "fill",
         source: MAP_SOURCE_IDS.areas,
         paint: {
-          "fill-color": ["match", ["get", "role"], "exclude", MAP_COLORS.exclude, MAP_COLORS.include],
+          "fill-color": areaColor(palette),
           "fill-opacity": 0.2,
         },
       },
@@ -244,7 +262,7 @@ function mapStyle(countries: CountryShapes): StyleSpecification {
         type: "line",
         source: MAP_SOURCE_IDS.areas,
         paint: {
-          "line-color": ["match", ["get", "role"], "exclude", MAP_COLORS.exclude, MAP_COLORS.include],
+          "line-color": areaColor(palette),
           "line-width": 1.5,
           "line-opacity": 0.9,
         },
@@ -290,7 +308,7 @@ function markerElement(marker: MapMarker, selected: boolean, title: string, deta
   if (!selected) {
     const name = document.createElement("span");
     name.className =
-      "absolute top-1/2 left-full ml-0.5 -translate-y-1/2 text-[11px] font-semibold whitespace-nowrap text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.95)]";
+      "absolute top-1/2 left-full ml-0.5 -translate-y-1/2 text-[11px] font-semibold whitespace-nowrap text-slate-900 [text-shadow:0_1px_2px_rgba(255,255,255,0.95)] dark:text-white dark:[text-shadow:0_1px_3px_rgba(0,0,0,0.95)]";
     name.textContent = title;
     element.append(name);
   }
@@ -333,11 +351,18 @@ export function GeographyMap({
   const rolesRef = useRef(new Map<string, string>());
   const [anchors, setAnchors] = useState(() => new Map<string, [number, number]>());
   const [status, setStatus] = useState<MapStatus>("loading");
-  const latest = useRef({ t, countryName, values, onCountryPick, sidePanels });
+  const palette = useMapPalette();
+  const latest = useRef({ t, countryName, values, onCountryPick, sidePanels, palette });
 
   useEffect(() => {
-    latest.current = { t, countryName, values, onCountryPick, sidePanels };
+    latest.current = { t, countryName, values, onCountryPick, sidePanels, palette };
   });
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || status !== "ready") return;
+    applyPalette(map, palette);
+  }, [palette, status]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -363,7 +388,7 @@ export function GeographyMap({
         );
         map = new maplibre.Map({
           container,
-          style: mapStyle(shapes),
+          style: mapStyle(shapes, latest.current.palette),
           bounds: MAP_VIEW.worldBounds,
           fitBoundsOptions: { padding: mapPadding(latest.current.sidePanels) },
           minZoom: MAP_VIEW.minZoom,
@@ -535,9 +560,9 @@ export function GeographyMap({
       )}
       style={
         {
-          "--map-include": MAP_COLORS.include,
-          "--map-exclude": MAP_COLORS.exclude,
-          backgroundColor: MAP_COLORS.ocean,
+          "--map-include": palette.include,
+          "--map-exclude": palette.exclude,
+          backgroundColor: palette.ocean,
         } as React.CSSProperties
       }>
       <div className="absolute inset-0">
@@ -551,7 +576,7 @@ export function GeographyMap({
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/45 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-slate-900/10 to-transparent dark:from-black/45"
       />
       <p id="geography-map-help" className="sr-only">
         {t("help")}

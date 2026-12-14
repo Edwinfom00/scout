@@ -23,6 +23,10 @@ export type DescribeAgent = {
 const DESCRIBE_HINTS = {
   experience: ["title", "organization", "dates", "place", "work"],
   education: ["qualification", "institution", "fieldOfStudy", "years"],
+  project: ["name", "role", "dates", "work", "tools"],
+  certification: ["name", "issuer", "issued", "expires"],
+  about: ["title", "work", "strengths", "goal"],
+  languages: ["name", "level"],
 } as const satisfies Record<ProfileEntryKind, readonly string[]>
 
 const ESSENTIAL_HINT_COUNT = 2

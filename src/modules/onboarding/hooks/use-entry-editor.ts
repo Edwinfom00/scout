@@ -13,12 +13,14 @@ type EditorTarget = { index: number | null } | null
 
 type KnownIssue = { field: string; code: string }
 
+export type EntrySaveOutcome = { ok: true } | { ok: false; issues: readonly KnownIssue[] }
+
 type UseEntryEditorOptions<Kind extends ProfileDialogKind, TOutput> = {
   kind: Kind
   resolver: Resolver<EntryDraftValues[Kind], unknown, TOutput>
   blank: () => EntryDraftValues[Kind]
   ownerKey: string
-  onSave: (values: EntryDraftValues[Kind], index: number | null) => void
+  onSave: (values: EntryDraftValues[Kind], index: number | null) => void | Promise<EntrySaveOutcome>
 }
 
 export function useEntryEditor<Kind extends ProfileDialogKind, TOutput>({
@@ -90,9 +92,15 @@ export function useEntryEditor<Kind extends ProfileDialogKind, TOutput>({
     form.reset({ ...form.getValues(), ...values } as DefaultValues<EntryDraftValues[Kind]>, { keepDefaultValues: true })
   }
 
-  const onSubmit = form.handleSubmit(() => {
+  const onSubmit = form.handleSubmit(async () => {
     if (target === null) return
-    onSave(form.getValues(), target.index)
+    const outcome = await onSave(form.getValues(), target.index)
+    if (outcome && !outcome.ok) {
+      for (const { field, code } of outcome.issues) {
+        form.setError(field as FieldPath<EntryDraftValues[Kind]>, { type: "server", message: code })
+      }
+      return
+    }
     if (target.index === null) clearEntryDraft(kind)
     if (target.index === null && createMore) {
       form.reset(blank() as DefaultValues<EntryDraftValues[Kind]>)
@@ -108,6 +116,7 @@ export function useEntryEditor<Kind extends ProfileDialogKind, TOutput>({
     openNew,
     openEdit,
     requestClose,
+    close,
     isConfirmOpen,
     setIsConfirmOpen,
     saveDraftAndClose,

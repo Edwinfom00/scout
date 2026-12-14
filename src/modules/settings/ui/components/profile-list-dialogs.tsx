@@ -1,312 +1,193 @@
 "use client"
 
-import { useState } from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { PlusIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useForm } from "react-hook-form"
-import { Button } from "@/components/ui/button"
+import { useWatch } from "react-hook-form"
+import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
-import { LANGUAGE_LEVELS, PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
-import type { LanguageInput, SkillInput } from "@/modules/professional-profile/validators/profile"
-import { sectionIssues } from "@/modules/settings/hooks/profile-values"
-import type { ProfileSave, ProfileSaveError } from "@/modules/settings/hooks/use-profile-save"
-import {
-  FORM_CONTROL_CLASS,
-  FormField,
-  SettingsFormDialog,
-  useIssueText,
-} from "@/modules/settings/ui/components/settings-form-dialog"
-import { profileAboutSchema, type ProfileAboutValues } from "@/modules/settings/validators/profile-about"
-import { normalizeSkill, skillAddOutcome, type SkillAddOutcome } from "@/modules/settings/validators/profile-skills"
+import { cn } from "@/lib/utils"
+import type { ProfileAssistState } from "@/modules/onboarding/@types"
+import { useEntryDescribe } from "@/modules/onboarding/hooks/use-entry-describe"
+import { EntryDescribePanel, type DescribeAgent } from "@/modules/onboarding/ui/components/entry-describe-panel"
+import { LanguageListField } from "@/modules/onboarding/ui/components/language-list-field"
+import { BORDERLESS_INPUT_CLASS } from "@/modules/onboarding/ui/components/profile-format"
+import { useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
+import { SkillSearch } from "@/modules/onboarding/ui/components/skill-search"
+import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
+import { useProfileSectionForm } from "@/modules/settings/hooks/use-profile-section-form"
+import type { ProfileSave } from "@/modules/settings/hooks/use-profile-save"
+import { SettingsSectionDialog } from "@/modules/settings/ui/components/settings-section-dialog"
+import { foldSkill } from "@/modules/settings/validators/profile-skills"
 
-type ListDialogProps = {
+type SectionDialogProps = {
   open: boolean
   profile: ProfileSave
+  assist: ProfileAssistState
+  agent: DescribeAgent
   onClose: () => void
 }
 
-export function AboutDialog({ open, profile, onClose }: ListDialogProps) {
-  const t = useTranslations("settings.entries")
-  const [error, setError] = useState<ProfileSaveError | null>(null)
-  const initial = profile.values()
-  const form = useForm<ProfileAboutValues>({
-    resolver: zodResolver(profileAboutSchema),
-    values: { headline: initial.headline, summary: initial.summary },
-    mode: "onTouched",
-  })
-  const errors = form.formState.errors
+const ABOUT_TITLE_ID = "settings-about-headline"
+const SKILLS_TITLE_ID = "profile-skills-input"
+const LANGUAGES_TITLE_ID = "settings-languages-title"
 
-  const close = () => {
-    setError(null)
-    form.reset()
-    onClose()
+function useSaveErrorText() {
+  const t = useTranslations("settings.form")
+  return (error: string | null) => (error ? t(`errors.${error}` as never) : null)
+}
+
+export function AboutDialog({ open, profile, assist, agent, onClose }: SectionDialogProps) {
+  const t = useTranslations("settings.entries")
+  const tp = useTranslations("onboarding.profile")
+  const issueMessage = useProfileIssueMessage()
+  const errorText = useSaveErrorText()
+  const section = useProfileSectionForm(profile)
+  const { form } = section
+  const errors = form.formState.errors
+  const summary = useWatch({ control: form.control, name: "summary" }) ?? ""
+  const describe = useEntryDescribe("about", (entry) => {
+    for (const field of ["headline", "summary"] as const) {
+      if (!entry.unknownFields.includes(field)) form.setValue(field, entry[field], { shouldDirty: true })
+    }
+  })
+
+  const submit = async () => {
+    const saved = await section.save((current, edited) => ({
+      ...current,
+      headline: edited.headline ?? "",
+      summary: edited.summary ?? "",
+    }))
+    if (saved) {
+      describe.reset()
+      onClose()
+    }
   }
 
-  const onSubmit = form.handleSubmit(async (values) => {
-    setError(null)
-    const result = await profile.save((current) => ({ ...current, ...values }))
-    if (result.ok) {
-      onClose()
-      return
-    }
-    setError(result.error)
-    for (const field of ["headline", "summary"] as const) {
-      const code = result.issues[field]
-      if (code) form.setError(field, { type: "server", message: code })
-    }
-  })
-
   return (
-    <SettingsFormDialog
+    <SettingsSectionDialog
       open={open}
       title={t("about.title")}
       description={t("about.description")}
-      isDirty={form.formState.isDirty}
-      isPending={profile.isPending}
-      error={error}
-      onClose={close}
-      onSubmit={onSubmit}
+      titleFieldId={ABOUT_TITLE_ID}
+      isDirty={section.isDirty}
+      isPending={section.isPending}
+      error={errorText(section.error)}
+      assist={assist}
+      describe={describe}
+      onClose={onClose}
+      onSubmit={() => void submit()}
     >
-      <FormField id="about-headline" label={t("fields.headline")} error={errors.headline?.message}>
-        <Input
-          id="about-headline"
-          maxLength={PROFILE_LIMITS.headline}
-          aria-invalid={Boolean(errors.headline)}
-          disabled={profile.isPending}
-          className={FORM_CONTROL_CLASS}
-          {...form.register("headline")}
-        />
-      </FormField>
-      <FormField
-        id="about-summary"
-        label={t("fields.about")}
-        hint={t("about.hint")}
-        error={errors.summary?.message}
-      >
-        <Textarea
-          id="about-summary"
-          rows={8}
-          maxLength={PROFILE_LIMITS.profileSummary}
-          aria-invalid={Boolean(errors.summary)}
-          disabled={profile.isPending}
-          className="rounded-md"
-          {...form.register("summary")}
-        />
-      </FormField>
-    </SettingsFormDialog>
+      <EntryDescribePanel kind="about" describe={describe} agent={agent} />
+      <Input
+        id={ABOUT_TITLE_ID}
+        autoComplete="off"
+        placeholder={tp("headline.label")}
+        aria-label={tp("headline.label")}
+        maxLength={PROFILE_LIMITS.headline}
+        aria-invalid={!!errors.headline}
+        className={cn(BORDERLESS_INPUT_CLASS, "h-10 text-lg font-semibold md:text-lg")}
+        {...form.register("headline")}
+      />
+      <FieldError errors={[errors.headline && { message: issueMessage(errors.headline.message, "headline") }]} />
+      <Textarea
+        aria-label={tp("summary.label")}
+        placeholder={tp("summary.placeholder")}
+        maxLength={PROFILE_LIMITS.profileSummary}
+        aria-invalid={!!errors.summary}
+        className={cn(BORDERLESS_INPUT_CLASS, "min-h-48 resize-none text-sm leading-6")}
+        {...form.register("summary")}
+      />
+      <p className="text-right text-[11px] text-muted-foreground tabular-nums">
+        {summary.length} / {PROFILE_LIMITS.profileSummary}
+      </p>
+      <FieldError errors={[errors.summary && { message: issueMessage(errors.summary.message, "summary") }]} />
+    </SettingsSectionDialog>
   )
 }
 
-export function SkillsDialog({ open, profile, onClose }: ListDialogProps) {
+export function SkillsDialog({ open, profile, assist, onClose }: SectionDialogProps) {
   const t = useTranslations("settings.entries")
-  const issueText = useIssueText()
-  const initial = () => profile.values().skills
-  const [skills, setSkills] = useState<SkillInput[]>(initial)
-  const [draft, setDraft] = useState("")
-  const [outcome, setOutcome] = useState<Exclude<SkillAddOutcome, "added"> | null>(null)
-  const [error, setError] = useState<ProfileSaveError | null>(null)
-  const [issue, setIssue] = useState<string | null>(null)
-  const [wasOpen, setWasOpen] = useState(open)
-  if (open !== wasOpen) {
-    setWasOpen(open)
-    if (open) {
-      setSkills(initial())
-      setDraft("")
-      setOutcome(null)
-      setError(null)
-      setIssue(null)
-    }
-  }
-  const isDirty = JSON.stringify(skills) !== JSON.stringify(initial())
+  const errorText = useSaveErrorText()
+  const section = useProfileSectionForm(profile)
 
-  const add = () => {
-    const result = skillAddOutcome(
-      skills.map((skill) => skill.name),
-      draft,
-    )
-    setOutcome(result === "added" ? null : result)
-    if (result !== "added") return
-    setSkills((current) => [...current, { name: normalizeSkill(draft), origin: "manual" }])
-    setDraft("")
-  }
-
-  const onSubmit = async (event?: React.BaseSyntheticEvent) => {
-    event?.preventDefault()
-    setError(null)
-    setIssue(null)
-    const result = await profile.save((current) => ({ ...current, skills }))
-    if (result.ok) {
-      onClose()
-      return
-    }
-    setError(result.error)
-    setIssue(sectionIssues(result.issues, "skills")[0]?.code ?? null)
+  const submit = async () => {
+    const saved = await section.save((current, edited) => ({ ...current, skills: edited.skills ?? [] }))
+    if (saved) onClose()
   }
 
   return (
-    <SettingsFormDialog
+    <SettingsSectionDialog
       open={open}
       title={t("skills.title")}
       description={t("skills.description", { max: PROFILE_LIMITS.skills })}
-      isDirty={isDirty}
-      isPending={profile.isPending}
-      error={error}
+      titleFieldId={SKILLS_TITLE_ID}
+      isDirty={section.isDirty}
+      isPending={section.isPending}
+      error={errorText(section.error)}
+      assist={assist}
       onClose={onClose}
-      onSubmit={onSubmit}
+      onSubmit={() => void submit()}
     >
-      <div className="flex gap-2">
-        <Input
-          aria-label={t("skills.add")}
-          placeholder={t("skills.placeholder")}
-          value={draft}
-          maxLength={PROFILE_LIMITS.skill}
-          disabled={profile.isPending}
-          className={FORM_CONTROL_CLASS}
-          onChange={(event) => {
-            setDraft(event.target.value)
-            setOutcome(null)
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault()
-              add()
-            }
-          }}
-        />
-        <Button type="button" variant="outline" className="h-10 rounded-md" disabled={profile.isPending} onClick={add}>
-          <PlusIcon data-icon="inline-start" />
-          {t("skills.add")}
-        </Button>
-      </div>
-      {outcome ? <p className="text-xs font-medium text-destructive">{t(`skills.outcomes.${outcome}`)}</p> : null}
-      {issue ? <p className="text-xs font-medium text-destructive">{issueText(issue)}</p> : null}
-      <p className="text-xs text-muted-foreground">{t("skills.count", { count: skills.length, max: PROFILE_LIMITS.skills })}</p>
-      <ul className="flex flex-wrap gap-1.5">
-        {skills.map((skill) => (
-          <li key={skill.name}>
-            <span className="inline-flex items-center gap-1 rounded-full border bg-background py-1 pr-1 pl-3 text-sm">
-              {skill.name}
-              <button
-                type="button"
-                aria-label={t("skills.remove", { name: skill.name })}
-                disabled={profile.isPending}
-                onClick={() => setSkills((current) => current.filter((item) => item.name !== skill.name))}
-                className="flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <XIcon className="size-3.5" aria-hidden />
-              </button>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </SettingsFormDialog>
+      <SkillSearch
+        form={section.form}
+        skills={section.skills}
+        addSkill={section.addSkill}
+        assist={assist}
+        disabled={section.isPending}
+      />
+    </SettingsSectionDialog>
   )
 }
 
-export function LanguagesDialog({ open, profile, onClose }: ListDialogProps) {
+export function LanguagesDialog({ open, profile, assist, agent, onClose }: SectionDialogProps) {
   const t = useTranslations("settings.entries")
-  const issueText = useIssueText()
-  const initial = () => profile.values().languages
-  const [languages, setLanguages] = useState<LanguageInput[]>(initial)
-  const [error, setError] = useState<ProfileSaveError | null>(null)
-  const [issues, setIssues] = useState<Readonly<Record<string, string>>>({})
-  const [wasOpen, setWasOpen] = useState(open)
-  if (open !== wasOpen) {
-    setWasOpen(open)
-    if (open) {
-      setLanguages(initial())
-      setError(null)
-      setIssues({})
+  const errorText = useSaveErrorText()
+  const section = useProfileSectionForm(profile)
+  const { form, languages } = section
+  const describe = useEntryDescribe("languages", (entry) => {
+    const current = form.getValues("languages") ?? []
+    let count = current.length
+    for (const language of entry.languages) {
+      const index = current.findIndex((item) => foldSkill(item.name) === foldSkill(language.name))
+      if (index >= 0) {
+        if (!current[index]?.level && language.level) {
+          form.setValue(`languages.${index}.level`, language.level, { shouldDirty: true })
+        }
+        continue
+      }
+      if (count >= PROFILE_LIMITS.languages) break
+      languages.append({ name: language.name, level: language.level, origin: "ai_assisted" }, { shouldFocus: false })
+      count += 1
     }
-  }
-  const isDirty = JSON.stringify(languages) !== JSON.stringify(initial())
-  const update = (index: number, patch: Partial<LanguageInput>) =>
-    setLanguages((current) => current.map((language, position) => (position === index ? { ...language, ...patch } : language)))
+  })
 
-  const onSubmit = async (event?: React.BaseSyntheticEvent) => {
-    event?.preventDefault()
-    setError(null)
-    setIssues({})
-    const result = await profile.save((current) => ({ ...current, languages }))
-    if (result.ok) {
+  const submit = async () => {
+    const saved = await section.save((current, edited) => ({ ...current, languages: edited.languages ?? [] }))
+    if (saved) {
+      describe.reset()
       onClose()
-      return
     }
-    setError(result.error)
-    setIssues(result.issues)
   }
 
   return (
-    <SettingsFormDialog
+    <SettingsSectionDialog
       open={open}
       title={t("languages.title")}
       description={t("languages.description")}
-      isDirty={isDirty}
-      isPending={profile.isPending}
-      error={error}
+      titleFieldId={LANGUAGES_TITLE_ID}
+      isDirty={section.isDirty}
+      isPending={section.isPending}
+      error={errorText(section.error)}
+      assist={assist}
+      describe={describe}
       onClose={onClose}
-      onSubmit={onSubmit}
+      onSubmit={() => void submit()}
     >
-      <ul className="flex flex-col gap-3">
-        {languages.map((language, index) => {
-          const nameIssue = issues[`languages.${index}.name`] ?? issues[`languages.${index}`]
-          return (
-            <li key={index} className="flex flex-col gap-1">
-              <div className="flex items-start gap-2">
-                <Input
-                  aria-label={t("languages.name")}
-                  placeholder={t("languages.name")}
-                  value={language.name}
-                  maxLength={PROFILE_LIMITS.language}
-                  aria-invalid={Boolean(nameIssue)}
-                  disabled={profile.isPending}
-                  className={`${FORM_CONTROL_CLASS} flex-1`}
-                  onChange={(event) => update(index, { name: event.target.value })}
-                />
-                <NativeSelect
-                  aria-label={t("languages.level")}
-                  value={language.level ?? ""}
-                  disabled={profile.isPending}
-                  className="w-44 [&_select]:h-10 [&_select]:rounded-md"
-                  onChange={(event) => update(index, { level: event.target.value as LanguageInput["level"] })}
-                >
-                  <NativeSelectOption value="">{t("languages.noLevel")}</NativeSelectOption>
-                  {LANGUAGE_LEVELS.map((level) => (
-                    <NativeSelectOption key={level} value={level}>
-                      {t(`languages.levels.${level}`)}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-10 rounded-md"
-                  aria-label={t("languages.remove", { name: language.name || t("languages.name") })}
-                  disabled={profile.isPending}
-                  onClick={() => setLanguages((current) => current.filter((_, position) => position !== index))}
-                >
-                  <XIcon />
-                </Button>
-              </div>
-              {nameIssue ? <p className="text-xs font-medium text-destructive">{issueText(nameIssue)}</p> : null}
-            </li>
-          )
-        })}
-      </ul>
-      <Button
-        type="button"
-        variant="outline"
-        className="h-10 self-start rounded-md"
-        disabled={profile.isPending || languages.length >= PROFILE_LIMITS.languages}
-        onClick={() => setLanguages((current) => [...current, { name: "", level: "", origin: "manual" }])}
-      >
-        <PlusIcon data-icon="inline-start" />
-        {t("languages.add")}
-      </Button>
-    </SettingsFormDialog>
+      <EntryDescribePanel kind="languages" describe={describe} agent={agent} />
+      <h2 id={LANGUAGES_TITLE_ID} tabIndex={-1} className="pb-1 text-lg font-semibold outline-none">
+        {t("languages.title")}
+      </h2>
+      <LanguageListField form={form} languages={languages} isPending={section.isPending} />
+    </SettingsSectionDialog>
   )
 }

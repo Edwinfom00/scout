@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import type { EditableOnboardingStage, OnboardingOverview } from "@/modules/onboarding/@types"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
 import { CareerObjectivesStage } from "@/modules/onboarding/ui/components/career-objectives-stage"
+import { GeographyStage } from "@/modules/onboarding/ui/components/geography-stage"
 import { PersonaStage } from "@/modules/onboarding/ui/components/persona-stage"
 import { ResumeStage } from "@/modules/onboarding/ui/components/resume-stage"
 import { ToolConnectionsStage } from "@/modules/onboarding/ui/components/tool-connections-stage"
@@ -60,8 +61,11 @@ function StageEditor({
           onConfirmed={onClose}
         />
       )
-    case "professional_knowledge":
     case "geography":
+      return (
+        <GeographyStage geography={onboarding.geography} persona={persona} onCancel={onClose} onConfirmed={onClose} />
+      )
+    case "professional_knowledge":
       return null
     case "tool_connections":
       return (

@@ -1,6 +1,8 @@
 import type {
+  CertificationProposal,
   EducationProposal,
   ExperienceProposal,
+  ProjectProposal,
   ProfileFacts,
 } from "@/modules/professional-profile/@types"
 import type {
@@ -143,6 +145,23 @@ export function experienceFromProposal({ unknownFields, ...proposal }: Experienc
 }
 
 export function educationFromProposal({ unknownFields, ...proposal }: EducationProposal): Partial<EducationInput> {
+  const known = Object.fromEntries(
+    Object.entries(proposal).filter(([field]) => !unknownFields.includes(field as never)),
+  )
+  return { ...known, origin: "ai_assisted" }
+}
+
+export function projectFromProposal({ unknownFields, ...proposal }: ProjectProposal): Partial<ProjectInput> {
+  const known = Object.fromEntries(
+    Object.entries(proposal).filter(([field]) => !unknownFields.includes(field as never)),
+  )
+  return { ...known, origin: "ai_assisted" }
+}
+
+export function certificationFromProposal({
+  unknownFields,
+  ...proposal
+}: CertificationProposal): Partial<CertificationInput> {
   const known = Object.fromEntries(
     Object.entries(proposal).filter(([field]) => !unknownFields.includes(field as never)),
   )

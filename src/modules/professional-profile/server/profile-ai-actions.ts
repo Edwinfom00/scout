@@ -1,10 +1,11 @@
 import "server-only"
 import { createCvImportAction } from "@/lib/ai/actions/cv-import"
 import { createEducationAction } from "@/lib/ai/actions/education"
+import { createProfileAboutAction } from "@/lib/ai/actions/profile-about"
 import { createSkillSuggestionsAction } from "@/lib/ai/actions/skill-suggestions"
 import { createWorkExperienceAction } from "@/lib/ai/actions/work-experience"
 import type { AssistantAi } from "@/lib/ai/assistant-ai"
-import type { CvModel, ProfileModel } from "@/modules/professional-profile/@types"
+import type { CvModel, ProfileModel, SectionModel } from "@/modules/professional-profile/@types"
 import {
   EMPLOYMENT_TYPES,
   LANGUAGE_LEVELS,
@@ -12,6 +13,7 @@ import {
 } from "@/modules/professional-profile/constants/profile"
 import { CV_MODEL_SCHEMAS, type CvModelSection } from "@/modules/professional-profile/validators/cv-import"
 import {
+  modelAboutSchema,
   modelEducationSchema,
   modelExperienceSchema,
   modelSkillsSchema,
@@ -28,6 +30,8 @@ export const suggestSkillsAction = createSkillSuggestionsAction({
   schema: modelSkillsSchema,
   limits: SKILL_SUGGESTION_LIMITS,
 })
+
+export const extractAboutAction = createProfileAboutAction({ schema: modelAboutSchema })
 
 export function createProfileModel(ai: AssistantAi): ProfileModel {
   return {
@@ -58,5 +62,13 @@ export function createCvModel(ai: AssistantAi, maxOutputTokens?: number): CvMode
   const actions = createCvImportActions(maxOutputTokens)
   return {
     extract: (section, text) => ai.run(actions[section], text),
+  }
+}
+
+export function createSectionModel(ai: AssistantAi): SectionModel {
+  const actions = createCvImportActions()
+  return {
+    extractAbout: (description) => ai.run(extractAboutAction, description),
+    extractCvSection: (section, text) => ai.run(actions[section], text),
   }
 }

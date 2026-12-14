@@ -660,11 +660,19 @@
         "trigger": "Décrire",
         "title": {
           "experience": "Décrivez ce poste à {name}",
-          "education": "Décrivez cette formation à {name}"
+          "education": "Décrivez cette formation à {name}",
+          "project": "Décrivez ce projet à {name}",
+          "certification": "Décrivez cette certification à {name}",
+          "about": "Présentez-vous à {name}",
+          "languages": "Dites à {name} quelles langues vous parlez"
         },
         "placeholder": {
           "experience": "Par exemple : de mars 2021 à juin 2024, j'étais coordinateur logistique chez Acme Freight à Lyon. J'ai géré 12 transporteurs et réduit les retards de livraison de 30 %.",
-          "education": "Par exemple : master en gestion de la chaîne logistique à l'Université de Lyon, de 2018 à 2020."
+          "education": "Par exemple : master en gestion de la chaîne logistique à l'Université de Lyon, de 2018 à 2020.",
+          "project": "Par exemple : j'ai développé PreDouane, une application de déclaration en douane, comme développeur principal de janvier à juin 2024 avec Next.js et Prisma.",
+          "certification": "Par exemple : AWS Certified Solutions Architect – Associate d'Amazon Web Services, obtenue en mars 2023, valable jusqu'en mars 2026.",
+          "about": "Par exemple : je suis développeur full stack avec 5 ans d'expérience sur Next.js et Node.js. Je crée des applications métier et je cherche un poste en télétravail en Europe.",
+          "languages": "Par exemple : le français est ma langue maternelle, je parle couramment anglais et j'ai des notions d'allemand."
         },
         "cancel": "Annuler",
         "generate": "Remplir",
@@ -688,6 +696,29 @@
             "fieldOfStudy": "domaine d'études",
             "startYear": "année de début",
             "endYear": "année de fin"
+          },
+          "project": {
+            "name": "nom du projet",
+            "role": "rôle",
+            "url": "lien",
+            "startMonth": "date de début",
+            "endMonth": "date de fin",
+            "summary": "résumé",
+            "skills": "compétences"
+          },
+          "certification": {
+            "name": "nom de la certification",
+            "issuer": "organisme",
+            "issueMonth": "date d'obtention",
+            "expiryMonth": "date d'expiration",
+            "credentialUrl": "lien de vérification"
+          },
+          "about": {
+            "headline": "titre",
+            "summary": "texte de présentation"
+          },
+          "languages": {
+            "level": "niveau de certaines langues"
           }
         },
         "errors": {
@@ -708,7 +739,11 @@
         "count": "{count} / {max}",
         "nothingFound": {
           "experience": "Rien d'exploitable n'a été trouvé. Indiquez au moins l'intitulé ou l'organisation, puis réessayez.",
-          "education": "Rien d'exploitable n'a été trouvé. Indiquez au moins le diplôme ou l'établissement, puis réessayez."
+          "education": "Rien d'exploitable n'a été trouvé. Indiquez au moins le diplôme ou l'établissement, puis réessayez.",
+          "project": "Rien d'exploitable n'a été trouvé. Indiquez au moins le nom du projet, puis réessayez.",
+          "certification": "Rien d'exploitable n'a été trouvé. Indiquez au moins le nom de la certification, puis réessayez.",
+          "about": "Rien d'exploitable n'a été trouvé. Dites ce que vous faites et ce que vous cherchez, puis réessayez.",
+          "languages": "Rien d'exploitable n'a été trouvé. Citez les langues que vous parlez, puis réessayez."
         },
         "hintsLabel": "Pensez à préciser :",
         "hints": {
@@ -724,6 +759,29 @@
             "institution": "Établissement",
             "fieldOfStudy": "Domaine d'études",
             "years": "Années"
+          },
+          "project": {
+            "name": "Nom du projet",
+            "role": "Votre rôle",
+            "dates": "Dates",
+            "work": "Ce que vous avez réalisé",
+            "tools": "Outils"
+          },
+          "certification": {
+            "name": "Certification",
+            "issuer": "Organisme",
+            "issued": "Date d'obtention",
+            "expires": "Expiration"
+          },
+          "about": {
+            "title": "Votre titre",
+            "work": "Ce que vous faites",
+            "strengths": "Vos outils",
+            "goal": "Ce que vous cherchez"
+          },
+          "languages": {
+            "name": "Langues",
+            "level": "Niveau de chacune"
           }
         },
         "remaining": "{count, plural, one {encore # caractère} other {encore # caractères}}",

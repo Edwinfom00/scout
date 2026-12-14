@@ -660,11 +660,19 @@
         "trigger": "Describe",
         "title": {
           "experience": "Tell {name} about this role",
-          "education": "Tell {name} about this education"
+          "education": "Tell {name} about this education",
+          "project": "Tell {name} about this project",
+          "certification": "Tell {name} about this certification",
+          "about": "Tell {name} about yourself",
+          "languages": "Tell {name} which languages you speak"
         },
         "placeholder": {
           "experience": "For example: From March 2021 to June 2024 I was a logistics coordinator at Acme Freight in Lyon. I managed 12 carriers and cut late deliveries by 30%.",
-          "education": "For example: MSc in Supply Chain Management at the University of Lyon, 2018 to 2020."
+          "education": "For example: MSc in Supply Chain Management at the University of Lyon, 2018 to 2020.",
+          "project": "For example: I built PreDouane, a customs declaration app, as lead developer from January to June 2024 with Next.js and Prisma.",
+          "certification": "For example: AWS Certified Solutions Architect – Associate from Amazon Web Services, issued in March 2023, valid until March 2026.",
+          "about": "For example: I'm a full-stack developer with 5 years on Next.js and Node.js. I build internal business apps and I'm looking for a remote role in Europe.",
+          "languages": "For example: French is my mother tongue, I'm fluent in English and I have basic German."
         },
         "cancel": "Cancel",
         "generate": "Fill in",
@@ -688,6 +696,29 @@
             "fieldOfStudy": "field of study",
             "startYear": "start year",
             "endYear": "end year"
+          },
+          "project": {
+            "name": "project name",
+            "role": "role",
+            "url": "link",
+            "startMonth": "start date",
+            "endMonth": "end date",
+            "summary": "summary",
+            "skills": "skills"
+          },
+          "certification": {
+            "name": "certification name",
+            "issuer": "issuer",
+            "issueMonth": "issue date",
+            "expiryMonth": "expiry date",
+            "credentialUrl": "credential link"
+          },
+          "about": {
+            "headline": "headline",
+            "summary": "About text"
+          },
+          "languages": {
+            "level": "level for some languages"
           }
         },
         "errors": {
@@ -708,7 +739,11 @@
         "count": "{count} / {max}",
         "nothingFound": {
           "experience": "Nothing usable was found. Mention at least the job title or the organization, then try again.",
-          "education": "Nothing usable was found. Mention at least the qualification or the institution, then try again."
+          "education": "Nothing usable was found. Mention at least the qualification or the institution, then try again.",
+          "project": "Nothing usable was found. Mention at least the project name, then try again.",
+          "certification": "Nothing usable was found. Mention at least the certification name, then try again.",
+          "about": "Nothing usable was found. Say what you do and what you are looking for, then try again.",
+          "languages": "Nothing usable was found. Name the languages you speak, then try again."
         },
         "hintsLabel": "Worth mentioning:",
         "hints": {
@@ -724,6 +759,29 @@
             "institution": "Institution",
             "fieldOfStudy": "Field of study",
             "years": "Years"
+          },
+          "project": {
+            "name": "Project name",
+            "role": "Your role",
+            "dates": "Dates",
+            "work": "What you built",
+            "tools": "Tools"
+          },
+          "certification": {
+            "name": "Certification",
+            "issuer": "Issuer",
+            "issued": "Issue date",
+            "expires": "Expiry"
+          },
+          "about": {
+            "title": "Your title",
+            "work": "What you do",
+            "strengths": "What you work with",
+            "goal": "What you are looking for"
+          },
+          "languages": {
+            "name": "Languages",
+            "level": "Level for each"
           }
         },
         "remaining": "{count, plural, one {# more character} other {# more characters}}",

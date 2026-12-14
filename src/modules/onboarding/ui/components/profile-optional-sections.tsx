@@ -1,10 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { AwardIcon, FolderKanbanIcon, LanguagesIcon, PlusIcon, XIcon } from "lucide-react"
+import { AwardIcon, FolderKanbanIcon, PlusIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useWatch } from "react-hook-form"
-import { PropertyPicker } from "@/components/shared/property-picker"
 import { PROPERTY_PILL_CLASS } from "@/components/shared/property-pill"
 import { Button } from "@/components/ui/button"
 import { FieldDescription, FieldError, FieldLegend, FieldSet } from "@/components/ui/field"
@@ -14,8 +13,9 @@ import { cn } from "@/lib/utils"
 import { blankLanguage, blankLink } from "@/modules/onboarding/hooks/profile-entry-values"
 import type { ConfirmProfile } from "@/modules/onboarding/hooks/use-confirm-profile"
 import type { OPTIONAL_PROFILE_SECTIONS } from "@/modules/professional-profile/constants/profile"
-import { LANGUAGE_LEVELS, PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
+import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile"
 import { linkKindOf, normalizeProfileUrl } from "@/modules/professional-profile/validators/profile-links"
+import { LanguageListField } from "@/modules/onboarding/ui/components/language-list-field"
 import { LinkKindIcon } from "@/modules/onboarding/ui/components/link-kind-icon"
 import { ProfileEntryList, type ProfileEntryRow } from "@/modules/onboarding/ui/components/profile-entry-list"
 import { useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
@@ -210,80 +210,7 @@ export function ProfileOptionalSections({
         return (
           <FieldSet key={section} className="min-w-0 animate-in fade-in-0 slide-in-from-top-1 duration-200">
             {sectionHeader(section)}
-            {languages.fields.length > 0 ? (
-              <ul className="flex flex-col gap-2">
-                {languages.fields.map((field, index) => {
-                  const level = languageValues[index]?.level ?? ""
-                  const fieldErrors = errors.languages?.[index]
-                  return (
-                    <li key={field.fieldKey} className="flex flex-col gap-1 animate-in fade-in-0 duration-150">
-                      <div className="flex items-center gap-2">
-                        <LanguagesIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-                        <Input
-                          id={`profile-language-${index}`}
-                          autoComplete="off"
-                          maxLength={PROFILE_LIMITS.language}
-                          placeholder={t("languages.placeholder")}
-                          aria-label={t("languages.name", { number: index + 1 })}
-                          aria-invalid={!!fieldErrors?.name}
-                          disabled={isPending}
-                          className="h-9 min-w-0 flex-1 rounded-md"
-                          {...form.register(`languages.${index}.name`)}
-                        />
-                        <PropertyPicker
-                          selected={level}
-                          onSelect={(value) =>
-                            form.setValue(`languages.${index}.level`, value as (typeof LANGUAGE_LEVELS)[number] | "", {
-                              shouldDirty: true,
-                            })
-                          }
-                          placeholder={t("languages.levelLabel")}
-                          emptyText={t("dialog.noMatch")}
-                          options={[
-                            { value: "", label: t("languages.noLevel") },
-                            ...LANGUAGE_LEVELS.map((value) => ({ value, label: t(`languages.levels.${value}`) })),
-                          ]}
-                          render={
-                            <button
-                              type="button"
-                              disabled={isPending}
-                              className={cn(PROPERTY_PILL_CLASS, "h-9 shrink-0 rounded-md", !level && "text-muted-foreground")}
-                            />
-                          }
-                        >
-                          <span>{level ? t(`languages.levels.${level}`) : t("languages.levelLabel")}</span>
-                        </PropertyPicker>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          className="shrink-0 rounded-md text-muted-foreground"
-                          aria-label={t("languages.remove", { name: languageValues[index]?.name || index + 1 })}
-                          disabled={isPending}
-                          onClick={() => languages.remove(index)}
-                        >
-                          <XIcon />
-                        </Button>
-                      </div>
-                      <FieldError
-                        className="pl-5.5"
-                        errors={[fieldErrors?.name && { message: issueMessage(fieldErrors.name.message, "language.name") }]}
-                      />
-                    </li>
-                  )
-                })}
-              </ul>
-            ) : (
-              <p className="rounded-md border border-dashed px-3 py-3 text-sm text-muted-foreground">{t("languages.empty")}</p>
-            )}
-            {addButton(
-              t("languages.add"),
-              () => {
-                languages.append(blankLanguage(), { shouldFocus: false })
-                focusLater(`#profile-language-${languages.fields.length}`)
-              },
-              languages.fields.length >= PROFILE_LIMITS.languages,
-            )}
+            <LanguageListField form={form} languages={languages} isPending={isPending} />
           </FieldSet>
         )
       case "links":

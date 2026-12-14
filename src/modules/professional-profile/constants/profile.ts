@@ -80,7 +80,9 @@ export const PROFILE_ISSUES = [
 
 export const PROFILE_ERRORS = ["invalid_input", "unauthenticated", "profile_store_unavailable"] as const
 
-export const PROFILE_ENTRY_KINDS = ["experience", "education"] as const
+export const PROFILE_ENTRY_KINDS = ["experience", "education", "project", "certification", "about", "languages"] as const
+
+export const SECTION_ENTRY_KINDS = ["project", "certification", "about", "languages"] as const
 
 export const ENTRY_PROPOSAL_LIMITS = {
   descriptionMin: 30,
@@ -104,6 +106,14 @@ export const EDUCATION_PROPOSAL_FIELDS = [
   "startYear",
   "endYear",
 ] as const
+
+export const PROJECT_PROPOSAL_FIELDS = ["name", "role", "url", "startMonth", "endMonth", "summary", "skills"] as const
+
+export const CERTIFICATION_PROPOSAL_FIELDS = ["name", "issuer", "issueMonth", "expiryMonth", "credentialUrl"] as const
+
+export const ABOUT_PROPOSAL_FIELDS = ["headline", "summary"] as const
+
+export const LANGUAGES_PROPOSAL_FIELDS = ["level"] as const
 
 export const CV_IMPORT_LIMITS = {
   maxBytes: 5 * 1024 * 1024,

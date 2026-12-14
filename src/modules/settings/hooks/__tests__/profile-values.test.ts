@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import type { ProfileFacts } from "@/modules/professional-profile/@types"
 import { professionalProfileSchema } from "@/modules/professional-profile/validators/profile"
 import {
-  BLANK_ENTRIES,
   entryIssues,
   removeEntry,
   sectionIssues,
@@ -63,10 +62,6 @@ describe("entry lists", () => {
     expect(upsertEntry(["a", "b"], "c", null)).toEqual(["a", "b", "c"])
     expect(upsertEntry(["a", "b"], "c", 1)).toEqual(["a", "c"])
     expect(removeEntry(["a", "b", "c"], 1)).toEqual(["a", "c"])
-  })
-
-  it("creates blank entries with fresh ids", () => {
-    expect(BLANK_ENTRIES.experiences().id).not.toBe(BLANK_ENTRIES.experiences().id)
   })
 })
 

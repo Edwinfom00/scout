@@ -102,7 +102,7 @@ export function Chip({ children, tone = "default" }: { children: React.ReactNode
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium [&_svg]:size-3.5",
         tone === "brand" && "border-brand/30 bg-brand/10 text-brand",
         tone === "muted" && "bg-muted text-muted-foreground",
         tone === "default" && "bg-background text-foreground",

@@ -65,9 +65,9 @@ function wholeLinesWithin(text: string, max: number) {
   return kept.length > 0 ? kept.join("\n") : text.slice(0, max)
 }
 
-export function groundedSummary(rawSource: string, value: string | null) {
+export function groundedSummary(rawSource: string, value: string | null, max: number = PROFILE_LIMITS.summary) {
   const normalized = (value ?? "").normalize("NFC").replace(/\r\n?/g, "\n").trim()
-  const summary = wholeLinesWithin(normalized, PROFILE_LIMITS.summary)
+  const summary = wholeLinesWithin(normalized, max)
   const sourceNumbers = new Set(numbersIn(rawSource))
   return numbersIn(summary).every((number) => sourceNumbers.has(number)) ? summary : ""
 }
@@ -207,6 +207,7 @@ export function createEntryProposalService({
       return entry ? { ok: true, value: { kind, entry } } : { ok: false, error: "nothing_found" }
     }
 
+    if (kind !== "education") return { ok: false, error: "invalid_input" }
     const result = await call(() => model.extractEducation(description))
     if (!result.ok) return { ok: false, error: "assist_unavailable" }
     const parsed = modelEducationSchema.safeParse(result.output)

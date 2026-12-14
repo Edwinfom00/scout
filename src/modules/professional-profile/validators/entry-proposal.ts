@@ -94,6 +94,19 @@ export const modelEducationSchema = z.object({
 
 export type ModelEducation = z.infer<typeof modelEducationSchema>
 
+export const modelAboutSchema = z.object({
+  headline: z
+    .string()
+    .nullable()
+    .describe("A short professional title built only from words in the description, or null"),
+  summary: z
+    .string()
+    .nullable()
+    .describe("A first-person About paragraph using only facts stated in the description, in its language, or null"),
+})
+
+export type ModelAbout = z.infer<typeof modelAboutSchema>
+
 export const modelSkillsSchema = z.object({
   skills: z
     .array(

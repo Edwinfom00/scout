@@ -1,22 +1,9 @@
 import type { ProfileFacts } from "@/modules/professional-profile/@types"
-import type {
-  CertificationInput,
-  EducationInput,
-  ExperienceInput,
-  ProfessionalProfileInput,
-  ProjectInput,
-} from "@/modules/professional-profile/validators/profile"
+import type { ProfessionalProfileInput } from "@/modules/professional-profile/validators/profile"
 
 export type ProfileValues = Required<ProfessionalProfileInput>
 
 export type ProfileEntrySection = "experiences" | "education" | "projects" | "certifications"
-
-export type ProfileEntryValues = {
-  experiences: ExperienceInput
-  education: EducationInput
-  projects: ProjectInput
-  certifications: CertificationInput
-}
 
 const blank = (value: string | null | undefined) => value ?? ""
 
@@ -59,50 +46,6 @@ export function toProfileValues(facts: ProfileFacts | null): ProfileValues {
     })),
     links: (facts?.links ?? []).map((link) => ({ url: link.url, origin: link.origin })),
   }
-}
-
-export const BLANK_ENTRIES: { [Section in ProfileEntrySection]: () => ProfileEntryValues[Section] } = {
-  experiences: () => ({
-    id: crypto.randomUUID(),
-    title: "",
-    organization: "",
-    location: "",
-    employmentType: "",
-    startMonth: "",
-    endMonth: "",
-    current: false,
-    summary: "",
-    origin: "manual",
-  }),
-  education: () => ({
-    id: crypto.randomUUID(),
-    institution: "",
-    qualification: "",
-    fieldOfStudy: "",
-    startYear: "",
-    endYear: "",
-    origin: "manual",
-  }),
-  projects: () => ({
-    id: crypto.randomUUID(),
-    name: "",
-    role: "",
-    url: "",
-    startMonth: "",
-    endMonth: "",
-    summary: "",
-    skills: [],
-    origin: "manual",
-  }),
-  certifications: () => ({
-    id: crypto.randomUUID(),
-    name: "",
-    issuer: "",
-    issueMonth: "",
-    expiryMonth: "",
-    credentialUrl: "",
-    origin: "manual",
-  }),
 }
 
 export function upsertEntry<T>(items: readonly T[], value: T, index: number | null): T[] {

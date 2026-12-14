@@ -29,7 +29,7 @@ export const MAP_VIEW = {
   circleSteps: 72,
 } as const
 
-export const MAP_COLORS = {
+const DARK_MAP_PALETTE = {
   ocean: "#0b1622",
   land: "#22313d",
   landHover: "#2f4556",
@@ -42,6 +42,25 @@ export const MAP_COLORS = {
   exclude: "#f87171",
   excludeFill: "#8a3039",
 } as const
+
+export type MapPalette = { readonly [Color in keyof typeof DARK_MAP_PALETTE]: string }
+
+export const MAP_PALETTES = {
+  dark: DARK_MAP_PALETTE,
+  light: {
+    ocean: "#dbe7f1",
+    land: "#f8fafc",
+    landHover: "#e9eff6",
+    border: "#b4c2d0",
+    graticule: "#cad8e5",
+    include: "#2f5fe0",
+    includeFill: "#c3d3fb",
+    remote: "#0f8f83",
+    remoteFill: "#b4e8e1",
+    exclude: "#d93636",
+    excludeFill: "#f8caca",
+  },
+} as const satisfies Record<"dark" | "light", MapPalette>
 
 export const MAP_LAYER_IDS = {
   countriesFill: "countries-fill",

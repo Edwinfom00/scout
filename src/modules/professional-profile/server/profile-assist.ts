@@ -15,8 +15,13 @@ import {
   createEntryProposalService,
   type EntryProposalService,
 } from "@/modules/professional-profile/server/entry-proposal"
-import { createProfileModel } from "@/modules/professional-profile/server/profile-ai-actions"
+import { createProfileModel, createSectionModel } from "@/modules/professional-profile/server/profile-ai-actions"
 import { logAssistFailure } from "@/modules/professional-profile/server/profile-events"
+import {
+  createSectionProposalService,
+  isSectionEntryKind,
+  type SectionProposalService,
+} from "@/modules/professional-profile/server/section-proposal"
 import { skillSuggestionRequestSchema } from "@/modules/professional-profile/validators/entry-proposal"
 
 const SKILL_CACHE_TTL_MS = 10 * 60 * 1000
@@ -24,6 +29,7 @@ const SKILL_CACHE_MAX_ENTRIES = 500
 
 type ProfileAssist = {
   service: EntryProposalService
+  sectionService: SectionProposalService
   entryLimiter: AssistRequestLimiter
   skillProfileLimiter: AssistRequestLimiter
   skillSearchLimiter: AssistRequestLimiter
@@ -42,6 +48,7 @@ function createProfileAssist(): ProfileAssist | null {
   if (env === null || ai === null) return null
   return {
     service: createEntryProposalService({ model: createProfileModel(ai), onFailure: logAssistFailure }),
+    sectionService: createSectionProposalService({ model: createSectionModel(ai), onFailure: logAssistFailure }),
     entryLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
     skillProfileLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
     skillSearchLimiter: createAssistRequestLimiter(env.PROFILE_ASSIST_MAX_REQUESTS_PER_HOUR),
@@ -63,6 +70,11 @@ function getProfileAssist(): ProfileAssist | null {
   return assist
 }
 
+function isSectionRequest(input: unknown) {
+  if (typeof input !== "object" || input === null || !("kind" in input)) return false
+  return typeof input.kind === "string" && isSectionEntryKind(input.kind)
+}
+
 export function isProfileAssistConfigured(): boolean {
   return getProfileAssist() !== null
 }
@@ -74,7 +86,7 @@ export async function proposeProfileEntryFromDescription(
   const configured = getProfileAssist()
   if (configured === null) return { ok: false, error: "assist_not_configured" }
   if (!configured.entryLimiter(userId)) return { ok: false, error: "rate_limited" }
-  return configured.service.proposeEntry(input)
+  return isSectionRequest(input) ? configured.sectionService.proposeSection(input) : configured.service.proposeEntry(input)
 }
 
 export async function suggestProfileSkills(

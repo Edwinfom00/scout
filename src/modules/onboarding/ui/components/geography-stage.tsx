@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 import type { PlaceCandidate, SearchablePlaceKind } from "@/modules/geography/@types"
 import { GEOGRAPHY_LIMITS, SEARCHABLE_PLACE_KINDS } from "@/modules/geography/constants/target"
 import type { GeographyMapMode, GeographySection, OnboardingOverview } from "@/modules/onboarding/@types"
-import { GEOGRAPHY_MAP_MODES, MAP_COLORS } from "@/modules/onboarding/constants/geography"
+import { GEOGRAPHY_MAP_MODES } from "@/modules/onboarding/constants/geography"
 import {
   acceptedPhysicalArrangements,
   addLocation,
@@ -33,6 +33,7 @@ import {
 } from "@/modules/onboarding/hooks/geography-draft"
 import { useGeographicTarget } from "@/modules/onboarding/hooks/use-geographic-target"
 import { useReducedMotion } from "@/modules/onboarding/hooks/use-reduced-motion"
+import { useMapPalette } from "@/modules/onboarding/hooks/use-map-palette"
 import { useCountryName } from "@/modules/onboarding/ui/components/geography-format"
 import { GeographyLocationList } from "@/modules/onboarding/ui/components/geography-location-list"
 import { GeographyMap, type MapFocus, type MapSidePanels } from "@/modules/onboarding/ui/components/geography-map"
@@ -60,14 +61,8 @@ const SEARCH_KINDS: Record<GeographyMapMode, readonly SearchablePlaceKind[]> = {
   exclude: SEARCHABLE_PLACE_KINDS,
 }
 
-const MODE_SWATCHES: Record<GeographyMapMode, string> = {
-  include: MAP_COLORS.include,
-  remote: MAP_COLORS.remote,
-  exclude: MAP_COLORS.exclude,
-}
-
 const PANEL_CLASS =
-  "flex flex-col gap-5 rounded-2xl border bg-card/60 p-4 shadow-xs backdrop-blur-md sm:p-5 xl:absolute xl:z-20 xl:max-h-[calc(100%-2rem)] xl:overflow-y-auto xl:border-white/10 xl:bg-background/35 xl:shadow-2xl xl:backdrop-blur-xl"
+  "flex flex-col gap-5 rounded-2xl border bg-card/60 p-4 shadow-xs backdrop-blur-md sm:p-5 xl:absolute xl:z-20 xl:max-h-[calc(100%-2rem)] xl:overflow-y-auto xl:border-border/70 xl:bg-background/90 xl:shadow-xl xl:backdrop-blur-xl xl:dark:border-white/10 xl:dark:bg-background/35 xl:dark:shadow-2xl"
 
 const SEGMENT_GROUP_CLASS = "flex w-full rounded-lg border bg-background/90 p-0.5 shadow-md backdrop-blur-md sm:w-auto"
 
@@ -77,7 +72,7 @@ const SEGMENT_CLASS =
 const SEGMENT_ACTIVE_CLASS = "bg-muted text-foreground"
 
 const PANEL_TOGGLE_CLASS =
-  "hidden border-white/10 bg-background/35 shadow-lg backdrop-blur-xl hover:bg-background/60 xl:inline-flex"
+  "hidden border-border/70 bg-background/90 shadow-lg backdrop-blur-xl hover:bg-background dark:border-white/10 dark:bg-background/35 dark:hover:bg-background/60 xl:inline-flex"
 
 const OVERLAY_INSETS = {
   left: { open: "xl:left-[20rem] 2xl:left-[22rem]", closed: "xl:left-16" },
@@ -104,6 +99,7 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
   const tg = useTranslations("onboarding.geography")
   const format = useFormatter()
   const countryName = useCountryName()
+  const palette = useMapPalette()
   const reducedMotion = useReducedMotion()
   const containerRef = useRef<HTMLDivElement>(null)
   const target = useGeographicTarget({ stage: geography, onConfirmed })
@@ -385,7 +381,7 @@ export function GeographyStage({ geography, persona, onCancel, onConfirmed }: Ge
                   onClick={() => setMode(option)}
                   className={cn(SEGMENT_CLASS, mode === option && SEGMENT_ACTIVE_CLASS)}
                 >
-                  <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: MODE_SWATCHES[option] }} />
+                  <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: palette[option] }} />
                   {tg(`modes.${option}`)}
                   <span className="rounded-sm bg-foreground/10 px-1 font-mono text-[10px] tabular-nums">
                     {modeCounts[option]}

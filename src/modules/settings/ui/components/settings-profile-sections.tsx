@@ -1,10 +1,28 @@
 "use client"
 
 import { useState } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { ExternalLinkIcon, MapPinIcon, PencilIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
-import type { ProfileFacts } from "@/modules/professional-profile/@types"
+import type { OnboardingOverview } from "@/modules/onboarding/@types"
+import {
+  blankCertification,
+  blankEducation,
+  blankExperience,
+  blankProject,
+  certificationFromProposal,
+  educationFromProposal,
+  experienceFromProposal,
+  projectFromProposal,
+} from "@/modules/onboarding/hooks/profile-entry-values"
+import { useEntryDescribe } from "@/modules/onboarding/hooks/use-entry-describe"
+import { CertificationDialog } from "@/modules/onboarding/ui/components/certification-dialog"
+import { EducationDialog } from "@/modules/onboarding/ui/components/education-dialog"
+import { ExperienceDialog } from "@/modules/onboarding/ui/components/experience-dialog"
+import { personaAccentStyle } from "@/modules/onboarding/ui/components/persona-accent"
+import { ProjectDialog } from "@/modules/onboarding/ui/components/project-dialog"
+import { SkillIcon } from "@/modules/onboarding/ui/components/skill-icon"
 import {
   certificationEntrySchema,
   educationEntrySchema,
@@ -12,15 +30,9 @@ import {
   projectEntrySchema,
 } from "@/modules/professional-profile/validators/profile"
 import { SETTINGS_VISIBLE_ENTRIES, SETTINGS_VISIBLE_SKILLS } from "@/modules/settings/constants/settings"
-import { useEntryForm } from "@/modules/settings/hooks/use-entry-form"
+import { useSettingsEntry } from "@/modules/settings/hooks/use-entry-form"
 import { useMonthLabel } from "@/modules/settings/hooks/use-month-label"
 import { useProfileSave } from "@/modules/settings/hooks/use-profile-save"
-import {
-  CertificationEntryDialog,
-  EducationEntryDialog,
-  ExperienceEntryDialog,
-  ProjectEntryDialog,
-} from "@/modules/settings/ui/components/profile-entry-dialogs"
 import { AboutDialog, LanguagesDialog, SkillsDialog } from "@/modules/settings/ui/components/profile-list-dialogs"
 import {
   Chip,
@@ -53,16 +65,86 @@ function EntryEditButton({ label, onClick }: { label: string; onClick: () => voi
   )
 }
 
-export function SettingsProfileSections({ facts }: { facts: ProfileFacts | null }) {
+export function SettingsProfileSections({ onboarding }: { onboarding: Pick<OnboardingOverview, "profile" | "persona"> }) {
   const t = useTranslations("settings.sections")
   const te = useTranslations("settings.entries")
+  const breadcrumb = useTranslations("settings.form")("breadcrumb")
   const monthLabel = useMonthLabel()
+  const { profile: profileOverview, persona } = onboarding
+  const facts = profileOverview.current?.facts ?? null
+  const assist = profileOverview.assist
+  const ownerKey = profileOverview.draftKey
+  const agent = {
+    name: persona.current?.displayName ?? persona.catalog.defaults.displayName,
+    avatarImage: persona.current?.avatarImage ?? "",
+    style: personaAccentStyle(persona.catalog, persona.current?.accentColorKey),
+  }
   const profile = useProfileSave(facts)
   const [listDialog, setListDialog] = useState<ListDialog>(null)
-  const experienceForm = useEntryForm("experiences", experienceEntrySchema, profile)
-  const educationForm = useEntryForm("education", educationEntrySchema, profile)
-  const projectForm = useEntryForm("projects", projectEntrySchema, profile)
-  const certificationForm = useEntryForm("certifications", certificationEntrySchema, profile)
+  const [listOpenCount, setListOpenCount] = useState(0)
+  const openList = (dialog: Exclude<ListDialog, null>) => {
+    setListOpenCount((count) => count + 1)
+    setListDialog(dialog)
+  }
+
+  const experienceEntry = useSettingsEntry({
+    kind: "experience",
+    resolver: zodResolver(experienceEntrySchema),
+    blank: blankExperience,
+    profile,
+    ownerKey,
+  })
+  const educationEntry = useSettingsEntry({
+    kind: "education",
+    resolver: zodResolver(educationEntrySchema),
+    blank: blankEducation,
+    profile,
+    ownerKey,
+  })
+  const projectEntry = useSettingsEntry({
+    kind: "project",
+    resolver: zodResolver(projectEntrySchema),
+    blank: blankProject,
+    profile,
+    ownerKey,
+  })
+  const certificationEntry = useSettingsEntry({
+    kind: "certification",
+    resolver: zodResolver(certificationEntrySchema),
+    blank: blankCertification,
+    profile,
+    ownerKey,
+  })
+  const experienceDescribe = useEntryDescribe("experience", (entry) =>
+    experienceEntry.editor.apply(experienceFromProposal(entry)),
+  )
+  const educationDescribe = useEntryDescribe("education", (entry) =>
+    educationEntry.editor.apply(educationFromProposal(entry)),
+  )
+  const projectDescribe = useEntryDescribe("project", (entry) => projectEntry.editor.apply(projectFromProposal(entry)))
+  const certificationDescribe = useEntryDescribe("certification", (entry) =>
+    certificationEntry.editor.apply(certificationFromProposal(entry)),
+  )
+  const withFreshDescribe = (reset: () => void, open: () => void) => () => {
+    reset()
+    open()
+  }
+  const experienceForm = {
+    openNew: withFreshDescribe(experienceDescribe.reset, experienceEntry.openNew),
+    openEdit: (index: number) => withFreshDescribe(experienceDescribe.reset, () => experienceEntry.openEdit(index))(),
+  }
+  const educationForm = {
+    openNew: withFreshDescribe(educationDescribe.reset, educationEntry.openNew),
+    openEdit: (index: number) => withFreshDescribe(educationDescribe.reset, () => educationEntry.openEdit(index))(),
+  }
+  const projectForm = {
+    openNew: withFreshDescribe(projectDescribe.reset, projectEntry.openNew),
+    openEdit: (index: number) => withFreshDescribe(projectDescribe.reset, () => projectEntry.openEdit(index))(),
+  }
+  const certificationForm = {
+    openNew: withFreshDescribe(certificationDescribe.reset, certificationEntry.openNew),
+    openEdit: (index: number) => withFreshDescribe(certificationDescribe.reset, () => certificationEntry.openEdit(index))(),
+  }
   const present = t("experience.present")
   const experiences = facts?.experiences ?? []
   const education = facts?.education ?? []
@@ -74,7 +156,7 @@ export function SettingsProfileSections({ facts }: { facts: ProfileFacts | null 
 
   return (
     <>
-      <SettingsSection id="about" title={t("about.title")} onEdit={() => setListDialog("about")}>
+      <SettingsSection id="about" title={t("about.title")} onEdit={() => openList("about")}>
         {facts?.summary ? (
           <p className="line-clamp-6 text-sm leading-6 whitespace-pre-line text-foreground">{facts.summary}</p>
         ) : (
@@ -150,14 +232,17 @@ export function SettingsProfileSections({ facts }: { facts: ProfileFacts | null 
         id="skills"
         title={t("skills.title")}
         caption={t("skills.count", { count: skills.length })}
-        onEdit={() => setListDialog("skills")}
+        onEdit={() => openList("skills")}
       >
         {skills.length === 0 ? (
           <EmptyLine>{t("skills.empty")}</EmptyLine>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {skills.slice(0, SETTINGS_VISIBLE_SKILLS).map((skill) => (
-              <Chip key={skill.name}>{skill.name}</Chip>
+              <Chip key={skill.name}>
+                <SkillIcon name={skill.name} />
+                {skill.name}
+              </Chip>
             ))}
             {skills.length > SETTINGS_VISIBLE_SKILLS ? (
               <Chip tone="brand">{t("more", { count: skills.length - SETTINGS_VISIBLE_SKILLS })}</Chip>
@@ -205,7 +290,7 @@ export function SettingsProfileSections({ facts }: { facts: ProfileFacts | null 
         )}
       </SettingsSection>
 
-      <SettingsSection id="languages" title={t("languages.title")} onEdit={() => setListDialog("languages")}>
+      <SettingsSection id="languages" title={t("languages.title")} onEdit={() => openList("languages")}>
         {languages.length === 0 ? (
           <EmptyLine>{t("languages.empty")}</EmptyLine>
         ) : (
@@ -251,13 +336,62 @@ export function SettingsProfileSections({ facts }: { facts: ProfileFacts | null 
         )}
       </SettingsSection>
 
-      <ExperienceEntryDialog editor={experienceForm} />
-      <EducationEntryDialog editor={educationForm} />
-      <ProjectEntryDialog editor={projectForm} />
-      <CertificationEntryDialog editor={certificationForm} />
-      <AboutDialog open={listDialog === "about"} profile={profile} onClose={closeList} />
-      <SkillsDialog open={listDialog === "skills"} profile={profile} onClose={closeList} />
-      <LanguagesDialog open={listDialog === "languages"} profile={profile} onClose={closeList} />
+      <ExperienceDialog
+        editor={experienceEntry.editor}
+        describe={experienceDescribe}
+        assist={assist}
+        agent={agent}
+        persistence={experienceEntry.persistence}
+        breadcrumb={breadcrumb}
+      />
+      <EducationDialog
+        editor={educationEntry.editor}
+        describe={educationDescribe}
+        assist={assist}
+        agent={agent}
+        persistence={educationEntry.persistence}
+        breadcrumb={breadcrumb}
+      />
+      <ProjectDialog
+        editor={projectEntry.editor}
+        describe={projectDescribe}
+        assist={assist}
+        agent={agent}
+        persistence={projectEntry.persistence}
+        breadcrumb={breadcrumb}
+      />
+      <CertificationDialog
+        editor={certificationEntry.editor}
+        describe={certificationDescribe}
+        assist={assist}
+        agent={agent}
+        persistence={certificationEntry.persistence}
+        breadcrumb={breadcrumb}
+      />
+      <AboutDialog
+        key={`about-${listOpenCount}`}
+        open={listDialog === "about"}
+        profile={profile}
+        assist={assist}
+        agent={agent}
+        onClose={closeList}
+      />
+      <SkillsDialog
+        key={`skills-${listOpenCount}`}
+        open={listDialog === "skills"}
+        profile={profile}
+        assist={assist}
+        agent={agent}
+        onClose={closeList}
+      />
+      <LanguagesDialog
+        key={`languages-${listOpenCount}`}
+        open={listDialog === "languages"}
+        profile={profile}
+        assist={assist}
+        agent={agent}
+        onClose={closeList}
+      />
     </>
   )
 }

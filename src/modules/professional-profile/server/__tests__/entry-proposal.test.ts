@@ -221,7 +221,7 @@ describe("entry proposal service", () => {
     }
     const service = createEntryProposalService({ model: model({ extractExperience: count }), clock: () => NOW })
     expect(await service.proposeEntry({ kind: "experience", description: "Too short" })).toEqual({ ok: false, error: "invalid_input" })
-    expect(await service.proposeEntry({ kind: "project", description: ROLE })).toEqual({ ok: false, error: "invalid_input" })
+    expect(await service.proposeEntry({ kind: "skills", description: ROLE })).toEqual({ ok: false, error: "invalid_input" })
     expect(await service.proposeEntry({ kind: "experience", description: ROLE, extra: true })).toEqual({ ok: false, error: "invalid_input" })
     expect(calls).toBe(0)
   })
