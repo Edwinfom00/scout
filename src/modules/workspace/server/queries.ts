@@ -5,7 +5,10 @@ import {
   getPersonaCatalog,
   getMyPersonaStatus,
 } from "@/modules/agent-persona/server/queries";
-import { describeCatalogToolkits } from "@/modules/connections/server/queries";
+import {
+  describeCatalogToolkits,
+  isConnectionBrokerConfigured,
+} from "@/modules/connections/server/queries";
 import {
   getMyAiProcessingStatus,
   getMyConsentStatus,
@@ -24,8 +27,13 @@ import {
   BASE_NOTICE_DOCUMENT_KIND,
 } from "@/modules/onboarding/constants/journey";
 import { getAutonomyInputs } from "@/modules/onboarding/server/queries";
+import {
+  catalogSlugsOf,
+  toToolConnectionsStageView,
+} from "@/modules/onboarding/server/tool-connections-stage";
 import type {
   OverviewAside,
+  OverviewConnections,
   OverviewFeed,
   OverviewProfile,
 } from "@/modules/workspace/@types";
@@ -116,4 +124,24 @@ export async function getOverviewFeed(): Promise<OverviewFeed | null> {
 export async function getOverviewAside(): Promise<OverviewAside | null> {
   const sources = await loadOverviewSources();
   return sources && toOverviewAside(sources);
+}
+
+export async function getOverviewConnections(): Promise<OverviewConnections | null> {
+  const sources = await loadOverviewSources();
+  if (!sources) return null;
+  const { connections, persona, personaCatalog } = sources;
+  const catalog = await describeCatalogToolkits(catalogSlugsOf(connections));
+  const agent = toOverviewProfile(sources).agent;
+  return {
+    stage: {
+      view: toToolConnectionsStageView(connections, catalog),
+      available: isConnectionBrokerConfigured(),
+    },
+    agentName:
+      persona.state === "confirmed"
+        ? persona.current.displayName
+        : personaCatalog.defaults.displayName,
+    avatarImage: agent?.avatarImage || null,
+    accent: agent?.accent ?? null,
+  };
 }

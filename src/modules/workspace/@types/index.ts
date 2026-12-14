@@ -2,6 +2,7 @@ import type { ConnectionAccess } from "@/modules/connections/@types"
 import type { DelegationMode } from "@/modules/delegation/@types"
 import type { WorkArrangement } from "@/modules/geography/@types"
 import type { AgentState } from "@/modules/identity/@types"
+import type { ToolConnectionsStageOverview } from "@/modules/onboarding/@types"
 
 export type OverviewAccent = { light: string; dark: string }
 
@@ -73,4 +74,11 @@ export type OverviewDocument = {
 export type OverviewAside = {
   tools: readonly OverviewTool[]
   documents: readonly OverviewDocument[]
+}
+
+export type OverviewConnections = {
+  stage: ToolConnectionsStageOverview
+  agentName: string
+  avatarImage: string | null
+  accent: OverviewAccent | null
 }

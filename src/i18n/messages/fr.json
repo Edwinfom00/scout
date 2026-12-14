@@ -2221,7 +2221,17 @@
           "read": "Lire",
           "act": "Agir"
         },
-        "footer": "Scout © {year}"
+        "footer": "Scout © {year}",
+        "connect": {
+          "first": "Connecter un outil",
+          "breadcrumb": "Outils connectés",
+          "title": "Connectez vos outils",
+          "description": "Choisissez les outils que {name} peut utiliser et ce qu’il peut y faire. Recherchez parmi vos outils ou toute application Composio.",
+          "summary": "{connected} sur {total} connectés",
+          "done": "Terminé",
+          "more": "Connecter un autre outil",
+          "hint": "Recherchez un outil ou une app"
+        }
       }
     }
   }

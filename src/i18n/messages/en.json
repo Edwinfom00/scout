@@ -2221,7 +2221,17 @@
           "read": "Read",
           "act": "Act"
         },
-        "footer": "Scout © {year}"
+        "footer": "Scout © {year}",
+        "connect": {
+          "first": "Connect a tool",
+          "breadcrumb": "Connected tools",
+          "title": "Connect your tools",
+          "description": "Choose the tools {name} may use and what it may do in each. Search your tools or any Composio app.",
+          "summary": "{connected} of {total} connected",
+          "done": "Done",
+          "more": "Connect another tool",
+          "hint": "Search your tools or any app"
+        }
       }
     }
   }

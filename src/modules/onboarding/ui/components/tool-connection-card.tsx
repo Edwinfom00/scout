@@ -44,6 +44,7 @@ type ToolConnectionCardProps = {
   controller: ToolConnectionsController
   open: boolean
   onOpenChange: (open: boolean) => void
+  returnTo?: string
 }
 
 const ACCESS_ICONS: Record<ConnectionAccess, typeof EyeIcon> = { read: EyeIcon, act: SendIcon }
@@ -75,7 +76,7 @@ function StatePill({ state, label }: { state: ToolDisplayState; label: string })
   )
 }
 
-export function ToolConnectionCard({ tool, agentName, controller, open, onOpenChange }: ToolConnectionCardProps) {
+export function ToolConnectionCard({ tool, agentName, controller, open, onOpenChange, returnTo }: ToolConnectionCardProps) {
   const t = useTranslations("onboarding.toolConnections")
   const format = useFormatter()
   const locale = useLocale()
@@ -109,7 +110,7 @@ export function ToolConnectionCard({ tool, agentName, controller, open, onOpenCh
   const close = () => onOpenChange(false)
 
   const connect = async () => {
-    if (await controller.authorize(tool.toolkit, access)) await composio.connect()
+    if (await controller.authorize(tool.toolkit, access)) await composio.connect(returnTo)
   }
 
   const setAside = async (decision: "deferred" | "skipped") => {
@@ -364,7 +365,7 @@ export function ToolConnectionCard({ tool, agentName, controller, open, onOpenCh
                   size="sm"
                   className="rounded-md max-sm:h-9 max-sm:px-4"
                   disabled={busy || !controller.available}
-                  onClick={() => void composio.connect()}
+                  onClick={() => void composio.connect(returnTo)}
                 >
                   <ArrowUpRightIcon data-icon="inline-start" />
                   {t("actions.finish", { tool: toolName })}
