@@ -1,103 +1,115 @@
 "use client"
 
 import { useState } from "react"
-import { PencilIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import {
+  ENTRY_DIALOG_BODY_CLASS,
+  ENTRY_DIALOG_FOOTER_CLASS,
+  ENTRY_DIALOG_INPUT_CLASS,
+  EntryDialog,
+} from "@/components/shared/entry-dialog"
 import { FormMessage } from "@/components/shared/form-message"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { cn } from "@/lib/utils"
 import { useAccountName } from "@/modules/identity/hooks/use-account-name"
 import { useAuthValidationText } from "@/modules/identity/hooks/use-auth-messages"
 
 type AccountNameDialogProps = {
   name: string
+  open: boolean
+  onClose: () => void
 }
 
-export function AccountNameDialog({ name }: AccountNameDialogProps) {
-  const t = useTranslations("workspace.settings.name")
-  const validationText = useAuthValidationText()
-  const [open, setOpen] = useState(false)
-  const { form, onSubmit, isPending, formError, reset } = useAccountName({ name, onSaved: () => setOpen(false) })
-  const { errors } = form.formState
+const FIRST_NAME_ID = "account-first-name"
 
-  const onOpenChange = (next: boolean) => {
-    if (isPending) return
-    if (next) reset()
-    setOpen(next)
+export function AccountNameDialog({ name, open, onClose }: AccountNameDialogProps) {
+  const t = useTranslations("settings.name")
+  const validationText = useAuthValidationText()
+  const [isExpanded, setIsExpanded] = useState(false)
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+  const { form, onSubmit, isPending, formError, reset } = useAccountName({ name, onSaved: onClose })
+  const { errors, isDirty } = form.formState
+
+  const discard = () => {
+    setIsConfirmOpen(false)
+    reset()
+    onClose()
+  }
+
+  const requestClose = () => {
+    if (isDirty) setIsConfirmOpen(true)
+    else discard()
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="rounded-full"
-        aria-label={t("edit")}
-        onClick={() => onOpenChange(true)}
-      >
-        <PencilIcon />
-      </Button>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="text-lg">{t("title")}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
-        </DialogHeader>
-        <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-          <FormMessage message={formError ? t(`errors.${formError}`) : null} />
-          <FieldGroup className="grid gap-4 sm:grid-cols-2">
-            <Field data-invalid={Boolean(errors.firstName)}>
-              <FieldLabel htmlFor="account-first-name">{t("firstName")}</FieldLabel>
-              <Input
-                id="account-first-name"
-                autoComplete="given-name"
-                className="h-10 rounded-md"
-                aria-invalid={Boolean(errors.firstName)}
-                disabled={isPending}
-                {...form.register("firstName")}
-              />
-              <FieldError>{validationText(errors.firstName?.message)}</FieldError>
-            </Field>
-            <Field data-invalid={Boolean(errors.lastName)}>
-              <FieldLabel htmlFor="account-last-name">{t("lastName")}</FieldLabel>
-              <Input
-                id="account-last-name"
-                autoComplete="family-name"
-                className="h-10 rounded-md"
-                aria-invalid={Boolean(errors.lastName)}
-                disabled={isPending}
-                {...form.register("lastName")}
-              />
-              <FieldError>{validationText(errors.lastName?.message)}</FieldError>
-            </Field>
-          </FieldGroup>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="ghost"
-              className="h-10 rounded-md"
-              disabled={isPending}
-              onClick={() => onOpenChange(false)}
-            >
-              {t("cancel")}
-            </Button>
-            <Button type="submit" className="h-10 rounded-md" disabled={isPending} aria-busy={isPending}>
-              {isPending ? <Spinner data-icon="inline-start" /> : null}
-              {isPending ? t("saving") : t("save")}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <EntryDialog
+      open={open}
+      title={t("title")}
+      description={t("description")}
+      breadcrumb={t("breadcrumb")}
+      titleFieldId={FIRST_NAME_ID}
+      isExpanded={isExpanded}
+      onToggleExpanded={() => setIsExpanded((value) => !value)}
+      onRequestClose={requestClose}
+      isNew={false}
+      isConfirmOpen={isConfirmOpen}
+      onConfirmOpenChange={setIsConfirmOpen}
+      onSaveDraft={discard}
+      onDiscard={discard}
+      busy={isPending}
+    >
+      <form noValidate onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div className={cn(ENTRY_DIALOG_BODY_CLASS, "gap-1 pb-4")}>
+          <p className="pb-2 text-sm text-muted-foreground">{t("description")}</p>
+          <FormMessage className="mb-2" message={formError ? t(`errors.${formError}`) : null} />
+          <Input
+            id={FIRST_NAME_ID}
+            autoComplete="given-name"
+            placeholder={t("firstName")}
+            aria-label={t("firstName")}
+            aria-invalid={Boolean(errors.firstName)}
+            disabled={isPending}
+            className={cn(ENTRY_DIALOG_INPUT_CLASS, "h-10 text-lg font-semibold md:text-lg")}
+            {...form.register("firstName")}
+          />
+          <FieldError>{validationText(errors.firstName?.message)}</FieldError>
+          <Input
+            autoComplete="family-name"
+            placeholder={t("lastName")}
+            aria-label={t("lastName")}
+            aria-invalid={Boolean(errors.lastName)}
+            disabled={isPending}
+            className={cn(ENTRY_DIALOG_INPUT_CLASS, "h-8 text-[15px] text-foreground/85")}
+            {...form.register("lastName")}
+          />
+          <FieldError>{validationText(errors.lastName?.message)}</FieldError>
+        </div>
+        <div className={ENTRY_DIALOG_FOOTER_CLASS}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="ml-auto rounded-md max-sm:hidden"
+            disabled={isPending}
+            onClick={requestClose}
+          >
+            {t("cancel")}
+          </Button>
+          <Button
+            type="submit"
+            size="sm"
+            className="rounded-md max-sm:ml-auto max-sm:h-9 max-sm:px-4"
+            disabled={isPending}
+            aria-busy={isPending}
+          >
+            {isPending ? <Spinner data-icon="inline-start" /> : null}
+            {isPending ? t("saving") : t("save")}
+          </Button>
+        </div>
+      </form>
+    </EntryDialog>
   )
 }

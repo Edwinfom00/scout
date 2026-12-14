@@ -19,7 +19,7 @@ import type { ExperienceInput, ProfessionalProfileValues } from "@/modules/profe
 import { EntryDescribePanel, type DescribeAgent } from "@/modules/onboarding/ui/components/entry-describe-panel"
 import { EntryDialogFooter } from "@/modules/onboarding/ui/components/entry-dialog-footer"
 import { LocationField } from "@/modules/onboarding/ui/components/location-field"
-import { ProfileEntryDialog } from "@/modules/onboarding/ui/components/profile-entry-dialog"
+import { EntryDialog } from "@/components/shared/entry-dialog"
 import { BORDERLESS_INPUT_CLASS, useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
 import { useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
 
@@ -55,7 +55,7 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
   )
 
   return (
-    <ProfileEntryDialog
+    <EntryDialog
       open={editor.isOpen}
       title={editor.isNew ? t("dialog.newTitle.experience") : t("dialog.editTitle.experience")}
       description={t("dialog.description.experience")}
@@ -245,6 +245,6 @@ export function ExperienceDialog({ editor, describe, assist, agent }: Experience
           onCancel={close}
         />
       </form>
-    </ProfileEntryDialog>
+    </EntryDialog>
   )
 }

@@ -1,13 +1,18 @@
+"use client"
+
 import Image from "next/image"
-import { CameraIcon, MailIcon, MapPinIcon } from "lucide-react"
+import { CameraIcon, MailIcon, MapPinIcon, PencilIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
 import { AccountMediaButton } from "@/modules/identity/ui/components/account-media-button"
-import { AccountNameDialog } from "@/modules/identity/ui/components/account-name-dialog"
-import type { SettingsProfile } from "@/modules/workspace/@types"
+import type { SettingsProfile } from "@/modules/settings/@types"
 
 type SettingsProfileHeaderProps = {
   profile: SettingsProfile
+  onEditName: () => void
+  actions: React.ReactNode
+  ref?: React.Ref<HTMLElement>
 }
 
 function CoverArt({ coverImage }: { coverImage: string | null }) {
@@ -22,11 +27,15 @@ function CoverArt({ coverImage }: { coverImage: string | null }) {
   )
 }
 
-export function SettingsProfileHeader({ profile }: SettingsProfileHeaderProps) {
-  const t = useTranslations("workspace.settings")
+export function SettingsProfileHeader({ profile, onEditName, actions, ref }: SettingsProfileHeaderProps) {
+  const t = useTranslations("settings")
 
   return (
-    <section aria-labelledby="settings-profile-name" className="overflow-hidden rounded-md bg-card ring-1 ring-foreground/10">
+    <section
+      ref={ref}
+      aria-labelledby="settings-profile-name"
+      className="overflow-hidden rounded-md bg-card ring-1 ring-foreground/10"
+    >
       <div className="relative h-36 overflow-hidden sm:h-48">
         <CoverArt coverImage={profile.coverImage} />
         <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
@@ -40,14 +49,10 @@ export function SettingsProfileHeader({ profile }: SettingsProfileHeaderProps) {
           </AccountMediaButton>
         </div>
       </div>
-      <div className="relative px-5 pb-6 sm:px-6">
+      <div className="relative px-5 pb-5 sm:px-6">
         <div className="flex items-start justify-between gap-4">
           <div className="-mt-16 flex flex-col items-start gap-1.5 sm:-mt-20">
-            <AccountMediaButton
-              kind="avatar"
-              className="group/avatar relative rounded-full"
-              errorClassName="mt-1"
-            >
+            <AccountMediaButton kind="avatar" className="group/avatar relative rounded-full" errorClassName="mt-1">
               <Avatar className="size-32 ring-4 ring-card sm:size-36">
                 <AvatarImage src={profile.avatarImage} alt="" className="size-full object-cover" />
                 <AvatarFallback className="bg-brand/15 text-3xl font-medium text-foreground">
@@ -60,9 +65,17 @@ export function SettingsProfileHeader({ profile }: SettingsProfileHeaderProps) {
               </span>
             </AccountMediaButton>
           </div>
-          <div className="pt-3">
-            <AccountNameDialog name={profile.name} />
-          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="mt-3 rounded-full"
+            aria-label={t("name.edit")}
+            aria-haspopup="dialog"
+            onClick={onEditName}
+          >
+            <PencilIcon />
+          </Button>
         </div>
         <h1 id="settings-profile-name" className="mt-3 text-2xl leading-tight font-semibold text-foreground">
           {profile.name}
@@ -83,6 +96,7 @@ export function SettingsProfileHeader({ profile }: SettingsProfileHeaderProps) {
             {profile.email}
           </span>
         </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2">{actions}</div>
       </div>
     </section>
   )

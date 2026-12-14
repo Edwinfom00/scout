@@ -18,7 +18,7 @@ import {
 import { useFormatter, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import type { EditableOnboardingStage as EditableStage, OnboardingOverview } from "@/modules/onboarding/@types"
+import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { agreementFileRoute, policyFileRoute } from "@/modules/onboarding/constants/routes"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
 import { CareerObjectivesStage } from "@/modules/onboarding/ui/components/career-objectives-stage"
@@ -30,8 +30,6 @@ import { ResumeStage } from "@/modules/onboarding/ui/components/resume-stage"
 import { StageHeader } from "@/modules/onboarding/ui/components/stage-header"
 import { tallyToolConnections } from "@/modules/onboarding/ui/components/tool-connection-state"
 import { ToolConnectionsStage } from "@/modules/onboarding/ui/components/tool-connections-stage"
-
-type EditedStage = EditableStage | null
 
 type NextStagePendingProps = Pick<
   OnboardingOverview,
@@ -46,10 +44,17 @@ type NextStagePendingProps = Pick<
   | "autonomy"
   | "agreement"
   | "activation"
-> & {
-  header?: React.ReactNode
-  initialStage?: EditableStage | null
-}
+>
+
+type EditedStage =
+  | "ai_consent"
+  | "persona"
+  | "professional_knowledge"
+  | "validated_cv"
+  | "geography"
+  | "career_objectives"
+  | "tool_connections"
+  | null
 
 type ReceiptProps = {
   icon: React.ReactNode
@@ -85,12 +90,10 @@ export function NextStagePending({
   autonomy,
   agreement,
   activation,
-  header,
-  initialStage = null,
 }: NextStagePendingProps) {
   const t = useTranslations("onboarding")
   const format = useFormatter()
-  const [editedStage, setEditedStage] = useState<EditedStage>(initialStage)
+  const [editedStage, setEditedStage] = useState<EditedStage>(null)
   const formatDate = (date: Date) => format.dateTime(date, { dateStyle: "long", timeStyle: "short" })
   const decision = aiConsent.decision
   const agent = persona.current
@@ -174,7 +177,7 @@ export function NextStagePending({
 
   return (
     <div className="flex flex-col gap-10">
-      {header ?? (activationReceipt && agent ? (
+      {activationReceipt && agent ? (
         <StageHeader
           eyebrow={t("next.activatedEyebrow")}
           title={t("next.activatedTitle", { name: agent.displayName })}
@@ -182,7 +185,7 @@ export function NextStagePending({
         />
       ) : (
         <StageHeader eyebrow={t("next.eyebrow")} title={t("next.title")} description={t("next.description")} />
-      ))}
+      )}
       <div className="flex flex-col gap-3">
         {acknowledgement ? (
           <Receipt

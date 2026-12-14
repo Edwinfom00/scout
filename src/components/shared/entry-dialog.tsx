@@ -17,7 +17,16 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/compone
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 
-type ProfileEntryDialogProps = {
+export const ENTRY_DIALOG_INPUT_CLASS =
+  "rounded-md border-none bg-transparent px-0 shadow-none focus-visible:ring-0 dark:bg-transparent aria-invalid:ring-0"
+
+export const ENTRY_DIALOG_BODY_CLASS =
+  "flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-2 scrollbar-none max-sm:px-4 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0"
+
+export const ENTRY_DIALOG_FOOTER_CLASS =
+  "flex flex-row items-center gap-3 border-t px-4 py-3 max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+
+type EntryDialogProps = {
   open: boolean
   title: string
   description: string
@@ -32,10 +41,18 @@ type ProfileEntryDialogProps = {
   onDiscard: () => void
   busy: boolean
   breadcrumb?: string
+  size?: EntryDialogSize
   children: React.ReactNode
 }
 
-export function ProfileEntryDialog({
+type EntryDialogSize = "entry" | "stage"
+
+const DIALOG_SIZE_CLASSES: Record<EntryDialogSize, { expanded: string; compact: string }> = {
+  entry: { expanded: "h-[88svh] sm:max-w-4xl", compact: "top-[12%] max-h-[80svh] translate-y-0 sm:max-w-2xl" },
+  stage: { expanded: "h-[94svh] sm:max-w-6xl", compact: "h-[88svh] sm:max-w-4xl" },
+}
+
+export function EntryDialog({
   open,
   title,
   description,
@@ -50,9 +67,10 @@ export function ProfileEntryDialog({
   onDiscard,
   busy,
   breadcrumb,
+  size = "entry",
   children,
-}: ProfileEntryDialogProps) {
-  const t = useTranslations("onboarding.profile.dialog")
+}: EntryDialogProps) {
+  const t = useTranslations("entryDialog")
   const isMobile = useIsMobile()
 
   const changeOpen = (next: boolean) => {
@@ -109,7 +127,7 @@ export function ProfileEntryDialog({
             initialFocus={focusTitle}
             className={cn(
               "flex flex-col gap-0 overflow-hidden rounded-md p-0 transition-[max-width,height] duration-200",
-              isExpanded ? "h-[88svh] sm:max-w-4xl" : "top-[12%] max-h-[80svh] translate-y-0 sm:max-w-2xl",
+              isExpanded ? DIALOG_SIZE_CLASSES[size].expanded : DIALOG_SIZE_CLASSES[size].compact,
             )}
           >
             <DialogHeader className="flex-row items-center gap-2 px-4 pt-4 pb-2">

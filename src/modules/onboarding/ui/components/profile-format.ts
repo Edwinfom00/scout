@@ -10,5 +10,4 @@ export function useMonthLabel() {
       : ""
 }
 
-export const BORDERLESS_INPUT_CLASS =
-  "rounded-md border-none bg-transparent px-0 shadow-none focus-visible:ring-0 dark:bg-transparent aria-invalid:ring-0"
+export { ENTRY_DIALOG_INPUT_CLASS as BORDERLESS_INPUT_CLASS } from "@/components/shared/entry-dialog"

@@ -618,17 +618,6 @@
         "fromCv": "Imported from your CV"
       },
       "dialog": {
-        "breadcrumb": "Profile",
-        "close": "Close",
-        "expand": "Expand",
-        "collapse": "Collapse",
-        "draftPromptTitle": "Save this entry as a draft?",
-        "draftPromptDescription": "You can finish it later on this device.",
-        "discardPromptTitle": "Discard your changes?",
-        "discardPromptDescription": "The entry keeps its previous details.",
-        "discard": "Discard",
-        "saveDraft": "Save draft",
-        "keepEditing": "Keep editing",
         "newTitle": {
           "experience": "New role",
           "education": "New education",
@@ -2236,43 +2225,406 @@
           "hint": "Search your tools or any app"
         }
       }
+    }
+  },
+  "entryDialog": {
+    "breadcrumb": "Profile",
+    "close": "Close",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "draftPromptTitle": "Save this entry as a draft?",
+    "draftPromptDescription": "You can finish it later on this device.",
+    "discardPromptTitle": "Discard your changes?",
+    "discardPromptDescription": "The entry keeps its previous details.",
+    "discard": "Discard",
+    "saveDraft": "Save draft",
+    "keepEditing": "Keep editing"
+  },
+  "settings": {
+    "metadataTitle": "Settings",
+    "noHeadline": "No headline yet",
+    "currentRole": "{title} · {organization}",
+    "media": {
+      "uploading": "Uploading…",
+      "avatar": {
+        "label": "Change photo",
+        "change": "Change profile photo"
+      },
+      "cover": {
+        "label": "Edit cover",
+        "change": "Change cover image"
+      },
+      "errors": {
+        "upload_failed": "The image could not be uploaded. Try again.",
+        "too_large": "This image is too large.",
+        "unsupported": "Choose a PNG, JPEG, or WebP image."
+      }
     },
-    "settings": {
-      "metadataTitle": "Settings",
-      "noHeadline": "No headline yet",
-      "currentRole": "{title} · {organization}",
-      "configurationTitle": "Your setup",
-      "configurationDescription": "Everything you chose during onboarding. Open any item to change it; each change is saved as a new version.",
-      "media": {
-        "uploading": "Uploading…",
-        "avatar": {
-          "label": "Change photo",
-          "change": "Change profile photo"
-        },
-        "cover": {
-          "label": "Edit cover",
-          "change": "Change cover image"
-        },
-        "errors": {
-          "upload_failed": "The image could not be uploaded. Try again.",
-          "too_large": "This image is too large.",
-          "unsupported": "Choose a PNG, JPEG, or WebP image."
+    "name": {
+      "edit": "Edit name",
+      "title": "Edit intro",
+      "description": "This name appears on your profile and in your account menu.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "errors": {
+        "invalid_input": "Check the highlighted fields.",
+        "unauthenticated": "Your session has ended. Sign in again.",
+        "generic": "Your name could not be saved. Try again."
+      },
+      "breadcrumb": "Profile"
+    },
+    "breadcrumb": "Settings",
+    "stageDialogDescription": "Change this part of your setup. Saving creates a new version.",
+    "addTo": "Add to {section}",
+    "editSection": "Edit {section}",
+    "showAll": "Show all {count}",
+    "showLess": "Show less",
+    "stages": {
+      "ai_consent": "AI processing",
+      "persona": "Your agent",
+      "professional_knowledge": "Professional profile",
+      "validated_cv": "Master resume",
+      "geography": "Where you want to work",
+      "career_objectives": "Career objectives",
+      "tool_connections": "Connected tools"
+    },
+    "actions": {
+      "objectives": "My objectives",
+      "agent": "Edit agent",
+      "places": "Where I want to work"
+    },
+    "sections": {
+      "more": "+{count}",
+      "about": {
+        "title": "About",
+        "empty": "No summary yet. Add one to tell recruiters and your agent who you are."
+      },
+      "experience": {
+        "title": "Experience",
+        "empty": "No experience yet.",
+        "present": "Present"
+      },
+      "education": {
+        "title": "Education",
+        "empty": "No education yet."
+      },
+      "skills": {
+        "title": "Skills",
+        "empty": "No skills yet.",
+        "count": "{count, plural, one {# skill} other {# skills}}"
+      },
+      "projects": {
+        "title": "Projects",
+        "open": "Open {name}",
+        "empty": "No projects yet."
+      },
+      "languages": {
+        "title": "Languages",
+        "empty": "No languages yet."
+      },
+      "certifications": {
+        "title": "Licenses & certifications",
+        "issued": "Issued {month}",
+        "empty": "No licenses or certifications yet."
+      },
+      "objectives": {
+        "title": "Career objectives",
+        "version": "Version {version}",
+        "empty": "No career objectives yet.",
+        "roles": "Target roles",
+        "contracts": "Contract types",
+        "industries": "Industries",
+        "pay": "Pay",
+        "payRange": "{minimum} to {target}",
+        "payMinimum": "At least {minimum}",
+        "payNotSet": "Not set",
+        "dealBreakers": "Deal-breakers",
+        "noDealBreakers": "None"
+      },
+      "places": {
+        "title": "Where you want to work",
+        "version": "Version {version}",
+        "empty": "No places yet.",
+        "arrangements": "Ways of working",
+        "destinations": "Destinations",
+        "remote": "Remote from",
+        "avoided": "Avoided",
+        "relocation": "Relocation",
+        "none": "None",
+        "radius": "{km} km"
+      },
+      "tools": {
+        "title": "Connected tools",
+        "caption": "{count, plural, =0 {No tool connected} one {# tool connected} other {# tools connected}}",
+        "empty": "Connect the tools your agent can use for your search.",
+        "add": "Connect a tool"
+      },
+      "resume": {
+        "title": "Master resume",
+        "approved": "Version {version} approved",
+        "open": "Open the PDF",
+        "empty": "No approved resume yet.",
+        "invalidated": "Your profile changed since the last approval. Review and approve your resume again."
+      },
+      "editEntry": "Edit {name}"
+    },
+    "aside": {
+      "label": "Agent and consent",
+      "agent": {
+        "title": "Your agent",
+        "edit": "Edit {name}",
+        "mode": "{mode} mode",
+        "noMode": "No mode chosen"
+      },
+      "ai": {
+        "title": "AI processing",
+        "edit": "Change AI processing decision",
+        "granted": "Allowed",
+        "declined": "Declined",
+        "since": "Since {date} · notice {version}",
+        "notDecided": "Not decided"
+      },
+      "documents": {
+        "title": "Documents",
+        "caption": "Private to you",
+        "policy": "Delegation policy v{version}",
+        "agreement": "AI Delegation Agreement {version}",
+        "approvedOn": "Approved {date}",
+        "acceptedOn": "Accepted {date}",
+        "draft": "Draft accepted for testing",
+        "notice": "Privacy notice {version}",
+        "acknowledgedOn": "Acknowledged {date}"
+      },
+      "activation": {
+        "title": "Agent activated",
+        "on": "Activated on {date}",
+        "fingerprint": "Readiness fingerprint {fingerprint}"
+      }
+    },
+    "form": {
+      "breadcrumb": "Settings",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "delete": "Delete",
+      "errors": {
+        "invalid_input": "Some details need attention. Check the highlighted fields.",
+        "unauthenticated": "Your session has ended. Sign in again.",
+        "store_unavailable": "Your changes could not be saved. Try again in a moment.",
+        "unavailable": "Your changes could not be saved. Try again in a moment.",
+        "generic": "Something went wrong. Try again."
+      }
+    },
+    "issues": {
+      "required": "This field is required.",
+      "text_too_long": "This is too long.",
+      "invalid_month": "Choose a month and a year.",
+      "invalid_year": "Enter a four-digit year, such as 2019.",
+      "unknown_employment_type": "Choose an employment type from the list.",
+      "end_required": "Add an end date, or mark this as your current role.",
+      "end_before_start": "The end date must be after the start date.",
+      "date_in_future": "This date is in the future.",
+      "date_too_early": "This date is too early.",
+      "date_too_late": "This date is too far in the future.",
+      "duplicate_entry": "Another entry has the same details.",
+      "duplicate_skill": "This skill is already listed.",
+      "too_many_entries": "There are too many entries in this section.",
+      "history_required": "Keep at least one role or one education entry on your profile.",
+      "invalid_url": "Enter a full web address, such as https://example.com."
+    },
+    "entries": {
+      "fields": {
+        "title": "Title",
+        "organization": "Company or organization",
+        "employmentType": "Employment type",
+        "notSpecified": "Not specified",
+        "location": "Location",
+        "current": "I currently work in this role",
+        "startMonth": "Start date",
+        "endMonth": "End date",
+        "summary": "Description",
+        "institution": "School",
+        "qualification": "Degree",
+        "fieldOfStudy": "Field of study",
+        "startYear": "Start year",
+        "endYear": "End year (or expected)",
+        "projectName": "Project name",
+        "projectRole": "Your role",
+        "url": "Link",
+        "certificationName": "Name",
+        "issuer": "Issuing organization",
+        "issueMonth": "Issue date",
+        "expiryMonth": "Expiration date",
+        "credentialUrl": "Credential URL",
+        "headline": "Headline",
+        "about": "Summary"
+      },
+      "employmentTypes": {
+        "full_time": "Full-time",
+        "part_time": "Part-time",
+        "contract": "Contract",
+        "freelance": "Freelance",
+        "internship": "Internship",
+        "apprenticeship": "Apprenticeship",
+        "volunteer": "Volunteer"
+      },
+      "experiences": {
+        "addTitle": "Add experience",
+        "editTitle": "Edit experience",
+        "description": "This role is saved to your professional profile as a new version."
+      },
+      "education": {
+        "addTitle": "Add education",
+        "editTitle": "Edit education",
+        "description": "This entry is saved to your professional profile as a new version."
+      },
+      "projects": {
+        "addTitle": "Add project",
+        "editTitle": "Edit project",
+        "description": "This project is saved to your professional profile as a new version."
+      },
+      "certifications": {
+        "addTitle": "Add license or certification",
+        "editTitle": "Edit license or certification",
+        "description": "This entry is saved to your professional profile as a new version."
+      },
+      "about": {
+        "title": "Edit about",
+        "description": "Your headline and summary introduce you to recruiters and your agent.",
+        "hint": "Write a few sentences about your experience, strengths, and what you are looking for."
+      },
+      "skills": {
+        "title": "Edit skills",
+        "description": "Up to {max} skills. Your agent uses them to match roles.",
+        "add": "Add",
+        "placeholder": "Skill (for example: TypeScript)",
+        "remove": "Remove {name}",
+        "count": "{count} of {max}",
+        "outcomes": {
+          "empty": "Type a skill first.",
+          "duplicate": "This skill is already listed.",
+          "full": "You have reached the maximum number of skills.",
+          "too_long": "This skill name is too long."
         }
       },
-      "name": {
-        "edit": "Edit name",
-        "title": "Edit intro",
-        "description": "This name appears on your profile and in your account menu.",
-        "firstName": "First name",
-        "lastName": "Last name",
-        "cancel": "Cancel",
-        "save": "Save",
-        "saving": "Saving…",
-        "errors": {
-          "invalid_input": "Check the highlighted fields.",
-          "unauthenticated": "Your session has ended. Sign in again.",
-          "generic": "Your name could not be saved. Try again."
+      "languages": {
+        "title": "Edit languages",
+        "description": "The languages you speak and how well.",
+        "name": "Language",
+        "level": "Level",
+        "noLevel": "No level",
+        "add": "Add a language",
+        "remove": "Remove {name}",
+        "levels": {
+          "native": "Native or bilingual",
+          "fluent": "Fluent",
+          "professional": "Professional",
+          "conversational": "Conversational",
+          "basic": "Basic"
         }
+      }
+    },
+    "places": {
+      "title": "Where you want to work",
+      "description": "Choose how and where you want to work. Saving creates a new version.",
+      "arrangements": "Ways of working",
+      "arrangement": {
+        "onsite": "Onsite",
+        "hybrid": "Hybrid",
+        "remote": "Remote"
+      },
+      "destinations": "Destinations",
+      "searchDestination": "Search a country, region, or city",
+      "noDestination": "No destination yet.",
+      "priorityOf": "Priority of {name}",
+      "priority": {
+        "primary": "Primary",
+        "preferred": "Preferred",
+        "acceptable": "Acceptable"
+      },
+      "remote": "Remote from",
+      "searchCountry": "Search a country",
+      "noCountry": "No country yet.",
+      "avoided": "Places to avoid",
+      "searchAvoided": "Search a place to avoid",
+      "noAvoided": "No place avoided.",
+      "relocation": "Relocation",
+      "stances": {
+        "willing": "Yes, I would relocate",
+        "discuss": "Open to discussing it",
+        "unwilling": "No, I won't relocate",
+        "unknown": "I am not sure yet"
+      },
+      "remove": "Remove {name}",
+      "kinds": {
+        "country": "Country",
+        "region": "Region",
+        "city": "City"
+      },
+      "issues": {
+        "required": "This is required.",
+        "invalid_value": "Check this value.",
+        "too_many": "There are too many entries here.",
+        "unknown_country": "This country is not recognized.",
+        "place_not_found": "This place could not be found.",
+        "invalid_coordinates": "This place could not be located.",
+        "radius_required": "Choose a radius.",
+        "radius_not_allowed": "A radius is not allowed here.",
+        "radius_out_of_range": "The radius is out of range.",
+        "arrangements_required": "Choose at least one way of working.",
+        "arrangement_not_accepted": "Turn this way of working on above first.",
+        "location_required": "Add at least one destination for onsite or hybrid work.",
+        "remote_countries_required": "Add at least one country you can work remotely from.",
+        "remote_not_accepted": "Turn on remote work to add countries.",
+        "relocation_countries_not_allowed": "Countries only apply if you are open to relocating.",
+        "duplicate_location": "This place is listed twice.",
+        "duplicate_country": "This country is listed twice.",
+        "conflicting_location": "This place is both a destination and avoided."
+      }
+    },
+    "vocabulary": {
+      "rolePriority": {
+        "primary": "Primary",
+        "preferred": "Preferred",
+        "acceptable": "Acceptable"
+      },
+      "seniority": {
+        "entry": "Entry level",
+        "junior": "Junior",
+        "mid": "Mid-level",
+        "senior": "Senior",
+        "lead": "Lead",
+        "principal": "Principal",
+        "manager": "Manager",
+        "director": "Director",
+        "executive": "Executive"
+      },
+      "employment": {
+        "full_time": "Full-time",
+        "part_time": "Part-time",
+        "contract": "Contract",
+        "freelance": "Freelance",
+        "temporary": "Temporary",
+        "internship": "Internship",
+        "apprenticeship": "Apprenticeship"
+      },
+      "payPeriod": {
+        "year": "per year",
+        "month": "per month",
+        "day": "per day",
+        "hour": "per hour"
+      },
+      "access": {
+        "read": "Read",
+        "act": "Act"
+      },
+      "mode": {
+        "discovery": "Discovery",
+        "copilot": "Copilot",
+        "autopilot": "Autopilot"
       }
     }
   }

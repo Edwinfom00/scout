@@ -14,7 +14,7 @@ import type { RolePriority } from "@/modules/targeting/@types"
 import { CAREER_OBJECTIVES_LIMITS, ROLE_PRIORITIES, SENIORITY_LEVELS } from "@/modules/targeting/constants/objectives"
 import { toggleSeniority } from "@/modules/onboarding/hooks/career-objectives-draft"
 import type { RoleEditor } from "@/modules/onboarding/hooks/use-role-editor"
-import { ProfileEntryDialog } from "@/modules/onboarding/ui/components/profile-entry-dialog"
+import { EntryDialog } from "@/components/shared/entry-dialog"
 import { BORDERLESS_INPUT_CLASS } from "@/modules/onboarding/ui/components/profile-format"
 import { TagInput } from "@/modules/onboarding/ui/components/tag-input"
 
@@ -34,7 +34,7 @@ export function CareerRoleDialog({ editor }: { editor: RoleEditor }) {
   const issues = editor.issues
 
   return (
-    <ProfileEntryDialog
+    <EntryDialog
       open={editor.isOpen}
       title={editor.isNew ? t("roles.dialog.newTitle") : t("roles.dialog.editTitle")}
       description={t("roles.dialog.description")}
@@ -151,6 +151,6 @@ export function CareerRoleDialog({ editor }: { editor: RoleEditor }) {
           </div>
         </form>
       ) : null}
-    </ProfileEntryDialog>
+    </EntryDialog>
   )
 }

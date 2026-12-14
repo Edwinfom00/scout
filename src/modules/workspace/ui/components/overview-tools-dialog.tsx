@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { useToolBrowser } from "@/modules/onboarding/hooks/use-tool-browser";
 import { useToolConnections } from "@/modules/onboarding/hooks/use-tool-connections";
 import { PERSONA_ACCENT_CLASS } from "@/modules/onboarding/ui/components/persona-accent";
-import { ProfileEntryDialog } from "@/modules/onboarding/ui/components/profile-entry-dialog";
+import { EntryDialog } from "@/components/shared/entry-dialog";
 import { tallyToolConnections } from "@/modules/onboarding/ui/components/tool-connection-state";
 import { ToolConnectionsBrowser } from "@/modules/onboarding/ui/components/tool-connections-browser";
 import { useToolCopy } from "@/modules/onboarding/ui/components/tool-presentation";
@@ -59,7 +59,7 @@ export function OverviewToolsDialog({
   };
 
   return (
-    <ProfileEntryDialog
+    <EntryDialog
       open={open}
       title={t("title")}
       description={t("description", { name: agentName })}
@@ -123,6 +123,6 @@ export function OverviewToolsDialog({
           </Button>
         </div>
       </div>
-    </ProfileEntryDialog>
+    </EntryDialog>
   );
 }

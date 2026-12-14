@@ -6,7 +6,7 @@ const ROOT = process.cwd()
 const MODULES_ROOT = join(ROOT, "src", "modules")
 const GEOGRAPHY_ROOT = join(MODULES_ROOT, "geography")
 
-const GEOGRAPHY_READERS = ["geography", "onboarding", "workspace"]
+const GEOGRAPHY_READERS = ["geography", "onboarding", "workspace", "settings"]
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -21,7 +21,7 @@ function importedModules(file: string) {
 }
 
 describe("geography boundaries", () => {
-  it("is read only by onboarding and the workspace overview until Discovery and Matching exist", () => {
+  it("is read only by onboarding, the workspace overview, and settings until Discovery and Matching exist", () => {
     const readers = sourceFiles(MODULES_ROOT)
       .filter((file) => importedModules(file).includes("geography"))
       .map((file) => relative(MODULES_ROOT, file).split(sep)[0])

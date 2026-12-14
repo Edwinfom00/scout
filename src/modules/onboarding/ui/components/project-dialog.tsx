@@ -15,7 +15,7 @@ import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile
 import { monthOf } from "@/modules/professional-profile/validators/profile-dates"
 import type { ProfessionalProfileValues, ProjectInput } from "@/modules/professional-profile/validators/profile"
 import { EntryDialogFooter } from "@/modules/onboarding/ui/components/entry-dialog-footer"
-import { ProfileEntryDialog } from "@/modules/onboarding/ui/components/profile-entry-dialog"
+import { EntryDialog } from "@/components/shared/entry-dialog"
 import { BORDERLESS_INPUT_CLASS, useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
 import { issueCodeOf, useProfileIssueMessage, type IssueTarget } from "@/modules/onboarding/ui/components/profile-issue"
 import { TagInput } from "@/modules/onboarding/ui/components/tag-input"
@@ -86,7 +86,7 @@ export function ProjectDialog({ editor, assist }: ProjectDialogProps) {
   )
 
   return (
-    <ProfileEntryDialog
+    <EntryDialog
       open={editor.isOpen}
       title={editor.isNew ? t("dialog.newTitle.project") : t("dialog.editTitle.project")}
       description={t("dialog.description.project")}
@@ -189,6 +189,6 @@ export function ProjectDialog({ editor, assist }: ProjectDialogProps) {
           onCancel={editor.requestClose}
         />
       </form>
-    </ProfileEntryDialog>
+    </EntryDialog>
   )
 }

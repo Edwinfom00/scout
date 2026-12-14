@@ -49,7 +49,7 @@ import {
 } from "@/modules/onboarding/hooks/career-objectives-draft";
 import { useIssueText } from "@/modules/onboarding/ui/components/career-objectives-fields";
 import { formatMoney } from "@/modules/onboarding/ui/components/career-objectives-format";
-import { ProfileEntryDialog } from "@/modules/onboarding/ui/components/profile-entry-dialog";
+import { EntryDialog } from "@/components/shared/entry-dialog";
 
 type PayIssues = Partial<
   Record<"currency" | "minimum" | "target", CareerObjectivesIssue>
@@ -258,7 +258,7 @@ export function CareerPaySection({
         </Button>
       )}
 
-      <ProfileEntryDialog
+      <EntryDialog
         open={draft !== null}
         title={enabled ? t("pay.dialog.editTitle") : t("pay.dialog.newTitle")}
         description={t("pay.description")}
@@ -305,7 +305,7 @@ export function CareerPaySection({
             </div>
           </form>
         ) : null}
-      </ProfileEntryDialog>
+      </EntryDialog>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import type { ConnectionAccess } from "@/modules/connections/@types"
 import type { DelegationMode } from "@/modules/delegation/@types"
 import type { WorkArrangement } from "@/modules/geography/@types"
 import type { AgentState } from "@/modules/identity/@types"
-import type { OnboardingOverview, ToolConnectionsStageOverview } from "@/modules/onboarding/@types"
+import type { ToolConnectionsStageOverview } from "@/modules/onboarding/@types"
 
 export type OverviewAccent = { light: string; dark: string }
 
@@ -82,20 +82,4 @@ export type OverviewConnections = {
   agentName: string
   avatarImage: string | null
   accent: OverviewAccent | null
-}
-
-export type SettingsProfile = {
-  name: string
-  email: string
-  avatarImage: string
-  coverImage: string | null
-  initials: string
-  headline: string | null
-  currentRole: { title: string; organization: string } | null
-  location: string | null
-}
-
-export type Settings = {
-  profile: SettingsProfile
-  onboarding: OnboardingOverview
 }

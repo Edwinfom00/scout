@@ -161,7 +161,19 @@ function presentText(value: string | null | undefined) {
   return trimmed ? trimmed : undefined
 }
 
-export async function getOnboardingOverview(): Promise<OnboardingOverview> {
+export function getOnboardingOverview(): Promise<OnboardingOverview> {
+  return loadOnboardingOverview({ redirectWhenActivated: true })
+}
+
+export function getOnboardingSettings(): Promise<OnboardingOverview> {
+  return loadOnboardingOverview({ redirectWhenActivated: false })
+}
+
+async function loadOnboardingOverview({
+  redirectWhenActivated,
+}: {
+  redirectWhenActivated: boolean
+}): Promise<OnboardingOverview> {
   const session = await getCurrentSession()
   if (!session) {
     return redirect({ href: AUTH_ROUTES.signIn, locale: await getLocale() })
@@ -213,7 +225,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   ) {
     throw new OnboardingStateUnavailableError()
   }
-  if (isAgentActivated(agent.value)) {
+  if (redirectWhenActivated && isAgentActivated(agent.value)) {
     return redirect({ href: WORKSPACE_ROUTES.overview, locale: await getLocale() })
   }
   const noticeStatus = statuses.value.find(

@@ -17,7 +17,7 @@ import type { EducationInput, ProfessionalProfileValues } from "@/modules/profes
 import { EntryDescribePanel, type DescribeAgent } from "@/modules/onboarding/ui/components/entry-describe-panel"
 import { EntryDialogFooter } from "@/modules/onboarding/ui/components/entry-dialog-footer"
 import { FieldOfStudyField } from "@/modules/onboarding/ui/components/field-of-study-field"
-import { ProfileEntryDialog } from "@/modules/onboarding/ui/components/profile-entry-dialog"
+import { EntryDialog } from "@/components/shared/entry-dialog"
 import { BORDERLESS_INPUT_CLASS } from "@/modules/onboarding/ui/components/profile-format"
 import { useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
 
@@ -84,7 +84,7 @@ export function EducationDialog({ editor, describe, assist, agent }: EducationDi
   )
 
   return (
-    <ProfileEntryDialog
+    <EntryDialog
       open={editor.isOpen}
       title={editor.isNew ? t("dialog.newTitle.education") : t("dialog.editTitle.education")}
       description={t("dialog.description.education")}
@@ -167,6 +167,6 @@ export function EducationDialog({ editor, describe, assist, agent }: EducationDi
           onCancel={close}
         />
       </form>
-    </ProfileEntryDialog>
+    </EntryDialog>
   )
 }

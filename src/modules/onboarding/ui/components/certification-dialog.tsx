@@ -14,7 +14,7 @@ import { PROFILE_LIMITS } from "@/modules/professional-profile/constants/profile
 import { monthOf } from "@/modules/professional-profile/validators/profile-dates"
 import type { CertificationInput, ProfessionalProfileValues } from "@/modules/professional-profile/validators/profile"
 import { EntryDialogFooter } from "@/modules/onboarding/ui/components/entry-dialog-footer"
-import { ProfileEntryDialog } from "@/modules/onboarding/ui/components/profile-entry-dialog"
+import { EntryDialog } from "@/components/shared/entry-dialog"
 import { BORDERLESS_INPUT_CLASS, useMonthLabel } from "@/modules/onboarding/ui/components/profile-format"
 import { useProfileIssueMessage } from "@/modules/onboarding/ui/components/profile-issue"
 
@@ -85,7 +85,7 @@ export function CertificationDialog({ editor, assist }: CertificationDialogProps
   )
 
   return (
-    <ProfileEntryDialog
+    <EntryDialog
       open={editor.isOpen}
       title={editor.isNew ? t("dialog.newTitle.certification") : t("dialog.editTitle.certification")}
       description={t("dialog.description.certification")}
@@ -175,6 +175,6 @@ export function CertificationDialog({ editor, assist }: CertificationDialogProps
           onCancel={editor.requestClose}
         />
       </form>
-    </ProfileEntryDialog>
+    </EntryDialog>
   )
 }

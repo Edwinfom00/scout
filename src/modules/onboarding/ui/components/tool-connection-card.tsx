@@ -33,7 +33,7 @@ import type { ConnectionAccess } from "@/modules/connections/@types"
 import type { ToolConnectionView } from "@/modules/onboarding/@types"
 import type { ToolConnectionsController } from "@/modules/onboarding/hooks/use-tool-connections"
 import { formatList } from "@/modules/onboarding/ui/components/career-objectives-format"
-import { ProfileEntryDialog } from "@/modules/onboarding/ui/components/profile-entry-dialog"
+import { EntryDialog } from "@/components/shared/entry-dialog"
 import { toolDisplayState, type ToolDisplayState } from "@/modules/onboarding/ui/components/tool-connection-state"
 import { ToolLogo } from "@/components/shared/tool-logo"
 import { useToolCopy } from "@/modules/onboarding/ui/components/tool-presentation"
@@ -190,7 +190,7 @@ export function ToolConnectionCard({ tool, agentName, controller, open, onOpenCh
         ) : null}
       </button>
 
-      <ProfileEntryDialog
+      <EntryDialog
         open={open}
         title={toolName}
         description={why}
@@ -393,7 +393,7 @@ export function ToolConnectionCard({ tool, agentName, controller, open, onOpenCh
             ) : null}
           </div>
         </div>
-      </ProfileEntryDialog>
+      </EntryDialog>
 
       <AlertDialog open={confirmDisconnect} onOpenChange={setConfirmDisconnect}>
         <AlertDialogContent className="rounded-md">

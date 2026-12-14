@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { SignedInAccount } from "@/modules/identity/@types"
 import type { ProfileOverview } from "@/modules/onboarding/@types"
-import { toSettingsProfile } from "@/modules/workspace/server/settings-profile"
+import { toSettingsProfile } from "@/modules/settings/server/settings-profile"
 
 const account: SignedInAccount = {
   name: "Edwin Fom",

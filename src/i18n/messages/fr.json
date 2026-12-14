@@ -618,17 +618,6 @@
         "fromCv": "Importé de votre CV"
       },
       "dialog": {
-        "breadcrumb": "Profil",
-        "close": "Fermer",
-        "expand": "Agrandir",
-        "collapse": "Réduire",
-        "draftPromptTitle": "Enregistrer cette entrée comme brouillon ?",
-        "draftPromptDescription": "Vous pourrez la terminer plus tard sur cet appareil.",
-        "discardPromptTitle": "Abandonner vos modifications ?",
-        "discardPromptDescription": "L'entrée garde ses informations précédentes.",
-        "discard": "Abandonner",
-        "saveDraft": "Enregistrer le brouillon",
-        "keepEditing": "Continuer",
         "newTitle": {
           "experience": "Nouveau poste",
           "education": "Nouvelle formation",
@@ -2236,43 +2225,406 @@
           "hint": "Recherchez un outil ou une app"
         }
       }
+    }
+  },
+  "entryDialog": {
+    "breadcrumb": "Profil",
+    "close": "Fermer",
+    "expand": "Agrandir",
+    "collapse": "Réduire",
+    "draftPromptTitle": "Enregistrer cette entrée comme brouillon ?",
+    "draftPromptDescription": "Vous pourrez la terminer plus tard sur cet appareil.",
+    "discardPromptTitle": "Abandonner vos modifications ?",
+    "discardPromptDescription": "L'entrée garde ses informations précédentes.",
+    "discard": "Abandonner",
+    "saveDraft": "Enregistrer le brouillon",
+    "keepEditing": "Continuer"
+  },
+  "settings": {
+    "metadataTitle": "Paramètres",
+    "noHeadline": "Pas encore de titre",
+    "currentRole": "{title} · {organization}",
+    "media": {
+      "uploading": "Envoi…",
+      "avatar": {
+        "label": "Changer la photo",
+        "change": "Changer la photo de profil"
+      },
+      "cover": {
+        "label": "Modifier la couverture",
+        "change": "Changer l’image de couverture"
+      },
+      "errors": {
+        "upload_failed": "L’image n’a pas pu être envoyée. Réessayez.",
+        "too_large": "Cette image est trop lourde.",
+        "unsupported": "Choisissez une image PNG, JPEG ou WebP."
+      }
     },
-    "settings": {
-      "metadataTitle": "Paramètres",
-      "noHeadline": "Pas encore de titre",
-      "currentRole": "{title} · {organization}",
-      "configurationTitle": "Votre configuration",
-      "configurationDescription": "Tout ce que vous avez choisi pendant l’onboarding. Ouvrez un élément pour le modifier ; chaque modification est enregistrée comme une nouvelle version.",
-      "media": {
-        "uploading": "Envoi…",
-        "avatar": {
-          "label": "Changer la photo",
-          "change": "Changer la photo de profil"
-        },
-        "cover": {
-          "label": "Modifier la couverture",
-          "change": "Changer l’image de couverture"
-        },
-        "errors": {
-          "upload_failed": "L’image n’a pas pu être envoyée. Réessayez.",
-          "too_large": "Cette image est trop lourde.",
-          "unsupported": "Choisissez une image PNG, JPEG ou WebP."
+    "name": {
+      "edit": "Modifier le nom",
+      "title": "Modifier le résumé",
+      "description": "Ce nom apparaît sur votre profil et dans le menu de votre compte.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "errors": {
+        "invalid_input": "Vérifiez les champs signalés.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous.",
+        "generic": "Votre nom n’a pas pu être enregistré. Réessayez."
+      },
+      "breadcrumb": "Profil"
+    },
+    "breadcrumb": "Paramètres",
+    "stageDialogDescription": "Modifiez cette partie de votre configuration. L’enregistrement crée une nouvelle version.",
+    "addTo": "Ajouter à {section}",
+    "editSection": "Modifier {section}",
+    "showAll": "Tout afficher ({count})",
+    "showLess": "Afficher moins",
+    "stages": {
+      "ai_consent": "Traitement par IA",
+      "persona": "Votre agent",
+      "professional_knowledge": "Profil professionnel",
+      "validated_cv": "CV principal",
+      "geography": "Où vous voulez travailler",
+      "career_objectives": "Objectifs de carrière",
+      "tool_connections": "Outils connectés"
+    },
+    "actions": {
+      "objectives": "Mes objectifs",
+      "agent": "Modifier l’agent",
+      "places": "Où je veux travailler"
+    },
+    "sections": {
+      "more": "+{count}",
+      "about": {
+        "title": "Infos",
+        "empty": "Pas encore de résumé. Ajoutez-en un pour présenter qui vous êtes aux recruteurs et à votre agent."
+      },
+      "experience": {
+        "title": "Expérience",
+        "empty": "Aucune expérience pour le moment.",
+        "present": "Aujourd’hui"
+      },
+      "education": {
+        "title": "Formation",
+        "empty": "Aucune formation pour le moment."
+      },
+      "skills": {
+        "title": "Compétences",
+        "empty": "Aucune compétence pour le moment.",
+        "count": "{count, plural, one {# compétence} other {# compétences}}"
+      },
+      "projects": {
+        "title": "Projets",
+        "open": "Ouvrir {name}",
+        "empty": "Aucun projet pour le moment."
+      },
+      "languages": {
+        "title": "Langues",
+        "empty": "Aucune langue pour le moment."
+      },
+      "certifications": {
+        "title": "Licences et certifications",
+        "issued": "Délivrée en {month}",
+        "empty": "Aucune licence ni certification pour le moment."
+      },
+      "objectives": {
+        "title": "Objectifs de carrière",
+        "version": "Version {version}",
+        "empty": "Aucun objectif de carrière pour le moment.",
+        "roles": "Postes visés",
+        "contracts": "Types de contrat",
+        "industries": "Secteurs",
+        "pay": "Rémunération",
+        "payRange": "De {minimum} à {target}",
+        "payMinimum": "Au moins {minimum}",
+        "payNotSet": "Non définie",
+        "dealBreakers": "Critères rédhibitoires",
+        "noDealBreakers": "Aucun"
+      },
+      "places": {
+        "title": "Où vous voulez travailler",
+        "version": "Version {version}",
+        "empty": "Aucun lieu pour le moment.",
+        "arrangements": "Modes de travail",
+        "destinations": "Destinations",
+        "remote": "Télétravail depuis",
+        "avoided": "Évités",
+        "relocation": "Déménagement",
+        "none": "Aucune",
+        "radius": "{km} km"
+      },
+      "tools": {
+        "title": "Outils connectés",
+        "caption": "{count, plural, =0 {Aucun outil connecté} one {# outil connecté} other {# outils connectés}}",
+        "empty": "Connectez les outils que votre agent peut utiliser pour votre recherche.",
+        "add": "Connecter un outil"
+      },
+      "resume": {
+        "title": "CV principal",
+        "approved": "Version {version} approuvée",
+        "open": "Ouvrir le PDF",
+        "empty": "Aucun CV approuvé pour le moment.",
+        "invalidated": "Votre profil a changé depuis la dernière approbation. Relisez et approuvez à nouveau votre CV."
+      },
+      "editEntry": "Modifier {name}"
+    },
+    "aside": {
+      "label": "Agent et consentement",
+      "agent": {
+        "title": "Votre agent",
+        "edit": "Modifier {name}",
+        "mode": "Mode {mode}",
+        "noMode": "Aucun mode choisi"
+      },
+      "ai": {
+        "title": "Traitement par IA",
+        "edit": "Modifier la décision sur le traitement par IA",
+        "granted": "Autorisé",
+        "declined": "Refusé",
+        "since": "Depuis le {date} · notice {version}",
+        "notDecided": "Non décidé"
+      },
+      "documents": {
+        "title": "Documents",
+        "caption": "Visibles par vous seul",
+        "policy": "Politique de délégation v{version}",
+        "agreement": "Accord de délégation IA {version}",
+        "approvedOn": "Approuvée le {date}",
+        "acceptedOn": "Accepté le {date}",
+        "draft": "Brouillon accepté pour test",
+        "notice": "Notice de confidentialité {version}",
+        "acknowledgedOn": "Confirmée le {date}"
+      },
+      "activation": {
+        "title": "Agent activé",
+        "on": "Activé le {date}",
+        "fingerprint": "Empreinte de préparation {fingerprint}"
+      }
+    },
+    "form": {
+      "breadcrumb": "Paramètres",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "delete": "Supprimer",
+      "errors": {
+        "invalid_input": "Certaines informations sont à corriger. Vérifiez les champs signalés.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous.",
+        "store_unavailable": "Vos modifications n’ont pas pu être enregistrées. Réessayez dans un instant.",
+        "unavailable": "Vos modifications n’ont pas pu être enregistrées. Réessayez dans un instant.",
+        "generic": "Une erreur est survenue. Réessayez."
+      }
+    },
+    "issues": {
+      "required": "Ce champ est obligatoire.",
+      "text_too_long": "Ce texte est trop long.",
+      "invalid_month": "Choisissez un mois et une année.",
+      "invalid_year": "Saisissez une année à quatre chiffres, par exemple 2019.",
+      "unknown_employment_type": "Choisissez un type de contrat dans la liste.",
+      "end_required": "Ajoutez une date de fin, ou indiquez que c’est votre poste actuel.",
+      "end_before_start": "La date de fin doit suivre la date de début.",
+      "date_in_future": "Cette date est dans le futur.",
+      "date_too_early": "Cette date est trop ancienne.",
+      "date_too_late": "Cette date est trop lointaine.",
+      "duplicate_entry": "Une autre entrée a les mêmes informations.",
+      "duplicate_skill": "Cette compétence figure déjà dans la liste.",
+      "too_many_entries": "Cette section contient trop d’entrées.",
+      "history_required": "Gardez au moins un poste ou une formation sur votre profil.",
+      "invalid_url": "Saisissez une adresse web complète, par exemple https://exemple.com."
+    },
+    "entries": {
+      "fields": {
+        "title": "Intitulé du poste",
+        "organization": "Entreprise ou organisation",
+        "employmentType": "Type de contrat",
+        "notSpecified": "Non précisé",
+        "location": "Lieu",
+        "current": "J’occupe actuellement ce poste",
+        "startMonth": "Date de début",
+        "endMonth": "Date de fin",
+        "summary": "Description",
+        "institution": "École",
+        "qualification": "Diplôme",
+        "fieldOfStudy": "Domaine d’études",
+        "startYear": "Année de début",
+        "endYear": "Année de fin (ou prévue)",
+        "projectName": "Nom du projet",
+        "projectRole": "Votre rôle",
+        "url": "Lien",
+        "certificationName": "Nom",
+        "issuer": "Organisme émetteur",
+        "issueMonth": "Date d’émission",
+        "expiryMonth": "Date d’expiration",
+        "credentialUrl": "URL de la certification",
+        "headline": "Titre",
+        "about": "Résumé"
+      },
+      "employmentTypes": {
+        "full_time": "Temps plein",
+        "part_time": "Temps partiel",
+        "contract": "Contrat à durée déterminée",
+        "freelance": "Indépendant",
+        "internship": "Stage",
+        "apprenticeship": "Alternance",
+        "volunteer": "Bénévolat"
+      },
+      "experiences": {
+        "addTitle": "Ajouter une expérience",
+        "editTitle": "Modifier l’expérience",
+        "description": "Ce poste est enregistré dans votre profil professionnel comme une nouvelle version."
+      },
+      "education": {
+        "addTitle": "Ajouter une formation",
+        "editTitle": "Modifier la formation",
+        "description": "Cette formation est enregistrée dans votre profil professionnel comme une nouvelle version."
+      },
+      "projects": {
+        "addTitle": "Ajouter un projet",
+        "editTitle": "Modifier le projet",
+        "description": "Ce projet est enregistré dans votre profil professionnel comme une nouvelle version."
+      },
+      "certifications": {
+        "addTitle": "Ajouter une licence ou certification",
+        "editTitle": "Modifier la licence ou certification",
+        "description": "Cette entrée est enregistrée dans votre profil professionnel comme une nouvelle version."
+      },
+      "about": {
+        "title": "Modifier les infos",
+        "description": "Votre titre et votre résumé vous présentent aux recruteurs et à votre agent.",
+        "hint": "Quelques phrases sur votre expérience, vos points forts et ce que vous recherchez."
+      },
+      "skills": {
+        "title": "Modifier les compétences",
+        "description": "Jusqu’à {max} compétences. Votre agent s’en sert pour trouver des postes.",
+        "add": "Ajouter",
+        "placeholder": "Compétence (par exemple : TypeScript)",
+        "remove": "Retirer {name}",
+        "count": "{count} sur {max}",
+        "outcomes": {
+          "empty": "Saisissez d’abord une compétence.",
+          "duplicate": "Cette compétence figure déjà dans la liste.",
+          "full": "Vous avez atteint le nombre maximal de compétences.",
+          "too_long": "Ce nom de compétence est trop long."
         }
       },
-      "name": {
-        "edit": "Modifier le nom",
-        "title": "Modifier le résumé",
-        "description": "Ce nom apparaît sur votre profil et dans le menu de votre compte.",
-        "firstName": "Prénom",
-        "lastName": "Nom",
-        "cancel": "Annuler",
-        "save": "Enregistrer",
-        "saving": "Enregistrement…",
-        "errors": {
-          "invalid_input": "Vérifiez les champs signalés.",
-          "unauthenticated": "Votre session a expiré. Reconnectez-vous.",
-          "generic": "Votre nom n’a pas pu être enregistré. Réessayez."
+      "languages": {
+        "title": "Modifier les langues",
+        "description": "Les langues que vous parlez et votre niveau.",
+        "name": "Langue",
+        "level": "Niveau",
+        "noLevel": "Sans niveau",
+        "add": "Ajouter une langue",
+        "remove": "Retirer {name}",
+        "levels": {
+          "native": "Langue maternelle ou bilingue",
+          "fluent": "Courant",
+          "professional": "Professionnel",
+          "conversational": "Intermédiaire",
+          "basic": "Notions"
         }
+      }
+    },
+    "places": {
+      "title": "Où vous voulez travailler",
+      "description": "Choisissez comment et où vous voulez travailler. L’enregistrement crée une nouvelle version.",
+      "arrangements": "Modes de travail",
+      "arrangement": {
+        "onsite": "Sur site",
+        "hybrid": "Hybride",
+        "remote": "Télétravail"
+      },
+      "destinations": "Destinations",
+      "searchDestination": "Rechercher un pays, une région ou une ville",
+      "noDestination": "Aucune destination pour le moment.",
+      "priorityOf": "Priorité de {name}",
+      "priority": {
+        "primary": "Principale",
+        "preferred": "Préférée",
+        "acceptable": "Acceptable"
+      },
+      "remote": "Télétravail depuis",
+      "searchCountry": "Rechercher un pays",
+      "noCountry": "Aucun pays pour le moment.",
+      "avoided": "Lieux à éviter",
+      "searchAvoided": "Rechercher un lieu à éviter",
+      "noAvoided": "Aucun lieu évité.",
+      "relocation": "Déménagement",
+      "stances": {
+        "willing": "Oui, je déménagerais",
+        "discuss": "Ouvert à en discuter",
+        "unwilling": "Non, je ne déménagerai pas",
+        "unknown": "Je ne sais pas encore"
+      },
+      "remove": "Retirer {name}",
+      "kinds": {
+        "country": "Pays",
+        "region": "Région",
+        "city": "Ville"
+      },
+      "issues": {
+        "required": "Ce champ est obligatoire.",
+        "invalid_value": "Vérifiez cette valeur.",
+        "too_many": "Il y a trop d’entrées ici.",
+        "unknown_country": "Ce pays n’est pas reconnu.",
+        "place_not_found": "Ce lieu est introuvable.",
+        "invalid_coordinates": "Ce lieu n’a pas pu être localisé.",
+        "radius_required": "Choisissez un rayon.",
+        "radius_not_allowed": "Un rayon n’est pas autorisé ici.",
+        "radius_out_of_range": "Le rayon est hors limites.",
+        "arrangements_required": "Choisissez au moins un mode de travail.",
+        "arrangement_not_accepted": "Activez d’abord ce mode de travail ci-dessus.",
+        "location_required": "Ajoutez au moins une destination pour le travail sur site ou hybride.",
+        "remote_countries_required": "Ajoutez au moins un pays depuis lequel vous pouvez télétravailler.",
+        "remote_not_accepted": "Activez le télétravail pour ajouter des pays.",
+        "relocation_countries_not_allowed": "Les pays ne s’appliquent que si vous êtes ouvert à déménager.",
+        "duplicate_location": "Ce lieu figure deux fois.",
+        "duplicate_country": "Ce pays figure deux fois.",
+        "conflicting_location": "Ce lieu est à la fois une destination et un lieu évité."
+      }
+    },
+    "vocabulary": {
+      "rolePriority": {
+        "primary": "Principal",
+        "preferred": "Préféré",
+        "acceptable": "Acceptable"
+      },
+      "seniority": {
+        "entry": "Débutant",
+        "junior": "Junior",
+        "mid": "Confirmé",
+        "senior": "Senior",
+        "lead": "Lead",
+        "principal": "Principal",
+        "manager": "Manager",
+        "director": "Directeur",
+        "executive": "Dirigeant"
+      },
+      "employment": {
+        "full_time": "Temps plein",
+        "part_time": "Temps partiel",
+        "contract": "CDD ou mission",
+        "freelance": "Freelance",
+        "temporary": "Intérim",
+        "internship": "Stage",
+        "apprenticeship": "Alternance"
+      },
+      "payPeriod": {
+        "year": "par an",
+        "month": "par mois",
+        "day": "par jour",
+        "hour": "par heure"
+      },
+      "access": {
+        "read": "Lire",
+        "act": "Agir"
+      },
+      "mode": {
+        "discovery": "Découverte",
+        "copilot": "Copilote",
+        "autopilot": "Pilote automatique"
       }
     }
   }

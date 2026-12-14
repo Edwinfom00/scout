@@ -28,7 +28,6 @@ import {
 } from "@/modules/onboarding/constants/journey";
 import {
   getAutonomyInputs,
-  getOnboardingOverview,
 } from "@/modules/onboarding/server/queries";
 import {
   catalogSlugsOf,
@@ -39,7 +38,6 @@ import type {
   OverviewConnections,
   OverviewFeed,
   OverviewProfile,
-  Settings,
 } from "@/modules/workspace/@types";
 import { toOverviewAside } from "@/modules/workspace/server/overview-aside";
 import {
@@ -47,7 +45,6 @@ import {
   type FeedSources,
 } from "@/modules/workspace/server/overview-feed";
 import { toOverviewProfile } from "@/modules/workspace/server/overview-profile";
-import { toSettingsProfile } from "@/modules/workspace/server/settings-profile";
 
 async function toolNamesOf(toolkits: readonly string[]) {
   const described = await describeCatalogToolkits(
@@ -149,16 +146,5 @@ export async function getOverviewConnections(): Promise<OverviewConnections | nu
         : personaCatalog.defaults.displayName,
     avatarImage: agent?.avatarImage || null,
     accent: agent?.accent ?? null,
-  };
-}
-
-export async function getSettings(): Promise<Settings> {
-  const [account, onboarding] = await Promise.all([
-    getSignedInAccountOrRedirect(),
-    getOnboardingOverview(),
-  ]);
-  return {
-    profile: toSettingsProfile(account, onboarding.profile),
-    onboarding,
   };
 }

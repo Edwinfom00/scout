@@ -15,7 +15,7 @@ type AccountMediaButtonProps = {
 }
 
 export function AccountMediaButton({ kind, className, errorClassName, children }: AccountMediaButtonProps) {
-  const t = useTranslations("workspace.settings.media")
+  const t = useTranslations("settings.media")
   const { inputRef, choose, onFileChange, isUploading, error } = useAccountMediaUpload(kind)
 
   return (
