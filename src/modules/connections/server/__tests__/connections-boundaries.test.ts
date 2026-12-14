@@ -24,11 +24,11 @@ describe("connections boundaries", () => {
     expect([...new Set(dependencies)].filter((name) => name !== "connections")).toEqual([])
   })
 
-  it("is read only by onboarding", () => {
+  it("is read only by onboarding and the workspace overview", () => {
     const readers = sourceFiles(MODULES_ROOT)
       .filter((file) => importedModules(file).includes("connections"))
       .map((file) => relative(MODULES_ROOT, file).split(sep)[0])
-    expect([...new Set(readers)].filter((reader) => !["connections", "onboarding"].includes(reader))).toEqual([])
+    expect([...new Set(readers)].filter((reader) => !["connections", "onboarding", "workspace"].includes(reader))).toEqual([])
   })
 
   it("marks every server file as server-only", () => {

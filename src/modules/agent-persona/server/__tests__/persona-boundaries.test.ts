@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 
 const MODULES_ROOT = join(process.cwd(), "src", "modules")
 
-const PERSONA_READERS = ["agent-persona", "onboarding"]
+const PERSONA_READERS = ["agent-persona", "onboarding", "workspace"]
 
 const PERSONA_FORBIDDEN_DEPENDENCIES = [
   "consent",
@@ -44,7 +44,7 @@ describe("agent persona boundaries", () => {
     expect(violations).toEqual([])
   })
 
-  it("is read only by onboarding, never by a decision module", () => {
+  it("is read only by onboarding and the workspace overview, never by a decision module", () => {
     const readers = sourceFiles(MODULES_ROOT)
       .filter((file) => importedModules(file).includes("agent-persona"))
       .map(moduleOf)
