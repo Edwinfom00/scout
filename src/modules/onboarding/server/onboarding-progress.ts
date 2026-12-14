@@ -82,6 +82,8 @@ const TOOL_CONNECTIONS_STAGE_STATES: Record<ToolConnectionsStageState, Onboardin
 }
 
 const AUTONOMY_STAGE_STATES: Record<AutonomyStageState, OnboardingStageState> = {
+  policy_approved: "completed",
+  policy_invalidated: "invalidated",
   boundaries_set: "in_progress",
   in_progress: "in_progress",
   not_started: "not_started",

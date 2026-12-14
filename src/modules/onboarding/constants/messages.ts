@@ -50,6 +50,12 @@ export const AUTONOMY_STAGE_ERRORS = [
   "store_unavailable",
   "autopilot_required",
   "connection_not_eligible",
+  "boundaries_incomplete",
+  "policy_below_minimum",
+  "policy_not_found",
+  "policy_outdated",
+  "policy_hash_mismatch",
+  "acknowledgements_incomplete",
 ] as const
 
 export const PROFILE_ASSIST_ERRORS = [

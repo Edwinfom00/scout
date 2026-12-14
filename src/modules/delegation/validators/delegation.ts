@@ -8,6 +8,7 @@ import {
   ACTION_CONNECTIONS,
   DELEGATION_MODES,
 } from "@/modules/delegation/constants/delegation"
+import { POLICY_LANGUAGES, POLICY_MATERIAL_SECTIONS } from "@/modules/delegation/constants/policy"
 
 export function connectionsOf(actionClass: ActionClassKey): readonly ActionConnection[] {
   return ACTION_CLASSES.find((entry) => entry.actionClass === actionClass)?.connections ?? []
@@ -35,3 +36,15 @@ export const decideActionClassSchema = z
         : input.dailyLimit === null || input.dailyLimit === undefined,
     { path: ["dailyLimit"] },
   )
+
+export const policyVersionIdSchema = z.uuid()
+
+export const generatePolicySchema = z.object({ language: z.enum(POLICY_LANGUAGES) }).strict()
+
+export const approvePolicySchema = z
+  .object({
+    policyVersionId: policyVersionIdSchema,
+    contentHash: z.string().regex(/^[0-9a-f]{64}$/),
+    acknowledgedSections: z.array(z.enum(POLICY_MATERIAL_SECTIONS)).max(POLICY_MATERIAL_SECTIONS.length),
+  })
+  .strict()

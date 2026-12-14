@@ -49,6 +49,7 @@ function CurrentStage({ overview }: { overview: OnboardingOverview }) {
           geography={overview.geography}
           careerObjectives={overview.careerObjectives}
           toolConnections={overview.toolConnections}
+          autonomy={overview.autonomy}
         />
       )
   }

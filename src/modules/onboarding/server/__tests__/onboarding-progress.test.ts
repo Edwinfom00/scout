@@ -264,6 +264,35 @@ describe("isStageUnlocked", () => {
     }
   })
 
+  it("completes autonomy boundaries once the current policy is approved and makes the agreement current", () => {
+    const progress = deriveOnboardingProgress({
+      ...THROUGH_PROFILE,
+      validatedCv: "approved",
+      geography: "confirmed",
+      careerObjectives: "confirmed",
+      toolConnections: "decided",
+      autonomyBoundaries: "policy_approved",
+    })
+    expect(progress.stages[8]).toEqual({ key: "autonomy_boundaries", state: "completed", available: true })
+    expect(progress.currentStage).toBe("agreement")
+    expect(isStageUnlocked(progress, "agreement")).toBe(true)
+    expect(progress.stages[9]).toEqual({ key: "agreement", state: "not_started", available: false })
+  })
+
+  it("invalidates autonomy boundaries when an approved policy no longer matches", () => {
+    const progress = deriveOnboardingProgress({
+      ...THROUGH_PROFILE,
+      validatedCv: "approved",
+      geography: "confirmed",
+      careerObjectives: "confirmed",
+      toolConnections: "decided",
+      autonomyBoundaries: "policy_invalidated",
+    })
+    expect(progress.stages[8]).toEqual({ key: "autonomy_boundaries", state: "invalidated", available: true })
+    expect(progress.currentStage).toBe("autonomy_boundaries")
+    expect(isStageUnlocked(progress, "agreement")).toBe(false)
+  })
+
   it("unlocks autonomy boundaries only once tool connections are decided", () => {
     const objectivesDone = {
       ...THROUGH_PROFILE,

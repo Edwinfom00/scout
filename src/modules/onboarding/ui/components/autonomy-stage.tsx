@@ -1,14 +1,14 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { CheckIcon, FileClockIcon, GaugeIcon, MailIcon, ShieldCheckIcon } from "lucide-react"
+import { CheckIcon, GaugeIcon, MailIcon, ScrollTextIcon, ShieldCheckIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { cn } from "@/lib/utils"
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { useAutonomyBoundaries } from "@/modules/onboarding/hooks/use-autonomy-boundaries"
 import { AutonomyActionClasses } from "@/modules/onboarding/ui/components/autonomy-action-classes"
 import { AutonomyModePicker } from "@/modules/onboarding/ui/components/autonomy-mode-picker"
+import { AutonomyPolicy } from "@/modules/onboarding/ui/components/autonomy-policy"
 import { AutonomyTemplates } from "@/modules/onboarding/ui/components/autonomy-templates"
 import { PERSONA_ACCENT_CLASS, personaAccentStyle } from "@/modules/onboarding/ui/components/persona-accent"
 import { StageHeader } from "@/modules/onboarding/ui/components/stage-header"
@@ -65,7 +65,7 @@ export function AutonomyStage({ autonomy, persona }: AutonomyStageProps) {
     (controller.view.mode?.mode !== "autopilot" ||
       controller.view.actionClasses.every((entry) => !entry.eligible || entry.decision !== null))
   const templatesSet = controller.view.templates.every((template) => template.reviewed)
-  const boundariesSet = controller.view.state === "boundaries_set"
+  const policyApproved = controller.view.policy.state === "approved"
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -85,13 +85,14 @@ export function AutonomyStage({ autonomy, persona }: AutonomyStageProps) {
         description={ta("description", { name: agentName })}
       />
 
-      <div className="grid grid-cols-3 border-y py-3" aria-label={ta("ledger.label")}>
+      <div className="grid grid-cols-2 gap-y-3 border-y py-3 sm:grid-cols-4" aria-label={ta("ledger.label")}>
         {[
           [ta("ledger.mode"), modeSet],
           [ta("ledger.actions"), actionsSet],
           [ta("ledger.templates"), templatesSet],
+          [ta("ledger.policy"), policyApproved],
         ].map(([label, done], index) => (
-          <div key={String(label)} className={cn("flex min-w-0 flex-col gap-1 px-3", index > 0 && "border-l")}>
+          <div key={String(label)} className={cn("flex min-w-0 flex-col gap-1 px-3", index % 2 === 1 && "border-l", index > 1 && "sm:border-l")}>
             <span className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">0{index + 1}</span>
             <span className="flex items-center gap-1.5 text-xs font-medium sm:text-sm">
               {done ? <CheckIcon aria-hidden="true" className="size-3.5 shrink-0 text-(--persona-accent)" /> : null}
@@ -131,13 +132,15 @@ export function AutonomyStage({ autonomy, persona }: AutonomyStageProps) {
         <AutonomyTemplates controller={controller} defaultLanguage={autonomy.defaultLanguage} preview={autonomy.preview} />
       </BoundarySection>
 
-      <Alert className={cn("rounded-md", boundariesSet && "border-(--persona-accent)/30 bg-(--persona-accent)/5")}>
-        {boundariesSet ? <CheckIcon aria-hidden="true" /> : <FileClockIcon aria-hidden="true" />}
-        <AlertTitle>{boundariesSet ? ta("policy.readyTitle") : ta("policy.pendingTitle")}</AlertTitle>
-        <AlertDescription>
-          {boundariesSet ? ta("policy.readyDescription") : ta("policy.pendingDescription")}
-        </AlertDescription>
-      </Alert>
+      <BoundarySection
+        number="04"
+        icon={<ScrollTextIcon aria-hidden="true" className="size-4" />}
+        title={ta("policy.title")}
+        description={ta("policy.sectionDescription", { name: agentName })}
+        done={policyApproved}
+      >
+        <AutonomyPolicy controller={controller} />
+      </BoundarySection>
     </div>
   )
 }

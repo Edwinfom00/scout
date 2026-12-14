@@ -169,6 +169,20 @@
       "when": 1796988585615,
       "tag": "0023_true_logan",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797237372284,
+      "tag": "0024_delegation_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797237377461,
+      "tag": "0025_delegation_policy_immutability",
+      "breakpoints": true
     }
   ]
 }

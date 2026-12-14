@@ -3,8 +3,8 @@ import enMessages from "@/i18n/messages/en.json"
 import frMessages from "@/i18n/messages/fr.json"
 import type { ResumeContent, ResumeLanguage, ResumeSection, ResumeTemplateDesign } from "@/modules/resume/@types"
 import { RESUME_LABELS, RESUME_TEMPLATES } from "@/modules/resume/constants/templates"
-import { A4 } from "@/modules/resume/server/pdf-document"
-import { measureText, type PdfFont } from "@/modules/resume/server/pdf-fonts"
+import { A4 } from "@/lib/pdf/pdf-document"
+import { measureText, type PdfFont } from "@/lib/pdf/pdf-fonts"
 import {
   flowLines,
   renderLayout,
@@ -12,7 +12,7 @@ import {
   type LayoutLine,
   type TextRun,
   type TextStyle,
-} from "@/modules/resume/server/pdf-layout"
+} from "@/lib/pdf/pdf-layout"
 
 const SEPARATOR = " · "
 const RANGE_SEPARATOR = " – "

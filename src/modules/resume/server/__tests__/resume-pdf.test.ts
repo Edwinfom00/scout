@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import type { ResumeContent } from "@/modules/resume/@types"
-import { encodeWinAnsi, isWinAnsiEncodable, measureText } from "@/modules/resume/server/pdf-fonts"
+import { encodeWinAnsi, isWinAnsiEncodable, measureText } from "@/lib/pdf/pdf-fonts"
 import { composeResumeContent } from "@/modules/resume/server/resume-content"
-import { wrapText } from "@/modules/resume/server/pdf-layout"
+import { wrapText } from "@/lib/pdf/pdf-layout"
 import {
   fieldOfStudyLabel,
   formatMonth,

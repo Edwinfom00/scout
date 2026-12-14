@@ -2,11 +2,22 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { CircleCheckIcon, CircleSlashIcon, CompassIcon, EarthIcon, FileCheckIcon, IdCardIcon, LockIcon, PlugZapIcon } from "lucide-react"
+import {
+  CircleCheckIcon,
+  CircleSlashIcon,
+  CompassIcon,
+  EarthIcon,
+  FileCheckIcon,
+  IdCardIcon,
+  LockIcon,
+  PlugZapIcon,
+  ScrollTextIcon,
+} from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
+import { policyFileRoute } from "@/modules/onboarding/constants/routes"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
 import { CareerObjectivesStage } from "@/modules/onboarding/ui/components/career-objectives-stage"
 import { GeographyStage } from "@/modules/onboarding/ui/components/geography-stage"
@@ -28,6 +39,7 @@ type NextStagePendingProps = Pick<
   | "geography"
   | "careerObjectives"
   | "toolConnections"
+  | "autonomy"
 >
 
 type EditedStage =
@@ -71,6 +83,7 @@ export function NextStagePending({
   geography,
   careerObjectives,
   toolConnections,
+  autonomy,
 }: NextStagePendingProps) {
   const t = useTranslations("onboarding")
   const format = useFormatter()
@@ -87,6 +100,8 @@ export function NextStagePending({
   const geographicTarget = geography.view.current
   const objectives = careerObjectives.view.current
   const connections = toolConnections.view.state === "decided" ? tallyToolConnections(toolConnections.view) : null
+  const policy = autonomy.view.policy
+  const policyApproval = policy.state === "approved" ? policy.approval : null
 
   if (editedStage === "ai_consent") {
     return (
@@ -327,11 +342,27 @@ export function NextStagePending({
             </Button>
           </Receipt>
         ) : null}
+        {policyApproval && policy.latest ? (
+          <Receipt
+            icon={<ScrollTextIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />}
+            title={t("next.policyReceipt", { version: policyApproval.version })}
+            detail={t("next.receiptAt", { date: formatDate(policyApproval.approvedAt) })}
+          >
+            <Button
+              variant="link"
+              className="h-auto self-start p-0 text-sm"
+              nativeButton={false}
+              render={<a href={policyFileRoute(policy.latest.id)} download />}
+            >
+              {t("next.downloadPolicy")}
+            </Button>
+          </Receipt>
+        ) : null}
         <div className="flex items-start gap-3 rounded-lg border border-dashed p-4">
           <LockIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium">
-              {t("shell.stepNumber", { number: "09" })} · {t("stages.autonomy_boundaries")}
+              {t("shell.stepNumber", { number: "10" })} · {t("stages.agreement")}
             </p>
             <p className="text-sm text-muted-foreground">{t("next.comingSoon")}</p>
           </div>

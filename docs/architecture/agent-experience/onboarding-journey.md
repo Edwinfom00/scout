@@ -128,6 +128,8 @@ Personality and persona settings are not inputs to the generated policy's author
 
 **Implemented in part (M2.14):** the initial mode, separate provisional email-send action-class decisions for eligible Gmail and Outlook connections, and four versioned English/French communication templates with resolved previews and mode eligibility ([ADR 0042](../decisions/0042-autonomy-boundaries-and-templates.md)). The generated policy, canonical rendering, export, full review, and approval are not built, so stage 8 remains in progress after these boundaries are set.
 
+**Implemented (M2.15):** a deterministic sixteen-section policy generated from the confirmed records and boundaries, stored as an immutable version with input and content fingerprints, rendered as an A4 PDF of at least ten pages with export, shown in full in a reader with read tracking, and approved by exact version and hash after acknowledging the communication, connected tools, authority matrix, and required confirmations sections. Approval completes stage 8; a later input change makes the policy outdated and invalidates the stage until a new version is approved. The policy is written in English or French from the app locale ([ADR 0043](../decisions/0043-delegation-policy-generation-and-approval.md)).
+
 ## 8. Stage 9: agreement
 
 Unchanged from M0.6. The current professionally reviewed AI Delegation Agreement is shown in full with export and accepted affirmatively.

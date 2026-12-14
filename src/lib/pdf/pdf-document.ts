@@ -1,6 +1,6 @@
 import "server-only"
 import { deflateSync } from "node:zlib"
-import { encodeWinAnsi, type PdfFont } from "@/modules/resume/server/pdf-fonts"
+import { encodeWinAnsi, type PdfFont } from "@/lib/pdf/pdf-fonts"
 
 export const A4 = { width: 595.28, height: 841.89 } as const
 

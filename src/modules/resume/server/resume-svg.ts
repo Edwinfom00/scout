@@ -1,8 +1,8 @@
 import "server-only"
 import type { ResumeContent } from "@/modules/resume/@types"
-import type { PdfColor } from "@/modules/resume/server/pdf-document"
-import type { PdfFont } from "@/modules/resume/server/pdf-fonts"
-import { paginate, type LayoutItem } from "@/modules/resume/server/pdf-layout"
+import type { PdfColor } from "@/lib/pdf/pdf-document"
+import type { PdfFont } from "@/lib/pdf/pdf-fonts"
+import { paginate, type LayoutItem } from "@/lib/pdf/pdf-layout"
 import { composeResumeLayout } from "@/modules/resume/server/resume-pdf"
 
 const FONT_FAMILY = "Helvetica, Arial, sans-serif"

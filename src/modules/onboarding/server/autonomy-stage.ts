@@ -1,9 +1,9 @@
 import "server-only"
 import type { ToolConnectionsStatus } from "@/modules/connections/@types"
-import type { DelegationError, DelegationStatus } from "@/modules/delegation/@types"
+import type { DelegationError, DelegationStatus, PolicyError, PolicyStatus } from "@/modules/delegation/@types"
 import { ACTION_CONNECTIONS } from "@/modules/delegation/constants/delegation"
 import type { EligibleConnections } from "@/modules/delegation/server/delegation-service"
-import type { AutonomyStageError, AutonomyStageState, AutonomyStageView } from "@/modules/onboarding/@types"
+import type { AutonomyStageError, AutonomyStageState, AutonomyStageView, PolicyView } from "@/modules/onboarding/@types"
 import type { TemplatesError, TemplatesStatus } from "@/modules/templates/@types"
 
 export const DELEGATION_TO_STAGE_ERRORS: Record<DelegationError, AutonomyStageError> = {
@@ -12,6 +12,18 @@ export const DELEGATION_TO_STAGE_ERRORS: Record<DelegationError, AutonomyStageEr
   delegation_store_unavailable: "store_unavailable",
   autopilot_required: "autopilot_required",
   connection_not_eligible: "connection_not_eligible",
+}
+
+export const POLICY_TO_STAGE_ERRORS: Record<PolicyError, AutonomyStageError> = {
+  invalid_input: "invalid_input",
+  unauthenticated: "unauthenticated",
+  policy_store_unavailable: "store_unavailable",
+  boundaries_incomplete: "boundaries_incomplete",
+  policy_below_minimum: "policy_below_minimum",
+  policy_not_found: "policy_not_found",
+  policy_outdated: "policy_outdated",
+  policy_hash_mismatch: "policy_hash_mismatch",
+  acknowledgements_incomplete: "acknowledgements_incomplete",
 }
 
 export const TEMPLATES_TO_STAGE_ERRORS: Record<
@@ -28,15 +40,45 @@ export function eligibleActionConnectionsOf(status: ToolConnectionsStatus): Elig
     .map(({ tool, latest }) => ({ connection: tool.toolkit as (typeof ACTION_CONNECTIONS)[number], connectionRecordId: latest!.id }))
 }
 
-export function autonomyStateOf(delegation: DelegationStatus, templates: TemplatesStatus): AutonomyStageState {
-  if (delegation.state === "set" && templates.state === "reviewed") return "boundaries_set"
+export function autonomyStateOf(delegation: DelegationStatus, templates: TemplatesStatus, policy: PolicyStatus): AutonomyStageState {
+  const boundariesSet = delegation.state === "set" && templates.state === "reviewed"
+  if (boundariesSet && policy.state === "approved") return "policy_approved"
+  if (policy.previouslyApproved) return "policy_invalidated"
+  if (boundariesSet) return "boundaries_set"
   if (delegation.state === "not_started" && templates.state === "not_reviewed") return "not_started"
   return "in_progress"
 }
 
-export function toAutonomyStageView(delegation: DelegationStatus, templates: TemplatesStatus): AutonomyStageView {
+export function toPolicyView(policy: PolicyStatus): PolicyView {
   return {
-    state: autonomyStateOf(delegation, templates),
+    state: policy.state,
+    previouslyApproved: policy.previouslyApproved,
+    latest: policy.latest
+      ? {
+          id: policy.latest.id,
+          version: policy.latest.version,
+          language: policy.latest.language,
+          contentHash: policy.latest.contentHash,
+          pageCount: policy.latest.pageCount,
+          wordCount: policy.latest.wordCount,
+          generatedAt: policy.latest.createdAt,
+          document: policy.latest.document,
+        }
+      : null,
+    approval: policy.approval
+      ? {
+          version: policy.approval.policyVersion,
+          approvedAt: policy.approval.createdAt,
+          acknowledgedSections: policy.approval.acknowledgedSections,
+        }
+      : null,
+  }
+}
+
+export function toAutonomyStageView(delegation: DelegationStatus, templates: TemplatesStatus, policy: PolicyStatus): AutonomyStageView {
+  return {
+    state: autonomyStateOf(delegation, templates, policy),
+    policy: toPolicyView(policy),
     mode: delegation.mode ? { mode: delegation.mode.mode, selectedAt: delegation.mode.createdAt } : null,
     actionClasses: delegation.actionClasses.map((entry) => ({
       actionClass: entry.actionClass,

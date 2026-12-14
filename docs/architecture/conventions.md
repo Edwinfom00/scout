@@ -86,6 +86,7 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | `src/components/ui/` | Generated shadcn/ui primitives ([ADR 0014](decisions/0014-ui-styling-and-component-foundation.md)) |
 | `src/components/`, `src/hooks/`, `src/lib/` | Genuinely shared UI, client hooks, and utilities |
 | `src/lib/ai/` | The [assistant AI center](assistant-ai.md): the only code that imports `ai` or `@ai-sdk/*`; feature modules define actions on it |
+| `src/lib/pdf/` | The dependency-free PDF engine: WinAnsi fonts and metrics, PDF objects, and generic flow layout with pagination, shared by the resume and delegation policy renderers ([ADR 0043](decisions/0043-delegation-policy-generation-and-approval.md)) |
 | `src/lib/trigger/` | The durable dispatch port, the run access port (run-scoped realtime read tokens), their Trigger.dev adapters, the in-memory fakes, and payload helpers; with `src/trigger/` and `trigger.config.ts`, the only code that imports `@trigger.dev/*` |
 | `src/lib/uploadthing/` | The file storage port, its UploadThing adapter, the in-memory fake, the private upload route builder, the `/api/uploadthing` handler factory, and typed client components; with `src/app/api/uploadthing/` and module route files, the only code that imports `uploadthing` or `@uploadthing/*` |
 | `src/trigger/<module>/<task>.ts` | Thin Trigger.dev task entrypoints with ids `<module>.<task>`, delegating to the owning module (first tasks: `src/trigger/resume/`, [ADR 0033](decisions/0033-validated-resume-stage-backend.md)) |

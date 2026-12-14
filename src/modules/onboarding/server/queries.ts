@@ -16,13 +16,11 @@ import {
   getToolConnectionsStatus,
   isConnectionBrokerConfigured,
 } from "@/modules/connections/server/queries"
-import { getDelegationStatus } from "@/modules/delegation/server/queries"
-import { getGeographyGate, getGeographyStatus } from "@/modules/geography/server/queries"
-import {
-  getCareerObjectivesGate,
-  getCareerObjectivesStatus,
-  listCurrencies,
-} from "@/modules/targeting/server/queries"
+import type { DelegationStatus, PolicyContext, PolicyStatus } from "@/modules/delegation/@types"
+import type { EligibleConnections } from "@/modules/delegation/server/delegation-service"
+import { getDelegationStatus, getPolicyStatus } from "@/modules/delegation/server/queries"
+import { getGeographyStatus } from "@/modules/geography/server/queries"
+import { getCareerObjectivesStatus, listCurrencies } from "@/modules/targeting/server/queries"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 import type {
@@ -51,6 +49,7 @@ import {
   toCurrencyChoices,
 } from "@/modules/onboarding/server/career-objectives-stage"
 import { autonomyStateOf, eligibleActionConnectionsOf, toAutonomyStageView } from "@/modules/onboarding/server/autonomy-stage"
+import { toPolicyContext, type PolicyContextSources } from "@/modules/onboarding/server/policy-context"
 import { toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import { catalogSlugsOf, toToolConnectionsStageView } from "@/modules/onboarding/server/tool-connections-stage"
 import {
@@ -129,6 +128,21 @@ function templateLanguageOf(locale: string): TemplateLanguage {
   return (TEMPLATE_LANGUAGES as readonly string[]).includes(locale) ? (locale as TemplateLanguage) : "en"
 }
 
+type AutonomyRecords = { delegation: DelegationStatus; policy: PolicyStatus }
+
+async function loadAutonomyRecords(
+  userId: string,
+  sources: PolicyContextSources,
+): Promise<AutonomyRecords | null> {
+  const eligible: EligibleConnections = eligibleActionConnectionsOf(sources.connections)
+  const [delegation, policy] = await Promise.all([
+    getDelegationStatus(userId, eligible),
+    getPolicyStatus(userId, toPolicyContext(sources), eligible),
+  ])
+  if (!delegation.ok || !policy.ok) return null
+  return { delegation: delegation.value, policy: policy.value }
+}
+
 function presentText(value: string | null | undefined) {
   const trimmed = value?.trim()
   return trimmed ? trimmed : undefined
@@ -183,14 +197,22 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   ) {
     throw new OnboardingStateUnavailableError()
   }
-  const delegation = await getDelegationStatus(session.user.id, eligibleActionConnectionsOf(connections.value))
-  if (!delegation.ok) throw new OnboardingStateUnavailableError()
-
   const noticeStatus = statuses.value.find(
     (status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND,
   )
   const noticeState = toBaseNoticeState(noticeStatus?.state ?? "not_accepted")
   const aiConsentState = toAiConsentState(aiStatus.value.state)
+  const autonomy = await loadAutonomyRecords(session.user.id, {
+    holderName: session.user.name,
+    aiConsent: aiConsentState,
+    profile: profileStatus.value,
+    resumeGate: resume.value.gate,
+    objectives: objectives.value,
+    geography: geography.value,
+    connections: connections.value,
+    templates: templates.value,
+  })
+  if (autonomy === null) throw new OnboardingStateUnavailableError()
   const document = getLegalDocumentForReview(BASE_NOTICE_DOCUMENT_KIND)
   const aiNotice = getAiProcessingNoticeForReview()
   const aiDecision = aiStatus.value.decision
@@ -208,7 +230,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       geography: geography.value.state,
       careerObjectives: objectives.value.state,
       toolConnections: connections.value.state,
-      autonomyBoundaries: autonomyStateOf(delegation.value, templates.value),
+      autonomyBoundaries: autonomyStateOf(autonomy.delegation, templates.value, autonomy.policy),
     }),
     noticeState,
     acknowledgement:
@@ -263,7 +285,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       available: isConnectionBrokerConfigured(),
     },
     autonomy: {
-      view: toAutonomyStageView(delegation.value, templates.value),
+      view: toAutonomyStageView(autonomy.delegation, templates.value, autonomy.policy),
       preview: {
         my_name: presentText(session.user.name),
         my_headline: presentText(profileStatus.value.state === "confirmed" ? profileStatus.value.current.facts.headline : null),
@@ -274,17 +296,51 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   }
 }
 
-export async function getOnboardingProgress(userId: string): Promise<OnboardingProgress | null> {
-  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geographyGate, objectivesGate, connections, templates] = await Promise.all([
+export type OnboardingUser = { id: string; name?: string | null }
+
+export type AutonomyInputs = {
+  sources: PolicyContextSources
+  context: PolicyContext | null
+  eligible: EligibleConnections
+}
+
+export async function getAutonomyInputs(user: OnboardingUser): Promise<AutonomyInputs | null> {
+  const [aiStatus, profileStatus, resumeGate, geography, objectives, connections, templates] = await Promise.all([
+    getMyAiProcessingStatus(),
+    getMyProfileStatus(),
+    getMasterResumeGate(user.id),
+    getGeographyStatus(user.id),
+    getCareerObjectivesStatus(user.id),
+    getToolConnectionsStatus(user.id),
+    getTemplatesStatus(user.id),
+  ])
+  if (!aiStatus.ok || !profileStatus.ok || !resumeGate.ok || !geography.ok || !objectives.ok || !connections.ok || !templates.ok) {
+    return null
+  }
+  const sources: PolicyContextSources = {
+    holderName: user.name ?? null,
+    aiConsent: toAiConsentState(aiStatus.value.state),
+    profile: profileStatus.value,
+    resumeGate: resumeGate.value,
+    objectives: objectives.value,
+    geography: geography.value,
+    connections: connections.value,
+    templates: templates.value,
+  }
+  return { sources, context: toPolicyContext(sources), eligible: eligibleActionConnectionsOf(connections.value) }
+}
+
+export async function getOnboardingProgress(user: OnboardingUser): Promise<OnboardingProgress | null> {
+  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geography, objectives, connections, templates] = await Promise.all([
     getMyConsentStatus(),
     getMyAiProcessingStatus(),
     getMyPersonaStatus(),
     getMyProfileStatus(),
-    getMasterResumeGate(userId),
-    getGeographyGate(userId),
-    getCareerObjectivesGate(userId),
-    getToolConnectionsStatus(userId),
-    getTemplatesStatus(userId),
+    getMasterResumeGate(user.id),
+    getGeographyStatus(user.id),
+    getCareerObjectivesStatus(user.id),
+    getToolConnectionsStatus(user.id),
+    getTemplatesStatus(user.id),
   ])
   if (
     !statuses.ok ||
@@ -292,26 +348,36 @@ export async function getOnboardingProgress(userId: string): Promise<OnboardingP
     !personaStatus.ok ||
     !profileStatus.ok ||
     !resumeGate.ok ||
-    !geographyGate.ok ||
-    !objectivesGate.ok ||
+    !geography.ok ||
+    !objectives.ok ||
     !connections.ok ||
     !templates.ok
   ) {
     return null
   }
-  const delegation = await getDelegationStatus(userId, eligibleActionConnectionsOf(connections.value))
-  if (!delegation.ok) return null
+  const aiConsent = toAiConsentState(aiStatus.value.state)
+  const autonomy = await loadAutonomyRecords(user.id, {
+    holderName: user.name ?? null,
+    aiConsent,
+    profile: profileStatus.value,
+    resumeGate: resumeGate.value,
+    objectives: objectives.value,
+    geography: geography.value,
+    connections: connections.value,
+    templates: templates.value,
+  })
+  if (autonomy === null) return null
   const noticeStatus = statuses.value.find((status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND)
   return deriveOnboardingProgress({
     notice: toBaseNoticeState(noticeStatus?.state ?? "not_accepted"),
-    aiConsent: toAiConsentState(aiStatus.value.state),
+    aiConsent,
     persona: personaStatus.value.state,
     profile: profileStatus.value.state,
     validatedCv: resumeGate.value.state,
-    geography: geographyGate.value.state,
-    careerObjectives: objectivesGate.value.state,
+    geography: geography.value.state,
+    careerObjectives: objectives.value.state,
     toolConnections: connections.value.state,
-    autonomyBoundaries: autonomyStateOf(delegation.value, templates.value),
+    autonomyBoundaries: autonomyStateOf(autonomy.delegation, templates.value, autonomy.policy),
   })
 }
 

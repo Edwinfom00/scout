@@ -1,8 +1,15 @@
 "use client"
 
 import { useCallback, useState, useTransition } from "react"
+import { useLocale } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
-import type { ActionClassDecisionKind, ActionClassKey, ActionConnection, DelegationMode } from "@/modules/delegation/@types"
+import type {
+  ActionClassDecisionKind,
+  ActionClassKey,
+  ActionConnection,
+  DelegationMode,
+  PolicyMaterialSection,
+} from "@/modules/delegation/@types"
 import type {
   AutonomyStageError,
   AutonomyStageOverview,
@@ -10,15 +17,23 @@ import type {
   AutonomyStageView,
 } from "@/modules/onboarding/@types"
 import {
+  approvePolicyStage,
   confirmTemplateStage,
   decideActionClassStage,
+  generatePolicyStage,
   selectDelegationModeStage,
 } from "@/modules/onboarding/server/actions"
 import type { TemplateIssues, TemplateKey, TemplateLanguage, TemplateMode } from "@/modules/templates/@types"
 
 export type AutonomyErrorCode = AutonomyStageError | "generic"
 
-export type AutonomyBusyTarget = "mode" | `${ActionClassKey}:${ActionConnection}` | TemplateKey | null
+export type AutonomyBusyTarget =
+  | "mode"
+  | "policy:generate"
+  | "policy:approve"
+  | `${ActionClassKey}:${ActionConnection}`
+  | TemplateKey
+  | null
 
 export type AutonomyFailure = { target: Exclude<AutonomyBusyTarget, null>; code: AutonomyErrorCode }
 
@@ -43,6 +58,7 @@ export function actionClassTarget(actionClass: ActionClassKey, connection: Actio
 
 export function useAutonomyBoundaries({ stage, onDone }: UseAutonomyBoundariesOptions) {
   const router = useRouter()
+  const locale = useLocale()
   const [view, setView] = useState<AutonomyStageView>(stage.view)
   const [busy, setBusy] = useState<AutonomyBusyTarget>(null)
   const [failure, setFailure] = useState<AutonomyFailure | null>(null)
@@ -106,6 +122,19 @@ export function useAutonomyBoundaries({ stage, onDone }: UseAutonomyBoundariesOp
     }
   }, [])
 
+  const generatePolicy = useCallback(
+    () => run("policy:generate", () => generatePolicyStage({ language: locale === "fr" ? "fr" : "en" })),
+    [run, locale],
+  )
+
+  const approvePolicy = useCallback(
+    (policyVersionId: string, contentHash: string, acknowledgedSections: readonly PolicyMaterialSection[]) =>
+      run("policy:approve", () =>
+        approvePolicyStage({ policyVersionId, contentHash, acknowledgedSections: [...acknowledgedSections] }),
+      ),
+    [run],
+  )
+
   const finish = () => {
     startFinishing(() => {
       onDone?.()
@@ -113,7 +142,18 @@ export function useAutonomyBoundaries({ stage, onDone }: UseAutonomyBoundariesOp
     })
   }
 
-  return { view, busy, failure, isFinishing, selectMode, decideActionClass, confirmTemplate, finish }
+  return {
+    view,
+    busy,
+    failure,
+    isFinishing,
+    selectMode,
+    decideActionClass,
+    confirmTemplate,
+    generatePolicy,
+    approvePolicy,
+    finish,
+  }
 }
 
 export type AutonomyBoundariesController = ReturnType<typeof useAutonomyBoundaries>

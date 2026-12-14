@@ -45,6 +45,7 @@ Status: **Established process**.
 - [0040: Composio setup and connection hook](0040-composio-setup-and-connection-hook.md)
 - [0041: Tool connections stage](0041-tool-connections-stage.md)
 - [0042: Autonomy boundaries and communication templates](0042-autonomy-boundaries-and-templates.md)
+- [0043: Delegation policy generation and approval](0043-delegation-policy-generation-and-approval.md)
 
 ## Proposed decisions
 

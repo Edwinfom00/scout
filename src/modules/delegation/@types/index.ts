@@ -7,6 +7,13 @@ import type {
   DELEGATION_MODES,
   PLANNED_ACTION_CLASSES,
 } from "@/modules/delegation/constants/delegation"
+import type {
+  POLICY_ACTION_STATES,
+  POLICY_LANGUAGES,
+  POLICY_ERRORS,
+  POLICY_MATERIAL_SECTIONS,
+  POLICY_SECTION_KEYS,
+} from "@/modules/delegation/constants/policy"
 
 type Member<T extends readonly unknown[]> = T[number]
 
@@ -107,3 +114,176 @@ export type DelegationChange =
     }
 
 export type DelegationChangeSink = (change: DelegationChange) => void | Promise<void>
+
+export type PolicySectionKey = Member<typeof POLICY_SECTION_KEYS>
+
+export type PolicyLanguage = Member<typeof POLICY_LANGUAGES>
+
+export type PolicyMaterialSection = Member<typeof POLICY_MATERIAL_SECTIONS>
+
+export type PolicyActionState = Member<typeof POLICY_ACTION_STATES>
+
+export type PolicyError = Member<typeof POLICY_ERRORS>
+
+export type PolicyResult<T> = { ok: true; value: T } | { ok: false; error: PolicyError }
+
+export type PolicyRoleTarget = {
+  title: string
+  alternativeTitles: readonly string[]
+  seniority: readonly string[]
+  priority: string
+}
+
+export type PolicyCompensation = {
+  currency: string
+  period: string
+  minimum: number
+  target: number | null
+  unpublished: string
+}
+
+export type PolicyDestination = {
+  name: string
+  countryCode: string | null
+  radiusKm: number | null
+  priority: string
+  arrangements: readonly string[]
+}
+
+export type PolicyContext = {
+  holder: { name: string | null }
+  aiProcessing: "granted" | "declined"
+  evidence: {
+    profileVersion: number
+    headline: string | null
+    experienceCount: number
+    educationCount: number
+    certificationCount: number
+    languageCount: number
+    skills: readonly string[]
+    resume: { contentHash: string } | null
+  }
+  career: {
+    version: number
+    roles: readonly PolicyRoleTarget[]
+    employmentTypes: readonly string[]
+    industries: readonly string[]
+    skills: readonly string[]
+    compensation: PolicyCompensation | null
+    exclusions: { keywords: readonly string[]; organizations: readonly string[]; industries: readonly string[] }
+  }
+  geography: {
+    version: number
+    workArrangements: readonly string[]
+    destinations: readonly PolicyDestination[]
+    avoided: readonly { name: string; radiusKm: number | null }[]
+    remoteCountries: readonly string[]
+    relocation: { stance: string; countries: readonly string[] }
+    workAuthorizations: readonly { countryCode: string; status: string }[]
+    unknownSponsorship: string
+  }
+  tools: readonly { toolkit: string; name: string; decision: string; access: readonly string[] }[]
+  templates: readonly {
+    templateKey: string
+    name: string
+    purpose: string
+    version: number
+    language: string
+    allowedModes: readonly string[]
+    contentHash: string
+  }[]
+}
+
+export type PolicyActionGrant = {
+  actionClass: ActionClassKey
+  connection: ActionConnection
+  state: PolicyActionState
+  dailyLimit: number | null
+  connectionRecordId: string | null
+  disclosureHash: string
+}
+
+export type PolicyStructure = {
+  schemaVersion: string
+  generatorVersion: string
+  language: PolicyLanguage
+  context: PolicyContext
+  authority: {
+    mode: DelegationMode
+    catalogVersion: string
+    actions: readonly PolicyActionGrant[]
+    unavailableActions: readonly PlannedActionClass[]
+    fixedRules: readonly ActionClassRule[]
+  }
+  budget: { weeklyExecutionHours: number }
+}
+
+export type PolicyBlock =
+  | { kind: "paragraph"; text: string }
+  | { kind: "facts"; items: readonly { label: string; value: string }[] }
+  | { kind: "rules"; items: readonly { id: string; text: string }[] }
+  | { kind: "table"; header: readonly string[]; rows: readonly (readonly string[])[] }
+
+export type PolicySection = {
+  key: PolicySectionKey
+  number: number
+  title: string
+  summary: string
+  blocks: readonly PolicyBlock[]
+}
+
+export type PolicyDocument = {
+  title: string
+  preamble: readonly PolicyBlock[]
+  sections: readonly PolicySection[]
+}
+
+export type PolicyVersionRecord = {
+  id: string
+  sequence: number
+  userId: string
+  version: number
+  schemaVersion: string
+  generatorVersion: string
+  language: PolicyLanguage
+  structure: PolicyStructure
+  document: PolicyDocument
+  structureHash: string
+  contentHash: string
+  pageCount: number
+  wordCount: number
+  sessionId: string | null
+  createdAt: Date
+}
+
+export type NewPolicyVersion = Omit<PolicyVersionRecord, "id" | "sequence" | "createdAt">
+
+export type PolicyApprovalRecord = {
+  id: string
+  sequence: number
+  userId: string
+  policyVersionId: string
+  policyVersion: number
+  contentHash: string
+  acknowledgedSections: readonly PolicyMaterialSection[]
+  sessionId: string | null
+  createdAt: Date
+}
+
+export type NewPolicyApproval = Omit<PolicyApprovalRecord, "id" | "sequence" | "createdAt">
+
+export type PolicyState = "unavailable" | "not_generated" | "generated" | "outdated" | "approved"
+
+export type PolicyStatus = {
+  state: PolicyState
+  latest: PolicyVersionRecord | null
+  approval: PolicyApprovalRecord | null
+  current: boolean
+  previouslyApproved: boolean
+}
+
+export type PolicyChange =
+  | { type: "delegation.policy_generated"; userId: string; recordId: string; version: number; pageCount: number; wordCount: number }
+  | { type: "delegation.policy_approved"; userId: string; recordId: string; policyVersionId: string; version: number }
+
+export type PolicyChangeSink = (change: PolicyChange) => void | Promise<void>

@@ -48,9 +48,25 @@ describe("delegation boundaries", () => {
     }
   })
 
+  it("keeps persona out of the policy context", () => {
+    const context = readFileSync(join(MODULES_ROOT, "onboarding", "server", "policy-context.ts"), "utf8")
+    expect(context).not.toMatch(/persona|displayName|personality|avatar|accent/i)
+  })
+
+  it("serves policy files only for the signed-in owner", () => {
+    const file = readFileSync(join(MODULES_ROOT, "onboarding", "server", "policy-file.ts"), "utf8")
+    expect(file.indexOf("getCurrentSession()")).toBeLessThan(file.indexOf("getPolicyFile(session.user.id"))
+  })
+
   it("gates every stage write on session and unlocked progress", () => {
     const actions = readFileSync(join(MODULES_ROOT, "onboarding", "server", "actions.ts"), "utf8")
-    for (const name of ["selectDelegationModeStage", "decideActionClassStage", "confirmTemplateStage"]) {
+    for (const name of [
+      "selectDelegationModeStage",
+      "decideActionClassStage",
+      "confirmTemplateStage",
+      "generatePolicyStage",
+      "approvePolicyStage",
+    ]) {
       const fn = exportedFunction(actions, name)
       expect(fn.indexOf("autonomyStageSubject()")).toBeGreaterThan(-1)
       expect(fn.indexOf("autonomyStageSubject()")).toBeLessThan(fn.indexOf("ForSubject("))

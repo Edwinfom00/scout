@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Up next",
       "title": "You are up to date.",
-      "description": "Your places, career objectives, and tool connections are saved. The next steps are not available yet, so you can stop here for now.",
+      "description": "Your places, career objectives, tool connections, and delegation policy are saved. The next steps are not available yet, so you can stop here for now.",
       "receipt": "Privacy notice {version} acknowledged",
       "receiptAt": "on {date}",
       "aiReceipt": {
@@ -260,7 +260,7 @@
       },
       "declinedNote": "While AI processing is declined, Scout cannot read CVs, rank opportunities, or draft for you.",
       "changeDecision": "Change decision",
-      "comingSoon": "Setting autonomy boundaries is being built. Your progress is saved.",
+      "comingSoon": "The AI Delegation Agreement is still being professionally reviewed. This step opens once the reviewed agreement is available. Your progress is saved.",
       "personaReceipt": "{name} confirmed as your agent",
       "personaReceiptDefault": "{name} confirmed with the default settings",
       "editPersona": "Edit {name}",
@@ -277,7 +277,9 @@
       "editObjectives": "Edit objectives",
       "connectionsReceipt": "Tool connections decided",
       "connectionsCounts": "{connected, plural, =0 {none connected} one {# connected} other {# connected}}, {later} for later, {skipped} skipped",
-      "editConnections": "Edit connections"
+      "editConnections": "Edit connections",
+      "policyReceipt": "Delegation policy version {version} approved",
+      "downloadPolicy": "Download policy"
     },
     "state": {
       "loading": "Loading your setup…",
@@ -1714,7 +1716,8 @@
         "label": "Autonomy boundary progress",
         "mode": "Working mode",
         "actions": "Action permissions",
-        "templates": "Message templates"
+        "templates": "Message templates",
+        "policy": "Delegation policy"
       },
       "mode": {
         "title": "Choose a working mode",
@@ -1871,10 +1874,110 @@
         "allReviewed": "All templates are reviewed. You can still refine any of them."
       },
       "policy": {
-        "readyTitle": "Your boundaries are recorded",
-        "readyDescription": "The next part of this step will generate the full delegation policy from these choices. Step 9 remains in progress until you review and approve that exact policy version.",
-        "pendingTitle": "Finish each boundary before policy review",
-        "pendingDescription": "Choose a mode, decide every eligible Autopilot action, and review all four communication templates."
+        "title": "Review and approve your delegation policy",
+        "sectionDescription": "{name}’s individual rulebook, written from everything you set. Read it in full, export it, and approve the exact version.",
+        "locked": {
+          "title": "Finish the three boundaries first",
+          "description": "Choose a mode, decide every eligible Autopilot action, and review all four templates. Your policy is written from those choices."
+        },
+        "intro": {
+          "title": "Your policy is ready to be written",
+          "description": "Scout writes a {sections}-section policy of at least {pages} pages from your confirmed records. The same records always produce the same text, and no AI model writes it.",
+          "sourcesLabel": "Written from",
+          "sources": {
+            "profile": "Professional profile",
+            "resume": "Approved resume",
+            "objectives": "Career objectives",
+            "geography": "Where you want to work",
+            "tools": "Tool connections",
+            "boundaries": "Mode and actions",
+            "templates": "Message templates"
+          },
+          "outlineLabel": "What it covers",
+          "generate": "Write my policy",
+          "generating": "Writing your policy…"
+        },
+        "meta": {
+          "version": "Version {version}",
+          "pages": "{count, plural, one {# page} other {# pages}}",
+          "words": "{count, plural, one {# word} other {# words}}",
+          "fingerprint": "Fingerprint",
+          "generated": "Written {date}",
+          "download": "Download PDF"
+        },
+        "outdated": {
+          "title": "Your choices changed after this version",
+          "description": "This version no longer matches your boundaries or confirmed records, so it cannot be approved. Write a new version to review.",
+          "approvalLost": "Your earlier approval no longer applies to your current choices.",
+          "regenerate": "Write new version"
+        },
+        "reader": {
+          "label": "Delegation policy document",
+          "contents": "Contents",
+          "about": "About this policy",
+          "progress": "{read} of {total} sections read",
+          "key": "Needs acknowledgement",
+          "rulesLabel": "Rules"
+        },
+        "approve": {
+          "title": "Approve version {version}",
+          "description": "Approval covers only this exact version and fingerprint. It does not connect a tool, grant an action, or accept the AI Delegation Agreement.",
+          "acknowledge": "I have read section {number}: {title}.",
+          "full": "I reviewed the full policy and understand what {name} may and may not do for me.",
+          "action": "Approve version {version}",
+          "hint": "Check every statement to approve.",
+          "read": "Read section {number}"
+        },
+        "approved": {
+          "title": "Version {version} approved",
+          "description": "Approved {date}. {name} will check every future action against this exact version.",
+          "acknowledged": "Sections you acknowledged",
+          "continue": "Continue",
+          "hint": "You can export this version at any time. Any change to your boundaries or records creates a new version for review."
+        },
+        "sections": {
+          "identity_and_evidence": "Identity and evidence",
+          "career_goals": "Career goals",
+          "geography": "Geography and work rights",
+          "compensation": "Compensation",
+          "opportunity_scoring": "Opportunity scoring",
+          "resume_use": "Resume use",
+          "communication": "Communication",
+          "applications": "Applications",
+          "connected_tools": "Connected tools",
+          "authority_matrix": "Authority matrix",
+          "privacy": "Privacy and data",
+          "platform_and_ethics": "Platform and ethics",
+          "execution_budget": "Execution budget",
+          "durable_execution": "Reliable execution",
+          "required_confirmations": "Required confirmations",
+          "oversight_and_change": "Oversight and change"
+        },
+        "metadataTitle": "Delegation policy",
+        "page": {
+          "title": "Read {name}’s delegation policy",
+          "description": "Every rule {name} must follow, written from your choices. Read it in full, download it, and approve this exact version.",
+          "back": "Back to autonomy boundaries"
+        },
+        "summary": {
+          "status": {
+            "generated": "Version {version} is ready for review",
+            "outdated": "Version {version} is outdated",
+            "approved": "Version {version} approved"
+          },
+          "generatedDetail": "Read the full policy on its own page, then approve it to finish this step.",
+          "approvedDetail": "Approved {date}. You can read or download it at any time.",
+          "review": "Review and approve",
+          "read": "Read policy"
+        },
+        "language": {
+          "description": "This version is written in {language}. Writing it in your language creates a new version that you review and approve again.",
+          "action": "Write it in {language}",
+          "names": {
+            "en": "English",
+            "fr": "French"
+          }
+        }
       },
       "errors": {
         "invalid_input": "That choice is not valid. Review it and try again.",
@@ -1883,6 +1986,12 @@
         "store_unavailable": "Your choice could not be saved. Try again in a moment.",
         "autopilot_required": "Choose Autopilot before granting an external action.",
         "connection_not_eligible": "This account is not connected with Act access.",
+        "boundaries_incomplete": "Finish every boundary before writing the policy.",
+        "policy_below_minimum": "The policy could not be written in full. Try again in a moment.",
+        "policy_not_found": "This policy version no longer exists. Reload the page.",
+        "policy_outdated": "Your choices changed. Write a new version before approving.",
+        "policy_hash_mismatch": "This version changed while you were reading it. Reload and review it again.",
+        "acknowledgements_incomplete": "Acknowledge every key section before approving.",
         "generic": "Something went wrong. Try again."
       }
     }

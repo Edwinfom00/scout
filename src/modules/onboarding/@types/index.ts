@@ -16,6 +16,10 @@ import type {
   ActionClassRule,
   ActionConnection,
   DelegationMode,
+  PolicyDocument,
+  PolicyLanguage,
+  PolicyMaterialSection,
+  PolicyState,
 } from "@/modules/delegation/@types"
 import type {
   TemplateIssues,
@@ -103,7 +107,7 @@ export type CareerObjectivesStageState = "confirmed" | "not_confirmed"
 
 export type ToolConnectionsStageState = ToolConnectionsStage
 
-export type AutonomyStageState = "not_started" | "in_progress" | "boundaries_set"
+export type AutonomyStageState = "not_started" | "in_progress" | "boundaries_set" | "policy_approved" | "policy_invalidated"
 
 export type OnboardingRecordStates = {
   notice: BaseNoticeState
@@ -413,8 +417,27 @@ export type TemplateView = {
   current: TemplateVersionView | null
 }
 
+export type PolicyVersionView = {
+  id: string
+  version: number
+  language: PolicyLanguage
+  contentHash: string
+  pageCount: number
+  wordCount: number
+  generatedAt: Date
+  document: PolicyDocument
+}
+
+export type PolicyView = {
+  state: PolicyState
+  previouslyApproved: boolean
+  latest: PolicyVersionView | null
+  approval: { version: number; approvedAt: Date; acknowledgedSections: readonly PolicyMaterialSection[] } | null
+}
+
 export type AutonomyStageView = {
   state: AutonomyStageState
+  policy: PolicyView
   mode: { mode: DelegationMode; selectedAt: Date } | null
   actionClasses: readonly ActionClassView[]
   templates: readonly TemplateView[]

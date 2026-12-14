@@ -1,6 +1,6 @@
 import "server-only"
-import { createPdfDocument, type PdfColor, type PdfDocumentInfo } from "@/modules/resume/server/pdf-document"
-import { measureText, PDF_FONT_ASCENT, PDF_FONT_DESCENT, type PdfFont } from "@/modules/resume/server/pdf-fonts"
+import { createPdfDocument, type PdfColor, type PdfDocumentInfo } from "@/lib/pdf/pdf-document"
+import { measureText, PDF_FONT_ASCENT, PDF_FONT_DESCENT, type PdfFont } from "@/lib/pdf/pdf-fonts"
 
 export type TextStyle = {
   font: PdfFont

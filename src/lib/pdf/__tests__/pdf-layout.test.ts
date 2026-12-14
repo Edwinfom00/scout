@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { linkTarget } from "@/modules/resume/server/pdf-document"
-import { measureText } from "@/modules/resume/server/pdf-fonts"
+import { linkTarget } from "@/lib/pdf/pdf-document"
+import { measureText } from "@/lib/pdf/pdf-fonts"
 import {
   flowLines,
   paginate,
@@ -8,7 +8,7 @@ import {
   type LayoutFrame,
   type LayoutLine,
   type TextStyle,
-} from "@/modules/resume/server/pdf-layout"
+} from "@/lib/pdf/pdf-layout"
 
 const BOLD: TextStyle = { font: "bold", size: 10, color: [0, 0, 0], link: null }
 const REGULAR: TextStyle = { font: "regular", size: 10, color: [0, 0, 0], link: null }

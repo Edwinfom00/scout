@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Ensuite",
       "title": "Vous êtes à jour.",
-      "description": "Vos lieux, objectifs de carrière et connexions d’outils sont enregistrés. Les étapes suivantes ne sont pas encore disponibles : vous pouvez vous arrêter ici pour l’instant.",
+      "description": "Vos lieux, objectifs de carrière, connexions d’outils et politique de délégation sont enregistrés. Les étapes suivantes ne sont pas encore disponibles : vous pouvez vous arrêter ici pour l’instant.",
       "receipt": "Notice de confidentialité {version} confirmée",
       "receiptAt": "le {date}",
       "aiReceipt": {
@@ -260,7 +260,7 @@
       },
       "declinedNote": "Tant que le traitement par IA est refusé, Scout ne peut ni lire vos CV, ni classer des opportunités, ni rédiger pour vous.",
       "changeDecision": "Modifier la décision",
-      "comingSoon": "Les limites d’autonomie sont en cours de construction. Votre progression est enregistrée.",
+      "comingSoon": "L’Accord de délégation à l’IA est encore en cours de relecture professionnelle. Cette étape s’ouvrira dès que l’accord relu sera disponible. Votre progression est enregistrée.",
       "personaReceipt": "{name} confirmé comme votre agent",
       "personaReceiptDefault": "{name} confirmé avec les réglages par défaut",
       "editPersona": "Modifier {name}",
@@ -277,7 +277,9 @@
       "editObjectives": "Modifier les objectifs",
       "connectionsReceipt": "Connexions d’outils décidées",
       "connectionsCounts": "{connected, plural, =0 {aucun connecté} one {# connecté} other {# connectés}}, {later} pour plus tard, {skipped} ignoré(s)",
-      "editConnections": "Modifier les connexions"
+      "editConnections": "Modifier les connexions",
+      "policyReceipt": "Politique de délégation version {version} approuvée",
+      "downloadPolicy": "Télécharger la politique"
     },
     "state": {
       "loading": "Chargement de votre configuration…",
@@ -1714,7 +1716,8 @@
         "label": "Progression des limites d’autonomie",
         "mode": "Mode de travail",
         "actions": "Autorisations d’action",
-        "templates": "Modèles de messages"
+        "templates": "Modèles de messages",
+        "policy": "Politique de délégation"
       },
       "mode": {
         "title": "Choisissez un mode de travail",
@@ -1871,10 +1874,110 @@
         "allReviewed": "Tous les modèles sont relus. Vous pouvez encore affiner chacun d’eux."
       },
       "policy": {
-        "readyTitle": "Vos limites sont enregistrées",
-        "readyDescription": "La prochaine partie de cette étape générera la politique de délégation complète à partir de ces choix. L’étape 9 reste en cours jusqu’à ce que vous relisiez et approuviez cette version exacte.",
-        "pendingTitle": "Terminez chaque limite avant la politique",
-        "pendingDescription": "Choisissez un mode, décidez de chaque action éligible du Pilote automatique et relisez les quatre modèles de communication."
+        "title": "Relisez et approuvez votre politique de délégation",
+        "sectionDescription": "Le règlement individuel de {name}, rédigé à partir de tout ce que vous avez défini. Lisez-le en entier, exportez-le et approuvez la version exacte.",
+        "locked": {
+          "title": "Terminez d’abord les trois limites",
+          "description": "Choisissez un mode, décidez de chaque action éligible du Pilote automatique et relisez les quatre modèles. Votre politique est rédigée à partir de ces choix."
+        },
+        "intro": {
+          "title": "Votre politique est prête à être rédigée",
+          "description": "Scout rédige une politique de {sections} sections et d’au moins {pages} pages à partir de vos données confirmées. Les mêmes données produisent toujours le même texte, et aucun modèle d’IA ne la rédige.",
+          "sourcesLabel": "Rédigée à partir de",
+          "sources": {
+            "profile": "Profil professionnel",
+            "resume": "CV approuvé",
+            "objectives": "Objectifs de carrière",
+            "geography": "Lieux de travail",
+            "tools": "Connexions d’outils",
+            "boundaries": "Mode et actions",
+            "templates": "Modèles de messages"
+          },
+          "outlineLabel": "Ce qu’elle couvre",
+          "generate": "Rédiger ma politique",
+          "generating": "Rédaction de votre politique…"
+        },
+        "meta": {
+          "version": "Version {version}",
+          "pages": "{count, plural, one {# page} other {# pages}}",
+          "words": "{count, plural, one {# mot} other {# mots}}",
+          "fingerprint": "Empreinte",
+          "generated": "Rédigée le {date}",
+          "download": "Télécharger le PDF"
+        },
+        "outdated": {
+          "title": "Vos choix ont changé depuis cette version",
+          "description": "Cette version ne correspond plus à vos limites ou à vos données confirmées : elle ne peut pas être approuvée. Rédigez une nouvelle version à relire.",
+          "approvalLost": "Votre approbation précédente ne s’applique plus à vos choix actuels.",
+          "regenerate": "Rédiger une nouvelle version"
+        },
+        "reader": {
+          "label": "Document de politique de délégation",
+          "contents": "Sommaire",
+          "about": "À propos de cette politique",
+          "progress": "{read} sections lues sur {total}",
+          "key": "À confirmer",
+          "rulesLabel": "Règles"
+        },
+        "approve": {
+          "title": "Approuver la version {version}",
+          "description": "L’approbation couvre uniquement cette version et cette empreinte. Elle ne connecte aucun outil, n’accorde aucune action et n’accepte pas l’Accord de délégation à l’IA.",
+          "acknowledge": "J’ai lu la section {number} : {title}.",
+          "full": "J’ai relu toute la politique et je comprends ce que {name} peut et ne peut pas faire pour moi.",
+          "action": "Approuver la version {version}",
+          "hint": "Cochez chaque affirmation pour approuver.",
+          "read": "Lire la section {number}"
+        },
+        "approved": {
+          "title": "Version {version} approuvée",
+          "description": "Approuvée le {date}. {name} vérifiera chaque action future par rapport à cette version exacte.",
+          "acknowledged": "Sections confirmées",
+          "continue": "Continuer",
+          "hint": "Vous pouvez exporter cette version à tout moment. Toute modification de vos limites ou de vos données crée une nouvelle version à relire."
+        },
+        "sections": {
+          "identity_and_evidence": "Identité et preuves",
+          "career_goals": "Objectifs de carrière",
+          "geography": "Géographie et droit au travail",
+          "compensation": "Rémunération",
+          "opportunity_scoring": "Évaluation des offres",
+          "resume_use": "Utilisation du CV",
+          "communication": "Communication",
+          "applications": "Candidatures",
+          "connected_tools": "Outils connectés",
+          "authority_matrix": "Matrice d’autorité",
+          "privacy": "Confidentialité et données",
+          "platform_and_ethics": "Plateformes et éthique",
+          "execution_budget": "Budget d’exécution",
+          "durable_execution": "Exécution fiable",
+          "required_confirmations": "Confirmations requises",
+          "oversight_and_change": "Suivi et modifications"
+        },
+        "metadataTitle": "Politique de délégation",
+        "page": {
+          "title": "Lisez la politique de délégation de {name}",
+          "description": "Toutes les règles que {name} doit suivre, rédigées à partir de vos choix. Lisez-la en entier, téléchargez-la et approuvez cette version exacte.",
+          "back": "Retour aux limites d’autonomie"
+        },
+        "summary": {
+          "status": {
+            "generated": "La version {version} est prête à être relue",
+            "outdated": "La version {version} est obsolète",
+            "approved": "Version {version} approuvée"
+          },
+          "generatedDetail": "Lisez la politique complète sur sa propre page, puis approuvez-la pour terminer cette étape.",
+          "approvedDetail": "Approuvée le {date}. Vous pouvez la lire ou la télécharger à tout moment.",
+          "review": "Relire et approuver",
+          "read": "Lire la politique"
+        },
+        "language": {
+          "description": "Cette version est rédigée en {language}. La rédiger dans votre langue crée une nouvelle version, à relire et à approuver de nouveau.",
+          "action": "La rédiger en {language}",
+          "names": {
+            "en": "anglais",
+            "fr": "français"
+          }
+        }
       },
       "errors": {
         "invalid_input": "Ce choix n’est pas valide. Vérifiez-le et réessayez.",
@@ -1883,6 +1986,12 @@
         "store_unavailable": "Votre choix n’a pas pu être enregistré. Réessayez dans un instant.",
         "autopilot_required": "Choisissez le mode Pilote automatique avant d’autoriser une action externe.",
         "connection_not_eligible": "Ce compte n’est pas connecté avec l’accès Agir.",
+        "boundaries_incomplete": "Terminez chaque limite avant de rédiger la politique.",
+        "policy_below_minimum": "La politique n’a pas pu être rédigée en entier. Réessayez dans un instant.",
+        "policy_not_found": "Cette version de la politique n’existe plus. Rechargez la page.",
+        "policy_outdated": "Vos choix ont changé. Rédigez une nouvelle version avant d’approuver.",
+        "policy_hash_mismatch": "Cette version a changé pendant votre lecture. Rechargez-la et relisez-la.",
+        "acknowledgements_incomplete": "Confirmez chaque section clé avant d’approuver.",
         "generic": "Une erreur est survenue. Réessayez."
       }
     }
