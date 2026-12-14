@@ -4,6 +4,7 @@ import { ONBOARDING_STAGE_KEYS } from "@/modules/onboarding/constants/journey"
 import {
   deriveOnboardingProgress,
   isStageUnlocked,
+  toAgreementState,
   toAiConsentState,
   toBaseNoticeState,
 } from "@/modules/onboarding/server/onboarding-progress"
@@ -18,6 +19,7 @@ const FRESH: OnboardingRecordStates = {
   careerObjectives: "not_confirmed",
   toolConnections: "not_decided",
   autonomyBoundaries: "not_started",
+  agreement: "unavailable",
 }
 
 const THROUGH_PROFILE = {
@@ -51,6 +53,19 @@ describe("toAiConsentState", () => {
     ["record_mismatch", "not_decided"],
   ] as const)("maps %s to %s", (consentState, expected) => {
     expect(toAiConsentState(consentState)).toBe(expected)
+  })
+})
+
+describe("toAgreementState", () => {
+  it.each([
+    ["accepted", "accepted"],
+    ["reconsent_required", "reconsent_required"],
+    ["not_accepted", "not_accepted"],
+    ["withdrawn", "not_accepted"],
+    ["record_mismatch", "not_accepted"],
+    ["document_unavailable", "unavailable"],
+  ] as const)("maps %s to %s", (consentState, expected) => {
+    expect(toAgreementState(consentState)).toBe(expected)
   })
 })
 
@@ -369,5 +384,61 @@ describe("isStageUnlocked", () => {
       profile: "confirmed",
     })
     expect(isStageUnlocked(progress, "validated_cv")).toBe(false)
+  })
+
+  describe("agreement stage", () => {
+    const THROUGH_POLICY = {
+      ...THROUGH_PROFILE,
+      validatedCv: "approved",
+      geography: "confirmed",
+      careerObjectives: "confirmed",
+      toolConnections: "decided",
+      autonomyBoundaries: "policy_approved",
+    } as const
+
+    it("is available only while an agreement version is offered", () => {
+      expect(deriveOnboardingProgress({ ...THROUGH_POLICY, agreement: "unavailable" }).stages[9]).toEqual({
+        key: "agreement",
+        state: "not_started",
+        available: false,
+      })
+      expect(deriveOnboardingProgress({ ...THROUGH_POLICY, agreement: "not_accepted" }).stages[9]).toEqual({
+        key: "agreement",
+        state: "not_started",
+        available: true,
+      })
+    })
+
+    it("stays current without an acceptance, even when the agreement is unavailable", () => {
+      for (const agreement of ["unavailable", "not_accepted"] as const) {
+        const progress = deriveOnboardingProgress({ ...THROUGH_POLICY, agreement })
+        expect(progress.currentStage).toBe("agreement")
+        expect(isStageUnlocked(progress, "activation")).toBe(false)
+      }
+    })
+
+    it("completes on acceptance and makes activation current but unavailable", () => {
+      const progress = deriveOnboardingProgress({ ...THROUGH_POLICY, agreement: "accepted" })
+      expect(progress.stages[9]).toEqual({ key: "agreement", state: "completed", available: true })
+      expect(progress.stages[10]).toEqual({ key: "activation", state: "not_started", available: false })
+      expect(progress.currentStage).toBe("activation")
+      expect(isStageUnlocked(progress, "activation")).toBe(true)
+    })
+
+    it("invalidates the stage when a new version requires re-consent", () => {
+      const progress = deriveOnboardingProgress({ ...THROUGH_POLICY, agreement: "reconsent_required" })
+      expect(progress.stages[9]).toEqual({ key: "agreement", state: "invalidated", available: true })
+      expect(progress.currentStage).toBe("agreement")
+    })
+
+    it("stays locked until the delegation policy is approved, even with an earlier acceptance", () => {
+      const progress = deriveOnboardingProgress({
+        ...THROUGH_POLICY,
+        autonomyBoundaries: "policy_invalidated",
+        agreement: "accepted",
+      })
+      expect(progress.currentStage).toBe("autonomy_boundaries")
+      expect(isStageUnlocked(progress, "agreement")).toBe(false)
+    })
   })
 })

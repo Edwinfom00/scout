@@ -136,6 +136,8 @@ Unchanged from M0.6. The current professionally reviewed AI Delegation Agreement
 
 **Blocker:** the agreement is a draft. Until it is professionally reviewed and approved, this stage is unavailable and activation cannot occur ([policy and approval](../trust-security/policy-and-approval.md#4-onboarding-and-access-gates)).
 
+**Implemented (M2.16):** the stage screen with the full agreement, a contents rail and read progress, a Markdown export of the hashed text, one confirmation per required section, a final acceptance bound to the exact version and fingerprint, re-consent and draft notices, and a receipt. Acceptance requires every earlier stage to be finished. While no version is offered, the stage stays unavailable as described above ([ADR 0044](../decisions/0044-agreement-stage.md)).
+
 ## 9. Stage 10: activation
 
 ```mermaid

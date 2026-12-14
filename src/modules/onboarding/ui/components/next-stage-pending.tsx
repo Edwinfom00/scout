@@ -8,6 +8,7 @@ import {
   CompassIcon,
   EarthIcon,
   FileCheckIcon,
+  FilePenLineIcon,
   IdCardIcon,
   LockIcon,
   PlugZapIcon,
@@ -17,7 +18,7 @@ import { useFormatter, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
-import { policyFileRoute } from "@/modules/onboarding/constants/routes"
+import { agreementFileRoute, policyFileRoute } from "@/modules/onboarding/constants/routes"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
 import { CareerObjectivesStage } from "@/modules/onboarding/ui/components/career-objectives-stage"
 import { GeographyStage } from "@/modules/onboarding/ui/components/geography-stage"
@@ -40,6 +41,7 @@ type NextStagePendingProps = Pick<
   | "careerObjectives"
   | "toolConnections"
   | "autonomy"
+  | "agreement"
 >
 
 type EditedStage =
@@ -84,6 +86,7 @@ export function NextStagePending({
   careerObjectives,
   toolConnections,
   autonomy,
+  agreement,
 }: NextStagePendingProps) {
   const t = useTranslations("onboarding")
   const format = useFormatter()
@@ -102,6 +105,7 @@ export function NextStagePending({
   const connections = toolConnections.view.state === "decided" ? tallyToolConnections(toolConnections.view) : null
   const policy = autonomy.view.policy
   const policyApproval = policy.state === "approved" ? policy.approval : null
+  const agreementAcceptance = agreement.acceptance
 
   if (editedStage === "ai_consent") {
     return (
@@ -358,13 +362,36 @@ export function NextStagePending({
             </Button>
           </Receipt>
         ) : null}
+        {agreementAcceptance ? (
+          <Receipt
+            icon={<FilePenLineIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />}
+            title={t("next.agreementReceipt", { version: agreementAcceptance.version })}
+            detail={t("next.receiptAt", { date: formatDate(agreementAcceptance.acceptedAt) })}
+          >
+            {agreementAcceptance.isDraft ? (
+              <p className="text-sm text-pretty text-muted-foreground">{t("next.agreementDraftNote")}</p>
+            ) : null}
+            <Button
+              variant="link"
+              className="h-auto self-start p-0 text-sm"
+              nativeButton={false}
+              render={<a href={agreementFileRoute(agreementAcceptance.version)} download />}
+            >
+              {t("next.downloadAgreement")}
+            </Button>
+          </Receipt>
+        ) : null}
         <div className="flex items-start gap-3 rounded-lg border border-dashed p-4">
           <LockIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium">
-              {t("shell.stepNumber", { number: "10" })} · {t("stages.agreement")}
+              {agreementAcceptance
+                ? `${t("shell.stepNumber", { number: "11" })} · ${t("stages.activation")}`
+                : `${t("shell.stepNumber", { number: "10" })} · ${t("stages.agreement")}`}
             </p>
-            <p className="text-sm text-muted-foreground">{t("next.comingSoon")}</p>
+            <p className="text-sm text-muted-foreground">
+              {agreementAcceptance ? t("next.activationPending") : t("next.comingSoon")}
+            </p>
           </div>
         </div>
       </div>

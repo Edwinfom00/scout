@@ -41,7 +41,7 @@ import { isResumeAssistConfigured } from "@/modules/resume/server/resume"
 import type { TemplateLanguage } from "@/modules/templates/@types"
 import { TEMPLATE_LANGUAGES } from "@/modules/templates/constants/templates"
 import { getTemplatesStatus } from "@/modules/templates/server/queries"
-import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
+import { AGREEMENT_DOCUMENT_KIND, BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { ONBOARDING_ROUTES } from "@/modules/onboarding/constants/routes"
 import {
   toCareerObjectivesStageView,
@@ -50,6 +50,7 @@ import {
 } from "@/modules/onboarding/server/career-objectives-stage"
 import { autonomyStateOf, eligibleActionConnectionsOf, toAutonomyStageView } from "@/modules/onboarding/server/autonomy-stage"
 import { toPolicyContext, type PolicyContextSources } from "@/modules/onboarding/server/policy-context"
+import { agreementStageStateOf, toAgreementStageOverview } from "@/modules/onboarding/server/agreement-stage"
 import { toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import { catalogSlugsOf, toToolConnectionsStageView } from "@/modules/onboarding/server/tool-connections-stage"
 import {
@@ -202,6 +203,11 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   )
   const noticeState = toBaseNoticeState(noticeStatus?.state ?? "not_accepted")
   const aiConsentState = toAiConsentState(aiStatus.value.state)
+  const agreement = toAgreementStageOverview(
+    statuses.value.find((status) => status.documentKind === AGREEMENT_DOCUMENT_KIND),
+    getLegalDocumentForReview(AGREEMENT_DOCUMENT_KIND),
+    toNoticeDocument,
+  )
   const autonomy = await loadAutonomyRecords(session.user.id, {
     holderName: session.user.name,
     aiConsent: aiConsentState,
@@ -231,6 +237,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       careerObjectives: objectives.value.state,
       toolConnections: connections.value.state,
       autonomyBoundaries: autonomyStateOf(autonomy.delegation, templates.value, autonomy.policy),
+      agreement: agreement.state,
     }),
     noticeState,
     acknowledgement:
@@ -293,6 +300,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       },
       defaultLanguage: templateLanguageOf(locale),
     },
+    agreement,
   }
 }
 
@@ -378,6 +386,10 @@ export async function getOnboardingProgress(user: OnboardingUser): Promise<Onboa
     careerObjectives: objectives.value.state,
     toolConnections: connections.value.state,
     autonomyBoundaries: autonomyStateOf(autonomy.delegation, templates.value, autonomy.policy),
+    agreement: agreementStageStateOf(
+      statuses.value.find((status) => status.documentKind === AGREEMENT_DOCUMENT_KIND),
+      getLegalDocumentForReview(AGREEMENT_DOCUMENT_KIND),
+    ),
   })
 }
 

@@ -1,5 +1,6 @@
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { getOnboardingOverview } from "@/modules/onboarding/server/queries"
+import { AgreementStage } from "@/modules/onboarding/ui/components/agreement-stage"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
 import { AutonomyStage } from "@/modules/onboarding/ui/components/autonomy-stage"
 import { CareerObjectivesStage } from "@/modules/onboarding/ui/components/career-objectives-stage"
@@ -38,21 +39,31 @@ function CurrentStage({ overview }: { overview: OnboardingOverview }) {
       return <ToolConnectionsStage toolConnections={overview.toolConnections} persona={overview.persona} />
     case "autonomy_boundaries":
       return <AutonomyStage autonomy={overview.autonomy} persona={overview.persona} />
+    case "agreement":
+      if (overview.agreement.document) {
+        return <AgreementStage agreement={overview.agreement} persona={overview.persona} document={overview.agreement.document} />
+      }
+      return <NextStage overview={overview} />
     default:
-      return (
-        <NextStagePending
-          acknowledgement={overview.acknowledgement}
-          aiConsent={overview.aiConsent}
-          persona={overview.persona}
-          profile={overview.profile}
-          resume={overview.resume}
-          geography={overview.geography}
-          careerObjectives={overview.careerObjectives}
-          toolConnections={overview.toolConnections}
-          autonomy={overview.autonomy}
-        />
-      )
+      return <NextStage overview={overview} />
   }
+}
+
+function NextStage({ overview }: { overview: OnboardingOverview }) {
+  return (
+    <NextStagePending
+      acknowledgement={overview.acknowledgement}
+      aiConsent={overview.aiConsent}
+      persona={overview.persona}
+      profile={overview.profile}
+      resume={overview.resume}
+      geography={overview.geography}
+      careerObjectives={overview.careerObjectives}
+      toolConnections={overview.toolConnections}
+      autonomy={overview.autonomy}
+      agreement={overview.agreement}
+    />
+  )
 }
 
 export async function OnboardingView() {

@@ -35,3 +35,5 @@ export const AVAILABLE_ONBOARDING_STAGES = [
 ] as const satisfies readonly (typeof ONBOARDING_STAGE_KEYS)[number][]
 
 export const BASE_NOTICE_DOCUMENT_KIND = "privacy_notice" as const
+
+export const AGREEMENT_DOCUMENT_KIND = "ai_delegation_agreement" as const

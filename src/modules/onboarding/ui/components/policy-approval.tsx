@@ -12,6 +12,7 @@ import { POLICY_MATERIAL_SECTIONS } from "@/modules/delegation/constants/policy"
 import type { PolicyVersionView } from "@/modules/onboarding/@types"
 import { policyFileRoute } from "@/modules/onboarding/constants/routes"
 import type { AutonomyBoundariesController } from "@/modules/onboarding/hooks/use-autonomy-boundaries"
+import { SectionJumpButton } from "@/modules/onboarding/ui/components/section-jump-button"
 
 type PolicyApprovalProps = {
   controller: AutonomyBoundariesController
@@ -85,9 +86,7 @@ export function PolicyApproval({ controller, onNavigate, policy, agentName }: Po
               disabled={busy}
               onChange={(checked) => toggle(key, checked)}
               aside={
-                <Button type="button" variant="link" size="sm" className="h-auto shrink-0 p-0 text-xs" onClick={() => onNavigate(key)}>
-                  {t("policy.approve.read", { number: section.number })}
-                </Button>
+                <SectionJumpButton label={t("policy.approve.read", { number: section.number })} onClick={() => onNavigate(key)} />
               }
             >
               {t("policy.approve.acknowledge", { number: section.number, title: t(`policy.sections.${key}`) })}

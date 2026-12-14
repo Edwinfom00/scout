@@ -11,6 +11,16 @@ export const ONBOARDING_ERRORS = [
   "store_unavailable",
 ] as const
 
+export const AGREEMENT_STAGE_ERRORS = [
+  "invalid_input",
+  "unauthenticated",
+  "stage_locked",
+  "agreement_unavailable",
+  "agreement_changed",
+  "acknowledgements_incomplete",
+  "store_unavailable",
+] as const
+
 export const PERSONA_STAGE_ERRORS = ["invalid_input", "unauthenticated", "store_unavailable"] as const
 
 export const PROFILE_STAGE_ERRORS = ["invalid_input", "unauthenticated", "store_unavailable"] as const

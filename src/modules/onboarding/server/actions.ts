@@ -39,6 +39,7 @@ import { confirmCareerObjectivesForSubject } from "@/modules/targeting/server/ta
 import { suggestCareerObjectives } from "@/modules/targeting/server/objectives-assist"
 import { getMyProfileStatus } from "@/modules/professional-profile/server/queries"
 import type {
+  AgreementStageResult,
   CareerObjectivesStageResult,
   ObjectivesAssistStageResult,
   CvImportDismissResult,
@@ -65,7 +66,8 @@ import type {
   TemplateStageResult,
   ToolConnectionVerifyStageResult,
 } from "@/modules/onboarding/@types"
-import { BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
+import { AGREEMENT_DOCUMENT_KIND, BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
+import { CONSENT_TO_AGREEMENT_ERRORS } from "@/modules/onboarding/server/agreement-stage"
 import { CV_IMPORT_INFERENCE, PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/messages"
 import { CV_IMPORT_LIMITS } from "@/modules/professional-profile/constants/profile"
 import { confirmProfile } from "@/modules/professional-profile/server/actions"
@@ -121,6 +123,7 @@ import {
   requestMasterResumeGeneration,
   retryMasterResumeRender,
 } from "@/modules/resume/server/resume"
+import { acceptAgreementSchema } from "@/modules/onboarding/validators/accept-agreement"
 import { acknowledgeNoticeSchema } from "@/modules/onboarding/validators/acknowledge-notice"
 import { aiConsentDecisionSchema } from "@/modules/onboarding/validators/ai-consent-decision"
 
@@ -547,4 +550,26 @@ export async function confirmTemplateStage(input: unknown): Promise<TemplateStag
   const view = await autonomyView(gate.user)
   if (view.ok) return view
   return { ok: false, error: view.error === "invalid_input" ? "store_unavailable" : view.error }
+}
+
+export async function acceptDelegationAgreement(input: unknown): Promise<AgreementStageResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  const progress = await getOnboardingProgress(session.user)
+  if (progress === null) return { ok: false, error: "store_unavailable" }
+  if (!isStageUnlocked(progress, "agreement")) return { ok: false, error: "stage_locked" }
+
+  const parsed = acceptAgreementSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: "invalid_input" }
+
+  const result = await acceptLegalDocument({
+    documentKind: AGREEMENT_DOCUMENT_KIND,
+    version: parsed.data.version,
+    contentHash: parsed.data.contentHash,
+    acknowledgedSectionIds: parsed.data.acknowledgedSectionIds,
+    affirmed: true,
+  })
+
+  if (!result.ok) return { ok: false, error: CONSENT_TO_AGREEMENT_ERRORS[result.error] }
+  return { ok: true }
 }

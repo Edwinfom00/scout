@@ -71,6 +71,7 @@ import type {
   CAREER_OBJECTIVES_STAGE_ERRORS,
   TOOL_CONNECTIONS_STAGE_ERRORS,
   AUTONOMY_STAGE_ERRORS,
+  AGREEMENT_STAGE_ERRORS,
 } from "@/modules/onboarding/constants/messages"
 
 type Member<T extends readonly unknown[]> = T[number]
@@ -109,6 +110,8 @@ export type ToolConnectionsStageState = ToolConnectionsStage
 
 export type AutonomyStageState = "not_started" | "in_progress" | "boundaries_set" | "policy_approved" | "policy_invalidated"
 
+export type AgreementStageState = "accepted" | "not_accepted" | "reconsent_required" | "unavailable"
+
 export type OnboardingRecordStates = {
   notice: BaseNoticeState
   aiConsent: AiConsentState
@@ -119,6 +122,7 @@ export type OnboardingRecordStates = {
   careerObjectives: CareerObjectivesStageState
   toolConnections: ToolConnectionsStageState
   autonomyBoundaries: AutonomyStageState
+  agreement: AgreementStageState
 }
 
 export type BaseNoticeBlock =
@@ -213,6 +217,7 @@ export type OnboardingOverview = {
   careerObjectives: CareerObjectivesStageOverview
   toolConnections: ToolConnectionsStageOverview
   autonomy: AutonomyStageOverview
+  agreement: AgreementStageOverview
 }
 
 export type OnboardingResult = { ok: true } | { ok: false; error: OnboardingError }
@@ -455,3 +460,22 @@ export type TemplateStageResult =
   | { ok: true; value: AutonomyStageView }
   | { ok: false; error: "invalid_input"; issues: TemplateIssues }
   | { ok: false; error: Exclude<AutonomyStageError, "invalid_input"> }
+
+export type AgreementStageError = Member<typeof AGREEMENT_STAGE_ERRORS>
+
+export type AgreementAcceptanceView = {
+  version: string
+  contentHash: string
+  isDraft: boolean
+  acknowledgedSectionIds: readonly string[]
+  acceptedAt: Date
+}
+
+export type AgreementStageOverview = {
+  state: AgreementStageState
+  document: BaseNoticeDocument | null
+  acceptance: AgreementAcceptanceView | null
+  wordCount: number
+}
+
+export type AgreementStageResult = { ok: true } | { ok: false; error: AgreementStageError }

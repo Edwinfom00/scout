@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { ONBOARDING_ROUTES, policyFileRoute } from "@/modules/onboarding/constants/routes"
 import { useAutonomyBoundaries } from "@/modules/onboarding/hooks/use-autonomy-boundaries"
-import { usePolicyReader } from "@/modules/onboarding/hooks/use-policy-reader"
+import { useDocumentReader } from "@/modules/onboarding/hooks/use-document-reader"
 import { GeneratePolicyButton } from "@/modules/onboarding/ui/components/autonomy-policy"
 import { PERSONA_ACCENT_CLASS, personaAccentStyle } from "@/modules/onboarding/ui/components/persona-accent"
 import { PolicyApproval, PolicyReceipt } from "@/modules/onboarding/ui/components/policy-approval"
@@ -31,7 +31,7 @@ export function PolicyReviewStage({ autonomy, persona }: PolicyReviewStageProps)
   const agentName = persona.current?.displayName ?? persona.catalog.defaults.displayName
   const { policy } = controller.view
   const latest = policy.latest
-  const { setScroller, read, active, scrollTo } = usePolicyReader(latest?.id ?? null)
+  const { setScroller, read, active, scrollTo } = useDocumentReader(latest?.id ?? null)
 
   useEffect(() => {
     window.scrollTo({ top: 0 })

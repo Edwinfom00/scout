@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Ensuite",
       "title": "Vous êtes à jour.",
-      "description": "Vos lieux, objectifs de carrière, connexions d’outils et politique de délégation sont enregistrés. Les étapes suivantes ne sont pas encore disponibles : vous pouvez vous arrêter ici pour l’instant.",
+      "description": "Tout ce que vous avez décidé jusqu’ici est enregistré. L’étape suivante n’est pas encore disponible : vous pouvez vous arrêter ici pour l’instant.",
       "receipt": "Notice de confidentialité {version} confirmée",
       "receiptAt": "le {date}",
       "aiReceipt": {
@@ -279,7 +279,11 @@
       "connectionsCounts": "{connected, plural, =0 {aucun connecté} one {# connecté} other {# connectés}}, {later} pour plus tard, {skipped} ignoré(s)",
       "editConnections": "Modifier les connexions",
       "policyReceipt": "Politique de délégation version {version} approuvée",
-      "downloadPolicy": "Télécharger la politique"
+      "downloadPolicy": "Télécharger la politique",
+      "agreementReceipt": "Accord de délégation à l’IA {version} accepté",
+      "agreementDraftNote": "Vous avez accepté un brouillon de test. Il ne comptera plus une fois l’accord relu publié, et il vous sera demandé d’accepter cette version.",
+      "downloadAgreement": "Télécharger l’accord",
+      "activationPending": "L’activation nécessite la vérification de préparation, qui n’est pas encore construite. Rien n’agit pour vous d’ici là. Votre progression est enregistrée."
     },
     "state": {
       "loading": "Chargement de votre configuration…",
@@ -1993,6 +1997,58 @@
         "policy_hash_mismatch": "Cette version a changé pendant votre lecture. Rechargez-la et relisez-la.",
         "acknowledgements_incomplete": "Confirmez chaque section clé avant d’approuver.",
         "generic": "Une erreur est survenue. Réessayez."
+      }
+    },
+    "agreement": {
+      "title": "Lisez l’accord qui permet à {name} de travailler pour vous.",
+      "description": "Cet accord décrit le fonctionnement de la délégation à {name}, ce qui reste sous votre responsabilité et comment la suspendre ou y mettre fin. Lisez-le en entier, confirmez les sections clés, puis acceptez-le.",
+      "reconsentTitle": "L’accord a changé.",
+      "reconsentDescription": "Une nouvelle version de l’Accord de délégation à l’IA remplace celle que vous avez acceptée. Lisez-la et acceptez-la de nouveau pour continuer.",
+      "meta": {
+        "version": "Version {version}",
+        "draft": "Brouillon",
+        "sections": "{count, plural, one {# section} other {# sections}}",
+        "words": "{count, plural, one {# mot} other {# mots}}",
+        "language": "En anglais uniquement",
+        "fingerprint": "Empreinte",
+        "download": "Télécharger"
+      },
+      "reconsent": {
+        "title": "Votre acceptation précédente ne s’applique plus",
+        "description": "Tant que vous n’avez pas accepté cette version, votre agent ne peut pas être activé et les outils connectés ne peuvent pas être utilisés."
+      },
+      "draft": {
+        "title": "Cet accord est un brouillon en cours de relecture professionnelle",
+        "description": "Il n’est proposé ici que pour le développement et les tests. L’accepter ne constitue pas un contrat, et la version relue devra être acceptée de nouveau."
+      },
+      "reader": {
+        "label": "Texte de l’Accord de délégation à l’IA",
+        "contents": "Sommaire",
+        "about": "À propos de ce document",
+        "progress": "{read} sections lues sur {total}",
+        "key": "À confirmer"
+      },
+      "accept": {
+        "title": "Accepter l’accord {version}",
+        "description": "Confirmez chacune des {count} sections clés, puis acceptez l’accord dans son ensemble. Scout enregistre la version et l’empreinte exactes que vous acceptez.",
+        "acknowledge": "J’ai lu la section",
+        "read": "Lire la section {number}",
+        "affirm": "J’accepte l’Accord de délégation à l’IA de Scout, version {version}, pour {name}.",
+        "scope": "Accepter ne connecte aucun outil, n’autorise aucune action et n’active pas votre agent. Vous pourrez retirer votre acceptation plus tard, ce qui suspend tout ce qui en dépend.",
+        "fingerprint": "Empreinte",
+        "action": "Accepter l’accord",
+        "pending": "Enregistrement…",
+        "hint": "Confirmez d’abord chaque section et l’acceptation.",
+        "errors": {
+          "invalid_input": "Un élément de la demande n’était pas valide. Rechargez la page et réessayez.",
+          "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+          "stage_locked": "Terminez les étapes précédentes avant d’accepter l’accord.",
+          "agreement_unavailable": "L’accord n’est pas disponible pour le moment.",
+          "agreement_changed": "L’accord a changé pendant votre lecture. Rechargez la page pour voir la nouvelle version.",
+          "acknowledgements_incomplete": "Confirmez chaque section clé avant d’accepter.",
+          "store_unavailable": "Nous n’avons pas pu enregistrer votre acceptation. Réessayez dans un instant.",
+          "generic": "Une erreur s’est produite. Réessayez."
+        }
       }
     }
   }

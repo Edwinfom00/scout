@@ -251,7 +251,7 @@
     "next": {
       "eyebrow": "Up next",
       "title": "You are up to date.",
-      "description": "Your places, career objectives, tool connections, and delegation policy are saved. The next steps are not available yet, so you can stop here for now.",
+      "description": "Everything you have decided so far is saved. The next step is not available yet, so you can stop here for now.",
       "receipt": "Privacy notice {version} acknowledged",
       "receiptAt": "on {date}",
       "aiReceipt": {
@@ -279,7 +279,11 @@
       "connectionsCounts": "{connected, plural, =0 {none connected} one {# connected} other {# connected}}, {later} for later, {skipped} skipped",
       "editConnections": "Edit connections",
       "policyReceipt": "Delegation policy version {version} approved",
-      "downloadPolicy": "Download policy"
+      "downloadPolicy": "Download policy",
+      "agreementReceipt": "AI Delegation Agreement {version} accepted",
+      "agreementDraftNote": "You accepted a draft for testing. It will not count once the reviewed agreement is published, and you will be asked to accept that version.",
+      "downloadAgreement": "Download agreement",
+      "activationPending": "Activation needs the readiness check, which is not built yet. Nothing acts for you until then. Your progress is saved."
     },
     "state": {
       "loading": "Loading your setup…",
@@ -1993,6 +1997,58 @@
         "policy_hash_mismatch": "This version changed while you were reading it. Reload and review it again.",
         "acknowledgements_incomplete": "Acknowledge every key section before approving.",
         "generic": "Something went wrong. Try again."
+      }
+    },
+    "agreement": {
+      "title": "Read the agreement that lets {name} work for you.",
+      "description": "This agreement sets out how delegation to {name} works, what stays your responsibility, and how you can pause or end it. Read it in full, confirm the key sections, then accept it.",
+      "reconsentTitle": "The agreement has changed.",
+      "reconsentDescription": "A new version of the AI Delegation Agreement replaces the one you accepted. Read it and accept it again to continue.",
+      "meta": {
+        "version": "Version {version}",
+        "draft": "Draft",
+        "sections": "{count, plural, one {# section} other {# sections}}",
+        "words": "{count, plural, one {# word} other {# words}}",
+        "language": "English only",
+        "fingerprint": "Fingerprint",
+        "download": "Download"
+      },
+      "reconsent": {
+        "title": "Your earlier acceptance no longer applies",
+        "description": "Until you accept this version, your agent cannot be activated and connected tools cannot be used."
+      },
+      "draft": {
+        "title": "This agreement is a draft under professional review",
+        "description": "It is offered here only for development and testing. Accepting it is not a binding contract, and the reviewed version will need to be accepted again."
+      },
+      "reader": {
+        "label": "AI Delegation Agreement text",
+        "contents": "Contents",
+        "about": "About this document",
+        "progress": "{read} of {total} sections read",
+        "key": "To confirm"
+      },
+      "accept": {
+        "title": "Accept agreement {version}",
+        "description": "Confirm each of the {count} key sections, then accept the agreement as a whole. Scout records the exact version and fingerprint you accept.",
+        "acknowledge": "I have read section",
+        "read": "Read section {number}",
+        "affirm": "I accept the Scout AI Delegation Agreement version {version} for {name}.",
+        "scope": "Accepting does not connect a tool, grant an action, or activate your agent. You can withdraw your acceptance later, which pauses everything that depends on it.",
+        "fingerprint": "Fingerprint",
+        "action": "Accept agreement",
+        "pending": "Recording…",
+        "hint": "Confirm every section and the acceptance first.",
+        "errors": {
+          "invalid_input": "Something in that request was not valid. Reload the page and try again.",
+          "unauthenticated": "Your session ended. Sign in again to continue.",
+          "stage_locked": "Finish the earlier steps before accepting the agreement.",
+          "agreement_unavailable": "The agreement is not available right now.",
+          "agreement_changed": "The agreement changed while you were reading. Reload the page to see the new version.",
+          "acknowledgements_incomplete": "Confirm every key section before accepting.",
+          "store_unavailable": "We could not record your acceptance. Try again in a moment.",
+          "generic": "Something went wrong. Try again."
+        }
       }
     }
   }

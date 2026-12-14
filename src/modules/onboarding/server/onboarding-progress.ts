@@ -2,6 +2,7 @@ import "server-only"
 import type { AiProcessingConsentState, LegalConsentState } from "@/modules/consent/@types"
 import type { ResumeGateState } from "@/modules/resume/@types"
 import type {
+  AgreementStageState,
   AiConsentState,
   AutonomyStageState,
   CareerObjectivesStageState,
@@ -89,7 +90,21 @@ const AUTONOMY_STAGE_STATES: Record<AutonomyStageState, OnboardingStageState> = 
   not_started: "not_started",
 }
 
-function isAvailable(key: OnboardingStageKey) {
+const AGREEMENT_STAGE_STATES: Record<AgreementStageState, OnboardingStageState> = {
+  accepted: "completed",
+  reconsent_required: "invalidated",
+  not_accepted: "not_started",
+  unavailable: "not_started",
+}
+
+export function toAgreementState(consentState: LegalConsentState): AgreementStageState {
+  if (consentState === "accepted" || consentState === "reconsent_required") return consentState
+  if (consentState === "document_unavailable") return "unavailable"
+  return "not_accepted"
+}
+
+function isAvailable(key: OnboardingStageKey, records: OnboardingRecordStates) {
+  if (key === "agreement") return records.agreement !== "unavailable"
   return (AVAILABLE_ONBOARDING_STAGES as readonly OnboardingStageKey[]).includes(key)
 }
 
@@ -103,6 +118,7 @@ function stageStateOf(key: OnboardingStageKey, records: OnboardingRecordStates):
   if (key === "career_objectives") return CAREER_OBJECTIVES_STAGE_STATES[records.careerObjectives]
   if (key === "tool_connections") return TOOL_CONNECTIONS_STAGE_STATES[records.toolConnections]
   if (key === "autonomy_boundaries") return AUTONOMY_STAGE_STATES[records.autonomyBoundaries]
+  if (key === "agreement") return AGREEMENT_STAGE_STATES[records.agreement]
   return "not_started"
 }
 
@@ -110,7 +126,7 @@ export function deriveOnboardingProgress(records: OnboardingRecordStates): Onboa
   const stages: OnboardingStage[] = ONBOARDING_STAGE_KEYS.map((key) => ({
     key,
     state: stageStateOf(key, records),
-    available: isAvailable(key),
+    available: isAvailable(key, records),
   }))
 
   const current = stages.find((stage) => !FINISHED_STATES.includes(stage.state))

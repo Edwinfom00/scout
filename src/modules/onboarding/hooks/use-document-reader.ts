@@ -3,19 +3,19 @@
 import { useCallback, useEffect, useState } from "react"
 import { useReducedMotion } from "@/modules/onboarding/hooks/use-reduced-motion"
 
-export const POLICY_ABOUT_ANCHOR = "about"
+export const READER_ABOUT_ANCHOR = "about"
 
-export function usePolicyReader(documentKey: string | null) {
+export function useDocumentReader(documentKey: string | null) {
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const reducedMotion = useReducedMotion()
   const [read, setRead] = useState<ReadonlySet<string>>(new Set())
-  const [active, setActive] = useState<string>(POLICY_ABOUT_ANCHOR)
+  const [active, setActive] = useState<string>(READER_ABOUT_ANCHOR)
   const [trackedKey, setTrackedKey] = useState(documentKey)
 
   if (trackedKey !== documentKey) {
     setTrackedKey(documentKey)
     setRead(new Set())
-    setActive(POLICY_ABOUT_ANCHOR)
+    setActive(READER_ABOUT_ANCHOR)
   }
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function usePolicyReader(documentKey: string | null) {
 
     const endObserver = new IntersectionObserver(
       (entries) => {
-        const finished = entries.filter((entry) => entry.isIntersecting).map((entry) => (entry.target as HTMLElement).dataset.policyEnd)
+        const finished = entries.filter((entry) => entry.isIntersecting).map((entry) => (entry.target as HTMLElement).dataset.readerEnd)
         if (finished.length === 0) return
         setRead((previous) => {
           const next = new Set(previous)
@@ -39,14 +39,14 @@ export function usePolicyReader(documentKey: string | null) {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((first, second) => first.boundingClientRect.top - second.boundingClientRect.top)
-        const key = (visible[0]?.target as HTMLElement | undefined)?.dataset.policySection
+        const key = (visible[0]?.target as HTMLElement | undefined)?.dataset.readerSection
         if (key) setActive(key)
       },
       { root: scroller, rootMargin: "0px 0px -75% 0px", threshold: 0 },
     )
 
-    scroller.querySelectorAll("[data-policy-end]").forEach((element) => endObserver.observe(element))
-    scroller.querySelectorAll("[data-policy-section]").forEach((element) => activeObserver.observe(element))
+    scroller.querySelectorAll("[data-reader-end]").forEach((element) => endObserver.observe(element))
+    scroller.querySelectorAll("[data-reader-section]").forEach((element) => activeObserver.observe(element))
     return () => {
       endObserver.disconnect()
       activeObserver.disconnect()
@@ -55,7 +55,7 @@ export function usePolicyReader(documentKey: string | null) {
 
   const scrollTo = useCallback(
     (key: string) => {
-      const target = scroller?.querySelector<HTMLElement>(`[data-policy-section="${key}"]`)
+      const target = scroller?.querySelector<HTMLElement>(`[data-reader-section="${key}"]`)
       if (!scroller || !target) return
       scroller.scrollTo({ top: target.offsetTop - 12, behavior: reducedMotion ? "auto" : "smooth" })
       scroller.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" })
@@ -67,4 +67,4 @@ export function usePolicyReader(documentKey: string | null) {
   return { setScroller, read, active, scrollTo }
 }
 
-export type PolicyReaderController = ReturnType<typeof usePolicyReader>
+export type DocumentReaderController = ReturnType<typeof useDocumentReader>

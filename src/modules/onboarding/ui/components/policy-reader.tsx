@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import type { PolicyBlock, PolicyDocument, PolicySectionKey } from "@/modules/delegation/@types"
 import { POLICY_MATERIAL_SECTIONS } from "@/modules/delegation/constants/policy"
-import { POLICY_ABOUT_ANCHOR } from "@/modules/onboarding/hooks/use-policy-reader"
+import { READER_ABOUT_ANCHOR } from "@/modules/onboarding/hooks/use-document-reader"
 
 type PolicyReaderProps = {
   document: PolicyDocument
@@ -99,11 +99,11 @@ export function PolicyReader({ document, version, fingerprint, read, active, onN
           <li>
             <button
               type="button"
-              onClick={() => onNavigate(POLICY_ABOUT_ANCHOR)}
-              aria-current={active === POLICY_ABOUT_ANCHOR ? "location" : undefined}
+              onClick={() => onNavigate(READER_ABOUT_ANCHOR)}
+              aria-current={active === READER_ABOUT_ANCHOR ? "location" : undefined}
               className={cn(
                 NAV_ITEM_CLASS,
-                active === POLICY_ABOUT_ANCHOR
+                active === READER_ABOUT_ANCHOR
                   ? "border-(--persona-accent) font-medium text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground",
               )}
@@ -184,7 +184,7 @@ export function PolicyReader({ document, version, fingerprint, read, active, onN
               </p>
             </header>
 
-            <section data-policy-section={POLICY_ABOUT_ANCHOR} tabIndex={-1} className="flex flex-col gap-4 outline-none">
+            <section data-reader-section={READER_ABOUT_ANCHOR} tabIndex={-1} className="flex flex-col gap-4 outline-none">
               <h4 className="text-lg font-semibold">{t("reader.about")}</h4>
               {document.preamble.map((block, index) => (
                 <PolicyBlockView key={index} block={block} rulesLabel={t("reader.rulesLabel")} />
@@ -194,7 +194,7 @@ export function PolicyReader({ document, version, fingerprint, read, active, onN
             {document.sections.map((section) => (
               <section
                 key={section.key}
-                data-policy-section={section.key}
+                data-reader-section={section.key}
                 tabIndex={-1}
                 aria-labelledby={`policy-section-${section.key}`}
                 className="flex flex-col gap-5 outline-none"
@@ -218,7 +218,7 @@ export function PolicyReader({ document, version, fingerprint, read, active, onN
                 {section.blocks.map((block, index) => (
                   <PolicyBlockView key={index} block={block} rulesLabel={t("reader.rulesLabel")} />
                 ))}
-                <span data-policy-end={section.key} aria-hidden="true" className="block h-px" />
+                <span data-reader-end={section.key} aria-hidden="true" className="block h-px" />
               </section>
             ))}
           </article>
