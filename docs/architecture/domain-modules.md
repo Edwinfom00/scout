@@ -8,7 +8,7 @@ Each module owns its domain vocabulary, invariants, public commands and queries,
 
 | Context | Module | Owns | May depend on |
 |---|---|---|---|
-| Foundation | Identity | Account-to-tenant membership, sessions, persistent agent association | Better Auth port, audit port |
+| Foundation | Identity | Account-to-tenant membership, sessions, persistent agent association; the agent record and its append-only state transitions ([ADR 0045](decisions/0045-readiness-and-agent-activation.md)) | Better Auth port, audit port |
 | PAR | Onboarding | Journey version, stage progress and invalidation, gate state, readiness composition | Identity, consent, agent persona, profile, CV, targeting, geography, delegation queries |
 | PAR | Agent Persona | Versioned persona (name, avatar, accent color, personality preset, language, introduction), persona lifecycle | Identity query, capability and entitlement queries for introductions, audit port |
 | PAR | Conversation | Agent sessions, conversation turns, context anchors, conversation-originated command proposals, closed intent registry, presence projection | Owner public queries, Intelligence context compilation, agent persona query, Execution and Notifications projections, audit port |

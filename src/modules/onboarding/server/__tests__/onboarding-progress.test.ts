@@ -20,6 +20,7 @@ const FRESH: OnboardingRecordStates = {
   toolConnections: "not_decided",
   autonomyBoundaries: "not_started",
   agreement: "unavailable",
+  activation: "not_activated",
 }
 
 const THROUGH_PROFILE = {
@@ -417,10 +418,10 @@ describe("isStageUnlocked", () => {
       }
     })
 
-    it("completes on acceptance and makes activation current but unavailable", () => {
+    it("completes on acceptance and makes activation current and available", () => {
       const progress = deriveOnboardingProgress({ ...THROUGH_POLICY, agreement: "accepted" })
       expect(progress.stages[9]).toEqual({ key: "agreement", state: "completed", available: true })
-      expect(progress.stages[10]).toEqual({ key: "activation", state: "not_started", available: false })
+      expect(progress.stages[10]).toEqual({ key: "activation", state: "not_started", available: true })
       expect(progress.currentStage).toBe("activation")
       expect(isStageUnlocked(progress, "activation")).toBe(true)
     })
@@ -439,6 +440,42 @@ describe("isStageUnlocked", () => {
       })
       expect(progress.currentStage).toBe("autonomy_boundaries")
       expect(isStageUnlocked(progress, "agreement")).toBe(false)
+    })
+  })
+
+  describe("activation stage", () => {
+    const THROUGH_AGREEMENT = {
+      ...THROUGH_PROFILE,
+      validatedCv: "approved",
+      geography: "confirmed",
+      careerObjectives: "confirmed",
+      toolConnections: "decided",
+      autonomyBoundaries: "policy_approved",
+      agreement: "accepted",
+    } as const
+
+    it("follows the agreement's availability", () => {
+      expect(deriveOnboardingProgress({ ...THROUGH_AGREEMENT, agreement: "unavailable" }).stages[10]).toMatchObject({
+        key: "activation",
+        available: false,
+      })
+      expect(deriveOnboardingProgress(THROUGH_AGREEMENT).stages[10]).toMatchObject({ key: "activation", available: true })
+    })
+
+    it("completes the journey once the agent is active", () => {
+      const progress = deriveOnboardingProgress({ ...THROUGH_AGREEMENT, activation: "active" })
+      expect(progress.stages[10]).toEqual({ key: "activation", state: "completed", available: true })
+      expect(progress.currentStage).toBeNull()
+    })
+
+    it("returns to an earlier stage that changes after activation without undoing it", () => {
+      const progress = deriveOnboardingProgress({
+        ...THROUGH_AGREEMENT,
+        agreement: "reconsent_required",
+        activation: "active",
+      })
+      expect(progress.currentStage).toBe("agreement")
+      expect(progress.stages[10].state).toBe("completed")
     })
   })
 })

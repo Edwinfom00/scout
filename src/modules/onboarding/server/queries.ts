@@ -21,7 +21,9 @@ import type { EligibleConnections } from "@/modules/delegation/server/delegation
 import { getDelegationStatus, getPolicyStatus } from "@/modules/delegation/server/queries"
 import { getGeographyStatus } from "@/modules/geography/server/queries"
 import { getCareerObjectivesStatus, listCurrencies } from "@/modules/targeting/server/queries"
+import type { AgentStatus } from "@/modules/identity/@types"
 import { AUTH_ROUTES } from "@/modules/identity/constants/routes"
+import { getAgentStatus } from "@/modules/identity/server/agent-commands"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 import type {
   AgentPersonaView,
@@ -29,6 +31,8 @@ import type {
   ProfileAssistState,
   OnboardingOverview,
   OnboardingProgress,
+  OnboardingRecordStates,
+  ReadinessInput,
 } from "@/modules/onboarding/@types"
 import { PROFILE_ASSIST_INFERENCE } from "@/modules/onboarding/constants/messages"
 import type { ProfileStatus } from "@/modules/professional-profile/@types"
@@ -51,6 +55,13 @@ import {
 import { autonomyStateOf, eligibleActionConnectionsOf, toAutonomyStageView } from "@/modules/onboarding/server/autonomy-stage"
 import { toPolicyContext, type PolicyContextSources } from "@/modules/onboarding/server/policy-context"
 import { agreementStageStateOf, toAgreementStageOverview } from "@/modules/onboarding/server/agreement-stage"
+import {
+  toActivationOverview,
+  toActivationState,
+  toReadinessInput,
+  type ReadinessSources,
+} from "@/modules/onboarding/server/activation-stage"
+import { evaluateReadiness } from "@/modules/onboarding/server/readiness"
 import { toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import { catalogSlugsOf, toToolConnectionsStageView } from "@/modules/onboarding/server/tool-connections-stage"
 import {
@@ -169,6 +180,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
     currencies,
     connections,
     templates,
+    agent,
   ] =
     await Promise.all([
       getMyConsentStatus(),
@@ -184,8 +196,10 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       listCurrencies(),
       getToolConnectionsStatus(session.user.id),
       getTemplatesStatus(session.user.id),
+      getAgentStatus(session.user.id),
     ])
   if (
+    !agent.ok ||
     !statuses.ok ||
     !aiStatus.ok ||
     !personaStatus.ok ||
@@ -203,8 +217,9 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   )
   const noticeState = toBaseNoticeState(noticeStatus?.state ?? "not_accepted")
   const aiConsentState = toAiConsentState(aiStatus.value.state)
+  const agreementStatus = statuses.value.find((status) => status.documentKind === AGREEMENT_DOCUMENT_KIND)
   const agreement = toAgreementStageOverview(
-    statuses.value.find((status) => status.documentKind === AGREEMENT_DOCUMENT_KIND),
+    agreementStatus,
     getLegalDocumentForReview(AGREEMENT_DOCUMENT_KIND),
     toNoticeDocument,
   )
@@ -224,21 +239,35 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
   const aiDecision = aiStatus.value.decision
   const personaState = personaStatus.value.state
   const personaCatalog = getPersonaCatalog()
+  const records = {
+    notice: noticeState,
+    aiConsent: aiConsentState,
+    persona: personaState,
+    profile: profileStatus.value.state,
+    validatedCv: resume.value.gate.state,
+    geography: geography.value.state,
+    careerObjectives: objectives.value.state,
+    toolConnections: connections.value.state,
+    autonomyBoundaries: autonomyStateOf(autonomy.delegation, templates.value, autonomy.policy),
+    agreement: agreement.state,
+  }
+  const readinessSources: ReadinessSources = {
+    notice: noticeStatus,
+    aiConsent: aiStatus.value,
+    persona: personaStatus.value,
+    profile: profileStatus.value,
+    resumeGate: resume.value.gate,
+    geography: geography.value,
+    objectives: objectives.value,
+    delegation: autonomy.delegation,
+    policy: autonomy.policy,
+    agreement: agreementStatus,
+  }
+  const readiness = evaluateReadiness(toReadinessInput(records, readinessSources, agent.value))
 
   return {
     firstName: firstNameOf(session.user.name),
-    progress: deriveOnboardingProgress({
-      notice: noticeState,
-      aiConsent: aiConsentState,
-      persona: personaState,
-      profile: profileStatus.value.state,
-      validatedCv: resume.value.gate.state,
-      geography: geography.value.state,
-      careerObjectives: objectives.value.state,
-      toolConnections: connections.value.state,
-      autonomyBoundaries: autonomyStateOf(autonomy.delegation, templates.value, autonomy.policy),
-      agreement: agreement.state,
-    }),
+    progress: deriveOnboardingProgress({ ...records, activation: toActivationState(agent.value.state) }),
     noticeState,
     acknowledgement:
       noticeState === "acknowledged" && noticeStatus?.acceptance
@@ -301,6 +330,7 @@ export async function getOnboardingOverview(): Promise<OnboardingOverview> {
       defaultLanguage: templateLanguageOf(locale),
     },
     agreement,
+    activation: toActivationOverview(readiness, agent.value, readinessSources),
   }
 }
 
@@ -338,18 +368,26 @@ export async function getAutonomyInputs(user: OnboardingUser): Promise<AutonomyI
   return { sources, context: toPolicyContext(sources), eligible: eligibleActionConnectionsOf(connections.value) }
 }
 
-export async function getOnboardingProgress(user: OnboardingUser): Promise<OnboardingProgress | null> {
-  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geography, objectives, connections, templates] = await Promise.all([
-    getMyConsentStatus(),
-    getMyAiProcessingStatus(),
-    getMyPersonaStatus(),
-    getMyProfileStatus(),
-    getMasterResumeGate(user.id),
-    getGeographyStatus(user.id),
-    getCareerObjectivesStatus(user.id),
-    getToolConnectionsStatus(user.id),
-    getTemplatesStatus(user.id),
-  ])
+export type JourneyState = {
+  progress: OnboardingProgress
+  readiness: ReadinessInput
+  agent: AgentStatus
+}
+
+export async function getJourneyState(user: OnboardingUser): Promise<JourneyState | null> {
+  const [statuses, aiStatus, personaStatus, profileStatus, resumeGate, geography, objectives, connections, templates, agent] =
+    await Promise.all([
+      getMyConsentStatus(),
+      getMyAiProcessingStatus(),
+      getMyPersonaStatus(),
+      getMyProfileStatus(),
+      getMasterResumeGate(user.id),
+      getGeographyStatus(user.id),
+      getCareerObjectivesStatus(user.id),
+      getToolConnectionsStatus(user.id),
+      getTemplatesStatus(user.id),
+      getAgentStatus(user.id),
+    ])
   if (
     !statuses.ok ||
     !aiStatus.ok ||
@@ -359,7 +397,8 @@ export async function getOnboardingProgress(user: OnboardingUser): Promise<Onboa
     !geography.ok ||
     !objectives.ok ||
     !connections.ok ||
-    !templates.ok
+    !templates.ok ||
+    !agent.ok
   ) {
     return null
   }
@@ -376,7 +415,8 @@ export async function getOnboardingProgress(user: OnboardingUser): Promise<Onboa
   })
   if (autonomy === null) return null
   const noticeStatus = statuses.value.find((status) => status.documentKind === BASE_NOTICE_DOCUMENT_KIND)
-  return deriveOnboardingProgress({
+  const agreementStatus = statuses.value.find((status) => status.documentKind === AGREEMENT_DOCUMENT_KIND)
+  const records: Omit<OnboardingRecordStates, "activation"> = {
     notice: toBaseNoticeState(noticeStatus?.state ?? "not_accepted"),
     aiConsent,
     persona: personaStatus.value.state,
@@ -386,11 +426,33 @@ export async function getOnboardingProgress(user: OnboardingUser): Promise<Onboa
     careerObjectives: objectives.value.state,
     toolConnections: connections.value.state,
     autonomyBoundaries: autonomyStateOf(autonomy.delegation, templates.value, autonomy.policy),
-    agreement: agreementStageStateOf(
-      statuses.value.find((status) => status.documentKind === AGREEMENT_DOCUMENT_KIND),
-      getLegalDocumentForReview(AGREEMENT_DOCUMENT_KIND),
+    agreement: agreementStageStateOf(agreementStatus, getLegalDocumentForReview(AGREEMENT_DOCUMENT_KIND)),
+  }
+  return {
+    progress: deriveOnboardingProgress({ ...records, activation: toActivationState(agent.value.state) }),
+    readiness: toReadinessInput(
+      records,
+      {
+        notice: noticeStatus,
+        aiConsent: aiStatus.value,
+        persona: personaStatus.value,
+        profile: profileStatus.value,
+        resumeGate: resumeGate.value,
+        geography: geography.value,
+        objectives: objectives.value,
+        delegation: autonomy.delegation,
+        policy: autonomy.policy,
+        agreement: agreementStatus,
+      },
+      agent.value,
     ),
-  })
+    agent: agent.value,
+  }
+}
+
+export async function getOnboardingProgress(user: OnboardingUser): Promise<OnboardingProgress | null> {
+  const journey = await getJourneyState(user)
+  return journey?.progress ?? null
 }
 
 export async function redirectToStart(): Promise<never> {

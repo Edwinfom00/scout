@@ -47,6 +47,7 @@ Status: **Established process**.
 - [0042: Autonomy boundaries and communication templates](0042-autonomy-boundaries-and-templates.md)
 - [0043: Delegation policy generation and approval](0043-delegation-policy-generation-and-approval.md)
 - [0044: Onboarding stage 9, the AI Delegation Agreement](0044-agreement-stage.md)
+- [0045: Onboarding stage 10, readiness and agent activation](0045-readiness-and-agent-activation.md)
 
 ## Proposed decisions
 

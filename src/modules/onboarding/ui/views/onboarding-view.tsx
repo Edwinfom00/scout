@@ -1,5 +1,6 @@
 import type { OnboardingOverview } from "@/modules/onboarding/@types"
 import { getOnboardingOverview } from "@/modules/onboarding/server/queries"
+import { ActivationStage } from "@/modules/onboarding/ui/components/activation-stage"
 import { AgreementStage } from "@/modules/onboarding/ui/components/agreement-stage"
 import { AiConsentStage } from "@/modules/onboarding/ui/components/ai-consent-stage"
 import { AutonomyStage } from "@/modules/onboarding/ui/components/autonomy-stage"
@@ -44,6 +45,8 @@ function CurrentStage({ overview }: { overview: OnboardingOverview }) {
         return <AgreementStage agreement={overview.agreement} persona={overview.persona} document={overview.agreement.document} />
       }
       return <NextStage overview={overview} />
+    case "activation":
+      return <ActivationStage activation={overview.activation} persona={overview.persona} aiConsent={overview.aiConsent} />
     default:
       return <NextStage overview={overview} />
   }
@@ -62,6 +65,7 @@ function NextStage({ overview }: { overview: OnboardingOverview }) {
       toolConnections={overview.toolConnections}
       autonomy={overview.autonomy}
       agreement={overview.agreement}
+      activation={overview.activation}
     />
   )
 }

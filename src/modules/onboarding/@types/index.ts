@@ -58,7 +58,15 @@ import type {
   ResumeLanguage,
   ResumeVersionView,
 } from "@/modules/resume/@types"
+import type { AgentState, ReadinessEvidenceReference } from "@/modules/identity/@types"
 import type { ONBOARDING_STAGE_KEYS, ONBOARDING_STAGE_STATES } from "@/modules/onboarding/constants/journey"
+import type {
+  ACTIVATION_STAGE_ERRORS,
+  ACTIVATION_STAGE_STATES,
+  READINESS_GATES,
+  READINESS_REASONS,
+  READINESS_STATUSES,
+} from "@/modules/onboarding/constants/readiness"
 import type { GEOGRAPHY_MAP_MODES, GEOGRAPHY_SECTIONS } from "@/modules/onboarding/constants/geography"
 import type {
   PROFILE_DIALOG_KINDS,
@@ -123,6 +131,7 @@ export type OnboardingRecordStates = {
   toolConnections: ToolConnectionsStageState
   autonomyBoundaries: AutonomyStageState
   agreement: AgreementStageState
+  activation: ActivationStageState
 }
 
 export type BaseNoticeBlock =
@@ -218,6 +227,7 @@ export type OnboardingOverview = {
   toolConnections: ToolConnectionsStageOverview
   autonomy: AutonomyStageOverview
   agreement: AgreementStageOverview
+  activation: ActivationOverview
 }
 
 export type OnboardingResult = { ok: true } | { ok: false; error: OnboardingError }
@@ -479,3 +489,64 @@ export type AgreementStageOverview = {
 }
 
 export type AgreementStageResult = { ok: true } | { ok: false; error: AgreementStageError }
+
+export type ReadinessGate = Member<typeof READINESS_GATES>
+
+export type ReadinessReason = Member<typeof READINESS_REASONS>
+
+export type ReadinessStatus = Member<typeof READINESS_STATUSES>
+
+export type ActivationStageState = Member<typeof ACTIVATION_STAGE_STATES>
+
+export type ActivationStageError = Member<typeof ACTIVATION_STAGE_ERRORS>
+
+export type ReadinessAgentState = AgentState | "not_provisioned"
+
+export type ReadinessInput = {
+  journeyVersion: string
+  records: Omit<OnboardingRecordStates, "activation">
+  modeSelected: boolean
+  agentState: ReadinessAgentState
+  references: Partial<Record<ReadinessGate, string>>
+}
+
+export type ReadinessGateResult = {
+  gate: ReadinessGate
+  passed: boolean
+  reason: ReadinessReason | null
+  stage: OnboardingStageKey | null
+}
+
+export type ReadinessDecision =
+  | {
+      status: "ready"
+      gates: readonly ReadinessGateResult[]
+      reasons: readonly []
+      fingerprint: string
+      references: readonly ReadinessEvidenceReference[]
+    }
+  | {
+      status: "not_ready"
+      gates: readonly ReadinessGateResult[]
+      reasons: readonly ReadinessReason[]
+      fingerprint: null
+      references: readonly ReadinessEvidenceReference[]
+    }
+
+export type ActivationReceipt = {
+  activatedAt: Date
+  fingerprint: string
+}
+
+export type ActivationOverview = {
+  state: ActivationStageState
+  status: ReadinessStatus
+  gates: readonly ReadinessGateResult[]
+  mode: DelegationMode | null
+  agreementIsDraft: boolean
+  receipt: ActivationReceipt | null
+}
+
+export type ActivationStageResult =
+  | { ok: true; receipt: ActivationReceipt }
+  | { ok: false; error: ActivationStageError; reasons?: readonly ReadinessReason[] }

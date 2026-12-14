@@ -283,7 +283,11 @@
       "agreementReceipt": "AI Delegation Agreement {version} accepted",
       "agreementDraftNote": "You accepted a draft for testing. It will not count once the reviewed agreement is published, and you will be asked to accept that version.",
       "downloadAgreement": "Download agreement",
-      "activationPending": "Activation needs the readiness check, which is not built yet. Nothing acts for you until then. Your progress is saved."
+      "activatedEyebrow": "Setup complete",
+      "activatedTitle": "{name} is ready.",
+      "activatedDescription": "Every check passed and the activation is recorded. {name} is ready and idle: no missions exist yet, so nothing is searched, sent, or submitted for you.",
+      "activationReceipt": "Agent activated",
+      "activationFingerprint": "Readiness fingerprint {fingerprint}"
     },
     "state": {
       "loading": "Loading your setup…",
@@ -2049,6 +2053,86 @@
           "store_unavailable": "We could not record your acceptance. Try again in a moment.",
           "generic": "Something went wrong. Try again."
         }
+      }
+    },
+    "activation": {
+      "title": "Wake {name}.",
+      "description": "Scout has checked every decision you made during setup. Activating records that {name} is ready to work within them.",
+      "blockedTitle": "{name} cannot be activated yet.",
+      "blockedDescription": "Scout checked every decision you made during setup. Resolve the items marked below, then come back to activate {name}.",
+      "checklist": {
+        "title": "Readiness check",
+        "count": "{passed} of {total} checks pass",
+        "passed": "passed",
+        "failed": "not passed"
+      },
+      "gates": {
+        "base_notice": "Privacy notice acknowledged",
+        "ai_consent": "AI processing allowed",
+        "persona": "{name} confirmed as your agent",
+        "professional_profile": "Professional profile confirmed",
+        "validated_cv": "Master resume approved",
+        "geography": "Places to work saved",
+        "career_objectives": "Career objectives saved",
+        "tool_connections": "Tool connections decided",
+        "delegation_mode": "Working mode selected",
+        "delegation_policy": "Delegation policy approved",
+        "agreement": "AI Delegation Agreement accepted",
+        "agent": "{name} can be activated"
+      },
+      "reasons": {
+        "notice_not_acknowledged": "Acknowledge the current privacy notice.",
+        "ai_consent_not_decided": "Decide on AI processing under the current notice.",
+        "ai_consent_declined": "You declined AI processing. {name} needs it to work, so activation stays blocked until you allow it. Nothing acts for you in the meantime.",
+        "persona_not_confirmed": "Confirm your agent.",
+        "profile_not_confirmed": "Confirm your professional profile.",
+        "cv_not_approved": "Approve a version of your master resume.",
+        "cv_invalidated": "Your profile changed after the resume was approved. Approve a resume built from the current profile.",
+        "geography_not_confirmed": "Save where you want to work.",
+        "objectives_not_confirmed": "Save your career objectives.",
+        "connections_not_decided": "Connect, skip, or defer each offered tool.",
+        "mode_not_selected": "Choose a working mode.",
+        "policy_not_approved": "Review and approve the delegation policy.",
+        "policy_outdated": "Your decisions changed after the policy was approved. Review and approve the regenerated policy.",
+        "agreement_unavailable": "The AI Delegation Agreement is not available right now.",
+        "agreement_not_accepted": "Accept the AI Delegation Agreement.",
+        "agreement_reconsent_required": "A new version of the agreement needs your acceptance.",
+        "agent_unavailable": "{name} is paused, suspended, or being deleted, so it cannot be activated from here."
+      },
+      "changeAiConsent": "Change AI processing decision",
+      "draft": {
+        "title": "You accepted a draft agreement",
+        "description": "This activation is for development and testing. It will not count once the reviewed agreement is published."
+      },
+      "panel": {
+        "title": "Activate {name}",
+        "description": "Activation is recorded with a fingerprint of the exact decisions it relied on.",
+        "records": "Scout records that every check passed, with the versions of each decision.",
+        "mode": "{name} becomes ready to work in {mode} mode, within the policy you approved.",
+        "modeUnknown": "{name} becomes ready to work within the policy you approved.",
+        "noAction": "Activation starts no search, message, or application. {name} stays idle until missions exist."
+      },
+      "action": "Activate {name}",
+      "pending": "Activating…",
+      "hint": "Every check must pass first.",
+      "errors": {
+        "unauthenticated": "Your session ended. Sign in again to continue.",
+        "stage_locked": "Finish the earlier steps before activating.",
+        "not_ready": "A check no longer passes. The list has been refreshed.",
+        "agent_unavailable": "Your agent cannot be activated in its current state.",
+        "store_unavailable": "Scout could not record the activation. Try again in a moment.",
+        "generic": "Something went wrong. Try again."
+      },
+      "sequence": {
+        "eyebrow": "Activated",
+        "title": "{name} is awake.",
+        "introduction": "Hello, I am {name}, your Scout agent. Everything you decided during setup is now in force.",
+        "mode": "I work in {mode} mode, inside the policy and the agreement you approved.",
+        "modeUnknown": "I work inside the policy and the agreement you approved.",
+        "first": "There are no missions yet, so I will stay idle. I will not search, send, or submit anything for you.",
+        "boundaries": "Raising my authority always needs another explicit choice from you.",
+        "skip": "Skip",
+        "continue": "Continue"
       }
     }
   }

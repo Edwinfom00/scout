@@ -12,6 +12,7 @@ import {
   IdCardIcon,
   LockIcon,
   PlugZapIcon,
+  PowerIcon,
   ScrollTextIcon,
 } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
@@ -42,6 +43,7 @@ type NextStagePendingProps = Pick<
   | "toolConnections"
   | "autonomy"
   | "agreement"
+  | "activation"
 >
 
 type EditedStage =
@@ -87,6 +89,7 @@ export function NextStagePending({
   toolConnections,
   autonomy,
   agreement,
+  activation,
 }: NextStagePendingProps) {
   const t = useTranslations("onboarding")
   const format = useFormatter()
@@ -106,6 +109,7 @@ export function NextStagePending({
   const policy = autonomy.view.policy
   const policyApproval = policy.state === "approved" ? policy.approval : null
   const agreementAcceptance = agreement.acceptance
+  const activationReceipt = activation.receipt
 
   if (editedStage === "ai_consent") {
     return (
@@ -173,7 +177,15 @@ export function NextStagePending({
 
   return (
     <div className="flex flex-col gap-10">
-      <StageHeader eyebrow={t("next.eyebrow")} title={t("next.title")} description={t("next.description")} />
+      {activationReceipt && agent ? (
+        <StageHeader
+          eyebrow={t("next.activatedEyebrow")}
+          title={t("next.activatedTitle", { name: agent.displayName })}
+          description={t("next.activatedDescription", { name: agent.displayName })}
+        />
+      ) : (
+        <StageHeader eyebrow={t("next.eyebrow")} title={t("next.title")} description={t("next.description")} />
+      )}
       <div className="flex flex-col gap-3">
         {acknowledgement ? (
           <Receipt
@@ -381,19 +393,25 @@ export function NextStagePending({
             </Button>
           </Receipt>
         ) : null}
-        <div className="flex items-start gap-3 rounded-lg border border-dashed p-4">
-          <LockIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-          <div className="flex flex-col gap-0.5">
-            <p className="text-sm font-medium">
-              {agreementAcceptance
-                ? `${t("shell.stepNumber", { number: "11" })} · ${t("stages.activation")}`
-                : `${t("shell.stepNumber", { number: "10" })} · ${t("stages.agreement")}`}
+        {activationReceipt ? (
+          <Receipt
+            icon={<PowerIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />}
+            title={t("next.activationReceipt")}
+            detail={t("next.receiptAt", { date: formatDate(activationReceipt.activatedAt) })}
+          >
+            <p className="font-mono text-[11px] break-all text-muted-foreground">
+              {t("next.activationFingerprint", { fingerprint: activationReceipt.fingerprint.slice(0, 12) })}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {agreementAcceptance ? t("next.activationPending") : t("next.comingSoon")}
-            </p>
+          </Receipt>
+        ) : (
+          <div className="flex items-start gap-3 rounded-lg border border-dashed p-4">
+            <LockIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <div className="flex flex-col gap-0.5">
+              <p className="text-sm font-medium">{`${t("shell.stepNumber", { number: "10" })} · ${t("stages.agreement")}`}</p>
+              <p className="text-sm text-muted-foreground">{t("next.comingSoon")}</p>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   )

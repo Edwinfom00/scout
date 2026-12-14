@@ -283,7 +283,11 @@
       "agreementReceipt": "Accord de délégation à l’IA {version} accepté",
       "agreementDraftNote": "Vous avez accepté un brouillon de test. Il ne comptera plus une fois l’accord relu publié, et il vous sera demandé d’accepter cette version.",
       "downloadAgreement": "Télécharger l’accord",
-      "activationPending": "L’activation nécessite la vérification de préparation, qui n’est pas encore construite. Rien n’agit pour vous d’ici là. Votre progression est enregistrée."
+      "activatedEyebrow": "Configuration terminée",
+      "activatedTitle": "{name} est prêt.",
+      "activatedDescription": "Toutes les vérifications sont passées et l’activation est enregistrée. {name} est prêt et inactif : aucune mission n’existe encore, donc rien n’est recherché, envoyé ni soumis pour vous.",
+      "activationReceipt": "Agent activé",
+      "activationFingerprint": "Empreinte de préparation {fingerprint}"
     },
     "state": {
       "loading": "Chargement de votre configuration…",
@@ -2049,6 +2053,86 @@
           "store_unavailable": "Nous n’avons pas pu enregistrer votre acceptation. Réessayez dans un instant.",
           "generic": "Une erreur s’est produite. Réessayez."
         }
+      }
+    },
+    "activation": {
+      "title": "Réveillez {name}.",
+      "description": "Scout a vérifié chaque décision prise pendant la configuration. L’activation enregistre que {name} est prêt à travailler dans ce cadre.",
+      "blockedTitle": "{name} ne peut pas encore être activé.",
+      "blockedDescription": "Scout a vérifié chaque décision prise pendant la configuration. Réglez les points signalés ci-dessous, puis revenez activer {name}.",
+      "checklist": {
+        "title": "Vérification de préparation",
+        "count": "{passed} vérifications sur {total} réussies",
+        "passed": "réussie",
+        "failed": "non réussie"
+      },
+      "gates": {
+        "base_notice": "Avis de confidentialité pris en compte",
+        "ai_consent": "Traitement par IA autorisé",
+        "persona": "{name} confirmé comme votre agent",
+        "professional_profile": "Profil professionnel confirmé",
+        "validated_cv": "CV principal approuvé",
+        "geography": "Lieux de travail enregistrés",
+        "career_objectives": "Objectifs de carrière enregistrés",
+        "tool_connections": "Connexions d’outils décidées",
+        "delegation_mode": "Mode de travail choisi",
+        "delegation_policy": "Politique de délégation approuvée",
+        "agreement": "Accord de délégation IA accepté",
+        "agent": "{name} peut être activé"
+      },
+      "reasons": {
+        "notice_not_acknowledged": "Prenez connaissance de l’avis de confidentialité en vigueur.",
+        "ai_consent_not_decided": "Décidez du traitement par IA selon l’avis en vigueur.",
+        "ai_consent_declined": "Vous avez refusé le traitement par IA. {name} en a besoin pour travailler, donc l’activation reste bloquée tant que vous ne l’autorisez pas. Rien n’agit pour vous d’ici là.",
+        "persona_not_confirmed": "Confirmez votre agent.",
+        "profile_not_confirmed": "Confirmez votre profil professionnel.",
+        "cv_not_approved": "Approuvez une version de votre CV principal.",
+        "cv_invalidated": "Votre profil a changé après l’approbation du CV. Approuvez un CV construit à partir du profil actuel.",
+        "geography_not_confirmed": "Enregistrez les lieux où vous voulez travailler.",
+        "objectives_not_confirmed": "Enregistrez vos objectifs de carrière.",
+        "connections_not_decided": "Connectez, ignorez ou reportez chaque outil proposé.",
+        "mode_not_selected": "Choisissez un mode de travail.",
+        "policy_not_approved": "Relisez et approuvez la politique de délégation.",
+        "policy_outdated": "Vos décisions ont changé après l’approbation de la politique. Relisez et approuvez la politique régénérée.",
+        "agreement_unavailable": "L’accord de délégation IA n’est pas disponible pour le moment.",
+        "agreement_not_accepted": "Acceptez l’accord de délégation IA.",
+        "agreement_reconsent_required": "Une nouvelle version de l’accord doit être acceptée.",
+        "agent_unavailable": "{name} est en pause, suspendu ou en cours de suppression, il ne peut donc pas être activé ici."
+      },
+      "changeAiConsent": "Modifier la décision sur le traitement par IA",
+      "draft": {
+        "title": "Vous avez accepté un projet d’accord",
+        "description": "Cette activation sert au développement et aux tests. Elle ne comptera plus une fois l’accord révisé publié."
+      },
+      "panel": {
+        "title": "Activer {name}",
+        "description": "L’activation est enregistrée avec une empreinte des décisions exactes sur lesquelles elle repose.",
+        "records": "Scout enregistre que chaque vérification est réussie, avec la version de chaque décision.",
+        "mode": "{name} devient prêt à travailler en mode {mode}, dans le cadre de la politique que vous avez approuvée.",
+        "modeUnknown": "{name} devient prêt à travailler dans le cadre de la politique que vous avez approuvée.",
+        "noAction": "L’activation ne lance aucune recherche, aucun message ni aucune candidature. {name} reste inactif tant qu’aucune mission n’existe."
+      },
+      "action": "Activer {name}",
+      "pending": "Activation…",
+      "hint": "Toutes les vérifications doivent d’abord être réussies.",
+      "errors": {
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+        "stage_locked": "Terminez les étapes précédentes avant l’activation.",
+        "not_ready": "Une vérification n’est plus réussie. La liste a été actualisée.",
+        "agent_unavailable": "Votre agent ne peut pas être activé dans son état actuel.",
+        "store_unavailable": "Scout n’a pas pu enregistrer l’activation. Réessayez dans un instant.",
+        "generic": "Un problème est survenu. Réessayez."
+      },
+      "sequence": {
+        "eyebrow": "Activé",
+        "title": "{name} est réveillé.",
+        "introduction": "Bonjour, je suis {name}, votre agent Scout. Tout ce que vous avez décidé pendant la configuration s’applique désormais.",
+        "mode": "Je travaille en mode {mode}, dans le cadre de la politique et de l’accord que vous avez approuvés.",
+        "modeUnknown": "Je travaille dans le cadre de la politique et de l’accord que vous avez approuvés.",
+        "first": "Il n’y a pas encore de mission, donc je reste inactif. Je ne rechercherai, n’enverrai ni ne soumettrai rien pour vous.",
+        "boundaries": "Étendre mon autorité demande toujours un nouveau choix explicite de votre part.",
+        "skip": "Passer",
+        "continue": "Continuer"
       }
     }
   }

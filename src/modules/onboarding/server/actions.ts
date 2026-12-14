@@ -32,6 +32,7 @@ import type { GeographySubject, PlaceSearchResult } from "@/modules/geography/@t
 import { toGeographySubject } from "@/modules/geography/server/auth-contract"
 import { confirmGeographicTargetForSubject } from "@/modules/geography/server/geography-commands"
 import { getGeographyStatus, searchGeographicPlaces, searchPlaces } from "@/modules/geography/server/queries"
+import { activateAgentForSubject } from "@/modules/identity/server/agent-commands"
 import { getCurrentSession } from "@/modules/identity/server/queries"
 import type { TargetingSubject } from "@/modules/targeting/@types"
 import { toTargetingSubject } from "@/modules/targeting/server/auth-contract"
@@ -65,6 +66,7 @@ import type {
   AutonomyStageResult,
   TemplateStageResult,
   ToolConnectionVerifyStageResult,
+  ActivationStageResult,
 } from "@/modules/onboarding/@types"
 import { AGREEMENT_DOCUMENT_KIND, BASE_NOTICE_DOCUMENT_KIND } from "@/modules/onboarding/constants/journey"
 import { CONSENT_TO_AGREEMENT_ERRORS } from "@/modules/onboarding/server/agreement-stage"
@@ -88,6 +90,8 @@ import {
 } from "@/modules/onboarding/server/career-objectives-stage"
 import { GEOGRAPHY_TO_STAGE_ERRORS, toGeographyStageView } from "@/modules/onboarding/server/geography-stage"
 import { isStageUnlocked } from "@/modules/onboarding/server/onboarding-progress"
+import { AGENT_TO_ACTIVATION_ERRORS, toActivationReceipt } from "@/modules/onboarding/server/activation-stage"
+import { evaluateReadiness } from "@/modules/onboarding/server/readiness"
 import {
   CONNECTIONS_TO_STAGE_ERRORS,
   catalogSlugsOf,
@@ -101,6 +105,7 @@ import {
 } from "@/modules/onboarding/server/autonomy-stage"
 import {
   getAutonomyInputs,
+  getJourneyState,
   getOnboardingProgress,
   type AutonomyInputs,
   type OnboardingUser,
@@ -572,4 +577,25 @@ export async function acceptDelegationAgreement(input: unknown): Promise<Agreeme
 
   if (!result.ok) return { ok: false, error: CONSENT_TO_AGREEMENT_ERRORS[result.error] }
   return { ok: true }
+}
+
+export async function activateAgent(): Promise<ActivationStageResult> {
+  const session = await getCurrentSession()
+  if (!session) return { ok: false, error: "unauthenticated" }
+  const journey = await getJourneyState(session.user)
+  if (journey === null) return { ok: false, error: "store_unavailable" }
+  if (!isStageUnlocked(journey.progress, "activation")) return { ok: false, error: "stage_locked" }
+
+  const decision = evaluateReadiness(journey.readiness)
+  if (decision.status !== "ready") return { ok: false, error: "not_ready", reasons: decision.reasons }
+
+  const result = await activateAgentForSubject(
+    { userId: session.user.id, sessionId: session.session.id },
+    { journeyVersion: journey.readiness.journeyVersion, fingerprint: decision.fingerprint, references: decision.references },
+  )
+  if (!result.ok) return { ok: false, error: AGENT_TO_ACTIVATION_ERRORS[result.error] }
+
+  const receipt = toActivationReceipt(result.value)
+  if (receipt === null) return { ok: false, error: "store_unavailable" }
+  return { ok: true, receipt }
 }

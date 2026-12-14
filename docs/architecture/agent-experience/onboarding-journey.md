@@ -165,6 +165,8 @@ sequenceDiagram
 - The sequence is skippable, has a reduced-motion version, and takes no decision. Skipping it changes nothing.
 - Activation does not start an external action. It may admit an initial Discovery mission only if mode, budget, entitlement, and scheduling configuration allow it; missing configuration leaves the agent `ready` and idle with a visible reason.
 
+**Implemented (M2.17):** a readiness checklist over twelve owner gates with reason codes and resolving stages, a declined AI consent denied as a fail-safe while DEC-023 is Proposed, an input-free activation that records `provisioned → ready` in Identity with an evidence fingerprint, the post-commit sequence (no stop control is shown, because none exists yet), and an activation receipt. The persona draft is not activated; its version id is recorded in the activation evidence. No mission is admitted, so the agent stays idle ([ADR 0045](../decisions/0045-readiness-and-agent-activation.md)).
+
 ## 10. State, events, and resumption
 
 ```text

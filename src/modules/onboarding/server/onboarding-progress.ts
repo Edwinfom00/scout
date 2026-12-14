@@ -2,6 +2,7 @@ import "server-only"
 import type { AiProcessingConsentState, LegalConsentState } from "@/modules/consent/@types"
 import type { ResumeGateState } from "@/modules/resume/@types"
 import type {
+  ActivationStageState,
   AgreementStageState,
   AiConsentState,
   AutonomyStageState,
@@ -97,6 +98,11 @@ const AGREEMENT_STAGE_STATES: Record<AgreementStageState, OnboardingStageState> 
   unavailable: "not_started",
 }
 
+const ACTIVATION_STAGE_STATES: Record<ActivationStageState, OnboardingStageState> = {
+  active: "completed",
+  not_activated: "not_started",
+}
+
 export function toAgreementState(consentState: LegalConsentState): AgreementStageState {
   if (consentState === "accepted" || consentState === "reconsent_required") return consentState
   if (consentState === "document_unavailable") return "unavailable"
@@ -104,7 +110,7 @@ export function toAgreementState(consentState: LegalConsentState): AgreementStag
 }
 
 function isAvailable(key: OnboardingStageKey, records: OnboardingRecordStates) {
-  if (key === "agreement") return records.agreement !== "unavailable"
+  if (key === "agreement" || key === "activation") return records.agreement !== "unavailable"
   return (AVAILABLE_ONBOARDING_STAGES as readonly OnboardingStageKey[]).includes(key)
 }
 
@@ -119,7 +125,7 @@ function stageStateOf(key: OnboardingStageKey, records: OnboardingRecordStates):
   if (key === "tool_connections") return TOOL_CONNECTIONS_STAGE_STATES[records.toolConnections]
   if (key === "autonomy_boundaries") return AUTONOMY_STAGE_STATES[records.autonomyBoundaries]
   if (key === "agreement") return AGREEMENT_STAGE_STATES[records.agreement]
-  return "not_started"
+  return ACTIVATION_STAGE_STATES[records.activation]
 }
 
 export function deriveOnboardingProgress(records: OnboardingRecordStates): OnboardingProgress {
