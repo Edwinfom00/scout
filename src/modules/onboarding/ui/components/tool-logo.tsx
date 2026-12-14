@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import type { CuratedToolkit, ToolkitSlug } from "@/lib/composio/toolkits"
+import { composioLogoOf, type CuratedToolkit, type ToolkitSlug } from "@/lib/composio/toolkits"
 import { cn } from "@/lib/utils"
 
 export const TOOL_BRANDS: Record<CuratedToolkit, { name: string }> = {
@@ -12,12 +12,6 @@ export const TOOL_BRANDS: Record<CuratedToolkit, { name: string }> = {
   googlecalendar: { name: "Google Calendar" },
   github: { name: "GitHub" },
   slack: { name: "Slack" },
-}
-
-const COMPOSIO_LOGO_ORIGIN = "https://logos.composio.dev/api/"
-
-export function composioLogoOf(toolkit: ToolkitSlug) {
-  return `${COMPOSIO_LOGO_ORIGIN}${encodeURIComponent(toolkit)}`
 }
 
 type ToolLogoProps = {

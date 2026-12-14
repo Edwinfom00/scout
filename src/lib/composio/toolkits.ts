@@ -11,6 +11,12 @@ export type CuratedToolkit = (typeof ComposioToolkit)[keyof typeof ComposioToolk
 
 export type ToolkitSlug = string
 
+const COMPOSIO_LOGO_ORIGIN = "https://logos.composio.dev/api/"
+
+export function composioLogoOf(toolkit: ToolkitSlug) {
+  return `${COMPOSIO_LOGO_ORIGIN}${encodeURIComponent(toolkit)}`
+}
+
 export const TOOLKIT_SLUG_PATTERN = /^[a-z0-9][a-z0-9_]{0,63}$/
 
 const curatedSlugs: ReadonlySet<string> = new Set(Object.values(ComposioToolkit))

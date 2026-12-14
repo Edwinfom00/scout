@@ -8,14 +8,13 @@ The brand name is written **Scout.**, with a period, in logos, the document titl
 
 ## Mark
 
-A compass needle pointing up and to the right, in a dark rounded tile. The blue tip stands for direction toward an opportunity.
+A cream disc in a dark rounded tile, cut by diagonal slices that run toward the upper right, with a blue cap on that edge. The slices read as motion; the blue cap stands for the opportunity Scout is heading to.
 
 | Token | Value | Use |
 |---|---|---|
-| Ink | `#121212` | Tile background, pivot |
-| Brand blue | `#2f6bff` (dark theme `#5b8bff`) | Needle tip, wordmark period, `--brand` / `text-brand` |
-| Blue highlight | `#6b95ff` | Lit facet of the tip |
-| Cream | `#f5f2ea` / `#cfcac0` | Needle tail facets |
+| Ink | `#121212` | Tile background, slice gaps |
+| Brand blue | `#2f6bff` (dark theme `#5b8bff`) | Disc cap, wordmark period, `--brand` / `text-brand` |
+| Cream | `#f5f2ea` | Disc body |
 
 ## Assets
 

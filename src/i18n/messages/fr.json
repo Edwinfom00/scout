@@ -132,23 +132,18 @@
       "loading": "Chargement"
     },
     "field": {
-      "label": "Rapport de terrain",
-      "status": "Balayage",
-      "headline": "Votre prochain poste existe déjà.",
-      "accent": "Scout trouve la direction.",
+      "label": "Votre agent de carrière",
+      "status": "Connecté",
+      "agent": "Scout.",
+      "headline": "Un agent qui connaît votre parcours.",
+      "accent": "Relié à vos outils, tourné vers la suite.",
       "fit": "{fit} %",
-      "cardinals": {
-        "north": "N",
-        "east": "E",
-        "south": "S",
-        "west": "O"
-      },
       "funnel": {
         "read": "offres lues aujourd’hui",
         "ranked": "classées pour vous",
         "worth": "valent votre temps"
       },
-      "signals": {
+      "opportunities": {
         "lumen": {
           "role": "Product Designer senior",
           "place": "Lumen Labs · Télétravail"
@@ -156,10 +151,6 @@
         "northwind": {
           "role": "Responsable Design System",
           "place": "Northwind · Berlin"
-        },
-        "fieldnote": {
-          "role": "Staff UX Designer",
-          "place": "Fieldnote · Paris"
         }
       }
     }

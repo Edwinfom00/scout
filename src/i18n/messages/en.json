@@ -132,23 +132,18 @@
       "loading": "Loading"
     },
     "field": {
-      "label": "Field report",
-      "status": "Scanning",
-      "headline": "Your next role is already out there.",
-      "accent": "Scout finds the direction.",
+      "label": "Your career agent",
+      "status": "Connected",
+      "agent": "Scout.",
+      "headline": "One agent that knows your career.",
+      "accent": "Connected to your tools, pointed at what’s next.",
       "fit": "{fit}% fit",
-      "cardinals": {
-        "north": "N",
-        "east": "E",
-        "south": "S",
-        "west": "W"
-      },
       "funnel": {
         "read": "openings read today",
         "ranked": "ranked for you",
         "worth": "worth your time"
       },
-      "signals": {
+      "opportunities": {
         "lumen": {
           "role": "Senior Product Designer",
           "place": "Lumen Labs · Remote"
@@ -156,10 +151,6 @@
         "northwind": {
           "role": "Design Systems Lead",
           "place": "Northwind · Berlin"
-        },
-        "fieldnote": {
-          "role": "Staff UX Designer",
-          "place": "Fieldnote · Paris"
         }
       }
     }
