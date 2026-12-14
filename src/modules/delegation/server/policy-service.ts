@@ -29,7 +29,10 @@ export type PolicyServiceOptions = {
   now?: () => Date
   onChange?: PolicyChangeSink
   onChangeFailure?: (change: PolicyChange, error: unknown) => void
+  onStoreFailure?: (operation: PolicyStoreOperation, error: unknown) => void
 }
+
+export type PolicyStoreOperation = "list_records" | "find_version" | "insert_version" | "insert_approval"
 
 export type PolicyFile = { bytes: Uint8Array; fileName: string; version: number }
 
@@ -77,6 +80,7 @@ export function createPolicyService({
   now = () => new Date(),
   onChange = () => undefined,
   onChangeFailure = () => undefined,
+  onStoreFailure = () => undefined,
 }: PolicyServiceOptions) {
   async function loadRecords(userId: string): Promise<PolicyRecords | null> {
     try {
@@ -85,7 +89,8 @@ export function createPolicyService({
         versions: [...records.versions].sort((a, b) => a.sequence - b.sequence),
         approvals: [...records.approvals].sort((a, b) => a.sequence - b.sequence),
       }
-    } catch {
+    } catch (error) {
+      onStoreFailure("list_records", error)
       return null
     }
   }
@@ -167,7 +172,8 @@ export function createPolicyService({
     let recorded: PolicyVersionRecord
     try {
       recorded = await repository.insertVersion({ ...draft, pageCount })
-    } catch {
+    } catch (error) {
+      onStoreFailure("insert_version", error)
       return { ok: false, error: "policy_store_unavailable" }
     }
     records.versions.push(recorded)
@@ -216,7 +222,8 @@ export function createPolicyService({
         acknowledgedSections: POLICY_MATERIAL_SECTIONS.filter((section) => acknowledgedSections.includes(section)),
         sessionId: subject.sessionId,
       })
-    } catch {
+    } catch (error) {
+      onStoreFailure("insert_approval", error)
       return { ok: false, error: "policy_store_unavailable" }
     }
     records.approvals.push(recorded)
@@ -235,7 +242,8 @@ export function createPolicyService({
     let version: PolicyVersionRecord | null
     try {
       version = await repository.findVersion(userId, versionId)
-    } catch {
+    } catch (error) {
+      onStoreFailure("find_version", error)
       return { ok: false, error: "policy_store_unavailable" }
     }
     if (version === null) return { ok: false, error: "policy_not_found" }
