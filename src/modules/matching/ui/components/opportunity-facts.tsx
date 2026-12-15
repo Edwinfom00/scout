@@ -62,6 +62,7 @@ const MOBILE_SUMMARY_FACTS = 2;
 export function OpportunityFacts({ card, collapsedOnMobile = false }: { card: OpportunityCard; collapsedOnMobile?: boolean }) {
   const t = useTranslations("matching");
   const salaryText = useSalaryText();
+  const salaryPublished = salaryDisplayOf(card.salary).kind !== "unpublished";
   const facts: Fact[] = [
     {
       key: "places",
@@ -94,33 +95,37 @@ export function OpportunityFacts({ card, collapsedOnMobile = false }: { card: Op
         : t("card.seniorityNotStated"),
       muted: card.seniority === null,
     },
-    {
-      key: "salary",
-      icon: BanknoteIcon,
-      text: salaryText(card.salary),
-      muted: salaryDisplayOf(card.salary).kind === "unpublished",
-    },
   ];
 
   return (
-    <ul
-      className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs"
-      aria-label={t("card.factsLabel")}>
-      {facts.map(({ key, icon: Icon, text, muted }, index) => (
-        <li
-          key={key}
-          className={cn(
-            "flex min-w-0 items-center gap-1.5",
-            muted ? "text-muted-foreground" : "text-foreground",
-            collapsedOnMobile && index >= MOBILE_SUMMARY_FACTS && "max-sm:hidden",
-          )}>
-          <Icon
-            className="size-3.5 shrink-0 text-muted-foreground"
-            aria-hidden
-          />
-          <span className="min-w-0 truncate">{text}</span>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-2.5" aria-label={t("card.factsLabel")} role="group">
+      <p
+        className={cn(
+          "flex min-w-0 items-center gap-2 text-sm",
+          salaryPublished
+            ? "font-semibold text-emerald-700 dark:text-emerald-400"
+            : "text-muted-foreground",
+        )}>
+        <BanknoteIcon className="size-4 shrink-0" aria-hidden />
+        <span className="min-w-0 truncate">{salaryText(card.salary)}</span>
+      </p>
+      <ul className="flex flex-wrap gap-1.5 text-xs">
+        {facts.map(({ key, icon: Icon, text, muted }, index) => (
+          <li
+            key={key}
+            className={cn(
+              "flex max-w-full min-w-0 items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 font-medium",
+              muted ? "text-muted-foreground" : "text-foreground",
+              collapsedOnMobile && index >= MOBILE_SUMMARY_FACTS && "max-sm:hidden",
+            )}>
+            <Icon
+              className="size-3.5 shrink-0 text-muted-foreground"
+              aria-hidden
+            />
+            <span className="min-w-0 truncate">{text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

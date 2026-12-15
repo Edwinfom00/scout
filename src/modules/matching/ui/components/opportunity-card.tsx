@@ -58,7 +58,6 @@ export function OpportunityCard({ card, now, trackRef }: OpportunityCardProps) {
   const t = useTranslations("matching.card")
   const feedback = useOpportunityFeedback({ opportunityId: card.opportunityId, state: card.state })
   const headingId = `opportunity-${card.opportunityId}`
-  const subtitle = [card.department, card.places[0]].filter(Boolean).join(" · ")
   const [expanded, setExpanded] = useState(false)
   const detailsId = `${headingId}-details`
   const mobileDetail = expanded ? undefined : "max-sm:hidden"
@@ -68,52 +67,52 @@ export function OpportunityCard({ card, now, trackRef }: OpportunityCardProps) {
       ref={card.isNew ? trackRef : undefined}
       data-opportunity-id={card.opportunityId}
       aria-labelledby={headingId}
-      className={`${CARD_CLASS} flex flex-col`}
+      className={`${CARD_CLASS} flex flex-col transition-shadow hover:ring-foreground/20`}
     >
-      <header className="flex items-start gap-3 py-3 pr-2 pl-4">
+      <header className="flex items-start gap-3 pt-4 pr-2 pl-4">
         <OrganizationLogo organization={card.organization} />
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <p className="truncate text-sm font-semibold text-foreground">{card.organization}</p>
             {card.isNew ? <NewBadge /> : null}
+            {card.changedSinceDismissal ? <ChangedBadge /> : null}
           </div>
-          {subtitle ? <p className="truncate text-xs text-muted-foreground">{subtitle}</p> : null}
-          <p className="text-xs text-muted-foreground">
+          <p className="truncate text-xs text-muted-foreground">
+            {card.department ? `${card.department} · ` : null}
             <OpportunityAge card={card} now={now} />
           </p>
         </div>
         <OpportunityHeaderActions feedback={feedback} title={card.title} />
       </header>
-      <div className="flex flex-col gap-3 px-4 pb-3">
-        {card.changedSinceDismissal ? (
-          <div>
-            <ChangedBadge />
-          </div>
-        ) : null}
-        <h3 id={headingId} className="text-base leading-snug font-semibold text-foreground">
-          <Link
-            href={opportunityHref(card.opportunityId)}
-            className="rounded-md outline-none hover:text-brand hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            {card.title}
-          </Link>
-        </h3>
-        <OpportunityFacts card={card} collapsedOnMobile={!expanded} />
+      <div className="flex flex-col gap-4 px-4 pt-3 pb-4">
+        <div className="flex flex-col gap-3">
+          <h3 id={headingId} className="text-lg leading-snug font-semibold text-foreground">
+            <Link
+              href={opportunityHref(card.opportunityId)}
+              className="rounded-md outline-none hover:text-brand hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {card.title}
+            </Link>
+          </h3>
+          <OpportunityFacts card={card} collapsedOnMobile={!expanded} />
+        </div>
         {expanded ? null : <OpportunityMatchSummary match={card.match} className="sm:hidden" />}
-        <div id={detailsId} className={cn("flex flex-col gap-3", mobileDetail)}>
+        <div id={detailsId} className={cn("flex flex-col gap-4", mobileDetail)}>
           {card.excerpt ? (
-            <ExpandableText text={card.excerpt} />
+            <ExpandableText text={card.excerpt} className="leading-relaxed text-muted-foreground" />
           ) : (
-            <p className="text-sm text-muted-foreground">{t("noExcerpt")}</p>
+            <p className="text-sm text-muted-foreground italic">{t("noExcerpt")}</p>
           )}
+          <OpportunityMatchStrip match={card.match} />
+        </div>
+        {isOutdatedFreshness(card.freshness) ? <StaleWarning /> : null}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <OpportunityProvenance card={card} />
           <div className="flex flex-wrap items-center gap-1.5">
             <FreshnessBadge freshness={card.freshness} />
             <VerificationBadge verification={card.verification} />
           </div>
-          <OpportunityMatchStrip match={card.match} />
         </div>
-        {isOutdatedFreshness(card.freshness) ? <StaleWarning /> : null}
-        <OpportunityProvenance card={card} />
         <button
           type="button"
           aria-expanded={expanded}
