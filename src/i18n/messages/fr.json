@@ -3142,6 +3142,8 @@
       "about": "À propos du poste",
       "description": "Description complète",
       "noDescription": "Aucune description n’a été publiée.",
+      "descriptionMore": "Afficher la description complète",
+      "descriptionLess": "Afficher moins",
       "responsibilities": "Responsabilités",
       "requirements": "Exigences",
       "requiredSkills": "Compétences requises",

@@ -10,6 +10,7 @@ import { isOutdatedFreshness, websiteHostOf } from "@/modules/matching/hooks/opp
 import { FeedbackHistory } from "@/modules/matching/ui/components/feedback-history"
 import { ChangedBadge, FreshnessBadge, VerificationBadge } from "@/modules/matching/ui/components/opportunity-badges"
 import { OpportunityAge, StaleWarning } from "@/modules/matching/ui/components/opportunity-card"
+import { OpportunityDescription } from "@/modules/matching/ui/components/opportunity-description"
 import { OpportunityDetailActions } from "@/modules/matching/ui/components/opportunity-detail-actions"
 import { OpportunityFacts } from "@/modules/matching/ui/components/opportunity-facts"
 import {
@@ -57,7 +58,7 @@ function DescriptionCard({ detail }: { detail: OpportunityDetailData }) {
   const t = useTranslations("matching.detail")
   const notStated = t("notStated")
   return (
-    <section aria-labelledby="opportunity-description-title" className={`${CARD_CLASS} flex flex-col gap-5 p-5 sm:p-6`}>
+    <section aria-labelledby="opportunity-description-title" className={`${CARD_CLASS} flex flex-col gap-6 p-6 sm:p-8`}>
       <h2 id="opportunity-description-title" className="text-lg font-semibold text-foreground">
         {t("about")}
       </h2>
@@ -90,7 +91,7 @@ function DescriptionCard({ detail }: { detail: OpportunityDetailData }) {
       </div>
       <DetailSection title={t("description")}>
         {detail.description ? (
-          <p className="text-sm whitespace-pre-line text-foreground">{detail.description}</p>
+          <OpportunityDescription description={detail.description} />
         ) : (
           <p className="text-sm text-muted-foreground">{t("noDescription")}</p>
         )}
@@ -149,40 +150,46 @@ export function OpportunityDetail({ detail, now }: { detail: OpportunityDetailDa
           <ArrowLeftIcon data-icon="inline-start" aria-hidden />
           {t("detail.back")}
         </Button>
-        <article aria-labelledby="opportunity-title" className={`${CARD_CLASS} flex flex-col gap-4 p-5 sm:p-6`}>
-          <header className="flex items-start gap-3">
-            <OrganizationLogo organization={detail.organization} className="size-14 text-lg" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-foreground">{detail.organization}</p>
-              <p className="text-xs text-muted-foreground">
-                {[detail.department, host].filter(Boolean).join(" · ")}
-                {detail.department || host ? " · " : null}
-                <OpportunityAge card={detail} now={now} />
-              </p>
+        <article aria-labelledby="opportunity-title" className={`${CARD_CLASS} overflow-hidden`}>
+          <div className="flex flex-col gap-6 p-6 sm:p-8">
+            <header className="flex items-center gap-4">
+              <OrganizationLogo organization={detail.organization} className="size-16 text-xl" />
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <p className="truncate text-base font-semibold text-foreground">{detail.organization}</p>
+                <p className="text-sm text-muted-foreground">
+                  {[detail.department, host].filter(Boolean).join(" · ")}
+                  {detail.department || host ? " · " : null}
+                  <OpportunityAge card={detail} now={now} />
+                </p>
+              </div>
+            </header>
+            <div className="flex flex-col gap-4">
+              <h1 id="opportunity-title" className="text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-3xl">
+                {detail.title}
+              </h1>
+              <OpportunityFacts card={detail} />
+              <div className="flex flex-wrap items-center gap-1.5">
+                <FreshnessBadge freshness={detail.freshness} />
+                <VerificationBadge verification={detail.verification} />
+                {detail.changedSinceDismissal ? <ChangedBadge /> : null}
+              </div>
+              {isOutdatedFreshness(detail.freshness) ? <StaleWarning /> : null}
             </div>
-          </header>
-          <h1 id="opportunity-title" className="text-2xl leading-tight font-semibold text-foreground">
-            {detail.title}
-          </h1>
-          <OpportunityFacts card={detail} />
-          <div className="flex flex-wrap items-center gap-1.5">
-            <FreshnessBadge freshness={detail.freshness} />
-            <VerificationBadge verification={detail.verification} />
-            {detail.changedSinceDismissal ? <ChangedBadge /> : null}
+            <div className="flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:gap-4">
+              <Button
+                className="h-11 w-full rounded-md px-5 sm:w-fit"
+                nativeButton={false}
+                render={<a href={detail.applicationUrl} target="_blank" rel="noopener noreferrer nofollow" />}
+              >
+                {t("actions.apply")}
+                <ExternalLinkIcon data-icon="inline-end" aria-hidden />
+              </Button>
+              <p className="text-xs text-muted-foreground sm:max-w-56">{t("actions.applyHint")}</p>
+            </div>
           </div>
-          {isOutdatedFreshness(detail.freshness) ? <StaleWarning /> : null}
-          <div className="flex flex-col gap-1.5">
-            <Button
-              className="h-10 w-full rounded-md sm:w-fit"
-              nativeButton={false}
-              render={<a href={detail.applicationUrl} target="_blank" rel="noopener noreferrer nofollow" />}
-            >
-              {t("actions.apply")}
-              <ExternalLinkIcon data-icon="inline-end" aria-hidden />
-            </Button>
-            <p className="text-xs text-muted-foreground">{t("actions.applyHint")}</p>
+          <div className="border-t bg-muted/30 px-4 pt-3 sm:px-6">
+            <OpportunityDetailActions detail={detail} />
           </div>
-          <OpportunityDetailActions detail={detail} />
         </article>
         <DescriptionCard detail={detail} />
       </div>
