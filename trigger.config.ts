@@ -25,6 +25,7 @@ export default defineConfig({
     },
   },
   build: {
+    external: ["all-the-cities"],
     extensions: [
       additionalFiles({ files: ["./src/lib/ai/actions/**/prompt.md"] }),
       esbuildPlugin({
