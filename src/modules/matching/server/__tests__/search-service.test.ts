@@ -251,7 +251,7 @@ describe("opportunity service and tenant isolation", () => {
 
   it("lists only the caller's evaluated opportunities as feed cards", async () => {
     const { opportunities } = await evaluatedFor(ALICE)
-    const page = await opportunities.listOpportunities(alice, {})
+    const page = await opportunities.listOpportunities(alice, { outcomes: ["eligible", "review"] })
     if (!page.ok) throw new Error(page.error)
     expect(page.value.items).toHaveLength(1)
     expect(page.value.items[0].provenance[0].label).toBe("Northwind GmbH careers via Greenhouse")
@@ -273,11 +273,20 @@ describe("opportunity service and tenant isolation", () => {
     const dismissed = await opportunities.recordFeedback(alice, { opportunityId: target, kind: "dismissed" })
     if (!dismissed.ok) throw new Error(dismissed.error)
     expect(dismissed.value.state).toMatchObject({ state: "dismissed", dismissedVersion: 1 })
-    const hidden = await opportunities.listOpportunities(alice, {})
+    const hidden = await opportunities.listOpportunities(alice, { outcomes: ["eligible", "review"] })
     expect(hidden.ok && hidden.value.items).toEqual([])
     const retracted = await opportunities.retractFeedback(alice, { feedbackId: dismissed.value.feedback.id })
     expect(retracted.ok && retracted.value.state.state).toBe("new")
     expect(await opportunities.retractFeedback(bob, { feedbackId: dismissed.value.feedback.id })).toEqual({ ok: false, error: "not_found" })
+  })
+
+  it("shows partial matches by default, after the real matches", async () => {
+    const { opportunities } = await evaluatedFor(ALICE)
+    const page = await opportunities.listOpportunities(alice, {})
+    if (!page.ok) throw new Error(page.error)
+    const outcomes = page.value.items.map((item) => item.match.outcome)
+    expect(outcomes).toContain("excluded")
+    expect(outcomes.slice(outcomes.indexOf("excluded")).every((outcome) => outcome === "excluded")).toBe(true)
   })
 
   it("marks only the caller's own opportunities as presented", async () => {

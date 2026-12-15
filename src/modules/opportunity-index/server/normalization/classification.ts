@@ -147,6 +147,11 @@ const LANGUAGES: ReadonlyArray<readonly [string, RegExp]> = [
 const LANGUAGE_REQUIREMENT =
   /\b(fluent|fluency|native|proficien\w*|business level|working knowledge|bilingual|courant|maitrise|verhandlungssicher|fliessend|required|mandatory)\b/;
 
+export function canonicalLanguage(name: string): string {
+  const key = foldKey(name);
+  return LANGUAGES.find(([, pattern]) => pattern.test(key))?.[0] ?? name;
+}
+
 export function extractLanguages(text: string | null): string[] {
   if (!text) return [];
   const found = new Set<string>();

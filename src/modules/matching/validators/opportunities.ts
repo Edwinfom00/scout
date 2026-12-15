@@ -8,7 +8,7 @@ import {
 import { OPPORTUNITY_WORKPLACE_MODES } from "@/modules/opportunity-index/constants/opportunity"
 
 export const opportunityFilterSchema = z.strictObject({
-  outcomes: z.array(z.enum(MATCH_OUTCOMES)).max(MATCH_OUTCOMES.length).default(["eligible", "review"]),
+  outcomes: z.array(z.enum(MATCH_OUTCOMES)).max(MATCH_OUTCOMES.length).default([...MATCH_OUTCOMES]),
   states: z.array(z.enum(OPPORTUNITY_USER_STATES)).max(OPPORTUNITY_USER_STATES.length).default([]),
   minimumScore: z.number().int().min(0).max(100).default(0),
   workplaceModes: z.array(z.enum(OPPORTUNITY_WORKPLACE_MODES)).max(OPPORTUNITY_WORKPLACE_MODES.length).default([]),

@@ -12,8 +12,9 @@ import type {
 } from "@/modules/matching/@types"
 import { COMPONENT_WEIGHTS, RELEVANCE_VERSION } from "@/modules/matching/constants/matching"
 import type { PublishedOpportunity } from "@/modules/opportunity-index/@types"
+import { canonicalLanguage } from "@/modules/opportunity-index/server/normalization/classification"
 import { containsTerm, foldKey } from "@/modules/opportunity-index/server/normalization/text"
-import { titleSimilarity } from "@/modules/opportunity-index/server/normalization/title"
+import { titleCoreTokens, titleSimilarity } from "@/modules/opportunity-index/server/normalization/title"
 import type { CareerFit, OpportunityRole, PayPeriod } from "@/modules/targeting/@types"
 import { evaluateCareerFit } from "@/modules/targeting/server/career-fit"
 
@@ -21,11 +22,18 @@ const COMPARABLE_PERIODS: readonly PayPeriod[] = ["year", "month", "day", "hour"
 
 const PRIORITY_FACTOR = { primary: 1, preferred: 0.92, acceptable: 0.85 } as const
 
+const ROLE_PRIORITY_ORDER = ["primary", "preferred", "acceptable"] as const
+
 const LOCATION_PRIORITY_SCORE = { primary: 1, preferred: 0.85, acceptable: 0.7 } as const
 
 const EXCERPT_LENGTH = 200
 
 const DAY_MS = 86_400_000
+
+const ROLE_NOUN_EQUIVALENTS: ReadonlyMap<string, string> = new Map([
+  ["developer", "engineer"],
+  ["programmer", "engineer"],
+])
 
 export function toOpportunityRole(opportunity: PublishedOpportunity): OpportunityRole {
   const salary = opportunity.facts.salary
@@ -70,6 +78,36 @@ function excerptAround(text: string | null, term: string): string | null {
     }
   }
   return null
+}
+
+function roleTokens(title: string): Set<string> {
+  return new Set(titleCoreTokens(title).map((token) => ROLE_NOUN_EQUIVALENTS.get(token) ?? token))
+}
+
+function coveringRoles(profile: MatchProfile, postingTitle: string) {
+  const posting = roleTokens(postingTitle)
+  return profile.objectives.roles.filter((role) =>
+    [role.title, ...role.alternativeTitles].some((title) => {
+      const wanted = roleTokens(title)
+      return wanted.size > 0 && [...wanted].every((token) => posting.has(token))
+    }),
+  )
+}
+
+function reconcileTitleMatch(profile: MatchProfile, opportunity: PublishedOpportunity, careerFit: CareerFit): CareerFit {
+  if (!careerFit.reviewConditions.includes("title_unmatched")) return careerFit
+  const covering = coveringRoles(profile, opportunity.facts.title)
+  if (covering.length === 0) return careerFit
+  const reviewConditions = careerFit.reviewConditions.filter((condition) => condition !== "title_unmatched")
+  const priority = ROLE_PRIORITY_ORDER.find((level) => covering.some((role) => role.priority === level)) ?? null
+  return {
+    ...careerFit,
+    outcome: careerFit.exclusions.length > 0 ? "excluded" : reviewConditions.length > 0 ? "review" : "eligible",
+    reasons: [...careerFit.reasons, "title_match"],
+    reviewConditions,
+    matchedRoleIds: covering.map((role) => role.id),
+    priority,
+  }
 }
 
 function roleComponent(profile: MatchProfile, opportunity: PublishedOpportunity, careerFit: CareerFit): ComponentScore {
@@ -196,8 +234,8 @@ function feedbackAdjustment(opportunity: PublishedOpportunity, signals: readonly
 }
 
 function languageGaps(profile: MatchProfile, opportunity: PublishedOpportunity) {
-  const own = profile.languages.map(foldKey)
-  return opportunity.facts.languages.filter((language) => !own.includes(foldKey(language)))
+  const own = new Set(profile.languages.map((language) => foldKey(canonicalLanguage(language))))
+  return opportunity.facts.languages.filter((language) => !own.has(foldKey(canonicalLanguage(language))))
 }
 
 function signal(code: string, detail: string | null = null): MatchSignal {
@@ -211,7 +249,7 @@ export function evaluateOpportunity(
   now: Date,
   semantic: SemanticAnalysis | null = null,
 ): MatchEvaluation {
-  const careerFit = evaluateCareerFit(profile.objectives, toOpportunityRole(opportunity))
+  const careerFit = reconcileTitleMatch(profile, opportunity, evaluateCareerFit(profile.objectives, toOpportunityRole(opportunity)))
   const locationFit = evaluateLocationFit(profile.geography, toOpportunityLocation(opportunity))
   const skills = skillsComponent(profile, opportunity)
   const role = roleComponent(profile, opportunity, careerFit)

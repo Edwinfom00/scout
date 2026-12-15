@@ -232,3 +232,37 @@ describe("opportunity card", () => {
     expect(provenanceLabel({ channel: "user_supplied", provider: "url", boardToken: null, private: true }, "X")).toBe("Added by you")
   })
 })
+
+describe("cross-language matching", () => {
+  function frenchFullStackProfile() {
+    const inputs = {
+      profile: profileRecord(),
+      objectives: objectivesRecord(undefined, {
+        roles: [{ id: "fullstack", title: "Développeur full-stack", alternativeTitles: [], seniority: ["mid", "senior"], priority: "primary" }],
+      }),
+      geography: geographyRecord(),
+    }
+    return buildMatchProfile(inputs.profile, inputs.objectives, inputs.geography, NOW)
+  }
+
+  it("treats an English engineer title as covering a French developer role", async () => {
+    const opportunity = await published({ title: "Full-Stack Engineer (Backend Leaning)" })
+    const evaluation = evaluateOpportunity(frenchFullStackProfile(), opportunity, [], NOW)
+    expect(evaluation.careerFit.reasons).toContain("title_match")
+    expect(evaluation.careerFit.reviewConditions).not.toContain("title_unmatched")
+    expect(evaluation.careerFit.matchedRoleIds).toEqual(["fullstack"])
+  })
+
+  it("keeps an unrelated title unmatched", async () => {
+    const opportunity = await published({ title: "Enterprise Account Executive" })
+    const evaluation = evaluateOpportunity(frenchFullStackProfile(), opportunity, [], NOW)
+    expect(evaluation.careerFit.reviewConditions).toContain("title_unmatched")
+  })
+
+  it("recognizes profile languages written in another language", async () => {
+    const opportunity = await published()
+    const requiring = { ...opportunity, facts: { ...opportunity.facts, languages: ["English", "German"] } }
+    const evaluation = evaluateOpportunity({ ...profile, languages: ["Englisch", "Deutsch"] }, requiring, [], NOW)
+    expect(evaluation.reviewConditions.map((signal) => signal.code)).not.toContain("language_requirement_unconfirmed")
+  })
+})

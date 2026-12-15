@@ -61,7 +61,7 @@ describe("opportunity display", () => {
     const t = createTranslator({ locale: "en", messages: en, namespace: "matching.outcomes" })
     expect(t("eligible")).toBe("Eligible")
     expect(t("review")).toBe("Needs your review")
-    expect(t("excluded")).toBe("Excluded")
+    expect(t("excluded")).toBe("Partial match")
   })
 
   it("shows unpublished pay instead of inventing it", () => {

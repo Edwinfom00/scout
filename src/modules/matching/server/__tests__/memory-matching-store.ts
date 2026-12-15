@@ -180,7 +180,7 @@ export function createMemoryMatchingStore(clock: () => Date = () => new Date()):
         .filter((stored) => stored.userId === userId && (filter.outcomes.length === 0 || filter.outcomes.includes(stored.outcome)))
         .map((evaluation) => ({ evaluation, state: states.get(key(userId, evaluation.opportunityId)) ?? null }))
         .filter((row) => !(row.state?.state === "dismissed" && (row.state.dismissedVersion ?? 0) >= row.evaluation.opportunityVersion))
-        .sort((a, b) => b.evaluation.score - a.evaluation.score)
+        .sort((a, b) => Number(a.evaluation.outcome === "excluded") - Number(b.evaluation.outcome === "excluded") || b.evaluation.score - a.evaluation.score)
       return { rows: rows.slice(0, filter.limit), nextCursor: null, total: rows.length }
     },
     async statistics(userId) {

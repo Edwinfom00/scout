@@ -2728,6 +2728,7 @@
       "sortHeading": "Trier les opportunités par",
       "sortLabel": "Trier par : {sort}. Changer l’ordre",
       "dialogTitle": "Tous les filtres",
+      "show": "Afficher",
       "dialogDescription": "Choisissez les opportunités qui apparaissent dans votre fil.",
       "close": "Fermer les filtres",
       "cancel": "Annuler",
@@ -2745,7 +2746,7 @@
     "outcomes": {
       "eligible": "Admissible",
       "review": "À vérifier par vous",
-      "excluded": "Exclue"
+      "excluded": "Correspondance partielle"
     },
     "states": {
       "new": "Nouvelle",
@@ -2826,6 +2827,8 @@
         "periodUnknown": "(période non précisée)"
       },
       "noExcerpt": "Aucun extrait de description n’a été publié.",
+      "showDetails": "Plus de détails",
+      "hideDetails": "Moins de détails",
       "new": "Nouvelle",
       "changedSinceDismissal": "Modifiée depuis que vous l’avez écartée",
       "staleWarning": "Cette offre est peut-être obsolète. Vérifiez-la sur le site de l’employeur avant d’agir.",

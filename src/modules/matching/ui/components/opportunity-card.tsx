@@ -1,9 +1,11 @@
 "use client"
 
-import { TriangleAlertIcon } from "lucide-react"
+import { useState } from "react"
+import { ChevronDownIcon, TriangleAlertIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { opportunityHref } from "@/components/workspace/workspace-routes"
 import { Link } from "@/i18n/navigation"
+import { cn } from "@/lib/utils"
 import type { OpportunityCard as OpportunityCardData } from "@/modules/matching/@types"
 import { CARD_CLASS } from "@/modules/matching/constants/feed"
 import { ageReferenceOf, isOutdatedFreshness } from "@/modules/matching/hooks/opportunity-display"
@@ -21,7 +23,7 @@ import {
   VerificationBadge,
 } from "@/modules/matching/ui/components/opportunity-badges"
 import { OpportunityFacts } from "@/modules/matching/ui/components/opportunity-facts"
-import { OpportunityMatchStrip } from "@/modules/matching/ui/components/opportunity-match-strip"
+import { OpportunityMatchStrip, OpportunityMatchSummary } from "@/modules/matching/ui/components/opportunity-match-strip"
 import { OpportunityProvenance } from "@/modules/matching/ui/components/opportunity-provenance"
 import { OrganizationLogo } from "@/modules/matching/ui/components/organization-logo"
 
@@ -57,6 +59,9 @@ export function OpportunityCard({ card, now, trackRef }: OpportunityCardProps) {
   const feedback = useOpportunityFeedback({ opportunityId: card.opportunityId, state: card.state })
   const headingId = `opportunity-${card.opportunityId}`
   const subtitle = [card.department, card.places[0]].filter(Boolean).join(" · ")
+  const [expanded, setExpanded] = useState(false)
+  const detailsId = `${headingId}-details`
+  const mobileDetail = expanded ? undefined : "max-sm:hidden"
 
   return (
     <article
@@ -93,19 +98,32 @@ export function OpportunityCard({ card, now, trackRef }: OpportunityCardProps) {
             {card.title}
           </Link>
         </h3>
-        <OpportunityFacts card={card} />
-        {card.excerpt ? (
-          <ExpandableText text={card.excerpt} />
-        ) : (
-          <p className="text-sm text-muted-foreground">{t("noExcerpt")}</p>
-        )}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <FreshnessBadge freshness={card.freshness} />
-          <VerificationBadge verification={card.verification} />
+        <OpportunityFacts card={card} collapsedOnMobile={!expanded} />
+        {expanded ? null : <OpportunityMatchSummary match={card.match} className="sm:hidden" />}
+        <div id={detailsId} className={cn("flex flex-col gap-3", mobileDetail)}>
+          {card.excerpt ? (
+            <ExpandableText text={card.excerpt} />
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("noExcerpt")}</p>
+          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <FreshnessBadge freshness={card.freshness} />
+            <VerificationBadge verification={card.verification} />
+          </div>
+          <OpportunityMatchStrip match={card.match} />
         </div>
         {isOutdatedFreshness(card.freshness) ? <StaleWarning /> : null}
-        <OpportunityMatchStrip match={card.match} />
         <OpportunityProvenance card={card} />
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={detailsId}
+          onClick={() => setExpanded((value) => !value)}
+          className="-my-1 flex items-center justify-center gap-1 self-start rounded-md py-1 text-sm font-medium text-muted-foreground outline-none hover:text-brand focus-visible:ring-3 focus-visible:ring-ring/50 sm:hidden"
+        >
+          {expanded ? t("hideDetails") : t("showDetails")}
+          <ChevronDownIcon className={cn("size-4 transition-transform", expanded && "rotate-180")} aria-hidden />
+        </button>
         <OpportunityFeedbackStatus feedback={feedback} />
       </div>
       <div className="px-2">

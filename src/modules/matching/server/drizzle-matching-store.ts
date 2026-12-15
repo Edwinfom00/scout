@@ -20,6 +20,8 @@ import { decodeCursor, encodeCursor } from "@/modules/matching/server/list-curso
 import type { MatchingStore } from "@/modules/matching/server/matching-store"
 import type { OpportunityWorkplaceMode } from "@/modules/opportunity-index/@types"
 
+const PARTIAL_MATCH_RANK_OFFSET = 1000
+
 type RunRow = typeof opportunitySearchRun.$inferSelect
 type MatchRow = typeof opportunityMatch.$inferSelect
 type StateRow = typeof opportunityUserState.$inferSelect
@@ -408,7 +410,10 @@ export function createDrizzleMatchingStore(db: Database): MatchingStore {
           : sql`not (${stateExpression} = 'dismissed' and coalesce(${opportunityUserState.dismissedVersion}, 0) >= ${opportunityMatch.opportunityVersion})`,
       ]
       const base = and(...conditions)
-      const sortColumn = filter.sort === "recent" ? sql`extract(epoch from ${opportunityMatch.firstMatchedAt})` : sql`${opportunityMatch.score}`
+      const sortColumn =
+        filter.sort === "recent"
+          ? sql`extract(epoch from ${opportunityMatch.firstMatchedAt})`
+          : sql`(${opportunityMatch.score} - case when ${opportunityMatch.outcome} = 'excluded' then ${PARTIAL_MATCH_RANK_OFFSET} else 0 end)`
       const cursor = decodeCursor(filter.cursor)
       const keyset = cursor
         ? sql`(${sortColumn}, ${opportunityMatch.opportunityId}) < (${cursor.value}, ${cursor.opportunityId}::uuid)`

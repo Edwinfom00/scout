@@ -1,18 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import {
-  ArrowDownUpIcon,
-  BookmarkIcon,
-  Building2Icon,
-  CheckIcon,
-  GaugeIcon,
-  GlobeIcon,
-  RotateCcwIcon,
-  SparklesIcon,
-  TargetIcon,
-  type LucideIcon,
-} from "lucide-react"
+import { Building2Icon, CheckIcon, EyeIcon, GlobeIcon, RotateCcwIcon, SparklesIcon, type LucideIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { EntryDialog, ENTRY_DIALOG_BODY_CLASS, ENTRY_DIALOG_FOOTER_CLASS, ENTRY_DIALOG_INPUT_CLASS } from "@/components/shared/entry-dialog"
 import { PROPERTY_PILL_CLASS } from "@/components/shared/property-pill"
@@ -21,8 +10,8 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
-import { FEED_QUERY_MAX_LENGTH, FEED_SORTS, MINIMUM_SCORE_OPTIONS } from "@/modules/matching/constants/feed"
-import { MATCH_OUTCOMES, OPPORTUNITY_USER_STATES } from "@/modules/matching/constants/matching"
+import { FEED_QUERY_MAX_LENGTH, SHOWN_USER_STATES } from "@/modules/matching/constants/feed"
+import { MATCH_OUTCOMES } from "@/modules/matching/constants/matching"
 import { activeFilterCount, toggleMember } from "@/modules/matching/hooks/feed-filters"
 import { useCurrentFeedFilters } from "@/modules/matching/hooks/use-current-feed-filters"
 import { useFeedFiltersDialog } from "@/modules/matching/hooks/use-feed-filters-dialog"
@@ -100,18 +89,16 @@ export function FeedFiltersDialog() {
           />
           <p className="pb-3 text-sm text-muted-foreground">{t("filters.dialogDescription")}</p>
 
-          <FilterSection icon={TargetIcon} label={t("filters.outcome")} hint={selectedHint(draft.outcomes.length)}>
+          <FilterSection icon={EyeIcon} label={t("filters.show")} hint={selectedHint(draft.outcomes.length + draft.states.length)}>
             {MATCH_OUTCOMES.map((value) => (
               <FilterPill key={value} selected={draft.outcomes.includes(value)} onClick={() => update({ outcomes: toggleMember(draft.outcomes, value) })}>
                 {t(`outcomes.${value}`)}
               </FilterPill>
             ))}
-          </FilterSection>
-
-          <FilterSection icon={GaugeIcon} label={t("filters.minimumScore")}>
-            {MINIMUM_SCORE_OPTIONS.map((score) => (
-              <FilterPill key={score} selected={draft.minimumScore === score} onClick={() => update({ minimumScore: score })}>
-                {score === 0 ? t("filters.minimumScoreAny") : t("filters.minimumScoreValue", { score })}
+            <span className="mx-1 my-1.5 w-px self-stretch bg-border" aria-hidden />
+            {SHOWN_USER_STATES.map((value) => (
+              <FilterPill key={value} selected={draft.states.includes(value)} onClick={() => update({ states: toggleMember(draft.states, value) })}>
+                {t(`states.${value}`)}
               </FilterPill>
             ))}
           </FilterSection>
@@ -130,22 +117,6 @@ export function FeedFiltersDialog() {
 
           <FilterSection icon={GlobeIcon} label={t("filters.countries")} hint={selectedHint(draft.countryCodes.length)}>
             <CountryFilterPicker selected={draft.countryCodes} onChange={(countryCodes) => update({ countryCodes })} />
-          </FilterSection>
-
-          <FilterSection icon={BookmarkIcon} label={t("filters.state")} hint={selectedHint(draft.states.length)}>
-            {OPPORTUNITY_USER_STATES.map((value) => (
-              <FilterPill key={value} selected={draft.states.includes(value)} onClick={() => update({ states: toggleMember(draft.states, value) })}>
-                {t(`states.${value}`)}
-              </FilterPill>
-            ))}
-          </FilterSection>
-
-          <FilterSection icon={ArrowDownUpIcon} label={t("filters.sortHeading")}>
-            {FEED_SORTS.map((sort) => (
-              <FilterPill key={sort} selected={draft.sort === sort} onClick={() => update({ sort })}>
-                {t(`filters.sorts.${sort}`)}
-              </FilterPill>
-            ))}
           </FilterSection>
 
           <div className="mb-4 flex items-center gap-3 rounded-md bg-muted/40 p-3 ring-1 ring-foreground/5">

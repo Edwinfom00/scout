@@ -2728,6 +2728,7 @@
       "sortHeading": "Sort opportunities by",
       "sortLabel": "Sort by: {sort}. Change the order",
       "dialogTitle": "All filters",
+      "show": "Show",
       "dialogDescription": "Choose which opportunities appear in your feed.",
       "close": "Close filters",
       "cancel": "Cancel",
@@ -2745,7 +2746,7 @@
     "outcomes": {
       "eligible": "Eligible",
       "review": "Needs your review",
-      "excluded": "Excluded"
+      "excluded": "Partial match"
     },
     "states": {
       "new": "New",
@@ -2826,6 +2827,8 @@
         "periodUnknown": "(period not stated)"
       },
       "noExcerpt": "No description excerpt was published.",
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
       "new": "New",
       "changedSinceDismissal": "Changed since you dismissed it",
       "staleWarning": "This posting may be outdated. Check it on the employer’s site before acting.",

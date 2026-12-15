@@ -1,4 +1,4 @@
-import type { FeedbackKind, MatchOutcome, SearchRunState } from "@/modules/matching/@types"
+import type { FeedbackKind, MatchOutcome, OpportunityUserState, SearchRunState } from "@/modules/matching/@types"
 
 export const FEED_PARAMS = {
   outcomes: "outcome",
@@ -13,9 +13,9 @@ export const FEED_PARAMS = {
 
 export const ALL_OUTCOMES_PARAM = "all"
 
-export const DEFAULT_FEED_OUTCOMES: readonly MatchOutcome[] = ["eligible", "review"]
+export const DEFAULT_FEED_OUTCOMES: readonly MatchOutcome[] = ["eligible", "review", "excluded"]
 
-export const MINIMUM_SCORE_OPTIONS = [0, 40, 60, 80] as const
+export const SHOWN_USER_STATES = ["saved", "applied", "dismissed"] as const satisfies readonly OpportunityUserState[]
 
 export const FEED_SORTS = ["score", "recent"] as const
 

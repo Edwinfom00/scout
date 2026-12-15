@@ -21,6 +21,7 @@ const MATCHING_PUBLIC_CONTRACTS = [
   "@/modules/identity/server/queries",
   "@/modules/opportunity-index/@types",
   "@/modules/opportunity-index/constants/opportunity",
+  "@/modules/opportunity-index/server/normalization/classification",
   "@/modules/opportunity-index/server/normalization/organization",
   "@/modules/opportunity-index/server/normalization/text",
   "@/modules/opportunity-index/server/normalization/title",

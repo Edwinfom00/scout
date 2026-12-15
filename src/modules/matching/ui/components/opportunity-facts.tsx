@@ -6,6 +6,7 @@ import {
   MapPinIcon,
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
 import type { OpportunityCard } from "@/modules/matching/@types";
 import { salaryDisplayOf } from "@/modules/matching/hooks/opportunity-display";
 
@@ -56,7 +57,9 @@ type Fact = {
   muted: boolean;
 };
 
-export function OpportunityFacts({ card }: { card: OpportunityCard }) {
+const MOBILE_SUMMARY_FACTS = 2;
+
+export function OpportunityFacts({ card, collapsedOnMobile = false }: { card: OpportunityCard; collapsedOnMobile?: boolean }) {
   const t = useTranslations("matching");
   const salaryText = useSalaryText();
   const facts: Fact[] = [
@@ -103,14 +106,14 @@ export function OpportunityFacts({ card }: { card: OpportunityCard }) {
     <ul
       className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs"
       aria-label={t("card.factsLabel")}>
-      {facts.map(({ key, icon: Icon, text, muted }) => (
+      {facts.map(({ key, icon: Icon, text, muted }, index) => (
         <li
           key={key}
-          className={
-            muted
-              ? "flex min-w-0 items-center gap-1.5 text-muted-foreground"
-              : "flex min-w-0 items-center gap-1.5 text-foreground"
-          }>
+          className={cn(
+            "flex min-w-0 items-center gap-1.5",
+            muted ? "text-muted-foreground" : "text-foreground",
+            collapsedOnMobile && index >= MOBILE_SUMMARY_FACTS && "max-sm:hidden",
+          )}>
           <Icon
             className="size-3.5 shrink-0 text-muted-foreground"
             aria-hidden

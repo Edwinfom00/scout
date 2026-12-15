@@ -1,4 +1,4 @@
-export const RELEVANCE_VERSION = "relevance.1"
+export const RELEVANCE_VERSION = "relevance.2"
 
 export const MATCH_ANALYSIS_PROMPT_VERSION = "match-analysis.1"
 

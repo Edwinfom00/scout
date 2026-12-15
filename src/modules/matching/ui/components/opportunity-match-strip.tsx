@@ -83,3 +83,20 @@ export function OpportunityMatchStrip({ match }: { match: OpportunityCard["match
     </div>
   )
 }
+
+export function OpportunityMatchSummary({ match, className }: { match: OpportunityCard["match"]; className?: string }) {
+  const relevance = relevanceOf(match.score)
+  const leading = match.outcome === "eligible" ? match.topReasons[0] : (match.topConcerns[0] ?? match.topReasons[0])
+  const tone = match.outcome === "eligible" || leading === match.topReasons[0] ? "positive" : "neutral"
+  return (
+    <div className={cn("flex min-w-0 items-center gap-2 rounded-md bg-muted/50 px-3 py-2", className)}>
+      <span className={cn("text-lg leading-none font-semibold tabular-nums", BAND_TONES[scoreBandOf(relevance)])}>{relevance}</span>
+      <OutcomeBadge outcome={match.outcome} />
+      {leading ? (
+        <ul className="flex min-w-0 flex-1">
+          <ReasonChips reasons={[leading]} tone={tone} />
+        </ul>
+      ) : null}
+    </div>
+  )
+}
