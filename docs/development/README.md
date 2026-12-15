@@ -48,6 +48,9 @@ Set `DATABASE_URL` in `.env` to a Neon connection string (`postgres://` or `post
 | `RESUME_ASSIST_MAX_OUTPUT_TOKENS` | No; falls back to `PROFILE_ASSIST_MAX_OUTPUT_TOKENS` | `src/modules/resume/server/resume.ts` | Output-token limit (256 to 8,192) for the AI-assisted wording of a whole master resume. AI assistance also needs the four profile assist variables ([ADR 0033](../architecture/decisions/0033-validated-resume-stage-backend.md)) |
 | `RESUME_DOWNLOAD_URL_SECONDS` | No | Same | Lifetime (30 to 3,600 seconds) of a signed download URL for a rendered resume PDF. Unset, downloads are refused with `download_unavailable`, because DEC-024 sets no default lifetime ([ADR 0033](../architecture/decisions/0033-validated-resume-stage-backend.md)) |
 | `PROFILE_CV_IMPORT_MAX_OUTPUT_TOKENS` | No; falls back to `PROFILE_ASSIST_MAX_OUTPUT_TOKENS` | `src/modules/professional-profile/server/cv-import.ts` | Output-token limit (64 to 8,192) for each CV import section. A CV with many roles needs more than a single-role description ([ADR 0030](../architecture/decisions/0030-cv-import-and-optional-profile-sections.md)) |
+| `DISCOVERY_UNREVIEWED_SOURCES` | No; defaults to `disabled` | `src/modules/discovery/server/discovery.ts` | `enabled` lets sources with `review: pending` sync, for local development. Refused when `NODE_ENV=production`; production syncs only approved sources (DEC-040) ([ADR 0048](../architecture/decisions/0048-discovery-and-matching-foundation.md)) |
+| `DISCOVERY_SCHEDULED_RUNS` | No; defaults to `disabled` | `src/trigger/matching/scheduled-searches.ts` | `enabled` lets the hourly task start daily autonomous searches for agents in state `ready`, charged to the weekly budget. Read by the Trigger.dev worker, so set it in the Trigger.dev environment |
+| `MATCH_ASSIST_MAX_CALLS_PER_RUN` | No | `src/modules/matching/server/matching.ts` | AI match analyses per search run (1 to 20). Unset, enrichment is off. Also needs the four profile assist variables and the user's AI consent for `opportunity_ranking` (DEC-035) |
 
 Add every new variable to the Zod schema in `src/lib/env.ts` and to `.env.example`. Server code reads validated values through `getServerEnv()` and `getAuthEnv()` in `src/lib/server-env.ts`, which is server-only. Both parse on first use, and `getDb()` and `getAuth()` create their clients on first use, so the application builds and CI runs without any of these variables. Auth variables are validated separately, so Drizzle Kit needs only `DATABASE_URL`.
 
@@ -82,6 +85,8 @@ Registered legal document versions are never edited. To change agreement text, r
 | Deploy Trigger.dev tasks by hand (CI runs it on `main`) | `npm run trigger:deploy -- --env prod` |
 | Sync the ISO 4217 currency table from the official SIX list into the database in `DATABASE_URL` (`-- --dry-run` parses without writing); run after `db:migrate` and whenever the list is republished | `npm run currencies:sync` |
 | Rebuild the bundled country and region data from downloaded GeoNames `countryInfo.txt` and `admin1CodesASCII.txt` (then update `PLACE_DATA_VERSION`) | `node scripts/geography/build-place-reference.mjs <directory> <YYYY-MM-DD>` |
+| Run the PostgreSQL integration tests against a disposable database (applies every migration to it) | `SCOUT_TEST_DATABASE_URL=<postgres-url> npx vitest run src/db` |
+| Check the live Greenhouse, Lever, and Ashby adapters (three public GET requests, no database) | `SCOUT_LIVE_SOURCES=1 npx vitest run src/modules/discovery/server/__tests__/live-sources.test.ts` |
 
 `db:generate` reports "No schema files found" until the first table is defined. Schema changes ship as reviewed migrations in `drizzle/`; there is no `db:push` script.
 
@@ -96,6 +101,10 @@ Generated files land in `src/components/ui/` and keep generator formatting. Add 
 ## Tests
 
 Place tests in a `__tests__/` folder inside the folder of the code under test, for example `src/lib/__tests__/env.test.ts`. Never put a test file directly beside source files. `vitest.config.mts` collects only `src/**/__tests__/**/*.test.{ts,tsx}` and resolves the `@/` alias. Levels and rules are in [testing and quality gates](../architecture/conventions.md#testing-and-quality-gates).
+
+Database integration tests and live source tests are skipped unless `SCOUT_TEST_DATABASE_URL` or `SCOUT_LIVE_SOURCES=1` is set. Never point `SCOUT_TEST_DATABASE_URL` at a shared or production database: the suite migrates it and writes synthetic rows.
+
+On Windows, run Vitest from a working directory whose drive letter is upper case (`C:\...`). When the shell starts in `c:\...`, Vitest loads two copies of its runner, and every file fails with `Cannot read properties of undefined (reading 'config')`.
 
 ## Continuous integration
 

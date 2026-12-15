@@ -6,7 +6,7 @@ const ROOT = process.cwd()
 const MODULES_ROOT = join(ROOT, "src", "modules")
 const TARGETING_ROOT = join(MODULES_ROOT, "targeting")
 
-const TARGETING_READERS = ["targeting", "onboarding", "workspace"]
+const TARGETING_READERS = ["targeting", "onboarding", "workspace", "matching"]
 
 const TARGETING_DEPENDENCIES = ["targeting", "identity"]
 
@@ -23,7 +23,7 @@ function importedModules(file: string) {
 }
 
 describe("targeting boundaries", () => {
-  it("is read only by onboarding and the workspace overview until Discovery and Matching exist", () => {
+  it("is read only by onboarding, the workspace overview, and Matching", () => {
     const readers = sourceFiles(MODULES_ROOT)
       .filter((file) => importedModules(file).includes("targeting"))
       .map((file) => relative(MODULES_ROOT, file).split(sep)[0])

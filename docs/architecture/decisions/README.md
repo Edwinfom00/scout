@@ -50,6 +50,7 @@ Status: **Established process**.
 - [0045: Onboarding stage 10, readiness and agent activation](0045-readiness-and-agent-activation.md)
 - [0046: Interim workspace overview, profile sidebar and activity feed](0046-interim-workspace-overview.md)
 - [0047: Workspace settings, account photo and cover image](0047-workspace-settings-and-account-media.md)
+- [0048: Discovery and matching foundation](0048-discovery-and-matching-foundation.md)
 
 ## Proposed decisions
 

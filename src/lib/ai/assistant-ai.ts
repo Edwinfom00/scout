@@ -25,8 +25,15 @@ export type AssistantAiCall = {
 
 export type AssistantAiCallSink = (call: AssistantAiCall) => void
 
+export type AssistantAiUsage = {
+  inputTokens: number | null
+  outputTokens: number | null
+  durationMs: number
+}
+
 export type AssistantAi = {
   run: <Input>(action: AssistantAiAction<Input>, input: Input) => Promise<unknown>
+  runWithUsage?: <Input>(action: AssistantAiAction<Input>, input: Input) => Promise<{ output: unknown; usage: AssistantAiUsage }>
 }
 
 export type AssistantAiOptions = {
@@ -54,7 +61,10 @@ export function createAssistantAi({
     }
   }
 
-  async function run<Input>(action: AssistantAiAction<Input>, input: Input): Promise<unknown> {
+  async function runWithUsage<Input>(
+    action: AssistantAiAction<Input>,
+    input: Input,
+  ): Promise<{ output: unknown; usage: AssistantAiUsage }> {
     const startedAt = clock()
     try {
       const { output, usage } = await generateText({
@@ -75,7 +85,10 @@ export function createAssistantAi({
         outputTokens: usage.outputTokens ?? null,
         error: null,
       })
-      return output
+      return {
+        output,
+        usage: { inputTokens: usage.inputTokens ?? null, outputTokens: usage.outputTokens ?? null, durationMs: clock() - startedAt },
+      }
     } catch (error) {
       report({
         action: action.name,
@@ -89,5 +102,9 @@ export function createAssistantAi({
     }
   }
 
-  return { run }
+  async function run<Input>(action: AssistantAiAction<Input>, input: Input): Promise<unknown> {
+    return (await runWithUsage(action, input)).output
+  }
+
+  return { run, runWithUsage }
 }

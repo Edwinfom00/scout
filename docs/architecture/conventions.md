@@ -89,9 +89,9 @@ Status: **Established** (DEC-013, accepted 2026-12-07 in M1.1). Locations for do
 | `src/lib/pdf/` | The dependency-free PDF engine: WinAnsi fonts and metrics, PDF objects, and generic flow layout with pagination, shared by the resume and delegation policy renderers ([ADR 0043](decisions/0043-delegation-policy-generation-and-approval.md)) |
 | `src/lib/trigger/` | The durable dispatch port, the run access port (run-scoped realtime read tokens), their Trigger.dev adapters, the in-memory fakes, and payload helpers; with `src/trigger/` and `trigger.config.ts`, the only code that imports `@trigger.dev/*` |
 | `src/lib/uploadthing/` | The file storage port, its UploadThing adapter, the in-memory fake, the private upload route builder, the `/api/uploadthing` handler factory, and typed client components; with `src/app/api/uploadthing/` and module route files, the only code that imports `uploadthing` or `@uploadthing/*` |
-| `src/trigger/<module>/<task>.ts` | Thin Trigger.dev task entrypoints with ids `<module>.<task>`, delegating to the owning module (first tasks: `src/trigger/resume/`, [ADR 0033](decisions/0033-validated-resume-stage-backend.md)) |
+| `src/trigger/<module>/<task>.ts` | Thin Trigger.dev task entrypoints with ids `<module>.<task>`, delegating to the owning module (first tasks: `src/trigger/resume/`, [ADR 0033](decisions/0033-validated-resume-stage-backend.md); then `src/trigger/discovery/` and `src/trigger/matching/`, [ADR 0048](decisions/0048-discovery-and-matching-foundation.md)) |
 | `src/lib/env.ts`, `src/lib/server-env.ts` | Environment schema (Zod) and the server-only validated environment |
-| `src/db/` | Lazy database client (`getDb()`) and Drizzle table definitions in `*-schema.ts` files; Better Auth tables in `auth-schema.ts` |
+| `src/db/` | Lazy database client (`getDb()`, Neon HTTP) and Drizzle table definitions in `*-schema.ts` files; Better Auth tables in `auth-schema.ts`; `transactional.ts` holds the Neon WebSocket client (`getTransactionalDb()`) for work that needs interactive transactions or advisory locks ([ADR 0048](decisions/0048-discovery-and-matching-foundation.md)) |
 | `drizzle/` | Generated, reviewed SQL migrations |
 | `scripts/<module>/` | Reproducible build scripts for bundled module data, run by hand (first: `scripts/geography/build-place-reference.mjs`; also `build-country-shapes.mjs`, [ADR 0038](decisions/0038-geographic-targeting-stage-screen.md)); `scripts/targeting/sync-currencies.mjs` fills a reference table from an external list instead ([ADR 0039](decisions/0039-career-objectives-stage.md)) |
 
@@ -106,7 +106,7 @@ Status: **Established** (DEC-011 and DEC-012, accepted 2026-12-07). Integration-
 | Level | Scope | Tooling | Location |
 |---|---|---|---|
 | Unit | Domain rules, validation, policy and authority decisions, pure functions | Vitest, `node` environment | `__tests__/<name>.test.ts` in the folder of the code under test |
-| Integration | Repositories, migrations, tenant isolation, outbox and inbox | Vitest against an isolated database; target (for example a Neon branch) decided with the first repository | `server/__tests__/` in the owning module |
+| Integration | Repositories, migrations, tenant isolation, outbox and inbox | Vitest against a disposable PostgreSQL database named by `SCOUT_TEST_DATABASE_URL`; the suite applies migrations and skips when the variable is unset ([ADR 0048](decisions/0048-discovery-and-matching-foundation.md)) | `server/__tests__/` in the owning module; tests spanning several modules' tables in `src/db/__tests__/` |
 | End to end | A small set of critical journeys | Open; decided with the first user-facing journey (M2) | Open |
 
 Rules:

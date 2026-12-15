@@ -1,8 +1,8 @@
 # Discovery infrastructure
 
-Status: **Established for M0.4**. Source catalogs, legal approvals, numeric limits, and runtime activation remain **Open** unless explicitly accepted elsewhere.
+Status: **Established for M0.4**. Source catalogs, legal approvals, numeric limits, and runtime activation remain **Open** unless explicitly accepted elsewhere. M3.1 implemented a first slice in development ([ADR 0048](../decisions/0048-discovery-and-matching-foundation.md), [implemented contract](implemented-contract.md)); production retrieval stays disabled until DEC-040 approves sources.
 
-M0.4 specifies the Global Discovery Engine (GDE) contracts and its one-way relationship with private PAR intelligence. It authorizes documentation only. It does not authorize application code, dependency installation, source accounts, browser automation, provider accounts, database objects, migrations, or infrastructure.
+M0.4 specifies the Global Discovery Engine (GDE) contracts and its one-way relationship with private PAR intelligence. M0.4 itself authorized documentation only. Application code, tables, and tasks for discovery exist since the explicit M3.1 request; browser automation, crawl libraries, provider accounts, and paid fallbacks remain unauthorized.
 
 ## Map
 
@@ -12,6 +12,8 @@ M0.4 specifies the Global Discovery Engine (GDE) contracts and its one-way relat
 | [Retrieval, extraction, and synchronization](retrieval-extraction-and-synchronization.md) | Cost-ordered retrieval, structured extraction, durable incremental sync, provenance, and deduplication |
 | [Geography and matching](geography-and-matching.md) | MapLibre targeting, remote and work-authorization facts, and deterministic-first retrieval |
 | [Compliance, cost, and recovery](compliance-cost-and-recovery.md) | Compliance gates, rate limits, budgets, failure handling, and measurable discovery costs |
+| [Implemented contract (M3.1)](implemented-contract.md) | What is built: modules, tables, normalization, deduplication, scoring, search runs, tasks, actions, agent operations, and status |
+| [JobPilot capability mapping](jobpilot-capability-mapping.md) | Audit of JobPilot's discovery, what was reused or rejected, and sources investigated but not integrated |
 
 ## Established M0.4 contracts
 

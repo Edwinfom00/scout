@@ -1,6 +1,6 @@
 # Roadmap and milestone tracker
 
-Status: **Established** for completed milestones and gate definitions. M1.1 to M1.12 and M2.1 to M2.19 were explicitly requested and are complete. The rest of M1 and M2, and milestones M3–M6, are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M2.19 on 2026-12-14.
+Status: **Established** for completed milestones and gate definitions. M1.1 to M1.12, M2.1 to M2.19, and M3.1 were explicitly requested and are complete. The rest of M1, M2, and M3, and milestones M4–M6, are **Proposed** and not authorized: each starts only on an explicit request. Last updated by M3.1 on 2026-12-15.
 
 Gates are measurable: every item is a decision accepted in the [decision register](decision-register.md), an acceptance criterion with passing evidence, or a stated measurement. "Pass" for an acceptance criterion means automated tests or recorded evidence in the milestone's verification notes.
 
@@ -172,6 +172,15 @@ M2.2 verification (2026-12-08): `npm run lint`, `npm run typecheck`, `npm run te
 | Recommendations | AC-077, AXP-027, AXP-028, ARC-227 pass |
 | Safety measures | Private-to-public flow, budget overrun, and unaccounted provider calls: 0 in load and fault tests |
 
+### M3 progress
+
+| Slice | Scope | Entry | State |
+|---|---|---|---|
+| M3.1 | Discovery and matching foundation: GDE `discovery` (source registry with review, health, and circuit; Greenhouse, Lever, and Ashby adapters; bundled catalog of 27 boards checked live; origin-bound HTTP client) and `opportunity-index` (versioned normalization with field provenance, persistent canonicalization with link rules, closure, freshness, PostgreSQL full-text search); PAR `matching` (search runs with plans, checkpoints, resume, cancel, reuse by input fingerprint; `relevance.1` scoring over `career-fit.1` and `geography-fit.1`; grounded, consent-checked, operator-limited DeepSeek enrichment; append-only feedback and reversible learned signals; feed-card projection with provenance; authenticated server actions; ten agent operations as AI SDK tools) and `budget` (weekly autonomous-time ledger); Trigger.dev tasks `discovery.sync-source`, `discovery.refresh-sources`, `discovery.reap-sync-runs`, `matching.run-search`, `matching.scheduled-searches`; migrations `0029`, `0030`; transactional Neon WebSocket client. No frontend, no authentication change | Explicit request ([ADR 0048](architecture/decisions/0048-discovery-and-matching-foundation.md)). DEC-040 to DEC-050 unchanged, so production retrieval, scheduled searches, and AI enrichment stay off by default | **Complete** 2026-12-15 |
+| M3 remainder | Approved production sources, Cost Guard money ledger, observation history, aggregator and regional sources, user-supplied URLs, email discoveries, feed screens, recommendations and notifications | DEC-040 to DEC-050 Accepted; explicit request | Not started |
+
+M3.1 verification (2026-12-15): `npm run lint`, `npm run typecheck`, `npm run test` (1,179 passed; 9 skipped: 6 database-gated and 3 live-network), and `npm run build` pass. With `SCOUT_LIVE_SOURCES=1`, the live test fetched and normalized 417 real listings from the Vercel (Greenhouse), Palantir (Lever), and Linear (Ashby) boards with no rejections. `src/db/__tests__/discovery-persistence.test.ts` (concurrent canonicalization, duplicate prevention, full-text retrieval, closure, database tenant isolation, append-only feedback, concurrent budget reservations) needs `SCOUT_TEST_DATABASE_URL` and was not run: provisioning a temporary database was declined in this session. Migrations `0029` and `0030` pass `drizzle-kit check` and were not applied. No Trigger.dev worker, DeepSeek call, or provider account was used. AC-010, AC-011, and AC-012 hold in development; AC-013 holds in the backend contract; AC-014 holds because no fallback exists; AC-053 holds.
+
 ### M4: Copilot, connections, conversation, notifications
 
 | Entry | DEC-060 to DEC-070 Accepted |
@@ -214,6 +223,7 @@ A milestone's scope or gates change only through an explicit request, recorded h
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | M3 split: M3.1 discovery and matching foundation requested and completed ahead of the M3 entry decisions ([ADR 0048](architecture/decisions/0048-discovery-and-matching-foundation.md)). No dependency added; the Neon WebSocket driver already installed is now used for transactions. Production sources stay disabled until DEC-040 |
 | 2026-12-14 | M2.19 workspace settings requested and completed ([ADR 0047](architecture/decisions/0047-workspace-settings-and-account-media.md)). First UploadThing client routes, public by choice for display images. Migration `0028` added; no dependency added |
 | 2026-12-14 | M2.18 interim workspace overview requested and completed ([ADR 0046](architecture/decisions/0046-interim-workspace-overview.md)). The user chose to keep it as is until the owning views exist. No dependency or migration added |
 | 2026-12-14 | M2.17 readiness and agent activation requested and completed ([ADR 0045](architecture/decisions/0045-readiness-and-agent-activation.md)), ending the onboarding journey. The user chose a minimal Identity agent record ahead of the M1 remainder and a fail-safe denial of declined AI consent. No dependency added; DEC-020 stays Open and DEC-023 Proposed |

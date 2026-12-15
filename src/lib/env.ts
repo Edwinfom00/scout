@@ -123,6 +123,34 @@ const resumeEnvSchema = z.object({
   RESUME_DOWNLOAD_URL_SECONDS: optionalInteger(30, MAX_RESUME_DOWNLOAD_URL_SECONDS),
 })
 
+const DISCOVERY_SWITCH_VALUES = ["enabled", "disabled"] as const
+
+const MAX_MATCH_ASSIST_CALLS_PER_RUN = 20
+
+const discoverySwitch = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.enum(DISCOVERY_SWITCH_VALUES).default("disabled"),
+)
+
+const discoveryEnvSchema = z
+  .object({
+    NODE_ENV: z.string().optional(),
+    DISCOVERY_UNREVIEWED_SOURCES: discoverySwitch,
+    DISCOVERY_SCHEDULED_RUNS: discoverySwitch,
+    MATCH_ASSIST_MAX_CALLS_PER_RUN: optionalInteger(1, MAX_MATCH_ASSIST_CALLS_PER_RUN),
+  })
+  .refine((env) => !(env.NODE_ENV === "production" && env.DISCOVERY_UNREVIEWED_SOURCES === "enabled"), {
+    path: ["DISCOVERY_UNREVIEWED_SOURCES"],
+    message: "Unreviewed discovery sources cannot be enabled when NODE_ENV is production",
+  })
+  .transform(({ DISCOVERY_UNREVIEWED_SOURCES, DISCOVERY_SCHEDULED_RUNS, MATCH_ASSIST_MAX_CALLS_PER_RUN }) => ({
+    DISCOVERY_UNREVIEWED_SOURCES,
+    DISCOVERY_SCHEDULED_RUNS,
+    MATCH_ASSIST_MAX_CALLS_PER_RUN,
+  }))
+
+export type DiscoveryEnv = z.infer<typeof discoveryEnvSchema>
+
 export type ResumeEnv = z.infer<typeof resumeEnvSchema>
 
 export type ProfileAssistEnv = z.infer<typeof profileAssistEnvSchema>
@@ -185,6 +213,10 @@ export function isProfileAssistEnvDeclared(source: EnvSource = process.env): boo
 
 export function parseProfileAssistEnv(source: EnvSource = process.env): ProfileAssistEnv {
   return parseEnv(profileAssistEnvSchema, "profile assist", source)
+}
+
+export function parseDiscoveryEnv(source: EnvSource = process.env): DiscoveryEnv {
+  return parseEnv(discoveryEnvSchema, "discovery", source)
 }
 
 export function parseResumeEnv(source: EnvSource = process.env): ResumeEnv {

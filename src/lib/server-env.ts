@@ -7,6 +7,7 @@ import {
   parseAuthEnv,
   parseComposioEnv,
   parseConsentEnv,
+  parseDiscoveryEnv,
   parseEmailEnv,
   parseProfileAssistEnv,
   parseReleaseEnv,
@@ -17,6 +18,7 @@ import {
   type AuthEnv,
   type ComposioEnv,
   type ConsentEnv,
+  type DiscoveryEnv,
   type EmailEnv,
   type ProfileAssistEnv,
   type ReleaseEnv,
@@ -36,6 +38,7 @@ let triggerEnv: TriggerEnv | undefined
 let uploadThingEnv: UploadThingEnv | undefined
 let resumeEnv: ResumeEnv | undefined
 let composioEnv: ComposioEnv | undefined
+let discoveryEnv: DiscoveryEnv | undefined
 
 export function getServerEnv(): ServerEnv {
   serverEnv ??= parseServerEnv()
@@ -89,4 +92,9 @@ export function getComposioEnv(): ComposioEnv | null {
   if (!isComposioEnvDeclared()) return null
   composioEnv ??= parseComposioEnv()
   return composioEnv
+}
+
+export function getDiscoveryEnv(): DiscoveryEnv {
+  discoveryEnv ??= parseDiscoveryEnv()
+  return discoveryEnv
 }

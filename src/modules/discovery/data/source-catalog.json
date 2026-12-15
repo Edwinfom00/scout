@@ -1,0 +1,33 @@
+{
+  "source": "Public employer job boards published through the documented Greenhouse Job Board API, Lever Postings API, and Ashby Job Postings API. Each board was checked on 2026-12-15 with one unauthenticated GET that returned HTTP 200 and at least one posting. Board tokens identify public careers pages; no credentials are involved. Inclusion is not a legal or contractual approval (DEC-040).",
+  "verifiedOn": "2026-12-15",
+  "entries": [
+    { "adapterKey": "greenhouse", "boardToken": "stripe", "instance": "global", "organizationName": "Stripe", "organizationWebsite": "https://stripe.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "datadog", "instance": "global", "organizationName": "Datadog", "organizationWebsite": "https://www.datadoghq.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "gitlab", "instance": "global", "organizationName": "GitLab", "organizationWebsite": "https://about.gitlab.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "vercel", "instance": "global", "organizationName": "Vercel", "organizationWebsite": "https://vercel.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "n26", "instance": "global", "organizationName": "N26", "organizationWebsite": "https://n26.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "airtable", "instance": "global", "organizationName": "Airtable", "organizationWebsite": "https://www.airtable.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "figma", "instance": "global", "organizationName": "Figma", "organizationWebsite": "https://www.figma.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "anthropic", "instance": "global", "organizationName": "Anthropic", "organizationWebsite": "https://www.anthropic.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "databricks", "instance": "global", "organizationName": "Databricks", "organizationWebsite": "https://www.databricks.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "samsara", "instance": "global", "organizationName": "Samsara", "organizationWebsite": "https://www.samsara.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "coinbase", "instance": "global", "organizationName": "Coinbase", "organizationWebsite": "https://www.coinbase.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "discord", "instance": "global", "organizationName": "Discord", "organizationWebsite": "https://discord.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "duolingo", "instance": "global", "organizationName": "Duolingo", "organizationWebsite": "https://www.duolingo.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "reddit", "instance": "global", "organizationName": "Reddit", "organizationWebsite": "https://www.redditinc.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "robinhood", "instance": "global", "organizationName": "Robinhood", "organizationWebsite": "https://robinhood.com", "priority": 100 },
+    { "adapterKey": "greenhouse", "boardToken": "canonical", "instance": "global", "organizationName": "Canonical", "organizationWebsite": "https://canonical.com", "priority": 100 },
+    { "adapterKey": "lever", "boardToken": "palantir", "instance": "global", "organizationName": "Palantir", "organizationWebsite": "https://www.palantir.com", "priority": 100 },
+    { "adapterKey": "lever", "boardToken": "binance", "instance": "global", "organizationName": "Binance", "organizationWebsite": "https://www.binance.com", "priority": 100 },
+    { "adapterKey": "ashby", "boardToken": "openai", "instance": "global", "organizationName": "OpenAI", "organizationWebsite": "https://openai.com", "priority": 100 },
+    { "adapterKey": "ashby", "boardToken": "ramp", "instance": "global", "organizationName": "Ramp", "organizationWebsite": "https://ramp.com", "priority": 100 },
+    { "adapterKey": "ashby", "boardToken": "linear", "instance": "global", "organizationName": "Linear", "organizationWebsite": "https://linear.app", "priority": 100 },
+    { "adapterKey": "ashby", "boardToken": "cohere", "instance": "global", "organizationName": "Cohere", "organizationWebsite": "https://cohere.com", "priority": 100 },
+    { "adapterKey": "ashby", "boardToken": "elevenlabs", "instance": "global", "organizationName": "ElevenLabs", "organizationWebsite": "https://elevenlabs.io", "priority": 100 },
+    { "adapterKey": "ashby", "boardToken": "replit", "instance": "global", "organizationName": "Replit", "organizationWebsite": "https://replit.com", "priority": 100 },
+    { "adapterKey": "ashby", "boardToken": "vanta", "instance": "global", "organizationName": "Vanta", "organizationWebsite": "https://www.vanta.com", "priority": 100 },
+    { "adapterKey": "ashby", "boardToken": "posthog", "instance": "global", "organizationName": "PostHog", "organizationWebsite": "https://posthog.com", "priority": 100 },
+    { "adapterKey": "ashby", "boardToken": "supabase", "instance": "global", "organizationName": "Supabase", "organizationWebsite": "https://supabase.com", "priority": 100 }
+  ]
+}
