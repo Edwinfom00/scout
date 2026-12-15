@@ -1,6 +1,6 @@
 # 0046: Interim workspace overview, profile sidebar and activity feed
 
-Status: **Accepted** (interim; to be replaced)
+Status: **Accepted** (interim; to be replaced). The Opportunities card was replaced by the Matching preview in [ADR 0049](0049-opportunities-interface.md); the activity feed and agent card remain interim
 Date: 2026-12-14
 
 ## Context
@@ -14,7 +14,7 @@ After activation ([ADR 0045](0045-readiness-and-agent-activation.md)) the user l
 | Owner | New presentation module `src/modules/workspace/`. It owns no records and no table. It composes public queries from Identity, Onboarding (`getAutonomyInputs`), Agent Persona, Consent, Delegation, and Connections through one request-scoped loader (`React.cache`) shared by both columns |
 | Left column | Profile card (account avatar, name, profile headline, current experience and its location), Search focus card (target roles and places by priority, work arrangements, skill count), and Agent card (persona name, avatar and accent, agent state, delegation mode). Persona fields are display only |
 | Agent state label | `ready` is shown as **Active**. This is interim: it will follow the agent lifecycle and presence projection once pause, resume, missions, and presence exist ([presence](../agent-experience/presence-transparency-and-intervention.md)) |
-| Middle column | An Opportunities card stating that discovery is not available yet, then an activity feed of committed onboarding records, newest first, each with its real timestamp: agent activation, agreement acceptance, policy approval, mode selection, connected tools, resume approval, geography, career objectives, profile, persona, AI consent decision, and privacy notice. Only activation is authored by the agent; every other entry is authored by the user. Nothing is inferred or simulated |
+| Middle column | An Opportunities card stating that discovery is not available yet (**replaced** by the Matching preview in [ADR 0049](0049-opportunities-interface.md)), then an activity feed of committed onboarding records, newest first, each with its real timestamp: agent activation, agreement acceptance, policy approval, mode selection, connected tools, resume approval, geography, career objectives, profile, persona, AI consent decision, and privacy notice. Only activation is authored by the agent; every other entry is authored by the user. Nothing is inferred or simulated |
 | Tool connections | The right column's Connected tools card ends with a Connect a tool row that opens a modal in the profile-entry dialog pattern. The modal reuses Onboarding's stage-7 connection flow (`ToolConnectionsBrowser`, `ToolConnectionCard`, and the stage actions), so access choice, the Composio authorization, verification, and disconnect stay in one place. Composio returns to `/overview?tools=connect`, which reopens the modal so a pending connection is verified |
 | Localization | Copy under `workspace.overview.sidebar` and `workspace.overview.feed` in English and French |
 

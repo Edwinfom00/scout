@@ -6,7 +6,7 @@ import { getDiscoveryEnv, getProfileAssistEnv } from "@/lib/server-env";
 import { getDurableDispatcher } from "@/lib/trigger/dispatcher";
 import { getBudgetService } from "@/modules/budget/server/budget";
 import { getPrivateInferenceDecisionForUser } from "@/modules/consent/server/inference-queries";
-import { requestSourceRefresh } from "@/modules/discovery/server/discovery-commands";
+import { registerBundledSources, requestSourceRefresh } from "@/modules/discovery/server/discovery-commands";
 import { getConfirmedGeographicTargetForUser } from "@/modules/geography/server/geography-reads";
 import { getAgentStatus } from "@/modules/identity/server/agent-commands";
 import {
@@ -114,6 +114,7 @@ export function getSearchService(): SearchService {
     },
     candidates: (request, now) => listMatchingCandidates(request, now),
     refreshSources: async (correlationId) => {
+      await registerBundledSources();
       const outcome = await requestSourceRefresh({
         trigger: "requested",
         correlationId,

@@ -11,7 +11,7 @@ export type WorkspaceNavItem = {
 
 export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavItem[] = [
   { key: "overview", icon: HouseIcon, href: WORKSPACE_ROUTES.overview },
-  { key: "opportunities", icon: BriefcaseBusinessIcon, href: null },
+  { key: "opportunities", icon: BriefcaseBusinessIcon, href: WORKSPACE_ROUTES.opportunities },
   { key: "applications", icon: SendIcon, href: null },
   { key: "agent", icon: BotIcon, href: null },
   { key: "notifications", icon: BellIcon, href: null },

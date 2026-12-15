@@ -51,6 +51,7 @@ Status: **Established process**.
 - [0046: Interim workspace overview, profile sidebar and activity feed](0046-interim-workspace-overview.md)
 - [0047: Workspace settings, account photo and cover image](0047-workspace-settings-and-account-media.md)
 - [0048: Discovery and matching foundation](0048-discovery-and-matching-foundation.md)
+- [0049: Opportunities feed and discovery interface](0049-opportunities-interface.md)
 
 ## Proposed decisions
 

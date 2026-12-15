@@ -1,6 +1,6 @@
-# Implemented discovery and matching contract (M3.1)
+# Implemented discovery and matching contract (M3.1, M3.2)
 
-Status: **Established** by [ADR 0048](../decisions/0048-discovery-and-matching-foundation.md). This document describes the code that exists. The M0.4 documents in this folder remain the target architecture; where they differ, this document says what is built today.
+Status: **Established** by [ADR 0048](../decisions/0048-discovery-and-matching-foundation.md) and, for the screens, [ADR 0049](../decisions/0049-opportunities-interface.md). This document describes the code that exists. The M0.4 documents in this folder remain the target architecture; where they differ, this document says what is built today.
 
 ## Modules
 
@@ -79,7 +79,7 @@ Score = weighted mean of known components times 100, plus learned feedback adjus
 1. Claims the run with a 15-minute lease. A run already finished or claimed returns its committed state.
 2. Loads confirmed profile, objectives, and geography. Autonomous runs need a `ready` agent and a 120-second reservation.
 3. Builds the plan: role titles and alternatives plus user terms; countries from included places, remote eligibility, and named relocation countries (none when relocation is open to anywhere); remote inclusion; excluded organizations; previous run; whether inputs changed; feedback counts.
-4. On its first attempt, requests a refresh of at most 10 stale sources (no user data is sent).
+4. On its first attempt, registers the bundled source catalog (idempotent; review state untouched, M3.2) and requests a refresh of at most 10 stale sources (no user data is sent).
 5. Pages candidates by sequence (200 per page, at most 2,000 per run), skips evaluations whose version and input fingerprint match, evaluates the rest, upserts them, and checkpoints the cursor, counters, and lease. A failed checkpoint means the run was cancelled. Reaching the reserved time stops with `budget_paused`.
 6. Enriches up to `MATCH_ASSIST_MAX_CALLS_PER_RUN` ambiguous candidates when consent allows.
 7. Settles autonomous time. A manual run that dispatched source syncs schedules one `follow_up` run 10 minutes later.
@@ -103,6 +103,7 @@ All actions are in `src/modules/matching/server/actions.ts`, take untrusted inpu
 | Action | Input | Returns |
 |---|---|---|
 | `startOpportunitySearch` | `{ terms?: string[] }` (at most 10, 2 to 60 characters) | Search run |
+| `previewOpportunitySearch` (M3.2) | None | The plan the next search would use, with learned signals; `inputs_missing` without confirmed inputs |
 | `getOpportunitySearchStatus`, `cancelOpportunitySearch`, `resumeOpportunitySearch` | `{ runId }` | Search run |
 | `listOpportunitySearchHistory` | `{ limit? }` | Search runs |
 | `listDiscoveredOpportunities` | `{ outcomes?, states?, minimumScore?, workplaceModes?, countryCodes?, query?, onlyNew?, sort?: "score" | "recent", cursor?, limit? }` | `OpportunityPage` of `OpportunityCard` |
@@ -148,4 +149,6 @@ Structured JSON lines: `discovery.catalog.synced`, `discovery.refresh.planned`, 
 | Cost Guard money ledger for shared discovery | Planned |
 | Observation history beyond the latest payload | Planned |
 | Unaccented full-text search | Planned; needs the `unaccent` extension |
-| Feed screens | Planned; no frontend in this slice |
+| Feed, detail, search, history, learned preferences, statistics, overview preview | Implemented in M3.2 ([ADR 0049](../decisions/0049-opportunities-interface.md)); screen data through `server/queries.ts`, mutations through `server/actions.ts` |
+| Screens exercised with real opportunities in a browser | Not yet: the development index was empty when the screens were first opened |
+| Organization logos from favicons | Not built; monograms until a favicon decision |

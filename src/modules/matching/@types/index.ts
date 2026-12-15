@@ -297,3 +297,22 @@ export type DiscoveryStatistics = {
     ceilingSeconds: number
   }
 }
+
+export type OpportunityFeedFilters = Omit<OpportunityFilter, "cursor" | "limit">
+
+export type SearchPlanPreview = SearchRunPlan & { learnedSignals: readonly FeedbackSignal[] }
+
+export type FeedbackOutcome = { feedback: FeedbackRecord; state: OpportunityStateRecord }
+
+export type LearnedSearchSignals = { signals: readonly FeedbackSignal[]; feedback: readonly FeedbackRecord[] }
+
+export type DiscoveryInsights = {
+  statistics: MatchingResult<DiscoveryStatistics>
+  learned: MatchingResult<LearnedSearchSignals>
+}
+
+export type OpportunitiesPreview = {
+  items: readonly OpportunityCard[]
+  total: number
+  lastRunAt: Date | null
+}

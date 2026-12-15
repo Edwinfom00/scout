@@ -1,8 +1,12 @@
+import { Suspense } from "react"
 import { getTranslations } from "next-intl/server"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getOverviewFeed } from "@/modules/workspace/server/queries"
 import { OverviewFeedItem } from "@/modules/workspace/ui/components/overview-feed-item"
-import { OverviewOpportunitiesCard } from "@/modules/workspace/ui/components/overview-opportunities-card"
+import {
+  OpportunitiesPreviewSkeleton,
+  OpportunitiesPreviewView,
+} from "@/modules/matching/ui/views/opportunities-preview-view"
 
 export async function OverviewFeed() {
   const [feed, t] = await Promise.all([getOverviewFeed(), getTranslations("workspace.overview.feed")])
@@ -11,7 +15,9 @@ export async function OverviewFeed() {
 
   return (
     <div className="flex flex-col gap-2">
-      <OverviewOpportunitiesCard agent={feed.profile.agent} />
+      <Suspense fallback={<OpportunitiesPreviewSkeleton />}>
+        <OpportunitiesPreviewView />
+      </Suspense>
       <section aria-labelledby="overview-activity" className="flex flex-col gap-2">
         <div className="flex items-center gap-3 py-1">
           <h2 id="overview-activity" className="shrink-0 text-xs font-medium text-muted-foreground">
@@ -38,7 +44,7 @@ export async function OverviewFeed() {
 export function OverviewFeedSkeleton() {
   return (
     <div className="flex flex-col gap-2" aria-hidden>
-      <Skeleton className="h-18 rounded-md" />
+      <Skeleton className="h-56 rounded-md" />
       <Skeleton className="mt-6 h-28 rounded-md" />
       <Skeleton className="h-28 rounded-md" />
       <Skeleton className="h-28 rounded-md" />

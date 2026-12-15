@@ -10,6 +10,7 @@ import type {
   OpportunityDetail,
   OpportunityPage,
   OpportunityStateRecord,
+  SearchPlanPreview,
   SearchRunRecord,
 } from "@/modules/matching/@types"
 import { toMatchSubject } from "@/modules/matching/server/auth-contract"
@@ -32,6 +33,10 @@ export async function startOpportunitySearch(input: unknown): Promise<MatchingRe
 
 export async function getOpportunitySearchStatus(input: unknown): Promise<MatchingResult<SearchRunRecord>> {
   return withSubject((subject) => getOpportunityService().searchStatus(subject, input))
+}
+
+export async function previewOpportunitySearch(): Promise<MatchingResult<SearchPlanPreview>> {
+  return withSubject((subject) => getSearchService().previewPlan(subject))
 }
 
 export async function cancelOpportunitySearch(input: unknown): Promise<MatchingResult<SearchRunRecord>> {

@@ -12,6 +12,16 @@
   --animate-agent-pop: agent-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-field-flow: field-flow 1.4s linear infinite;
   --animate-field-drift: field-drift 6s ease-in-out infinite;
+  --animate-run-progress: run-progress 1.4s ease-in-out infinite;
+
+  @keyframes run-progress {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 300% 0;
+    }
+  }
 
   @keyframes field-flow {
     to {

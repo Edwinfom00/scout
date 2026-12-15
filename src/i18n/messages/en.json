@@ -2233,9 +2233,6 @@
         "activityTitle": "Your activity",
         "empty": "Nothing here yet.",
         "moreTags": "+{count}",
-        "opportunitiesTitle": "Opportunities",
-        "opportunitiesPendingAgent": "Opportunity discovery isn’t available yet. When {agent} finds roles that fit, they’ll appear here.",
-        "opportunitiesPending": "Opportunity discovery isn’t available yet. Roles that fit will appear here.",
         "events": {
           "agent_activated": "{agent} was activated and is ready to work for you.",
           "agreement_accepted": "You accepted the AI Delegation Agreement (version {version}).",
@@ -2684,6 +2681,495 @@
         "copilot": "Copilot",
         "autopilot": "Autopilot"
       }
+    }
+  },
+  "matching": {
+    "metadata": {
+      "feed": "Opportunities",
+      "detail": "Opportunity",
+      "history": "Search history"
+    },
+    "feed": {
+      "title": "Opportunities",
+      "total": "{count, plural, =0 {No opportunities} one {# opportunity} other {# opportunities}}",
+      "showing": "Showing {shown} of {total}",
+      "loadingMore": "Loading more opportunities…",
+      "retry": "Try again",
+      "allLoaded": "You’ve reached the end of the list.",
+      "emptyTitle": "No opportunities yet",
+      "emptyDescription": "Scout hasn’t matched any listings to your search yet. Start a search to evaluate the index against your profile.",
+      "emptyFilteredTitle": "Nothing matches these filters",
+      "emptyFilteredDescription": "Widen or clear the filters to see more opportunities.",
+      "clearFilters": "Clear filters"
+    },
+    "filters": {
+      "label": "Filter opportunities",
+      "query": "Search titles and organizations",
+      "queryPlaceholder": "Search titles and organizations",
+      "clearQuery": "Clear search",
+      "sort": "Sort by:",
+      "sorts": {
+        "score": "Highest relevance",
+        "recent": "Most recent"
+      },
+      "more": "Filters",
+      "outcome": "Outcome",
+      "state": "Your status",
+      "workplaceMode": "Workplace",
+      "minimumScore": "Minimum relevance",
+      "minimumScoreAny": "Any relevance",
+      "minimumScoreValue": "{score} or more",
+      "countries": "Countries",
+      "countriesPlaceholder": "Add a country",
+      "removeCountry": "Remove {country}",
+      "onlyNew": "Only new opportunities",
+      "reset": "Reset filters",
+      "sortHeading": "Sort opportunities by",
+      "sortLabel": "Sort by: {sort}. Change the order",
+      "dialogTitle": "All filters",
+      "dialogDescription": "Choose which opportunities appear in your feed.",
+      "close": "Close filters",
+      "cancel": "Cancel",
+      "showResults": "Show results",
+      "countriesSearch": "Search countries",
+      "countriesEmpty": "No country found.",
+      "activeCount": "{count, plural, one {# filter applied} other {# filters applied}}",
+      "clearAll": "Clear all"
+    },
+    "outcomes": {
+      "eligible": "Eligible",
+      "review": "Needs your review",
+      "excluded": "Excluded"
+    },
+    "states": {
+      "new": "New",
+      "saved": "Saved",
+      "applied": "Applied",
+      "dismissed": "Dismissed"
+    },
+    "workplaceModes": {
+      "onsite": "Onsite",
+      "hybrid": "Hybrid",
+      "remote": "Remote",
+      "unspecified": "Arrangement not stated"
+    },
+    "employmentTypes": {
+      "full_time": "Full-time",
+      "part_time": "Part-time",
+      "contract": "Contract",
+      "freelance": "Freelance",
+      "temporary": "Temporary",
+      "internship": "Internship",
+      "apprenticeship": "Apprenticeship"
+    },
+    "seniority": {
+      "entry": "Entry level",
+      "junior": "Junior",
+      "mid": "Mid level",
+      "senior": "Senior",
+      "lead": "Lead",
+      "principal": "Principal",
+      "manager": "Manager",
+      "director": "Director",
+      "executive": "Executive"
+    },
+    "payPeriods": {
+      "year": "per year",
+      "month": "per month",
+      "week": "per week",
+      "day": "per day",
+      "hour": "per hour"
+    },
+    "freshness": {
+      "current": "Current",
+      "aging": "Aging",
+      "stale": "Stale",
+      "expired": "Expired"
+    },
+    "freshnessHints": {
+      "current": "Seen on its source in the last 36 hours.",
+      "aging": "Last seen on its source within the past week.",
+      "stale": "Not seen on its source for over a week.",
+      "expired": "Older than the listing lifetime Scout assumes."
+    },
+    "verification": {
+      "verified": "Verified",
+      "partial": "Partly verified",
+      "unverified": "Unverified"
+    },
+    "verificationHints": {
+      "verified": "Confirmed on the employer’s own source.",
+      "partial": "Some details could not be confirmed on the source.",
+      "unverified": "Not confirmed on the employer’s source."
+    },
+    "card": {
+      "age": {
+        "published": "Posted {age}",
+        "first_seen": "First seen {age}"
+      },
+      "factsLabel": "Key facts",
+      "placesNotStated": "Location not stated",
+      "employmentNotStated": "Employment type not stated",
+      "seniorityNotStated": "Seniority not stated",
+      "salary": {
+        "unpublished": "Pay not published",
+        "range": "{minimum} – {maximum}",
+        "from": "From {amount}",
+        "upTo": "Up to {amount}",
+        "withPeriod": "{amount} {period}",
+        "periodUnknown": "(period not stated)"
+      },
+      "noExcerpt": "No description excerpt was published.",
+      "new": "New",
+      "changedSinceDismissal": "Changed since you dismissed it",
+      "staleWarning": "This posting may be outdated. Check it on the employer’s site before acting.",
+      "more": "…more",
+      "less": "Show less"
+    },
+    "match": {
+      "relevance": "Relevance",
+      "relevanceLabel": "Relevance {score} out of 100",
+      "relevanceHint": "Relevance scores how well this listing fits your search, from 0 to 100. It doesn’t predict hiring.",
+      "confidenceLevels": {
+        "high": "High confidence",
+        "medium": "Medium confidence",
+        "low": "Low confidence"
+      },
+      "reasons": "Why it fits",
+      "concerns": "Points to check"
+    },
+    "signals": {
+      "title_match": "Title matches a target role",
+      "seniority_match": "Seniority fits",
+      "employment_match": "Employment type fits",
+      "compensation_meets_minimum": "Pay meets your minimum",
+      "industry_match": "Industry fits",
+      "title_unmatched": "Title doesn’t match a target role",
+      "compensation_unpublished": "Pay not published",
+      "compensation_incomparable": "Pay can’t be compared with yours",
+      "seniority_unknown": "Seniority not stated",
+      "employment_unknown": "Employment type not stated",
+      "compensation_below_target": "Pay below your target",
+      "organization_excluded": "Organization you excluded",
+      "keyword_excluded": "Contains a keyword you excluded",
+      "industry_excluded": "Industry you excluded",
+      "seniority_mismatch": "Seniority doesn’t fit",
+      "employment_mismatch": "Employment type doesn’t fit",
+      "compensation_below_minimum": "Pay below your minimum",
+      "matched_location": "In a place you target",
+      "remote_country_eligible": "Remote from a country you can work in",
+      "relocation_willing": "In a place you’d move to",
+      "work_authorized": "You can work there",
+      "sponsorship_offered": "Visa sponsorship offered",
+      "location_unknown": "Location not stated",
+      "workplace_mode_unknown": "Workplace arrangement not stated",
+      "remote_eligibility_unknown": "Remote eligibility not stated",
+      "relocation_to_discuss": "Relocation to discuss",
+      "sponsorship_unknown": "Sponsorship not stated",
+      "work_authorization_unknown": "Work authorization unclear",
+      "arrangement_not_accepted": "Arrangement you don’t accept",
+      "excluded_location": "Location you excluded",
+      "outside_target_area": "Outside your target area",
+      "remote_country_ineligible": "Remote not open to your countries",
+      "sponsorship_not_offered": "No visa sponsorship",
+      "skill_match": "Skill: {detail}",
+      "language_requirement_unconfirmed": "Language to confirm: {detail}",
+      "listing_stale": "Listing may be outdated",
+      "pay_period_unknown": "Pay period not stated",
+      "semantic_role_relevance": "AI-assisted: related role",
+      "transferable_skill": "Transferable skill: {detail}",
+      "semantic_concern": "AI-assisted concern: {detail}",
+      "feedback_organization_declined": "You declined this organization before",
+      "feedback_location_declined": "You declined roles in this country before",
+      "feedback_organization_interest": "You showed interest in this organization",
+      "missing_requirement": "Missing: {detail}",
+      "other": "Other signal"
+    },
+    "provenance": {
+      "seenOn": "Seen on",
+      "labels": {
+        "careers": "{organization} careers via {provider}",
+        "connector": "From your {provider} connection",
+        "supplied": "Added by you",
+        "search": "Found through {provider} search"
+      },
+      "sightings": "{count, plural, one {# source} other {# sources}}",
+      "newTab": "(opens in a new tab)"
+    },
+    "actions": {
+      "label": "Feedback on {title}",
+      "kinds": {
+        "saved": "Save",
+        "interested": "Interested",
+        "not_interested": "Not interested",
+        "dismissed": "Dismiss",
+        "already_applied": "Already applied",
+        "not_relevant": "Not relevant",
+        "incorrect_match": "Incorrect match",
+        "wrong_location": "Wrong location",
+        "salary_mismatch": "Salary mismatch"
+      },
+      "more": "More feedback",
+      "recorded": "Recorded: {feedback}.",
+      "undo": "Undo",
+      "undoing": "Withdrawing your feedback…",
+      "apply": "Apply on the employer’s site",
+      "applyHint": "Opens in a new tab. Scout never applies on your behalf.",
+      "moreFor": "More feedback on {title}",
+      "dismissFor": "Dismiss {title}",
+      "moreHint": "Tell Scout what you think of this role.",
+      "bar": {
+        "saved": "Save",
+        "interested": "Interested",
+        "not_interested": "Not for me",
+        "already_applied": "Applied"
+      }
+    },
+    "errors": {
+      "invalid_input": "Scout couldn’t read that request. Reload the page and try again.",
+      "unauthenticated": "Your session ended. Sign in again to continue.",
+      "not_found": "This item no longer exists.",
+      "inputs_missing": "Confirm your profile, career objectives, and places before Scout can search.",
+      "rate_limited": "You’ve started 6 searches in the last hour. Try again later.",
+      "store_unavailable": "Scout couldn’t reach its database. Try again in a moment.",
+      "dispatch_failed": "The search couldn’t be started. Try again in a moment.",
+      "not_cancellable": "This search has already finished, so it can’t be cancelled.",
+      "not_resumable": "This search can’t be resumed. Start a new search instead.",
+      "generic": "Something went wrong. Try again."
+    },
+    "inputEditors": {
+      "profile": "Edit your profile",
+      "objectives": "Edit career objectives",
+      "geography": "Edit where you want to work"
+    },
+    "search": {
+      "title": "Search",
+      "description": "Scout evaluates its shared index of listings against your confirmed profile, objectives, and places.",
+      "terms": "Extra search terms (optional)",
+      "termsPlaceholder": "platform, Rust",
+      "termsHint": "Separate terms with commas. Up to 10.",
+      "submit": "Search now",
+      "submitting": "Starting search…",
+      "preview": "Preview what Scout will search",
+      "previewing": "Loading preview…",
+      "historyLink": "Search history",
+      "validation": {
+        "tooManyTerms": "Use 10 terms or fewer.",
+        "termLength": "Each term needs 2 to 60 characters."
+      },
+      "previewPanel": {
+        "title": "What Scout will search",
+        "close": "Close preview",
+        "terms": "Role terms",
+        "countries": "Countries",
+        "anyCountry": "No country restriction",
+        "remote": "Remote roles",
+        "remoteIncluded": "Included",
+        "remoteExcluded": "Not included",
+        "excluded": "Excluded organizations",
+        "excludedCount": "{count, plural, one {# organization} other {# organizations}}",
+        "feedback": "Your feedback",
+        "feedbackCounts": "{saved} saved, {dismissed} declined",
+        "signals": "{count, plural, =0 {no learned adjustment} one {# learned adjustment} other {# learned adjustments}}",
+        "previous": "Last completed search",
+        "noPrevious": "None yet",
+        "changed": "Your inputs changed since the last search, so every listing will be evaluated again.",
+        "unchanged": "Your inputs haven’t changed, so unchanged listings reuse their evaluations.",
+        "none": "None"
+      },
+      "composerPlaceholder": "Search for roles now, optionally with extra terms",
+      "previewShort": "Preview search",
+      "previewCompact": "Preview",
+      "historyCompact": "History"
+    },
+    "run": {
+      "title": "Latest search",
+      "none": "No search has run yet.",
+      "live": "Updating live…",
+      "announce": "Search status: {state}.",
+      "pollingStopped": "Live status stopped updating. Reload the page to check again.",
+      "started": "Started {time}",
+      "finished": "Finished {time}",
+      "cancel": "Cancel search",
+      "cancelling": "Cancelling…",
+      "resume": "Resume search",
+      "resuming": "Resuming…",
+      "followUp": "Some sources are syncing now. A follow-up search about {minutes} minutes after this one will pick up the freshly synced listings.",
+      "states": {
+        "queued": "Queued",
+        "running": "Running",
+        "completed": "Completed",
+        "partial": "Partly completed",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "budget_paused": "Paused: weekly time used up"
+      },
+      "triggers": {
+        "manual": "Started by you",
+        "scheduled": "Scheduled",
+        "follow_up": "Follow-up",
+        "resumed": "Resumed"
+      },
+      "failures": {
+        "inputs_missing": "Your profile, objectives, or places weren’t confirmed.",
+        "agent_not_active": "Your agent wasn’t active.",
+        "budget_exhausted": "This week’s autonomous time ran out. Resume it or wait for next week.",
+        "candidate_limit_reached": "Stopped at the per-search candidate limit. Resume to continue.",
+        "store_unavailable": "Scout couldn’t reach its database.",
+        "interrupted": "The search was interrupted. Resume to continue.",
+        "dispatch_failed": "The search couldn’t be started."
+      },
+      "counters": {
+        "candidates": "Candidates",
+        "evaluated": "Evaluated",
+        "reused": "Reused",
+        "newMatches": "New matches",
+        "sourcesRefreshing": "Sources refreshing"
+      },
+      "termsLabel": "Extra terms",
+      "showDetails": "Details",
+      "hideDetails": "Hide",
+      "followUpScheduled": "Follow-up search scheduled",
+      "startsAround": "Starts around {time}"
+    },
+    "history": {
+      "title": "Search history",
+      "description": "Every search Scout ran for you, with how it ended.",
+      "back": "Back to opportunities",
+      "empty": "No searches yet.",
+      "runTitle": "Search on {date}",
+      "active": "Active {seconds} s",
+      "charged": "{hours} h {minutes} min of weekly time",
+      "notCharged": "Not counted against weekly time"
+    },
+    "learned": {
+      "title": "What Scout learned",
+      "description": "Your feedback only adjusts relevance. It never changes your confirmed profile, objectives, or places.",
+      "empty": "Nothing learned yet. Scout needs two consistent reactions on different opportunities before adjusting anything.",
+      "signals": {
+        "feedback_organization_declined": "Lower relevance for {subject}",
+        "feedback_location_declined": "Lower relevance for onsite roles in {subject}",
+        "feedback_organization_interest": "Higher relevance for {subject}"
+      },
+      "adjustment": "{value} points",
+      "from": "Based on your feedback:",
+      "source": "{feedback} · {date}",
+      "retract": "Withdraw",
+      "retracting": "Withdrawing…",
+      "retractLabel": "Withdraw “{feedback}” from {date}"
+    },
+    "feedbackHistory": {
+      "title": "Your feedback",
+      "empty": "You haven’t reacted to this opportunity yet.",
+      "retracted": "{date} · withdrawn {retractedAt}"
+    },
+    "statistics": {
+      "title": "Discovery",
+      "yours": "Your matches",
+      "evaluated": "Evaluated",
+      "eligible": "Eligible",
+      "review": "To review",
+      "saved": "Saved",
+      "applied": "Applied",
+      "dismissed": "Dismissed",
+      "lastRun": "Last search {time}",
+      "noRun": "No completed search yet",
+      "index": "Shared index",
+      "openOpportunities": "Open listings",
+      "current": "Current",
+      "linkedDuplicates": "Duplicates merged",
+      "usage": "Autonomous time this week",
+      "usageValue": "{used} of {ceiling}",
+      "remaining": "{remaining} left",
+      "periodStart": "Since {date}",
+      "usageHint": "Only searches Scout runs on its own count. Searches you start don’t.",
+      "usageOf": "of {ceiling}",
+      "durations": {
+        "hours": "{hours} h",
+        "minutes": "{minutes} min",
+        "hoursMinutes": "{hours} h {minutes} min"
+      }
+    },
+    "detail": {
+      "back": "Back to opportunities",
+      "about": "About the role",
+      "description": "Full description",
+      "noDescription": "No description was published.",
+      "responsibilities": "Responsibilities",
+      "requirements": "Requirements",
+      "requiredSkills": "Required skills",
+      "preferredSkills": "Preferred skills",
+      "languages": "Languages",
+      "education": "Education",
+      "sponsorship": "Visa sponsorship",
+      "sponsorshipValues": {
+        "offered": "Offered",
+        "not_offered": "Not offered",
+        "unknown": "Not stated"
+      },
+      "notStated": "Not stated",
+      "why": "Why Scout matched this",
+      "components": {
+        "role": "Role",
+        "skills": "Skills",
+        "experience": "Experience",
+        "location": "Location",
+        "compensation": "Pay",
+        "freshness": "Freshness"
+      },
+      "weight": "weight {weight}",
+      "componentScore": "{score}/100",
+      "unknown": "Unknown",
+      "unknownHint": "Unknown parts lack the information to score. They’re left out of the score, not counted as zero, and they lower the confidence.",
+      "adjustment": "Your past feedback adjusted the score by {value} points.",
+      "evaluated": "Evaluated {date}",
+      "signalsTitle": "Fit and gaps",
+      "positives": "What fits",
+      "missing": "Missing requirements",
+      "mismatches": "Mismatches",
+      "review": "To review",
+      "concerns": "Concerns",
+      "evidence": "Quoted from the posting",
+      "none": "None",
+      "ai": {
+        "title": "AI-assisted analysis",
+        "description": "Written by AI from the posting and grounded in quotes from it. It can only raise role relevance and never changes the outcome.",
+        "relevance": "Role relevance: {score}/100",
+        "transferable": "Transferable skills",
+        "concerns": "Concerns",
+        "quotes": "Quotes from the posting"
+      },
+      "fit": {
+        "title": "Fit summary",
+        "career": "Career objectives",
+        "geography": "Where you want to work",
+        "careerOutcomes": {
+          "eligible": "Fits your career objectives.",
+          "review": "Partly fits your career objectives. Check the points to review.",
+          "excluded": "Conflicts with your career objectives."
+        },
+        "geographyOutcomes": {
+          "eligible": "Fits where you want to work.",
+          "review": "May fit where you want to work. Check the points to review.",
+          "excluded": "Outside where you want to work."
+        }
+      },
+      "sources": "Where Scout saw it",
+      "sourceDates": "First seen {first} · last seen {last}"
+    },
+    "preview": {
+      "title": "Opportunities",
+      "lastRun": "Last search {time}",
+      "noRun": "No search has run yet",
+      "newCount": "{count, plural, one {# new} other {# new}}",
+      "empty": "No new opportunities right now.",
+      "viewAll": "View all opportunities"
+    },
+    "insights": {
+      "open": "Insights",
+      "title": "Your discovery insights",
+      "description": "Statistics, weekly time, and what Scout learned from your feedback.",
+      "close": "Close insights"
     }
   }
 }

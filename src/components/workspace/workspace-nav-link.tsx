@@ -1,5 +1,6 @@
 "use client"
 
+import { Suspense } from "react"
 import { useTranslations } from "next-intl"
 import { Link, usePathname } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
@@ -17,10 +18,8 @@ const PLACEMENT_CLASSES = {
   tabs: "h-full flex-1 pt-1 after:inset-x-1/4 after:top-0 after:h-0.5 after:rounded-b-full",
 } as const
 
-function WorkspaceNavLink({ item, placement }: WorkspaceNavLinkProps) {
+function WorkspaceNavLink({ item, placement, isActive }: WorkspaceNavLinkProps & { isActive: boolean }) {
   const t = useTranslations("workspace.nav")
-  const pathname = usePathname()
-  const isActive = isActiveNavHref(pathname, item.href)
   const Icon = item.icon
   const className = cn(
     "relative flex flex-col items-center justify-center gap-1 text-xs leading-none text-muted-foreground outline-none transition-colors",
@@ -59,6 +58,11 @@ function WorkspaceNavLink({ item, placement }: WorkspaceNavLinkProps) {
   )
 }
 
+function ActiveWorkspaceNavLink({ item, placement }: WorkspaceNavLinkProps) {
+  const pathname = usePathname()
+  return <WorkspaceNavLink item={item} placement={placement} isActive={isActiveNavHref(pathname, item.href)} />
+}
+
 const ITEM_CLASSES = {
   bar: "flex",
   tabs: "flex flex-1",
@@ -67,7 +71,9 @@ const ITEM_CLASSES = {
 export function WorkspaceNavItems({ placement }: { placement: NavPlacement }) {
   return WORKSPACE_NAV_ITEMS.map((item) => (
     <li key={item.key} className={ITEM_CLASSES[placement]}>
-      <WorkspaceNavLink item={item} placement={placement} />
+      <Suspense fallback={<WorkspaceNavLink item={item} placement={placement} isActive={false} />}>
+        <ActiveWorkspaceNavLink item={item} placement={placement} />
+      </Suspense>
     </li>
   ))
 }

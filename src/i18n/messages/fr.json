@@ -2233,9 +2233,6 @@
         "activityTitle": "Votre activité",
         "empty": "Rien pour le moment.",
         "moreTags": "+{count}",
-        "opportunitiesTitle": "Opportunités",
-        "opportunitiesPendingAgent": "La recherche d’opportunités n’est pas encore disponible. Quand {agent} trouvera des postes qui vous correspondent, ils apparaîtront ici.",
-        "opportunitiesPending": "La recherche d’opportunités n’est pas encore disponible. Les postes qui vous correspondent apparaîtront ici.",
         "events": {
           "agent_activated": "{agent} a été activé et est prêt à travailler pour vous.",
           "agreement_accepted": "Vous avez accepté l’Accord de délégation à l’IA (version {version}).",
@@ -2684,6 +2681,495 @@
         "copilot": "Copilote",
         "autopilot": "Pilote automatique"
       }
+    }
+  },
+  "matching": {
+    "metadata": {
+      "feed": "Opportunités",
+      "detail": "Opportunité",
+      "history": "Historique des recherches"
+    },
+    "feed": {
+      "title": "Opportunités",
+      "total": "{count, plural, =0 {Aucune opportunité} one {# opportunité} other {# opportunités}}",
+      "showing": "{shown} sur {total} affichées",
+      "loadingMore": "Chargement d’autres opportunités…",
+      "retry": "Réessayer",
+      "allLoaded": "Vous avez atteint la fin de la liste.",
+      "emptyTitle": "Aucune opportunité pour l’instant",
+      "emptyDescription": "Scout n’a encore associé aucune offre à votre recherche. Lancez une recherche pour évaluer l’index par rapport à votre profil.",
+      "emptyFilteredTitle": "Aucun résultat pour ces filtres",
+      "emptyFilteredDescription": "Élargissez ou effacez les filtres pour voir plus d’opportunités.",
+      "clearFilters": "Effacer les filtres"
+    },
+    "filters": {
+      "label": "Filtrer les opportunités",
+      "query": "Rechercher des intitulés et des organisations",
+      "queryPlaceholder": "Rechercher des intitulés et des organisations",
+      "clearQuery": "Effacer la recherche",
+      "sort": "Trier par :",
+      "sorts": {
+        "score": "Pertinence la plus élevée",
+        "recent": "Plus récentes"
+      },
+      "more": "Filtres",
+      "outcome": "Résultat",
+      "state": "Votre statut",
+      "workplaceMode": "Lieu de travail",
+      "minimumScore": "Pertinence minimale",
+      "minimumScoreAny": "Toute pertinence",
+      "minimumScoreValue": "{score} ou plus",
+      "countries": "Pays",
+      "countriesPlaceholder": "Ajouter un pays",
+      "removeCountry": "Retirer {country}",
+      "onlyNew": "Nouvelles opportunités uniquement",
+      "reset": "Réinitialiser les filtres",
+      "sortHeading": "Trier les opportunités par",
+      "sortLabel": "Trier par : {sort}. Changer l’ordre",
+      "dialogTitle": "Tous les filtres",
+      "dialogDescription": "Choisissez les opportunités qui apparaissent dans votre fil.",
+      "close": "Fermer les filtres",
+      "cancel": "Annuler",
+      "showResults": "Afficher les résultats",
+      "countriesSearch": "Rechercher un pays",
+      "countriesEmpty": "Aucun pays trouvé.",
+      "activeCount": "{count, plural, one {# filtre appliqué} other {# filtres appliqués}}",
+      "clearAll": "Tout effacer"
+    },
+    "outcomes": {
+      "eligible": "Admissible",
+      "review": "À vérifier par vous",
+      "excluded": "Exclue"
+    },
+    "states": {
+      "new": "Nouvelle",
+      "saved": "Enregistrée",
+      "applied": "Candidature envoyée",
+      "dismissed": "Écartée"
+    },
+    "workplaceModes": {
+      "onsite": "Sur site",
+      "hybrid": "Hybride",
+      "remote": "À distance",
+      "unspecified": "Modalité non précisée"
+    },
+    "employmentTypes": {
+      "full_time": "Temps plein",
+      "part_time": "Temps partiel",
+      "contract": "Contrat",
+      "freelance": "Freelance",
+      "temporary": "Intérim",
+      "internship": "Stage",
+      "apprenticeship": "Alternance"
+    },
+    "seniority": {
+      "entry": "Débutant",
+      "junior": "Junior",
+      "mid": "Confirmé",
+      "senior": "Senior",
+      "lead": "Lead",
+      "principal": "Principal",
+      "manager": "Manager",
+      "director": "Directeur ou directrice",
+      "executive": "Dirigeant ou dirigeante"
+    },
+    "payPeriods": {
+      "year": "par an",
+      "month": "par mois",
+      "week": "par semaine",
+      "day": "par jour",
+      "hour": "de l’heure"
+    },
+    "freshness": {
+      "current": "À jour",
+      "aging": "Vieillissante",
+      "stale": "Ancienne",
+      "expired": "Expirée"
+    },
+    "freshnessHints": {
+      "current": "Vue sur sa source au cours des 36 dernières heures.",
+      "aging": "Vue pour la dernière fois sur sa source cette semaine.",
+      "stale": "Plus vue sur sa source depuis plus d’une semaine.",
+      "expired": "Plus ancienne que la durée de vie d’une offre retenue par Scout."
+    },
+    "verification": {
+      "verified": "Vérifiée",
+      "partial": "Partiellement vérifiée",
+      "unverified": "Non vérifiée"
+    },
+    "verificationHints": {
+      "verified": "Confirmée sur la source de l’employeur.",
+      "partial": "Certains détails n’ont pas pu être confirmés sur la source.",
+      "unverified": "Non confirmée sur la source de l’employeur."
+    },
+    "card": {
+      "age": {
+        "published": "Publiée {age}",
+        "first_seen": "Vue pour la première fois {age}"
+      },
+      "factsLabel": "Informations clés",
+      "placesNotStated": "Lieu non précisé",
+      "employmentNotStated": "Type de contrat non précisé",
+      "seniorityNotStated": "Niveau non précisé",
+      "salary": {
+        "unpublished": "Rémunération non publiée",
+        "range": "{minimum} – {maximum}",
+        "from": "À partir de {amount}",
+        "upTo": "Jusqu’à {amount}",
+        "withPeriod": "{amount} {period}",
+        "periodUnknown": "(période non précisée)"
+      },
+      "noExcerpt": "Aucun extrait de description n’a été publié.",
+      "new": "Nouvelle",
+      "changedSinceDismissal": "Modifiée depuis que vous l’avez écartée",
+      "staleWarning": "Cette offre est peut-être obsolète. Vérifiez-la sur le site de l’employeur avant d’agir.",
+      "more": "…plus",
+      "less": "Afficher moins"
+    },
+    "match": {
+      "relevance": "Pertinence",
+      "relevanceLabel": "Pertinence {score} sur 100",
+      "relevanceHint": "La pertinence mesure, de 0 à 100, à quel point cette offre correspond à votre recherche. Elle ne prédit pas une embauche.",
+      "confidenceLevels": {
+        "high": "Confiance élevée",
+        "medium": "Confiance moyenne",
+        "low": "Confiance faible"
+      },
+      "reasons": "Pourquoi elle correspond",
+      "concerns": "Points à vérifier"
+    },
+    "signals": {
+      "title_match": "L’intitulé correspond à un poste visé",
+      "seniority_match": "Le niveau correspond",
+      "employment_match": "Le type de contrat correspond",
+      "compensation_meets_minimum": "La rémunération atteint votre minimum",
+      "industry_match": "Le secteur correspond",
+      "title_unmatched": "L’intitulé ne correspond à aucun poste visé",
+      "compensation_unpublished": "Rémunération non publiée",
+      "compensation_incomparable": "Rémunération impossible à comparer à la vôtre",
+      "seniority_unknown": "Niveau non précisé",
+      "employment_unknown": "Type de contrat non précisé",
+      "compensation_below_target": "Rémunération sous votre objectif",
+      "organization_excluded": "Organisation que vous avez exclue",
+      "keyword_excluded": "Contient un mot-clé que vous avez exclu",
+      "industry_excluded": "Secteur que vous avez exclu",
+      "seniority_mismatch": "Le niveau ne correspond pas",
+      "employment_mismatch": "Le type de contrat ne correspond pas",
+      "compensation_below_minimum": "Rémunération sous votre minimum",
+      "matched_location": "Dans un lieu que vous visez",
+      "remote_country_eligible": "À distance depuis un pays où vous pouvez travailler",
+      "relocation_willing": "Dans un lieu où vous déménageriez",
+      "work_authorized": "Vous pouvez y travailler",
+      "sponsorship_offered": "Parrainage de visa proposé",
+      "location_unknown": "Lieu non précisé",
+      "workplace_mode_unknown": "Modalité de travail non précisée",
+      "remote_eligibility_unknown": "Éligibilité au télétravail non précisée",
+      "relocation_to_discuss": "Déménagement à discuter",
+      "sponsorship_unknown": "Parrainage non précisé",
+      "work_authorization_unknown": "Autorisation de travail incertaine",
+      "arrangement_not_accepted": "Modalité que vous n’acceptez pas",
+      "excluded_location": "Lieu que vous avez exclu",
+      "outside_target_area": "Hors de votre zone visée",
+      "remote_country_ineligible": "Télétravail non ouvert à vos pays",
+      "sponsorship_not_offered": "Pas de parrainage de visa",
+      "skill_match": "Compétence : {detail}",
+      "language_requirement_unconfirmed": "Langue à confirmer : {detail}",
+      "listing_stale": "Offre peut-être obsolète",
+      "pay_period_unknown": "Période de rémunération non précisée",
+      "semantic_role_relevance": "Assisté par IA : poste proche",
+      "transferable_skill": "Compétence transférable : {detail}",
+      "semantic_concern": "Réserve assistée par IA : {detail}",
+      "feedback_organization_declined": "Vous avez déjà décliné cette organisation",
+      "feedback_location_declined": "Vous avez déjà décliné des postes dans ce pays",
+      "feedback_organization_interest": "Vous avez montré de l’intérêt pour cette organisation",
+      "missing_requirement": "Manquant : {detail}",
+      "other": "Autre signal"
+    },
+    "provenance": {
+      "seenOn": "Vue sur",
+      "labels": {
+        "careers": "Page carrières de {organization} via {provider}",
+        "connector": "Depuis votre connexion {provider}",
+        "supplied": "Ajoutée par vous",
+        "search": "Trouvée via la recherche {provider}"
+      },
+      "sightings": "{count, plural, one {# source} other {# sources}}",
+      "newTab": "(s’ouvre dans un nouvel onglet)"
+    },
+    "actions": {
+      "label": "Votre avis sur {title}",
+      "kinds": {
+        "saved": "Enregistrer",
+        "interested": "Intéressé",
+        "not_interested": "Pas intéressé",
+        "dismissed": "Écarter",
+        "already_applied": "Déjà postulé",
+        "not_relevant": "Pas pertinente",
+        "incorrect_match": "Mauvaise correspondance",
+        "wrong_location": "Mauvais lieu",
+        "salary_mismatch": "Rémunération inadaptée"
+      },
+      "more": "Autres avis",
+      "recorded": "Enregistré : {feedback}.",
+      "undo": "Annuler",
+      "undoing": "Retrait de votre avis…",
+      "apply": "Postuler sur le site de l’employeur",
+      "applyHint": "S’ouvre dans un nouvel onglet. Scout ne postule jamais à votre place.",
+      "moreFor": "Autres avis sur {title}",
+      "dismissFor": "Écarter {title}",
+      "moreHint": "Dites à Scout ce que vous pensez de ce poste.",
+      "bar": {
+        "saved": "Enregistrer",
+        "interested": "Intéressé",
+        "not_interested": "Pas pour moi",
+        "already_applied": "Postulé"
+      }
+    },
+    "errors": {
+      "invalid_input": "Scout n’a pas pu lire cette demande. Rechargez la page et réessayez.",
+      "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+      "not_found": "Cet élément n’existe plus.",
+      "inputs_missing": "Confirmez votre profil, vos objectifs de carrière et vos lieux avant que Scout puisse chercher.",
+      "rate_limited": "Vous avez lancé 6 recherches au cours de la dernière heure. Réessayez plus tard.",
+      "store_unavailable": "Scout n’a pas pu joindre sa base de données. Réessayez dans un instant.",
+      "dispatch_failed": "La recherche n’a pas pu démarrer. Réessayez dans un instant.",
+      "not_cancellable": "Cette recherche est déjà terminée et ne peut pas être annulée.",
+      "not_resumable": "Cette recherche ne peut pas reprendre. Lancez plutôt une nouvelle recherche.",
+      "generic": "Un problème est survenu. Réessayez."
+    },
+    "inputEditors": {
+      "profile": "Modifier votre profil",
+      "objectives": "Modifier vos objectifs de carrière",
+      "geography": "Modifier où vous voulez travailler"
+    },
+    "search": {
+      "title": "Recherche",
+      "description": "Scout évalue son index partagé d’offres par rapport à votre profil, vos objectifs et vos lieux confirmés.",
+      "terms": "Termes de recherche supplémentaires (facultatif)",
+      "termsPlaceholder": "plateforme, Rust",
+      "termsHint": "Séparez les termes par des virgules. 10 au maximum.",
+      "submit": "Chercher maintenant",
+      "submitting": "Démarrage de la recherche…",
+      "preview": "Voir ce que Scout va chercher",
+      "previewing": "Chargement de l’aperçu…",
+      "historyLink": "Historique des recherches",
+      "validation": {
+        "tooManyTerms": "Utilisez 10 termes au maximum.",
+        "termLength": "Chaque terme doit compter de 2 à 60 caractères."
+      },
+      "previewPanel": {
+        "title": "Ce que Scout va chercher",
+        "close": "Fermer l’aperçu",
+        "terms": "Termes de poste",
+        "countries": "Pays",
+        "anyCountry": "Aucune restriction de pays",
+        "remote": "Postes à distance",
+        "remoteIncluded": "Inclus",
+        "remoteExcluded": "Non inclus",
+        "excluded": "Organisations exclues",
+        "excludedCount": "{count, plural, one {# organisation} other {# organisations}}",
+        "feedback": "Vos avis",
+        "feedbackCounts": "{saved} enregistrées, {dismissed} déclinées",
+        "signals": "{count, plural, =0 {aucun ajustement appris} one {# ajustement appris} other {# ajustements appris}}",
+        "previous": "Dernière recherche terminée",
+        "noPrevious": "Aucune pour l’instant",
+        "changed": "Vos informations ont changé depuis la dernière recherche : toutes les offres seront réévaluées.",
+        "unchanged": "Vos informations n’ont pas changé : les offres inchangées réutilisent leur évaluation.",
+        "none": "Aucun"
+      },
+      "composerPlaceholder": "Chercher des postes maintenant, avec des termes en plus si besoin",
+      "previewShort": "Aperçu de la recherche",
+      "previewCompact": "Aperçu",
+      "historyCompact": "Historique"
+    },
+    "run": {
+      "title": "Dernière recherche",
+      "none": "Aucune recherche n’a encore été lancée.",
+      "live": "Mise à jour en direct…",
+      "announce": "État de la recherche : {state}.",
+      "pollingStopped": "Le suivi en direct s’est arrêté. Rechargez la page pour vérifier à nouveau.",
+      "started": "Lancée {time}",
+      "finished": "Terminée {time}",
+      "cancel": "Annuler la recherche",
+      "cancelling": "Annulation…",
+      "resume": "Reprendre la recherche",
+      "resuming": "Reprise…",
+      "followUp": "Certaines sources se synchronisent. Une recherche de suivi environ {minutes} minutes après celle-ci prendra en compte les offres fraîchement synchronisées.",
+      "states": {
+        "queued": "En file d’attente",
+        "running": "En cours",
+        "completed": "Terminée",
+        "partial": "Partiellement terminée",
+        "failed": "Échouée",
+        "cancelled": "Annulée",
+        "budget_paused": "En pause : temps hebdomadaire épuisé"
+      },
+      "triggers": {
+        "manual": "Lancée par vous",
+        "scheduled": "Planifiée",
+        "follow_up": "Suivi",
+        "resumed": "Reprise"
+      },
+      "failures": {
+        "inputs_missing": "Votre profil, vos objectifs ou vos lieux n’étaient pas confirmés.",
+        "agent_not_active": "Votre agent n’était pas actif.",
+        "budget_exhausted": "Le temps autonome de la semaine est épuisé. Reprenez la recherche ou attendez la semaine prochaine.",
+        "candidate_limit_reached": "Arrêtée à la limite de candidats par recherche. Reprenez pour continuer.",
+        "store_unavailable": "Scout n’a pas pu joindre sa base de données.",
+        "interrupted": "La recherche a été interrompue. Reprenez pour continuer.",
+        "dispatch_failed": "La recherche n’a pas pu démarrer."
+      },
+      "counters": {
+        "candidates": "Candidates",
+        "evaluated": "Évaluées",
+        "reused": "Réutilisées",
+        "newMatches": "Nouvelles correspondances",
+        "sourcesRefreshing": "Sources en actualisation"
+      },
+      "termsLabel": "Termes en plus",
+      "showDetails": "Détails",
+      "hideDetails": "Masquer",
+      "followUpScheduled": "Recherche de suivi prévue",
+      "startsAround": "Démarre vers {time}"
+    },
+    "history": {
+      "title": "Historique des recherches",
+      "description": "Toutes les recherches que Scout a menées pour vous, et leur issue.",
+      "back": "Retour aux opportunités",
+      "empty": "Aucune recherche pour l’instant.",
+      "runTitle": "Recherche du {date}",
+      "active": "Active {seconds} s",
+      "charged": "{hours} h {minutes} min de temps hebdomadaire",
+      "notCharged": "Non décomptée du temps hebdomadaire"
+    },
+    "learned": {
+      "title": "Ce que Scout a appris",
+      "description": "Vos avis ajustent uniquement la pertinence. Ils ne modifient jamais votre profil, vos objectifs ou vos lieux confirmés.",
+      "empty": "Rien d’appris pour l’instant. Scout a besoin de deux réactions cohérentes sur des opportunités différentes avant d’ajuster quoi que ce soit.",
+      "signals": {
+        "feedback_organization_declined": "Pertinence réduite pour {subject}",
+        "feedback_location_declined": "Pertinence réduite pour les postes sur site en {subject}",
+        "feedback_organization_interest": "Pertinence augmentée pour {subject}"
+      },
+      "adjustment": "{value} points",
+      "from": "D’après vos avis :",
+      "source": "{feedback} · {date}",
+      "retract": "Retirer",
+      "retracting": "Retrait…",
+      "retractLabel": "Retirer « {feedback} » du {date}"
+    },
+    "feedbackHistory": {
+      "title": "Vos avis",
+      "empty": "Vous n’avez pas encore réagi à cette opportunité.",
+      "retracted": "{date} · retiré le {retractedAt}"
+    },
+    "statistics": {
+      "title": "Découverte",
+      "yours": "Vos correspondances",
+      "evaluated": "Évaluées",
+      "eligible": "Admissibles",
+      "review": "À vérifier",
+      "saved": "Enregistrées",
+      "applied": "Postulées",
+      "dismissed": "Écartées",
+      "lastRun": "Dernière recherche {time}",
+      "noRun": "Aucune recherche terminée",
+      "index": "Index partagé",
+      "openOpportunities": "Offres ouvertes",
+      "current": "À jour",
+      "linkedDuplicates": "Doublons fusionnés",
+      "usage": "Temps autonome cette semaine",
+      "usageValue": "{used} sur {ceiling}",
+      "remaining": "{remaining} restantes",
+      "periodStart": "Depuis le {date}",
+      "usageHint": "Seules les recherches lancées par Scout lui-même sont décomptées, pas celles que vous lancez.",
+      "usageOf": "sur {ceiling}",
+      "durations": {
+        "hours": "{hours} h",
+        "minutes": "{minutes} min",
+        "hoursMinutes": "{hours} h {minutes} min"
+      }
+    },
+    "detail": {
+      "back": "Retour aux opportunités",
+      "about": "À propos du poste",
+      "description": "Description complète",
+      "noDescription": "Aucune description n’a été publiée.",
+      "responsibilities": "Responsabilités",
+      "requirements": "Exigences",
+      "requiredSkills": "Compétences requises",
+      "preferredSkills": "Compétences appréciées",
+      "languages": "Langues",
+      "education": "Formation",
+      "sponsorship": "Parrainage de visa",
+      "sponsorshipValues": {
+        "offered": "Proposé",
+        "not_offered": "Non proposé",
+        "unknown": "Non précisé"
+      },
+      "notStated": "Non précisé",
+      "why": "Pourquoi Scout a retenu cette offre",
+      "components": {
+        "role": "Poste",
+        "skills": "Compétences",
+        "experience": "Expérience",
+        "location": "Lieu",
+        "compensation": "Rémunération",
+        "freshness": "Fraîcheur"
+      },
+      "weight": "poids {weight}",
+      "componentScore": "{score}/100",
+      "unknown": "Inconnu",
+      "unknownHint": "Les éléments inconnus manquent d’information pour être notés. Ils sont exclus du score, pas comptés comme zéro, et réduisent la confiance.",
+      "adjustment": "Vos avis précédents ont ajusté le score de {value} points.",
+      "evaluated": "Évaluée le {date}",
+      "signalsTitle": "Correspondances et écarts",
+      "positives": "Ce qui correspond",
+      "missing": "Exigences manquantes",
+      "mismatches": "Incompatibilités",
+      "review": "À vérifier",
+      "concerns": "Réserves",
+      "evidence": "Extraits de l’offre",
+      "none": "Aucun",
+      "ai": {
+        "title": "Analyse assistée par IA",
+        "description": "Rédigée par une IA à partir de l’offre et appuyée sur des citations de celle-ci. Elle peut seulement relever la pertinence du poste et ne change jamais le résultat.",
+        "relevance": "Pertinence du poste : {score}/100",
+        "transferable": "Compétences transférables",
+        "concerns": "Réserves",
+        "quotes": "Citations de l’offre"
+      },
+      "fit": {
+        "title": "Synthèse de l’adéquation",
+        "career": "Objectifs de carrière",
+        "geography": "Où vous voulez travailler",
+        "careerOutcomes": {
+          "eligible": "Correspond à vos objectifs de carrière.",
+          "review": "Correspond en partie à vos objectifs de carrière. Vérifiez les points à vérifier.",
+          "excluded": "Contredit vos objectifs de carrière."
+        },
+        "geographyOutcomes": {
+          "eligible": "Correspond à l’endroit où vous voulez travailler.",
+          "review": "Correspond peut-être à l’endroit où vous voulez travailler. Vérifiez les points à vérifier.",
+          "excluded": "Hors des endroits où vous voulez travailler."
+        }
+      },
+      "sources": "Où Scout l’a vue",
+      "sourceDates": "Vue pour la première fois le {first} · dernière fois le {last}"
+    },
+    "preview": {
+      "title": "Opportunités",
+      "lastRun": "Dernière recherche {time}",
+      "noRun": "Aucune recherche lancée pour l’instant",
+      "newCount": "{count, plural, one {# nouvelle} other {# nouvelles}}",
+      "empty": "Aucune nouvelle opportunité pour le moment.",
+      "viewAll": "Voir toutes les opportunités"
+    },
+    "insights": {
+      "open": "Statistiques",
+      "title": "Vos statistiques de découverte",
+      "description": "Statistiques, temps hebdomadaire et ce que Scout a appris de vos avis.",
+      "close": "Fermer les statistiques"
     }
   }
 }
