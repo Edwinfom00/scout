@@ -2280,6 +2280,32 @@
           "hint": "Recherchez un outil ou une app"
         }
       }
+    },
+    "agentDock": {
+      "title": "Messagerie",
+      "open": "Ouvrir la messagerie",
+      "more": "Plus d’options",
+      "clear": "Effacer la conversation",
+      "settings": "Réglages de l’agent",
+      "panelLabel": "Discussion avec {name}",
+      "newChat": "Nouvelle discussion",
+      "minimize": "Réduire",
+      "expand": "Agrandir",
+      "collapse": "Rétrécir",
+      "welcomeTitle": "Comment {name} peut-il vous aider ?",
+      "welcomeDescription": "Posez vos questions sur les offres, votre recherche ou votre profil.",
+      "suggestions": {
+        "bestFits": "Meilleures offres de la semaine",
+        "searchFocus": "Résumer ma recherche",
+        "profileGaps": "Améliorer mon profil"
+      },
+      "placeholder": "Demandez à {name}…",
+      "replyPlaceholder": "Répondre…",
+      "inputLabel": "Écrire à {name}",
+      "send": "Envoyer",
+      "copy": "Copier",
+      "copied": "Copié",
+      "previewReply": "Je ne peux pas encore répondre ici. Cette conversation est un aperçu : votre message reste sur cette page et rien n’est envoyé."
     }
   },
   "entryDialog": {

@@ -83,3 +83,15 @@ export type OverviewConnections = {
   avatarImage: string | null
   accent: OverviewAccent | null
 }
+
+export type AgentDockIdentity = {
+  name: string
+  avatarImage: string
+  accent: OverviewAccent | null
+}
+
+export type AgentDockMessage = {
+  id: string
+  role: "user" | "assistant"
+  text: string
+}

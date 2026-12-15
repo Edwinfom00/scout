@@ -34,6 +34,7 @@ import {
   toToolConnectionsStageView,
 } from "@/modules/onboarding/server/tool-connections-stage";
 import type {
+  AgentDockIdentity,
   OverviewAside,
   OverviewConnections,
   OverviewFeed,
@@ -146,5 +147,24 @@ export async function getOverviewConnections(): Promise<OverviewConnections | nu
         : personaCatalog.defaults.displayName,
     avatarImage: agent?.avatarImage || null,
     accent: agent?.accent ?? null,
+  };
+}
+
+export async function getAgentDockIdentity(): Promise<AgentDockIdentity | null> {
+  const persona = await getMyPersonaStatus();
+  if (!persona.ok) return null;
+  const catalog = getPersonaCatalog();
+  const choices =
+    persona.value.state === "confirmed" ? persona.value.current : catalog.defaults;
+  const avatar =
+    catalog.avatars.find(({ key }) => key === choices.avatarKey) ??
+    catalog.avatars.find(({ key }) => key === catalog.defaults.avatarKey);
+  const accent = catalog.accentColors.find(
+    ({ key }) => key === choices.accentColorKey,
+  );
+  return {
+    name: choices.displayName,
+    avatarImage: avatar?.image ?? "",
+    accent: accent ? { light: accent.light, dark: accent.dark } : null,
   };
 }

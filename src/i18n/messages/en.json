@@ -2280,6 +2280,32 @@
           "hint": "Search your tools or any app"
         }
       }
+    },
+    "agentDock": {
+      "title": "Messaging",
+      "open": "Open messaging",
+      "more": "More options",
+      "clear": "Clear conversation",
+      "settings": "Agent settings",
+      "panelLabel": "Chat with {name}",
+      "newChat": "New chat",
+      "minimize": "Minimize",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "welcomeTitle": "How can {name} help?",
+      "welcomeDescription": "Ask about offers, your search focus, or your profile.",
+      "suggestions": {
+        "bestFits": "Best fits this week",
+        "searchFocus": "Summarize my search",
+        "profileGaps": "Improve my profile"
+      },
+      "placeholder": "Ask {name} anything…",
+      "replyPlaceholder": "Reply…",
+      "inputLabel": "Message {name}",
+      "send": "Send",
+      "copy": "Copy",
+      "copied": "Copied",
+      "previewReply": "I can’t reply in chat yet. This conversation is a preview: your message stays on this page and nothing is sent."
     }
   },
   "entryDialog": {
