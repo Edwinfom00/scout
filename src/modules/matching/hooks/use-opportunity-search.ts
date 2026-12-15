@@ -1,8 +1,6 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
 import { useRouter } from "@/i18n/navigation"
 import type { MatchingError, SearchPlanPreview, SearchRunRecord } from "@/modules/matching/@types"
 import { isRunActive, pollDelayOf, shouldPoll } from "@/modules/matching/hooks/search-run-status"
@@ -13,27 +11,21 @@ import {
   resumeOpportunitySearch,
   startOpportunitySearch,
 } from "@/modules/matching/server/actions"
-import { searchFormSchema, type SearchFormInput, type SearchFormValues } from "@/modules/matching/validators/search-form"
 
 export type SearchActionError = MatchingError | "generic"
 
 export function useOpportunitySearch({ latestRun }: { latestRun: SearchRunRecord | null }) {
   const router = useRouter()
   const [run, setRun] = useState(latestRun)
+  const [finishedRunId, setFinishedRunId] = useState<string | null>(null)
   const [pollFailures, setPollFailures] = useState(0)
-  const [formError, setFormError] = useState<SearchActionError | null>(null)
+  const [startError, setStartError] = useState<SearchActionError | null>(null)
   const [runError, setRunError] = useState<SearchActionError | null>(null)
   const [preview, setPreview] = useState<SearchPlanPreview | null>(null)
   const [previewError, setPreviewError] = useState<SearchActionError | null>(null)
-  const [isPending, startSubmitting] = useTransition()
+  const [isStarting, startStarting] = useTransition()
   const [isPreviewing, startPreviewing] = useTransition()
   const [isChanging, startChanging] = useTransition()
-
-  const form = useForm<SearchFormInput, unknown, SearchFormValues>({
-    resolver: zodResolver(searchFormSchema),
-    defaultValues: { terms: "" },
-    mode: "onTouched",
-  })
 
   const runId = run?.id ?? null
   const polling = shouldPoll(run, pollFailures)
@@ -51,7 +43,10 @@ export function useOpportunitySearch({ latestRun }: { latestRun: SearchRunRecord
         }
         setPollFailures(0)
         setRun(result.value)
-        if (!isRunActive(result.value)) router.refresh()
+        if (!isRunActive(result.value)) {
+          setFinishedRunId(result.value.id)
+          router.refresh()
+        }
       } catch {
         if (!cancelled) setPollFailures((count) => count + 1)
       }
@@ -64,26 +59,26 @@ export function useOpportunitySearch({ latestRun }: { latestRun: SearchRunRecord
 
   const adopt = (next: SearchRunRecord) => {
     setPollFailures(0)
+    setFinishedRunId(null)
     setRun(next)
   }
 
-  const onSubmit = form.handleSubmit((values) => {
-    setFormError(null)
+  const start = () => {
+    setStartError(null)
     setRunError(null)
-    startSubmitting(async () => {
+    startStarting(async () => {
       try {
-        const result = await startOpportunitySearch({ terms: values.terms })
+        const result = await startOpportunitySearch({})
         if (!result.ok) {
-          setFormError(result.error)
+          setStartError(result.error)
           return
         }
         adopt(result.value)
-        form.reset({ terms: "" })
       } catch {
-        setFormError("generic")
+        setStartError("generic")
       }
     })
-  })
+  }
 
   const loadPreview = () => {
     setPreviewError(null)
@@ -120,14 +115,15 @@ export function useOpportunitySearch({ latestRun }: { latestRun: SearchRunRecord
   }
 
   return {
-    form,
-    onSubmit,
-    isPending,
-    formError,
     run,
+    start,
+    isStarting,
+    startError,
     runError,
     isChanging,
     pollingStopped: isRunActive(run) && !polling,
+    justFinished: run !== null && run.id === finishedRunId,
+    dismissFinished: () => setFinishedRunId(null),
     cancel: () => change(cancelOpportunitySearch),
     resume: () => change(resumeOpportunitySearch),
     preview,
@@ -137,3 +133,5 @@ export function useOpportunitySearch({ latestRun }: { latestRun: SearchRunRecord
     closePreview: () => setPreview(null),
   }
 }
+
+export type OpportunitySearch = ReturnType<typeof useOpportunitySearch>

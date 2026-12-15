@@ -41,8 +41,6 @@ export const OVERVIEW_PREVIEW_COUNT = 3
 
 export const SEARCH_HISTORY_LIMIT = 30
 
-export const EXTRA_TERMS_SEPARATOR = /[,\n]/
-
 export const FOLLOW_UP_DELAY_MINUTES = 10
 
 export const SCORE_BANDS = { strong: 75, fair: 50 } as const
@@ -63,11 +61,6 @@ export const PROVIDER_NAMES: Readonly<Record<string, string>> = {
   gmail: "Gmail",
   outlook: "Outlook",
 }
-
-export const SEARCH_FORM_MESSAGES = {
-  tooManyTerms: "tooManyTerms",
-  termLength: "termLength",
-} as const
 
 export const SIGNAL_CODES = [
   "title_match",

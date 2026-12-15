@@ -55,7 +55,7 @@ export const FEEDBACK_SIGNAL_POLICY = {
 } as const
 
 export const SEARCH_RUN_POLICY = {
-  candidatePageSize: 200,
+  candidatePageSize: 50,
   maxCandidatesPerRun: 2_000,
   runLeaseMinutes: 15,
   estimatedAutonomousSeconds: 120,

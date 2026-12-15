@@ -303,6 +303,22 @@ export function createSearchService({
     return { ...run, state, failure, counters, activeMs, chargedSeconds }
   }
 
+  async function saveProgress(run: SearchRunRecord, cursor: number, counters: SearchRunCounters, startedAt: number) {
+    return store.checkpoint(run.id, {
+      cursor,
+      counters,
+      activeMs: run.activeMs + (clock().getTime() - startedAt),
+      leaseExpiresAt: new Date(clock().getTime() + policy.runLeaseMinutes * 60_000),
+    })
+  }
+
+  async function stopRun(run: SearchRunRecord) {
+    emit({ type: "matching.search.stopped", runId: run.id })
+    const current = await store.getRun(run.id)
+    await budget.release(run.id)
+    return current ?? run
+  }
+
   async function runSearch(runId: string): Promise<SearchRunRecord> {
     const start = clock()
     const claimed = await store.claimRun(runId, start, new Date(start.getTime() + policy.runLeaseMinutes * 60_000))
@@ -374,6 +390,7 @@ export function createSearchService({
       } catch {
         emit({ type: "matching.search.refresh_failed", runId: claimed.id })
       }
+      if (!(await saveProgress(claimed, claimed.cursor, counters, startedAt))) return stopRun(claimed)
     }
 
     let cursor = claimed.cursor
@@ -445,12 +462,7 @@ export function createSearchService({
         activeMs: claimed.activeMs + (clock().getTime() - startedAt),
         leaseExpiresAt: new Date(clock().getTime() + policy.runLeaseMinutes * 60_000),
       })
-      if (!alive) {
-        emit({ type: "matching.search.stopped", runId: claimed.id })
-        const current = await store.getRun(claimed.id)
-        await budget.release(claimed.id)
-        return current ?? claimed
-      }
+      if (!alive) return stopRun(claimed)
       if (page.nextSequence === null) break
     }
 
@@ -462,9 +474,14 @@ export function createSearchService({
       const enriched: StoredEvaluation[] = []
       for (const entry of ambiguous) {
         const semantic = await semanticFor(profile, entry.opportunity, fingerprint, counters)
-        if (semantic === null) continue
-        const evaluation = evaluateOpportunity(profile, entry.opportunity, signals, entry.stored.evaluatedAt, semantic)
-        enriched.push({ ...entry.stored, evaluation, outcome: evaluation.outcome, score: evaluation.score })
+        if (semantic !== null) {
+          const evaluation = evaluateOpportunity(profile, entry.opportunity, signals, entry.stored.evaluatedAt, semantic)
+          enriched.push({ ...entry.stored, evaluation, outcome: evaluation.outcome, score: evaluation.score })
+        }
+        if (!(await saveProgress(claimed, cursor, counters, startedAt))) {
+          await store.upsertEvaluations(enriched)
+          return stopRun(claimed)
+        }
       }
       await store.upsertEvaluations(enriched)
     }

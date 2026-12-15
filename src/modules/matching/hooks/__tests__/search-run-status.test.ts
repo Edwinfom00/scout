@@ -10,7 +10,7 @@ import {
   MAX_POLL_FAILURES,
   pollDelayOf,
   shouldPoll,
-  splitExtraTerms,
+  searchRunStepsOf,
 } from "@/modules/matching/hooks/search-run-status"
 
 const counters = (sourcesDispatched: number) => ({ sourcesDispatched }) as SearchRunCounters
@@ -46,10 +46,6 @@ describe("search run status", () => {
     expect(expectsFollowUp({ trigger: "scheduled", state: "completed", counters: counters(2) })).toBe(false)
     expect(expectsFollowUp({ trigger: "manual", state: "cancelled", counters: counters(2) })).toBe(false)
   })
-
-  it("splits extra terms on commas and lines without duplicates", () => {
-    expect(splitExtraTerms(" rust ,  platform\nrust,, ", /[,\n]/)).toEqual(["rust", "platform"])
-  })
 })
 
 describe("automatic runs waiting in the queue", () => {
@@ -68,5 +64,44 @@ describe("automatic runs waiting in the queue", () => {
   it("expects a follow-up to start ten minutes after it was scheduled", () => {
     expect(expectedStartOf({ trigger: "follow_up", createdAt }).toISOString()).toBe("2026-12-15T09:49:26.000Z")
     expect(expectedStartOf({ trigger: "manual", createdAt })).toBe(createdAt)
+  })
+})
+
+describe("search run steps", () => {
+  const empty: SearchRunCounters = {
+    candidates: 0,
+    evaluated: 0,
+    reused: 0,
+    eligible: 0,
+    review: 0,
+    excluded: 0,
+    newMatches: 0,
+    aiCalls: 0,
+    aiCacheHits: 0,
+    aiInputTokens: 0,
+    aiOutputTokens: 0,
+    sourcesDue: 0,
+    sourcesDispatched: 0,
+    sourcesFresh: 0,
+  }
+  const statuses = (run: Parameters<typeof searchRunStepsOf>[0]) => searchRunStepsOf(run).map((entry) => entry.status)
+
+  it("advances the active step as counters arrive", () => {
+    expect(statuses({ state: "queued", trigger: "manual", counters: empty })).toEqual(["active", "pending", "pending", "pending"])
+    expect(statuses({ state: "running", trigger: "manual", counters: empty })).toEqual(["done", "active", "pending", "pending"])
+    expect(statuses({ state: "running", trigger: "manual", counters: { ...empty, candidates: 12 } })).toEqual(["done", "done", "active", "pending"])
+    expect(statuses({ state: "running", trigger: "manual", counters: { ...empty, candidates: 12, aiCalls: 1 } })).toEqual(["done", "done", "done", "active"])
+  })
+
+  it("marks the analysis as skipped when a finished run used none", () => {
+    expect(statuses({ state: "completed", trigger: "manual", counters: { ...empty, candidates: 4 } })).toEqual(["done", "done", "done", "skipped"])
+  })
+
+  it("skips the source refresh for a follow-up run", () => {
+    expect(statuses({ state: "running", trigger: "follow_up", counters: { ...empty, candidates: 3 } })).toEqual(["done", "skipped", "active", "pending"])
+  })
+
+  it("shows where a failed or cancelled run stopped", () => {
+    expect(statuses({ state: "cancelled", trigger: "manual", counters: { ...empty, candidates: 3 } })).toEqual(["done", "done", "stopped", "pending"])
   })
 })

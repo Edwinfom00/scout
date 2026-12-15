@@ -2700,7 +2700,8 @@
       "emptyDescription": "Scout hasn’t matched any listings to your search yet. Start a search to evaluate the index against your profile.",
       "emptyFilteredTitle": "Nothing matches these filters",
       "emptyFilteredDescription": "Widen or clear the filters to see more opportunities.",
-      "clearFilters": "Clear filters"
+      "clearFilters": "Clear filters",
+      "heading": "Opportunities for you"
     },
     "filters": {
       "label": "Filter opportunities",
@@ -2734,7 +2735,12 @@
       "countriesSearch": "Search countries",
       "countriesEmpty": "No country found.",
       "activeCount": "{count, plural, one {# filter applied} other {# filters applied}}",
-      "clearAll": "Clear all"
+      "clearAll": "Clear all",
+      "selectedCount": "{count, plural, one {# selected} other {# selected}}",
+      "onlyNewHint": "Hide opportunities you have already seen.",
+      "resetShort": "Reset",
+      "allOutcomes": "All outcomes",
+      "removeChip": "Remove filter {filter}"
     },
     "outcomes": {
       "eligible": "Eligible",
@@ -2943,20 +2949,10 @@
       "geography": "Edit where you want to work"
     },
     "search": {
-      "title": "Search",
       "description": "Scout evaluates its shared index of listings against your confirmed profile, objectives, and places.",
-      "terms": "Extra search terms (optional)",
-      "termsPlaceholder": "platform, Rust",
-      "termsHint": "Separate terms with commas. Up to 10.",
-      "submit": "Search now",
+      "submit": "Run a search",
       "submitting": "Starting search…",
-      "preview": "Preview what Scout will search",
-      "previewing": "Loading preview…",
       "historyLink": "Search history",
-      "validation": {
-        "tooManyTerms": "Use 10 terms or fewer.",
-        "termLength": "Each term needs 2 to 60 characters."
-      },
       "previewPanel": {
         "title": "What Scout will search",
         "close": "Close preview",
@@ -2977,10 +2973,9 @@
         "unchanged": "Your inputs haven’t changed, so unchanged listings reuse their evaluations.",
         "none": "None"
       },
-      "composerPlaceholder": "Search for roles now, optionally with extra terms",
       "previewShort": "Preview search",
-      "previewCompact": "Preview",
-      "historyCompact": "History"
+      "running": "Search in progress…",
+      "previewHide": "Hide preview"
     },
     "run": {
       "title": "Latest search",
@@ -3030,7 +3025,48 @@
       "showDetails": "Details",
       "hideDetails": "Hide",
       "followUpScheduled": "Follow-up search scheduled",
-      "startsAround": "Starts around {time}"
+      "startsAround": "Starts around {time}",
+      "dialogDescription": "Follow each step of the search live and see what it found.",
+      "elapsed": "Elapsed time",
+      "bannerRunning": "Scout is searching for opportunities",
+      "bannerFinished": "{newMatches, plural, one {# new match} other {# new matches}} from {evaluated} evaluated listings",
+      "dismiss": "Dismiss",
+      "steps": {
+        "title": "Steps",
+        "statuses": {
+          "done": "done",
+          "active": "in progress",
+          "pending": "up next",
+          "skipped": "skipped",
+          "stopped": "stopped"
+        },
+        "prepare": {
+          "label": "Preparation",
+          "active": "Reading your profile, objectives, and places",
+          "done": "Profile, objectives, and places loaded",
+          "pending": "Your profile, objectives, and places",
+          "skipped": "Not needed"
+        },
+        "sources": {
+          "label": "Source refresh",
+          "active": "Checking which sources need a refresh",
+          "done": "{dispatched} refreshing · {fresh} already current",
+          "pending": "Sources due for a refresh",
+          "skipped": "Not needed for a follow-up search"
+        },
+        "scan": {
+          "label": "Reading and evaluating",
+          "progress": "{candidates} read · {evaluated} evaluated · {reused} reused",
+          "pending": "Listings matching your search",
+          "skipped": "Not needed"
+        },
+        "analysis": {
+          "label": "In-depth analysis",
+          "progress": "{count, plural, one {# listing analyzed} other {# listings analyzed}}",
+          "pending": "Ambiguous listings, if any",
+          "skipped": "No ambiguous listing to analyze"
+        }
+      }
     },
     "history": {
       "title": "Search history",
@@ -3166,10 +3202,12 @@
       "viewAll": "View all opportunities"
     },
     "insights": {
-      "open": "Insights",
-      "title": "Your discovery insights",
-      "description": "Statistics, weekly time, and what Scout learned from your feedback.",
-      "close": "Close insights"
+      "description": "Statistics, weekly time, and what Scout learned from your feedback."
+    },
+    "workspace": {
+      "breadcrumb": "Opportunities",
+      "close": "Close",
+      "actions": "Opportunity actions"
     }
   }
 }

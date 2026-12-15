@@ -2700,7 +2700,8 @@
       "emptyDescription": "Scout n’a encore associé aucune offre à votre recherche. Lancez une recherche pour évaluer l’index par rapport à votre profil.",
       "emptyFilteredTitle": "Aucun résultat pour ces filtres",
       "emptyFilteredDescription": "Élargissez ou effacez les filtres pour voir plus d’opportunités.",
-      "clearFilters": "Effacer les filtres"
+      "clearFilters": "Effacer les filtres",
+      "heading": "Opportunités pour vous"
     },
     "filters": {
       "label": "Filtrer les opportunités",
@@ -2734,7 +2735,12 @@
       "countriesSearch": "Rechercher un pays",
       "countriesEmpty": "Aucun pays trouvé.",
       "activeCount": "{count, plural, one {# filtre appliqué} other {# filtres appliqués}}",
-      "clearAll": "Tout effacer"
+      "clearAll": "Tout effacer",
+      "selectedCount": "{count, plural, one {# sélectionné} other {# sélectionnés}}",
+      "onlyNewHint": "Masquer les opportunités que vous avez déjà vues.",
+      "resetShort": "Effacer",
+      "allOutcomes": "Tous les résultats",
+      "removeChip": "Retirer le filtre {filter}"
     },
     "outcomes": {
       "eligible": "Admissible",
@@ -2943,20 +2949,10 @@
       "geography": "Modifier où vous voulez travailler"
     },
     "search": {
-      "title": "Recherche",
       "description": "Scout évalue son index partagé d’offres par rapport à votre profil, vos objectifs et vos lieux confirmés.",
-      "terms": "Termes de recherche supplémentaires (facultatif)",
-      "termsPlaceholder": "plateforme, Rust",
-      "termsHint": "Séparez les termes par des virgules. 10 au maximum.",
-      "submit": "Chercher maintenant",
+      "submit": "Lancer la recherche",
       "submitting": "Démarrage de la recherche…",
-      "preview": "Voir ce que Scout va chercher",
-      "previewing": "Chargement de l’aperçu…",
       "historyLink": "Historique des recherches",
-      "validation": {
-        "tooManyTerms": "Utilisez 10 termes au maximum.",
-        "termLength": "Chaque terme doit compter de 2 à 60 caractères."
-      },
       "previewPanel": {
         "title": "Ce que Scout va chercher",
         "close": "Fermer l’aperçu",
@@ -2977,10 +2973,9 @@
         "unchanged": "Vos informations n’ont pas changé : les offres inchangées réutilisent leur évaluation.",
         "none": "Aucun"
       },
-      "composerPlaceholder": "Chercher des postes maintenant, avec des termes en plus si besoin",
       "previewShort": "Aperçu de la recherche",
-      "previewCompact": "Aperçu",
-      "historyCompact": "Historique"
+      "running": "Recherche en cours…",
+      "previewHide": "Masquer l’aperçu"
     },
     "run": {
       "title": "Dernière recherche",
@@ -3030,7 +3025,48 @@
       "showDetails": "Détails",
       "hideDetails": "Masquer",
       "followUpScheduled": "Recherche de suivi prévue",
-      "startsAround": "Démarre vers {time}"
+      "startsAround": "Démarre vers {time}",
+      "dialogDescription": "Suivez chaque étape de la recherche en direct et voyez ce qu’elle a trouvé.",
+      "elapsed": "Temps écoulé",
+      "bannerRunning": "Scout cherche des opportunités pour vous",
+      "bannerFinished": "{newMatches, plural, one {# nouvelle correspondance} other {# nouvelles correspondances}} sur {evaluated} offres évaluées",
+      "dismiss": "Masquer",
+      "steps": {
+        "title": "Étapes",
+        "statuses": {
+          "done": "terminée",
+          "active": "en cours",
+          "pending": "à venir",
+          "skipped": "ignorée",
+          "stopped": "arrêtée"
+        },
+        "prepare": {
+          "label": "Préparation",
+          "active": "Lecture de votre profil, de vos objectifs et de vos lieux",
+          "done": "Profil, objectifs et lieux chargés",
+          "pending": "Votre profil, vos objectifs et vos lieux",
+          "skipped": "Pas nécessaire"
+        },
+        "sources": {
+          "label": "Actualisation des sources",
+          "active": "Vérification des sources à actualiser",
+          "done": "{dispatched} en actualisation · {fresh} déjà à jour",
+          "pending": "Les sources à actualiser",
+          "skipped": "Pas nécessaire pour une recherche de suivi"
+        },
+        "scan": {
+          "label": "Lecture et évaluation",
+          "progress": "{candidates} lues · {evaluated} évaluées · {reused} réutilisées",
+          "pending": "Les offres qui correspondent à votre recherche",
+          "skipped": "Pas nécessaire"
+        },
+        "analysis": {
+          "label": "Analyse approfondie",
+          "progress": "{count, plural, one {# offre analysée} other {# offres analysées}}",
+          "pending": "Les offres ambiguës, s’il y en a",
+          "skipped": "Aucune offre ambiguë à analyser"
+        }
+      }
     },
     "history": {
       "title": "Historique des recherches",
@@ -3166,10 +3202,12 @@
       "viewAll": "Voir toutes les opportunités"
     },
     "insights": {
-      "open": "Statistiques",
-      "title": "Vos statistiques de découverte",
-      "description": "Statistiques, temps hebdomadaire et ce que Scout a appris de vos avis.",
-      "close": "Fermer les statistiques"
+      "description": "Statistiques, temps hebdomadaire et ce que Scout a appris de vos avis."
+    },
+    "workspace": {
+      "breadcrumb": "Opportunités",
+      "close": "Fermer",
+      "actions": "Actions des opportunités"
     }
   }
 }

@@ -1,30 +1,49 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import type { OpportunityFeedFilters } from "@/modules/matching/@types"
-import { DEFAULT_FEED_FILTERS } from "@/modules/matching/hooks/feed-filters"
-import { useFeedFilterNavigation } from "@/modules/matching/hooks/use-feed-filter-navigation"
+import { useState } from "react";
+import type { OpportunityFeedFilters } from "@/modules/matching/@types";
+import { DEFAULT_FEED_FILTERS } from "@/modules/matching/hooks/feed-filters";
+import { useFeedFilterNavigation } from "@/modules/matching/hooks/use-feed-filter-navigation";
 
-export function useFeedFiltersDialog(filters: OpportunityFeedFilters) {
-  const navigation = useFeedFilterNavigation(filters)
-  const [open, setOpen] = useState(false)
-  const [draft, setDraft] = useState(filters)
+type FeedFiltersDialogOptions = {
+  filters: OpportunityFeedFilters;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
 
-  const changeOpen = (next: boolean) => {
-    if (next) setDraft(filters)
-    setOpen(next)
+export function useFeedFiltersDialog({
+  filters,
+  open,
+  onOpenChange,
+}: FeedFiltersDialogOptions) {
+  const navigation = useFeedFilterNavigation(filters);
+  const [draft, setDraft] = useState(filters);
+  const [wasOpen, setWasOpen] = useState(open);
+
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setDraft(filters);
   }
 
-  const update = (next: Partial<OpportunityFeedFilters>) => setDraft((current) => ({ ...current, ...next }))
+  const update = (next: Partial<OpportunityFeedFilters>) =>
+    setDraft((current) => ({ ...current, ...next }));
 
-  const reset = () => setDraft({ ...DEFAULT_FEED_FILTERS, sort: filters.sort })
+  const reset = () => setDraft({ ...DEFAULT_FEED_FILTERS, sort: draft.sort });
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const query = draft.query?.replace(/\s+/g, " ").trim() ?? ""
-    navigation.apply({ ...draft, query: query === "" ? null : query })
-    setOpen(false)
-  }
+    event.preventDefault();
+    const query = draft.query?.replace(/\s+/g, " ").trim() ?? "";
+    navigation.apply({ ...draft, query: query === "" ? null : query });
+    onOpenChange(false);
+  };
 
-  return { open, changeOpen, draft, update, reset, onSubmit, apply: navigation.apply, isNavigating: navigation.isNavigating }
+  return {
+    open,
+    onOpenChange,
+    draft,
+    update,
+    reset,
+    onSubmit,
+    isNavigating: navigation.isNavigating,
+  };
 }

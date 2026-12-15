@@ -1,7 +1,6 @@
 import { InfoIcon, TimerIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import type { DiscoveryStatistics, MatchingResult } from "@/modules/matching/@types"
-import { CARD_CLASS } from "@/modules/matching/constants/feed"
 import { durationPartsOf, usageShareOf } from "@/modules/matching/hooks/opportunity-display"
 import { MatchingErrorMessage } from "@/modules/matching/ui/components/matching-error-message"
 
@@ -74,15 +73,12 @@ export function DiscoveryStatisticsCard({ statistics, now }: { statistics: Match
   const format = useFormatter()
 
   return (
-    <section aria-labelledby="discovery-statistics-title" className={`${CARD_CLASS} flex flex-col gap-4 p-4`}>
-      <h2 id="discovery-statistics-title" className="text-sm font-semibold text-foreground">
-        {t("title")}
-      </h2>
+    <section aria-label={t("title")} className="flex flex-col gap-4">
       {statistics.ok ? (
         <>
           <div className="flex flex-col gap-2">
             <h3 className="text-xs font-medium text-muted-foreground">{t("yours")}</h3>
-            <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
+            <dl className="grid grid-cols-3 gap-x-3 gap-y-3 rounded-md bg-muted/40 p-3 ring-1 ring-foreground/5">
               <Stat label={t("evaluated")} value={statistics.value.user.evaluated} />
               <Stat label={t("eligible")} value={statistics.value.user.eligible} />
               <Stat label={t("review")} value={statistics.value.user.review} />
@@ -96,9 +92,9 @@ export function DiscoveryStatisticsCard({ statistics, now }: { statistics: Match
                 : t("noRun")}
             </p>
           </div>
-          <div className="flex flex-col gap-2 border-t pt-3">
+          <div className="flex flex-col gap-2">
             <h3 className="text-xs font-medium text-muted-foreground">{t("index")}</h3>
-            <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
+            <dl className="grid grid-cols-3 gap-x-3 gap-y-3 rounded-md bg-muted/40 p-3 ring-1 ring-foreground/5">
               <Stat label={t("openOpportunities")} value={statistics.value.index.openOpportunities} />
               <Stat label={t("current")} value={statistics.value.index.byFreshness.current} />
               <Stat label={t("linkedDuplicates")} value={statistics.value.index.linkedDuplicates} />

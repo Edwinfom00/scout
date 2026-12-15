@@ -9,7 +9,6 @@ import type {
   LearnedSearchSignals,
   MatchingResult,
 } from "@/modules/matching/@types";
-import { CARD_CLASS } from "@/modules/matching/constants/feed";
 import { useCountryName } from "@/modules/matching/hooks/use-country-name";
 import { useFeedbackRetraction } from "@/modules/matching/hooks/use-feedback-retraction";
 import { MatchingErrorMessage } from "@/modules/matching/ui/components/matching-error-message";
@@ -91,17 +90,7 @@ export function LearnedSignalsPanel({
   const retraction = useFeedbackRetraction();
 
   return (
-    <section
-      aria-labelledby="learned-signals-title"
-      className={`${CARD_CLASS} flex flex-col gap-3 p-4`}>
-      <div className="flex flex-col gap-1">
-        <h2
-          id="learned-signals-title"
-          className="text-sm font-semibold text-foreground">
-          {t("title")}
-        </h2>
-        <p className="text-xs text-muted-foreground">{t("description")}</p>
-      </div>
+    <section aria-label={t("title")} className="flex flex-col gap-3">
       {learned.ok ? (
         learned.value.signals.length > 0 ? (
           <ul className="flex flex-col gap-2">

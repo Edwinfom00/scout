@@ -62,13 +62,38 @@ export function expectsFollowUp(
   );
 }
 
-export function splitExtraTerms(value: string, separator: RegExp) {
-  return [
-    ...new Set(
-      value
-        .split(separator)
-        .map((term) => term.replace(/\s+/g, " ").trim())
-        .filter(Boolean),
-    ),
-  ];
+export const SEARCH_RUN_STEPS = ["prepare", "sources", "scan", "analysis"] as const
+
+export type SearchRunStep = (typeof SEARCH_RUN_STEPS)[number]
+
+export type SearchRunStepStatus = "done" | "active" | "pending" | "skipped" | "stopped"
+
+type StepInput = Pick<SearchRunRecord, "state" | "trigger" | "counters">
+
+function reachedStepOf(run: StepInput): number {
+  const { counters } = run
+  if (counters.aiCalls + counters.aiCacheHits > 0) return 3
+  if (counters.candidates > 0) return 2
+  if (run.state === "queued") return 0
+  return 1
+}
+
+export function searchRunStepsOf(run: StepInput): { step: SearchRunStep; status: SearchRunStepStatus }[] {
+  const reached = reachedStepOf(run)
+  const usedAnalysis = run.counters.aiCalls + run.counters.aiCacheHits > 0
+  const succeeded = run.state === "completed" || run.state === "partial" || run.state === "budget_paused"
+  const sourcesSkipped = run.trigger === "follow_up"
+  return SEARCH_RUN_STEPS.map((step, index) => {
+    if (step === "sources" && sourcesSkipped && reached >= index) return { step, status: "skipped" }
+    if (isRunActive(run)) {
+      if (index < reached) return { step, status: "done" }
+      return { step, status: index === reached ? "active" : "pending" }
+    }
+    if (succeeded) {
+      if (step === "analysis" && !usedAnalysis) return { step, status: "skipped" }
+      return { step, status: "done" }
+    }
+    if (index < reached) return { step, status: "done" }
+    return { step, status: index === reached ? "stopped" : "pending" }
+  })
 }

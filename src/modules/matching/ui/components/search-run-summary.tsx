@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import type { SearchRunRecord, SearchRunState } from "@/modules/matching/@types"
 import { CHIP_CLASS, FOLLOW_UP_DELAY_MINUTES } from "@/modules/matching/constants/feed"
+import { AnimatedCount } from "@/modules/matching/ui/components/animated-count"
 import { expectedStartOf, expectsFollowUp, isRunActive, isWaitingAutomaticRun } from "@/modules/matching/hooks/search-run-status"
 
 const STATE_STYLES: Record<SearchRunState, { icon: LucideIcon; tile: string; badge: string }> = {
@@ -104,7 +105,7 @@ export function SearchRunSummary({ run, now, title, actions }: SearchRunSummaryP
             className="flex flex-col items-center gap-0.5 border-foreground/10 px-2 py-2.5 text-center not-last:border-r max-sm:nth-[3]:border-r-0 max-sm:nth-[n+4]:border-t"
           >
             <dd className="order-first text-base leading-none font-semibold text-foreground tabular-nums">
-              {format.number(run.counters[field])}
+              <AnimatedCount value={run.counters[field]} />
             </dd>
             <dt className="text-[0.6875rem] leading-tight text-muted-foreground">{t(`counters.${label}`)}</dt>
           </div>
