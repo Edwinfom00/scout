@@ -141,10 +141,10 @@ describe("wrapUntrusted", () => {
 })
 
 describe("assistant AI boundaries", () => {
-  it("is the only place that imports the AI SDK", () => {
+  it("is the only place that uses the AI SDK at runtime", () => {
     const violations = sourceFiles(SRC_ROOT)
       .filter((file) => !file.startsWith(AI_CENTER_ROOT))
-      .filter((file) => /from\s+"(ai|ai\/[^"]+|@ai-sdk\/[^"]+)"/.test(readFileSync(file, "utf8")))
+      .filter((file) => /^import\s+(?!type\s)[^"]*?\bfrom\s+"(ai|ai\/[^"]+|@ai-sdk\/[^"]+)"/m.test(readFileSync(file, "utf8")))
       .map((file) => relative(SRC_ROOT, file))
     expect(violations).toEqual([])
   })

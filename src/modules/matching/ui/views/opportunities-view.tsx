@@ -11,6 +11,7 @@ import { MatchingErrorMessage } from "@/modules/matching/ui/components/matching-
 import { OpportunitiesActionsCard } from "@/modules/matching/ui/components/opportunities-actions-card"
 import { FeedNavSlot, OpportunitiesWorkspaceProvider } from "@/modules/matching/ui/components/opportunities-workspace"
 import { OpportunityFeed } from "@/modules/matching/ui/components/opportunity-feed"
+import { OpportunitySearchAssistant } from "@/modules/matching/ui/components/opportunity-search-assistant"
 import { SearchRunBanner } from "@/modules/matching/ui/components/search-run-banner"
 import { SearchRunDialog } from "@/modules/matching/ui/components/search-run-dialog"
 
@@ -69,7 +70,7 @@ async function LearnedSignalsView() {
   return <LearnedSignalsPanel learned={insights.learned} />
 }
 
-export { FeedNavSlot, OpportunitiesActionsCard, SearchRunBanner }
+export { FeedNavSlot, OpportunitiesActionsCard, OpportunitySearchAssistant, SearchRunBanner }
 
 export function OpportunitiesActionsSkeleton() {
   return <Skeleton className="h-72 rounded-md" aria-hidden />

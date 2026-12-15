@@ -1,3 +1,4 @@
+import type { UIDataTypes, UIMessage } from "ai"
 import type { LocationFit } from "@/modules/geography/@types"
 import type {
   FEEDBACK_KINDS,
@@ -9,6 +10,7 @@ import type {
   SEARCH_RUN_STATES,
   SEARCH_RUN_TRIGGERS,
 } from "@/modules/matching/constants/matching"
+import type { SEARCH_ASSISTANT_ERRORS, SEARCH_ASSISTANT_SCOPES } from "@/modules/matching/constants/search-assistant"
 import type {
   FreshnessState,
   OpportunityPayPeriod,
@@ -316,3 +318,43 @@ export type OpportunitiesPreview = {
   total: number
   lastRunAt: Date | null
 }
+
+export type SearchAssistantScope = Member<typeof SEARCH_ASSISTANT_SCOPES>
+
+export type SearchAssistantError = Member<typeof SEARCH_ASSISTANT_ERRORS>
+
+export type CollectionSearchInput = {
+  keyword?: string
+  workplaceModes?: ("onsite" | "hybrid" | "remote")[]
+  countryCodes?: string[]
+  onlyNew?: boolean
+  minimumScore?: number
+  sort?: "score" | "recent"
+}
+
+export type CollectionSearchItem = {
+  opportunityId: string
+  title: string
+  organization: string
+  place: string | null
+  workplaceMode: OpportunityWorkplaceMode
+  relevance: number
+  outcome: MatchOutcome
+}
+
+export type CollectionSearchOutput =
+  | { ok: true; total: number; filters: OpportunityFeedFilters; items: CollectionSearchItem[] }
+  | { ok: false; error: MatchingError }
+
+export type WebSearchInput = { terms: string[] }
+
+export type WebSearchOutput = { ok: true; runId: string; terms: string[] } | { ok: false; error: MatchingError }
+
+export type SearchAssistantTools = {
+  search_collection: { input: CollectionSearchInput; output: CollectionSearchOutput }
+  search_web: { input: WebSearchInput; output: WebSearchOutput }
+}
+
+export type SearchAssistantRequestOptions = { scope: SearchAssistantScope; remoteOnly: boolean }
+
+export type SearchAssistantMessage = UIMessage<SearchAssistantRequestOptions, UIDataTypes, SearchAssistantTools>

@@ -3254,6 +3254,53 @@
       "breadcrumb": "Opportunities",
       "close": "Close",
       "actions": "Opportunity actions"
+    },
+    "assistant": {
+      "label": "Describe the offers you want",
+      "heading": "Scout search",
+      "placeholder": "Describe the offers you want, like remote React roles in Germany",
+      "followUpPlaceholder": "Refine your search, or ask Scout to look on the web",
+      "scopeLabel": "Search in",
+      "scopes": {
+        "all": "All offers",
+        "new": "New",
+        "saved": "Saved",
+        "strong": "Strong matches"
+      },
+      "remoteOnly": "Remote only",
+      "matches": "{count, plural, =0 {No matches} one {# match} other {# matches}}",
+      "submit": "Search",
+      "stop": "Stop",
+      "clear": "New search",
+      "thinking": "Scout is reading your request…",
+      "searchingCollection": "Searching your collection…",
+      "collectionFound": "{count, plural, =0 {No offers in your collection match} one {# offer in your collection} other {# offers in your collection}}",
+      "showInFeed": "Show in feed",
+      "relevance": "{score} relevance",
+      "preparingWebSearch": "Preparing a web search…",
+      "webSearchRequest": "Search the web for new offers?",
+      "webSearchHint": "Scout will refresh its job boards and evaluate new offers for these terms. The search runs in the background and counts toward your weekly autonomous time.",
+      "approve": "Search the web",
+      "deny": "Not now",
+      "webSearchStarting": "Starting the web search…",
+      "webSearchStarted": "Web search started. New offers appear in the feed when it finishes.",
+      "webSearchDenied": "Web search skipped.",
+      "viewProgress": "View progress",
+      "toolFailed": "This step failed. Try again.",
+      "suggestionsLabel": "Try",
+      "suggestions": {
+        "remote": "Remote frontend roles in Germany",
+        "senior": "Senior React developer jobs",
+        "data": "Data engineer, hybrid, in Paris"
+      },
+      "keywordFallback": "Search titles for “{query}”",
+      "errors": {
+        "unauthenticated": "Your session ended. Sign in again.",
+        "invalid_input": "Keep your description under 600 characters.",
+        "ai_not_allowed": "AI processing is off for your account, so Scout can't read a description. Search titles by keyword instead.",
+        "assistant_unavailable": "The AI search isn't available right now. Search titles by keyword instead.",
+        "generic": "Scout couldn't answer. Try again."
+      }
     }
   }
 }

@@ -32,3 +32,9 @@ The professional profile stage ([ADR 0028](0028-professional-profile-stage.md)) 
 ## Verification
 
 `src/lib/ai/__tests__/assistant-ai.test.ts` uses the AI SDK mock model to cover the fixed call settings, structured output, schema rejection, call reporting without content, provider failure, a throwing sink, tag escaping, the rule that only `src/lib/ai/` imports the AI SDK, and the absence of module and persona dependencies. `profile-boundaries.test.ts` checks that profile actions use the center and never name the provider. `npm run lint`, `npm run typecheck`, `npm run test` (372 tests), and `npm run build` pass.
+
+## Amendment 2026-12-15: bounded agent chat and type-only imports
+
+For the opportunities search bar ([ADR 0049](0049-opportunities-interface.md#amendment-2026-12-15-natural-language-search-bar)), the center gains `agents/agent-chat.ts` (message validation, untrusted user text, a `ToolLoopAgent` with declared tools, per-tool user approval, step and token limits, call reporting without content) and `client/use-agent-chat.ts` (`useChat` with approval resubmission). Feature modules supply tools as plain operations and never import the SDK. This is a bounded tool loop for one screen, not the agent model binding rejected above, which still waits for M4.
+
+The boundary test now forbids runtime imports of `ai` and `@ai-sdk/*` outside `src/lib/ai/` and allows `import type`. AI Elements components import only types.

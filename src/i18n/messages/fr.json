@@ -3254,6 +3254,53 @@
       "breadcrumb": "Opportunités",
       "close": "Fermer",
       "actions": "Actions des opportunités"
+    },
+    "assistant": {
+      "label": "Décrivez les offres que vous cherchez",
+      "heading": "Recherche Scout",
+      "placeholder": "Décrivez les offres que vous cherchez, par exemple des postes React en télétravail en Allemagne",
+      "followUpPlaceholder": "Affinez votre recherche, ou demandez à Scout de chercher sur le web",
+      "scopeLabel": "Rechercher dans",
+      "scopes": {
+        "all": "Toutes les offres",
+        "new": "Nouvelles",
+        "saved": "Enregistrées",
+        "strong": "Meilleures correspondances"
+      },
+      "remoteOnly": "Télétravail uniquement",
+      "matches": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+      "submit": "Rechercher",
+      "stop": "Arrêter",
+      "clear": "Nouvelle recherche",
+      "thinking": "Scout lit votre demande…",
+      "searchingCollection": "Recherche dans votre collection…",
+      "collectionFound": "{count, plural, =0 {Aucune offre de votre collection ne correspond} one {# offre dans votre collection} other {# offres dans votre collection}}",
+      "showInFeed": "Afficher dans le fil",
+      "relevance": "Pertinence {score}",
+      "preparingWebSearch": "Préparation d'une recherche sur le web…",
+      "webSearchRequest": "Chercher de nouvelles offres sur le web ?",
+      "webSearchHint": "Scout va actualiser ses sites d'emploi et évaluer les nouvelles offres pour ces termes. La recherche s'exécute en arrière-plan et compte dans votre temps autonome hebdomadaire.",
+      "approve": "Chercher sur le web",
+      "deny": "Pas maintenant",
+      "webSearchStarting": "Lancement de la recherche sur le web…",
+      "webSearchStarted": "Recherche sur le web lancée. Les nouvelles offres apparaîtront dans le fil une fois terminée.",
+      "webSearchDenied": "Recherche sur le web ignorée.",
+      "viewProgress": "Voir la progression",
+      "toolFailed": "Cette étape a échoué. Réessayez.",
+      "suggestionsLabel": "Essayez",
+      "suggestions": {
+        "remote": "Postes frontend en télétravail en Allemagne",
+        "senior": "Emplois de développeur React senior",
+        "data": "Data engineer, hybride, à Paris"
+      },
+      "keywordFallback": "Chercher « {query} » dans les titres",
+      "errors": {
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous.",
+        "invalid_input": "Limitez votre description à 600 caractères.",
+        "ai_not_allowed": "Le traitement par IA est désactivé pour votre compte, Scout ne peut donc pas lire une description. Cherchez plutôt par mot-clé dans les titres.",
+        "assistant_unavailable": "La recherche par IA n'est pas disponible pour le moment. Cherchez plutôt par mot-clé dans les titres.",
+        "generic": "Scout n'a pas pu répondre. Réessayez."
+      }
     }
   }
 }

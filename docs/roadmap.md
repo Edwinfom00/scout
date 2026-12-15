@@ -226,6 +226,7 @@ A milestone's scope or gates change only through an explicit request, recorded h
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | M3.2 natural-language search bar requested and completed ([ADR 0049 amendment](architecture/decisions/0049-opportunities-interface.md#amendment-2026-12-15-natural-language-search-bar)): AI Elements composer, DeepSeek tool loop over the collection, web search only through Scout's discovery run after user approval. `@ai-sdk/react` added; no migration; DEC-042 unchanged. The AI SDK boundary now allows type-only imports ([ADR 0029 amendment](architecture/decisions/0029-assistant-ai-center.md#amendment-2026-12-15-bounded-agent-chat-and-type-only-imports)) |
 | 2026-12-15 | M3 split: M3.1 discovery and matching foundation requested and completed ahead of the M3 entry decisions ([ADR 0048](architecture/decisions/0048-discovery-and-matching-foundation.md)). No dependency added; the Neon WebSocket driver already installed is now used for transactions. Production sources stay disabled until DEC-040 |
 | 2026-12-14 | M2.19 workspace settings requested and completed ([ADR 0047](architecture/decisions/0047-workspace-settings-and-account-media.md)). First UploadThing client routes, public by choice for display images. Migration `0028` added; no dependency added |
 | 2026-12-14 | M2.18 interim workspace overview requested and completed ([ADR 0046](architecture/decisions/0046-interim-workspace-overview.md)). The user chose to keep it as is until the owning views exist. No dependency or migration added |

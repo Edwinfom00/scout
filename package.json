@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^3.0.94",
+    "@ai-sdk/react": "4.0.196",
     "@base-ui/react": "^1.9.0",
     "@composio/core": "0.34.0",
     "@dicebear/collection": "^9.4.2",

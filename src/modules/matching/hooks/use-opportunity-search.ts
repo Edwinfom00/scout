@@ -80,6 +80,16 @@ export function useOpportunitySearch({ latestRun }: { latestRun: SearchRunRecord
     })
   }
 
+  const follow = async (nextRunId: string) => {
+    if (nextRunId === runId) return
+    try {
+      const result = await getOpportunitySearchStatus({ runId: nextRunId })
+      if (result.ok) adopt(result.value)
+    } catch {
+      setRunError("generic")
+    }
+  }
+
   const loadPreview = () => {
     setPreviewError(null)
     startPreviewing(async () => {
@@ -117,6 +127,7 @@ export function useOpportunitySearch({ latestRun }: { latestRun: SearchRunRecord
   return {
     run,
     start,
+    follow,
     isStarting,
     startError,
     runError,

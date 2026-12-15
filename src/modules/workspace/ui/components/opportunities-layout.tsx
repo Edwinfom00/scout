@@ -6,6 +6,7 @@ import {
   OpportunitiesActionsSkeleton,
   OpportunitiesWorkspaceView,
   OpportunityFeedSkeleton,
+  OpportunitySearchAssistant,
   SearchRunBanner,
 } from "@/modules/matching/ui/views/opportunities-view"
 import { getOverviewProfile } from "@/modules/workspace/server/queries"
@@ -65,6 +66,7 @@ export function OpportunitiesLayout({ title, feed }: OpportunitiesLayoutProps) {
             </Suspense>
           </aside>
           <div className="flex min-w-0 flex-col gap-2">
+            <OpportunitySearchAssistant />
             <SearchRunBanner />
             <Suspense fallback={<OpportunityFeedSkeleton />}>{feed}</Suspense>
           </div>

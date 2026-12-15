@@ -91,7 +91,7 @@ describe("shared discovery boundaries", () => {
   })
 
   it("authenticates before every matching server action", () => {
-    const actions = readFileSync(join(MODULES_ROOT, "matching", "server", "actions.ts"), "utf8")
+    const actions = readFileSync(join(MODULES_ROOT, "matching", "server", "actions.ts"), "utf8").replace(/\r\n/g, "\n")
     const exported = [...actions.matchAll(/export async function (\w+)/g)].map((match) => match[1])
     expect(exported.length).toBeGreaterThan(10)
     for (const name of exported) {
