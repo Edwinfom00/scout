@@ -2701,7 +2701,14 @@
       "emptyFilteredTitle": "Nothing matches these filters",
       "emptyFilteredDescription": "Widen or clear the filters to see more opportunities.",
       "clearFilters": "Clear filters",
-      "heading": "Opportunities for you"
+      "heading": "Opportunities for you",
+      "floating": {
+        "label": "Opportunity feed navigation",
+        "position": "{current} / {total}",
+        "newOffers": "{count, plural, one {# new offer} other {# new offers}}",
+        "backToTop": "Back to top",
+        "progress": "Offer {current} of {total}"
+      }
     },
     "filters": {
       "label": "Filter opportunities",

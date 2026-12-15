@@ -4,6 +4,7 @@ import { useState, useTransition } from "react"
 import type { MatchingError, OpportunityCard, OpportunityFeedFilters, OpportunityPage } from "@/modules/matching/@types"
 import { OPPORTUNITY_LIST_LIMITS } from "@/modules/matching/constants/matching"
 import { toListInput } from "@/modules/matching/hooks/feed-filters"
+import { freshCountOf } from "@/modules/matching/hooks/feed-scroll"
 import { listDiscoveredOpportunities } from "@/modules/matching/server/actions"
 
 export type FeedLoadError = MatchingError | "generic"
@@ -19,6 +20,25 @@ export function useOpportunityFeed({ initialPage, filters }: { initialPage: Oppo
   const [total, setTotal] = useState(initialPage.total)
   const [loadError, setLoadError] = useState<FeedLoadError | null>(null)
   const [isLoading, startLoading] = useTransition()
+  const [receivedPage, setReceivedPage] = useState(initialPage)
+  const [freshPage, setFreshPage] = useState<OpportunityPage | null>(null)
+
+  if (initialPage !== receivedPage) {
+    setReceivedPage(initialPage)
+    if (freshCountOf(items, initialPage.items) > 0) setFreshPage(initialPage)
+    else setTotal(initialPage.total)
+  }
+
+  const freshCount = freshPage === null ? 0 : freshCountOf(items, freshPage.items)
+
+  const showFresh = () => {
+    if (freshPage === null) return
+    setItems(freshPage.items)
+    setCursor(freshPage.nextCursor)
+    setTotal(freshPage.total)
+    setLoadError(null)
+    setFreshPage(null)
+  }
 
   const loadMore = () => {
     if (cursor === null || isLoading) return
@@ -39,5 +59,5 @@ export function useOpportunityFeed({ initialPage, filters }: { initialPage: Oppo
     })
   }
 
-  return { items, total, hasMore: cursor !== null, loadMore, isLoading, loadError }
+  return { items, total, hasMore: cursor !== null, loadMore, isLoading, loadError, freshCount, showFresh }
 }

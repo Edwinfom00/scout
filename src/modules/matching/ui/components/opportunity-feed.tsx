@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef } from "react"
 import { BriefcaseBusinessIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
@@ -7,10 +8,12 @@ import { Spinner } from "@/components/ui/spinner"
 import type { OpportunityFeedFilters, OpportunityPage } from "@/modules/matching/@types"
 import { CARD_CLASS } from "@/modules/matching/constants/feed"
 import { activeFilterCount, DEFAULT_FEED_FILTERS, feedFiltersKey } from "@/modules/matching/hooks/feed-filters"
+import { scrollToFeedTop, useFeedScroll } from "@/modules/matching/hooks/use-feed-scroll"
 import { useFeedFilterNavigation } from "@/modules/matching/hooks/use-feed-filter-navigation"
 import { useInfiniteScroll } from "@/modules/matching/hooks/use-infinite-scroll"
 import { useOpportunityFeed } from "@/modules/matching/hooks/use-opportunity-feed"
 import { usePresentedTracker } from "@/modules/matching/hooks/use-presented-tracker"
+import { FeedFloatingBar } from "@/modules/matching/ui/components/feed-floating-bar"
 import { MatchingErrorMessage } from "@/modules/matching/ui/components/matching-error-message"
 import { OpportunityCard } from "@/modules/matching/ui/components/opportunity-card"
 
@@ -48,7 +51,9 @@ function FeedEmpty({ filters }: { filters: OpportunityFeedFilters }) {
 
 function FeedList({ initialPage, filters, now }: OpportunityFeedProps) {
   const t = useTranslations("matching.feed")
-  const { items, total, hasMore, loadMore, isLoading, loadError } = useOpportunityFeed({ initialPage, filters })
+  const { items, total, hasMore, loadMore, isLoading, loadError, freshCount, showFresh } = useOpportunityFeed({ initialPage, filters })
+  const listRef = useRef<HTMLOListElement>(null)
+  const scroll = useFeedScroll(listRef)
   const track = usePresentedTracker()
   const sentinel = useInfiniteScroll({ enabled: hasMore && !isLoading && loadError === null, onReach: loadMore })
 
@@ -59,7 +64,7 @@ function FeedList({ initialPage, filters, now }: OpportunityFeedProps) {
       <p className="sr-only" aria-live="polite">
         {t("showing", { shown: items.length, total })}
       </p>
-      <ol className="flex flex-col gap-2">
+      <ol ref={listRef} className="flex flex-col gap-2">
         {items.map((card) => (
           <li key={card.opportunityId}>
             <OpportunityCard card={card} now={now} trackRef={track} />
@@ -80,6 +85,19 @@ function FeedList({ initialPage, filters, now }: OpportunityFeedProps) {
         </Button>
       ) : null}
       {!hasMore ? <p className="py-2 text-center text-xs text-muted-foreground">{t("allLoaded")}</p> : null}
+      <FeedFloatingBar
+        filters={filters}
+        visible={scroll.visible}
+        scrolled={scroll.scrolled}
+        position={scroll.position}
+        total={total}
+        freshCount={freshCount}
+        onShowFresh={() => {
+          showFresh()
+          scrollToFeedTop()
+        }}
+        onBackToTop={scrollToFeedTop}
+      />
     </div>
   )
 }

@@ -2701,7 +2701,14 @@
       "emptyFilteredTitle": "Aucun résultat pour ces filtres",
       "emptyFilteredDescription": "Élargissez ou effacez les filtres pour voir plus d’opportunités.",
       "clearFilters": "Effacer les filtres",
-      "heading": "Opportunités pour vous"
+      "heading": "Opportunités pour vous",
+      "floating": {
+        "label": "Navigation dans les opportunités",
+        "position": "{current} / {total}",
+        "newOffers": "{count, plural, one {# nouvelle offre} other {# nouvelles offres}}",
+        "backToTop": "Revenir en haut",
+        "progress": "Offre {current} sur {total}"
+      }
     },
     "filters": {
       "label": "Filtrer les opportunités",
