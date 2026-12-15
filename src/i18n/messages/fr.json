@@ -2932,6 +2932,7 @@
       "undoing": "Retrait de votre avis…",
       "apply": "Postuler sur le site de l’employeur",
       "applyHint": "S’ouvre dans un nouvel onglet. Scout ne postule jamais à votre place.",
+      "applyShort": "Postuler",
       "moreFor": "Autres avis sur {title}",
       "dismissFor": "Écarter {title}",
       "moreHint": "Dites à Scout ce que vous pensez de ce poste.",
@@ -3144,6 +3145,12 @@
       "noDescription": "Aucune description n’a été publiée.",
       "descriptionMore": "Afficher la description complète",
       "descriptionLess": "Afficher moins",
+      "notStatedFields": "Non précisé : {fields}",
+      "tabs": {
+        "label": "Sections de l’opportunité",
+        "role": "Le poste",
+        "match": "Adéquation"
+      },
       "responsibilities": "Responsabilités",
       "requirements": "Exigences",
       "requiredSkills": "Compétences requises",

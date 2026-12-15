@@ -10,8 +10,10 @@ import { isOutdatedFreshness, websiteHostOf } from "@/modules/matching/hooks/opp
 import { FeedbackHistory } from "@/modules/matching/ui/components/feedback-history"
 import { ChangedBadge, FreshnessBadge, VerificationBadge } from "@/modules/matching/ui/components/opportunity-badges"
 import { OpportunityAge, StaleWarning } from "@/modules/matching/ui/components/opportunity-card"
+import { MobileApplyBar } from "@/modules/matching/ui/components/mobile-apply-bar"
 import { OpportunityDescription } from "@/modules/matching/ui/components/opportunity-description"
 import { OpportunityDetailActions } from "@/modules/matching/ui/components/opportunity-detail-actions"
+import { OpportunityDetailTabs } from "@/modules/matching/ui/components/opportunity-detail-tabs"
 import { OpportunityFacts } from "@/modules/matching/ui/components/opportunity-facts"
 import {
   FitSummaryCard,
@@ -21,6 +23,8 @@ import {
 } from "@/modules/matching/ui/components/opportunity-match-explanation"
 import { useProvenanceLabel } from "@/modules/matching/ui/components/opportunity-provenance"
 import { OrganizationLogo } from "@/modules/matching/ui/components/organization-logo"
+
+const APPLY_ANCHOR_ID = "opportunity-apply"
 
 function DetailSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -41,8 +45,7 @@ function ItemList({ items }: { items: readonly string[] }) {
   )
 }
 
-function ChipList({ items, empty }: { items: readonly string[]; empty: string }) {
-  if (items.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>
+function ChipList({ items }: { items: readonly string[] }) {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {items.map((item) => (
@@ -56,9 +59,26 @@ function ChipList({ items, empty }: { items: readonly string[]; empty: string })
 
 function DescriptionCard({ detail }: { detail: OpportunityDetailData }) {
   const t = useTranslations("matching.detail")
-  const notStated = t("notStated")
+  const listFact = (title: string, items: readonly string[]) => ({
+    title,
+    value: items.length > 0 ? <ChipList items={items} /> : null,
+  })
+  const textFact = (title: string, text: string | null) => ({
+    title,
+    value: text ? <p className="text-sm text-foreground">{text}</p> : null,
+  })
+  const facts = [
+    listFact(t("requiredSkills"), detail.requiredSkills),
+    listFact(t("preferredSkills"), detail.preferredSkills),
+    listFact(t("languages"), detail.languages),
+    textFact(t("education"), detail.education),
+    textFact(t("sponsorship"), detail.sponsorship === "unknown" ? null : t(`sponsorshipValues.${detail.sponsorship as "unknown"}`)),
+  ]
+  const stated = facts.filter((fact) => fact.value !== null)
+  const unstated = facts.filter((fact) => fact.value === null).map((fact) => fact.title)
+
   return (
-    <section aria-labelledby="opportunity-description-title" className={`${CARD_CLASS} flex flex-col gap-6 p-6 sm:p-8`}>
+    <section aria-labelledby="opportunity-description-title" className={`${CARD_CLASS} flex flex-col gap-6 p-5 sm:p-8`}>
       <h2 id="opportunity-description-title" className="text-lg font-semibold text-foreground">
         {t("about")}
       </h2>
@@ -72,30 +92,26 @@ function DescriptionCard({ detail }: { detail: OpportunityDetailData }) {
           <ItemList items={detail.requirements} />
         </DetailSection>
       ) : null}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <DetailSection title={t("requiredSkills")}>
-          <ChipList items={detail.requiredSkills} empty={notStated} />
-        </DetailSection>
-        <DetailSection title={t("preferredSkills")}>
-          <ChipList items={detail.preferredSkills} empty={notStated} />
-        </DetailSection>
-        <DetailSection title={t("languages")}>
-          <ChipList items={detail.languages} empty={notStated} />
-        </DetailSection>
-        <DetailSection title={t("education")}>
-          <p className={detail.education ? "text-sm text-foreground" : "text-sm text-muted-foreground"}>{detail.education ?? notStated}</p>
-        </DetailSection>
-        <DetailSection title={t("sponsorship")}>
-          <p className="text-sm text-foreground">{t(`sponsorshipValues.${detail.sponsorship as "unknown"}`)}</p>
-        </DetailSection>
+      <div className="flex flex-col gap-4">
+        {stated.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {stated.map((fact) => (
+              <DetailSection key={fact.title} title={fact.title}>
+                {fact.value}
+              </DetailSection>
+            ))}
+          </div>
+        ) : null}
+        {unstated.length > 0 ? <p className="text-xs text-muted-foreground">{t("notStatedFields", { fields: unstated.join(", ") })}</p> : null}
       </div>
-      <DetailSection title={t("description")}>
+      <div className="flex flex-col gap-3 border-t pt-6">
+        <h3 className="text-base font-semibold text-foreground">{t("description")}</h3>
         {detail.description ? (
           <OpportunityDescription description={detail.description} />
         ) : (
           <p className="text-sm text-muted-foreground">{t("noDescription")}</p>
         )}
-      </DetailSection>
+      </div>
     </section>
   )
 }
@@ -125,7 +141,10 @@ function SourcesCard({ detail }: { detail: OpportunityDetailData }) {
               <span className="sr-only">{t("provenance.newTab")}</span>
             </a>
             <p className="text-xs text-muted-foreground">
-              {t("detail.sourceDates", { first: date(source.firstSeenAt), last: date(source.lastObservedAt) })}
+              {t("detail.sourceDates", {
+                first: date(source.firstSeenAt),
+                last: date(source.lastObservedAt),
+              })}
             </p>
           </li>
         ))}
@@ -138,69 +157,79 @@ export function OpportunityDetail({ detail, now }: { detail: OpportunityDetailDa
   const t = useTranslations("matching")
   const host = websiteHostOf(detail.organizationWebsite)
 
+  const hero = (
+    <>
+      <Button
+        variant="ghost"
+        className="h-10 w-fit rounded-md max-lg:-ml-2"
+        nativeButton={false}
+        render={<Link href={WORKSPACE_ROUTES.opportunities} />}
+      >
+        <ArrowLeftIcon data-icon="inline-start" aria-hidden />
+        {t("detail.back")}
+      </Button>
+      <article aria-labelledby="opportunity-title" className={`${CARD_CLASS} overflow-hidden`}>
+        <div className="flex flex-col gap-5 p-5 sm:gap-6 sm:p-8">
+          <header className="flex items-center gap-3 sm:gap-4">
+            <OrganizationLogo organization={detail.organization} className="size-12 text-lg sm:size-16 sm:text-xl" />
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <p className="truncate text-base font-semibold text-foreground">{detail.organization}</p>
+              <p className="text-xs text-muted-foreground sm:text-sm">
+                {[detail.department, host].filter(Boolean).join(" · ")}
+                {detail.department || host ? " · " : null}
+                <OpportunityAge card={detail} now={now} />
+              </p>
+            </div>
+          </header>
+          <div className="flex flex-col gap-4">
+            <h1 id="opportunity-title" className="text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-3xl">
+              {detail.title}
+            </h1>
+            <OpportunityFacts card={detail} />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <FreshnessBadge freshness={detail.freshness} />
+              <VerificationBadge verification={detail.verification} />
+              {detail.changedSinceDismissal ? <ChangedBadge /> : null}
+            </div>
+            {isOutdatedFreshness(detail.freshness) ? <StaleWarning /> : null}
+          </div>
+          <div id={APPLY_ANCHOR_ID} className="flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:gap-4 sm:pt-6">
+            <Button
+              className="h-11 w-full rounded-md px-5 sm:w-fit"
+              nativeButton={false}
+              render={<a href={detail.applicationUrl} target="_blank" rel="noopener noreferrer nofollow" />}
+            >
+              {t("actions.apply")}
+              <ExternalLinkIcon data-icon="inline-end" aria-hidden />
+            </Button>
+            <p className="text-xs text-muted-foreground sm:max-w-56">{t("actions.applyHint")}</p>
+          </div>
+        </div>
+        <div className="border-t bg-muted/30 px-4 pt-3 sm:px-6">
+          <OpportunityDetailActions detail={detail} />
+        </div>
+      </article>
+    </>
+  )
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
-      <div className="flex min-w-0 flex-col gap-2">
-        <Button
-          variant="ghost"
-          className="h-10 w-fit rounded-md"
-          nativeButton={false}
-          render={<Link href={WORKSPACE_ROUTES.opportunities} />}
-        >
-          <ArrowLeftIcon data-icon="inline-start" aria-hidden />
-          {t("detail.back")}
-        </Button>
-        <article aria-labelledby="opportunity-title" className={`${CARD_CLASS} overflow-hidden`}>
-          <div className="flex flex-col gap-6 p-6 sm:p-8">
-            <header className="flex items-center gap-4">
-              <OrganizationLogo organization={detail.organization} className="size-16 text-xl" />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <p className="truncate text-base font-semibold text-foreground">{detail.organization}</p>
-                <p className="text-sm text-muted-foreground">
-                  {[detail.department, host].filter(Boolean).join(" · ")}
-                  {detail.department || host ? " · " : null}
-                  <OpportunityAge card={detail} now={now} />
-                </p>
-              </div>
-            </header>
-            <div className="flex flex-col gap-4">
-              <h1 id="opportunity-title" className="text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-3xl">
-                {detail.title}
-              </h1>
-              <OpportunityFacts card={detail} />
-              <div className="flex flex-wrap items-center gap-1.5">
-                <FreshnessBadge freshness={detail.freshness} />
-                <VerificationBadge verification={detail.verification} />
-                {detail.changedSinceDismissal ? <ChangedBadge /> : null}
-              </div>
-              {isOutdatedFreshness(detail.freshness) ? <StaleWarning /> : null}
-            </div>
-            <div className="flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:gap-4">
-              <Button
-                className="h-11 w-full rounded-md px-5 sm:w-fit"
-                nativeButton={false}
-                render={<a href={detail.applicationUrl} target="_blank" rel="noopener noreferrer nofollow" />}
-              >
-                {t("actions.apply")}
-                <ExternalLinkIcon data-icon="inline-end" aria-hidden />
-              </Button>
-              <p className="text-xs text-muted-foreground sm:max-w-56">{t("actions.applyHint")}</p>
-            </div>
-          </div>
-          <div className="border-t bg-muted/30 px-4 pt-3 sm:px-6">
-            <OpportunityDetailActions detail={detail} />
-          </div>
-        </article>
-        <DescriptionCard detail={detail} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-2">
-        <MatchExplanationCard detail={detail} />
-        <MatchSignalsCard evaluation={detail.evaluation} />
-        <SemanticAnalysisCard evaluation={detail.evaluation} />
-        <FitSummaryCard evaluation={detail.evaluation} />
-        <SourcesCard detail={detail} />
-        <FeedbackHistory feedback={detail.feedback} />
-      </div>
+    <div className="pb-20 lg:pb-0">
+      <OpportunityDetailTabs
+        score={detail.match.score}
+        hero={hero}
+        role={<DescriptionCard detail={detail} />}
+        match={
+          <>
+            <MatchExplanationCard detail={detail} />
+            <MatchSignalsCard evaluation={detail.evaluation} />
+            <SemanticAnalysisCard evaluation={detail.evaluation} />
+            <FitSummaryCard evaluation={detail.evaluation} />
+            <SourcesCard detail={detail} />
+            <FeedbackHistory feedback={detail.feedback} />
+          </>
+        }
+      />
+      <MobileApplyBar targetId={APPLY_ANCHOR_ID} title={detail.title} organization={detail.organization} applicationUrl={detail.applicationUrl} />
     </div>
   )
 }

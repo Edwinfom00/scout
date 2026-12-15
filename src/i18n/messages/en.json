@@ -2932,6 +2932,7 @@
       "undoing": "Withdrawing your feedback…",
       "apply": "Apply on the employer’s site",
       "applyHint": "Opens in a new tab. Scout never applies on your behalf.",
+      "applyShort": "Apply",
       "moreFor": "More feedback on {title}",
       "dismissFor": "Dismiss {title}",
       "moreHint": "Tell Scout what you think of this role.",
@@ -3144,6 +3145,12 @@
       "noDescription": "No description was published.",
       "descriptionMore": "Show full description",
       "descriptionLess": "Show less",
+      "notStatedFields": "Not stated: {fields}",
+      "tabs": {
+        "label": "Opportunity sections",
+        "role": "The role",
+        "match": "Match"
+      },
       "responsibilities": "Responsibilities",
       "requirements": "Requirements",
       "requiredSkills": "Required skills",
