@@ -2707,7 +2707,8 @@
         "position": "{current} / {total}",
         "newOffers": "{count, plural, one {# nouvelle offre} other {# nouvelles offres}}",
         "backToTop": "Revenir en haut",
-        "progress": "Offre {current} sur {total}"
+        "progress": "Offre {current} sur {total}",
+        "top": "Haut de page"
       }
     },
     "filters": {

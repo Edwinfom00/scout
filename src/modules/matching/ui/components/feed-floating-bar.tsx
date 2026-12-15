@@ -28,17 +28,35 @@ type FeedFloatingBarProps = {
   onBackToTop: () => void
 }
 
-type FeedNavControlsProps = Pick<FeedFloatingBarProps, "filters" | "onBackToTop"> & { compact?: boolean }
+type FeedNavControlsProps = Pick<FeedFloatingBarProps, "filters" | "onBackToTop">
 
-function FeedNavControls({ filters, onBackToTop, compact = false }: FeedNavControlsProps) {
+function useFilterControl(filters: OpportunityFeedFilters) {
   const t = useTranslations("matching")
   const { openPanel } = useOpportunitiesWorkspace()
+  const count = activeFilterCount(filters) + (filters.query ? 1 : 0)
+  return {
+    count,
+    label: count > 0 ? `${t("filters.more")} (${t("filters.activeCount", { count })})` : t("filters.more"),
+    open: () => openPanel("filters"),
+  }
+}
+
+function FilterCount({ count }: { count: number }) {
+  return count > 0 ? <span className="rounded-full bg-brand/10 px-1.5 text-xs text-brand tabular-nums">{count}</span> : null
+}
+
+function SortControl({ filters }: { filters: OpportunityFeedFilters }) {
   const { apply, isNavigating } = useFeedFilterNavigation(filters)
-  const filterCount = activeFilterCount(filters) + (filters.query ? 1 : 0)
+  return <FeedSortMenu value={filters.sort} disabled={isNavigating} onChange={(sort) => apply({ sort })} />
+}
+
+function FeedNavControls({ filters, onBackToTop }: FeedNavControlsProps) {
+  const t = useTranslations("matching")
+  const filter = useFilterControl(filters)
 
   return (
     <>
-      <FeedSortMenu value={filters.sort} disabled={isNavigating} onChange={(sort) => apply({ sort })} />
+      <SortControl filters={filters} />
       <span className="flex-1" aria-hidden />
       <Button
         type="button"
@@ -46,17 +64,49 @@ function FeedNavControls({ filters, onBackToTop, compact = false }: FeedNavContr
         size="sm"
         className="h-8 shrink-0 rounded-full px-2.5"
         aria-haspopup="dialog"
-        aria-label={filterCount > 0 ? `${t("filters.more")} (${t("filters.activeCount", { count: filterCount })})` : t("filters.more")}
-        onClick={() => openPanel("filters")}
+        aria-label={filter.label}
+        onClick={filter.open}
       >
         <ListFilterIcon data-icon="inline-start" aria-hidden />
-        <span className={cn("max-sm:hidden", compact && "hidden")}>{t("filters.more")}</span>
-        {filterCount > 0 ? <span className="rounded-full bg-brand/10 px-1.5 text-xs text-brand tabular-nums">{filterCount}</span> : null}
+        <span className="max-sm:hidden">{t("filters.more")}</span>
+        <FilterCount count={filter.count} />
       </Button>
       <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0 rounded-full" aria-label={t("feed.floating.backToTop")} onClick={onBackToTop}>
         <ArrowUpIcon aria-hidden />
       </Button>
     </>
+  )
+}
+
+function DockControls({ filters, onBackToTop }: FeedNavControlsProps) {
+  const t = useTranslations("matching")
+  const filter = useFilterControl(filters)
+
+  return (
+    <div className="flex flex-col gap-2 border-t pt-2">
+      <div className="flex min-w-0">
+        <SortControl filters={filters} />
+      </div>
+      <div className="grid grid-cols-2 gap-1.5">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-8 min-w-0 rounded-md"
+          aria-haspopup="dialog"
+          aria-label={filter.label}
+          onClick={filter.open}
+        >
+          <ListFilterIcon data-icon="inline-start" aria-hidden />
+          <span className="truncate">{t("filters.more")}</span>
+          <FilterCount count={filter.count} />
+        </Button>
+        <Button type="button" variant="outline" size="sm" className="h-8 min-w-0 rounded-md" onClick={onBackToTop}>
+          <ArrowUpIcon data-icon="inline-start" aria-hidden />
+          <span className="truncate">{t("feed.floating.top")}</span>
+        </Button>
+      </div>
+    </div>
   )
 }
 
@@ -162,9 +212,7 @@ function FeedNavDock({ filters, scrolled, position, total, freshCount, onShowFre
               </div>
             </div>
           ) : null}
-          <div className="flex min-w-0 items-center gap-1 border-t pt-2">
-            <FeedNavControls filters={filters} onBackToTop={onBackToTop} compact />
-          </div>
+          <DockControls filters={filters} onBackToTop={onBackToTop} />
           <div className="border-t pt-2">
             <FeedNavShortcuts />
           </div>
