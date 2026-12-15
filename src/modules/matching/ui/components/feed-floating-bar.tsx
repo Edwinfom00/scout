@@ -1,5 +1,6 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
 import { ArrowUpIcon, ChartNoAxesColumnIcon, HistoryIcon, ListFilterIcon, ScanSearchIcon, SearchIcon, SparklesIcon, type LucideIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -250,12 +251,25 @@ function FeedNavPill({ filters, visible, position, total, freshCount, onShowFres
   )
 }
 
+function subscribeToNothing() {
+  return () => {}
+}
+
+function useHydrated() {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  )
+}
+
 export function FeedFloatingBar(props: FeedFloatingBarProps) {
   const { navSlots } = useOpportunitiesWorkspace()
+  const hydrated = useHydrated()
   return (
     <>
-      {navSlots.column ? createPortal(<FeedNavDock {...props} />, navSlots.column) : null}
-      {navSlots.rail ? createPortal(<FeedNavDock {...props} />, navSlots.rail) : null}
+      {hydrated && navSlots.column ? createPortal(<FeedNavDock {...props} />, navSlots.column) : null}
+      {hydrated && navSlots.rail ? createPortal(<FeedNavDock {...props} />, navSlots.rail) : null}
       <FeedNavPill {...props} />
     </>
   )
